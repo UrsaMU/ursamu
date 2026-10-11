@@ -6,13 +6,15 @@ description: User guides and tutorials for UrsaMU
 
 # UrsaMU Guides
 
-User guides and tutorials for UrsaMU v2.6.0 — installation, day-to-day play,
+User guides and tutorials for UrsaMU — installation, day-to-day play,
 admin operations, plugin development, and softcoding.
 
 ## Getting Started
 
 - [**Installation**](./installation.md) — Prerequisites, install methods,
   first-run setup, and connecting.
+- [**Project Layout**](./project-layout.md) — Monorepo vs game project,
+  where plugins go, where commands live, how to find any command.
 - [**User Guide**](./user-guide.md) — Connecting and playing as a player.
 - [**CLI Reference**](./cli.md) — `ursamu create`, `plugin`, `update`, `scripts`.
 

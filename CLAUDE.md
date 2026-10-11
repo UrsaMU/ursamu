@@ -5,7 +5,34 @@
 TypeScript/Deno MUSH-like game server. Current version: **2.0.0** (full TinyMUX 2.x softcode engine).
 
 - **Skill**: Always load `/ursamu-dev` before working on this codebase.
-- **API reference**: `/Users/kumakun/.claude/skills/ursamu-dev/references/api-reference.md` is authoritative for every type, method, import path, and event payload. Read it before writing code. Never guess signatures.
+- **API reference**: `/Users/kumakun/.claude/skills/ursamu-dev/references/api-reference.md`
+  is authoritative for every type, method, import path, and event
+  payload. Read it before writing code. Never guess signatures.
+  Stage guidance lives in that skill's `references/stage-0-design.md`
+  … `stage-5-docs.md`; the workflow summary below is an index,
+  not a substitute.
+
+## Workflow (six stages — non-negotiable order)
+
+Design → Generate → Audit → Refine → Test → Docs. Each stage
+feeds the next; the audit assumes design invariants exist, and
+remediation assumes tests pass.
+
+- **Reuse first**: before any greenfield plugin, check
+  `docs/plugins/official-plugins.md`. If mail, bbs, jobs,
+  combat, events, scene, or a TTRPG system covers the request,
+  install / configure / extend it — game-system work usually
+  means implementing `CombatPorts` on `@ursamu/combat`, not
+  rewriting initiative. A new plugin must state why nothing
+  fits (`PKG:` line in the design plan).
+- **Stage 0 is a confirmation pause**: write the design plan
+  (feature, PKG/CMD/DB/HOOKS/REST/INV lines), get it confirmed,
+  then write code. Prevents wasted audit cycles.
+- **MCP tools when connected** (never invent equivalents):
+  `project_info` (snapshot), `list_official_packages`
+  (catalog), `lookup_api` (signatures), `scaffold_plugin`
+  (`dry_run` first), `audit_scan` / `audit_explain` /
+  `audit_fix`, `project_scan`, `stage_*` (design gate).
 
 ## Development Constraints
 - **Line Length**: Enforce a maximum line width of 78 characters on all
@@ -44,28 +71,49 @@ All four steps map directly to the CI jobs in `.github/workflows/ci.yml`. A comm
 ## Repo layout
 
 ```
-src/commands/        Native addCmd registrations (Deno context, full APIs)
-src/plugins/<name>/  Plugin directory — index.ts + commands.ts + help/ + README.md
-src/services/        Core engine services (DB, Sandbox, cmdParser, etc.)
-src/routes/          Express REST routes (core engine only)
-src/@types/          TypeScript interfaces (IDBObj, IUrsamuSDK, ICmd, etc.)
-system/scripts/      Sandbox scripts — one file per command, no Deno/net/fs APIs
-tests/               Deno test files — always place new tests here
+packages/mush/         Engine (verbs in src/verbs/, commands in src/commands/)
+packages/core/         Transports, database, plugin loader
+packages/<plugin>/    Plugin: index.ts + commands.ts + core/
+                         + help/ + README.md
+                         (services, systems, site, web — see MAP.md)
+unfinished/packages/  Incubating plugins not yet promoted (cofd, sprawl, …)
+games/                Local test games (not templates)
+docs/                 Docs site source (guides/, plugins/, api/, development/)
+tests/                Engine-level Deno tests (per-package tests live in
+                       packages/<plugin>/tests/)
 ```
+
+Full tour: [MAP.md](MAP.md). Game-project layout (scaffolded games):
+[docs/guides/project-layout.md](docs/guides/project-layout.md).
 
 ---
 
 ## Imports — use the right path
 
 ```typescript
-// Inside src/ (native commands, plugins in src/plugins/)
-import { addCmd } from "../../services/commands/cmdParser.ts";
-import type { IUrsamuSDK } from "../../@types/UrsamuSDK.ts";
-
-// External plugins (outside the repo, consuming the package)
+// Preferred engine import for new code
 import { addCmd, DBO, gameHooks, registerPluginRoute } from "jsr:@ursamu/mush";
 import type { ICmd, IPlugin, IDBObj, IUrsamuSDK } from "jsr:@ursamu/mush";
+
+// Official feature packages (see docs/plugins/official-plugins.md)
+import { registerHelpDir } from "jsr:@ursamu/help";
+import { registerCombatPorts } from "jsr:@ursamu/combat";
+import { jobHooks } from "jsr:@ursamu/jobs";
+import mailPlugin from "jsr:@ursamu/mail";
+
+// Legacy alias still seen in older games / scaffolds
+import {
+  addCmd, DBO, gameHooks, registerPluginRoute,
+} from "jsr:@ursamu/ursamu";
+import type {
+  ICmd, IPlugin, IDBObj, IUrsamuSDK,
+} from "jsr:@ursamu/ursamu";
 ```
+
+Bare `jsr:@ursamu/*` imports without named bindings are flagged by
+`audit_scan` — always import the symbols you use. Never hand-roll
+`index.ts` / `commands.ts` boilerplate when the `ursamu-scaffold`
+CLI (or MCP `scaffold_plugin`) can emit it.
 
 ---
 
@@ -235,7 +283,16 @@ Use `new DBO("myplugin.records")` for records that have their own lifecycle
 | `%cw` | White | `%cc` | Cyan |
 | `%r`  | Newline | `%t` | Tab |
 
-Use `u.util.center(title, 78, "=")` for section headers.
+Use the native layout helpers (v2.3.0+) over hand-rolled
+`center()` calls:
+
+```typescript
+import { header, divider, footer } from "jsr:@ursamu/mush";
+
+u.send(header("Character Sheet"));
+u.send(divider("Stats"));
+u.send(footer());
+```
 
 ---
 
@@ -271,11 +328,23 @@ WHOROWFORMAT, PSFORMAT, PSROWFORMAT) still get IDE autocomplete.
 
 ## Help file standards (non-negotiable)
 
-Help files live in `src/plugins/<name>/help/*.md` and are served in-game by the help-plugin FileProvider.
+Help files live in `<plugin>/help/*.md` (`packages/<plugin>/help/`
+here, `src/plugins/<name>/help/` in a scaffolded game) and are served
+in-game by the help-plugin FileProvider.
 
 ### Width and length
 
-- **Maximum line width: 78 characters.** Every line of help text — headers, body, examples — must fit within 78 printable characters. Use `u.util.center(title, 78, "=")` for section headers.
+- **Maximum line width: 78 characters.** Every line of help text — headers,
+  body, examples — must fit within 78 printable characters. Use the native
+  layout helpers (v2.3.0+) over hand-rolled `center()` calls.
+
+```typescript
+import { header, divider, footer } from "jsr:@ursamu/mush";
+
+u.send(header("Character Sheet"));
+u.send(divider("Stats"));
+u.send(footer());
+```
 - **Maximum page length: 22 lines of content** (one terminal screen at 24 lines, leaving room for the prompt). Count blank lines. If a topic needs more space, split it.
 
 ### Splitting long topics
@@ -501,6 +570,24 @@ get full type-safe access to your events without importing your internals.
 (e.g. the AI-GM plugin). Coupling is hooks-out only — if the subscriber is absent,
 every command still works and the events simply have no listeners.
 
+### Hook handler rules
+
+- Handlers have no socket context: never call `u.send()` inside a
+  `gameHooks` handler — use `gameHooks.emit()` or `mu()` instead.
+- Always null-check any resolved DB object before acting.
+- `removePluginRoute` does not exist: REST routes persist until
+  restart — note this in the plugin README.
+- `registerCmdMiddleware` is not unregisterable: handlers must
+  call `next()` or intentionally short-circuit, and the README
+  must note the plugin is not hot-removable.
+- `help`, `builder`, and `channel` load by default (v1.9.32+):
+  do not redefine `+help`, `@dig`, `@create`, `@destroy`,
+  `+channel`, or channel-alias prefixes.
+- Every plugin with commands calls
+  `registerHelpDir(new URL("./help", import.meta.url).pathname,
+  "<name>")` in `init()` and ships a real `help/<name>.md`
+  per command — stubs fail the audit.
+
 ### REST route versioning
 
 All plugin REST endpoints must be under `/api/v1/<pluginName>/`:
@@ -511,6 +598,12 @@ registerPluginRoute("/api/v1/myplugin/sheet/:id", handler);
 
 Every handler returns 401 *before* any work when `userId` is null. Register routes
 in `init()` via `registerPluginRoute` — never at module load time.
+
+Route contract rules: correct status codes (200 GET, 201 POST
+create, 204 DELETE, 400 bad input, 401 unauth, 404 not found);
+validate and sanitize every body field; never expose internal DB
+IDs or stack traces. Document each route with a contract comment
+(method, path, auth, response shapes).
 
 ---
 
@@ -623,6 +716,10 @@ vector permanently.
 
 ## Audit checklist (run mentally before every PR)
 
+Mirrors `stage-2-audit.md` — 19 checks. Report in AAAK notation
+(`AUDIT: <feature> | <N>/<TOTAL> PASS`, with `FAIL:` / `PASS:` /
+`FIX:` lines); any FAIL blocks the PR.
+
 - [ ] `u.util.stripSubs()` on all user strings before DB ops or length checks
 - [ ] `await u.canEdit(u.me, target)` before modifying any object not owned by `u.me`
 - [ ] All DB writes use `"$set"` / `"$inc"` / `"$unset"` — never raw object overwrite
@@ -630,12 +727,26 @@ vector permanently.
 - [ ] Admin-only actions check `u.me.flags` explicitly
 - [ ] `system/scripts/` files use no Deno APIs, no `fetch`, no non-`u` globals
 - [ ] All `%c*` color codes closed with `%cn`
-- [ ] Every `addCmd` has `help:` with syntax line + Switches section (if switches) + ≥2 examples
-- [ ] `gameHooks.on()` in `init()` paired with `gameHooks.off()` in `remove()` — same named reference
+- [ ] Correct import path — `jsr:@ursamu/*` with named bindings
+  (no bare imports); no stale relative `services/` paths
+- [ ] Every `addCmd` has `help:` with syntax line + Switches section
+  (if switches) + ≥2 examples
+- [ ] `help/<name>.md` exists per command and `init()` calls
+  `registerHelpDir()` (plugins only — stubs fail)
+- [ ] `gameHooks.on()` in `init()` paired with `gameHooks.off()` in
+  `remove()` — same named reference
+- [ ] `addCmd()` calls live in `commands.ts` (module load),
+  never inside `init()`
 - [ ] DBO collection names prefixed with `<pluginName>.`
 - [ ] REST route handlers return 401 before any work when `userId` is null
 - [ ] `init()` returns `true`
-- [ ] Custom lockfuncs registered via `registerLockFunc` — never overwrite built-in names
+- [ ] `registerFormatHandler(slot, fn)` paired with
+  `unregisterFormatHandler(slot, fn)` — identical reference
+- [ ] `registerCmdMiddleware` handlers call `next()` or
+  intentionally short-circuit; README notes no hot-remove
+- [ ] `registerLockFunc` called once (module load or `init()`),
+  never in `remove()`; no reserved-name collision (`flag`,
+  `attr`, `type`, `is`, `holds`, `perm`)
 
 ---
 
