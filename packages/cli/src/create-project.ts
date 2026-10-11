@@ -67,8 +67,35 @@ const FALLBACK_SCRIPTS = [
   "think","time","trigger","update","wall","whisper","who",
 ];
 
-async function copySystemScripts(targetDir: string): Promise<void> {
-  const engineScriptsBase = new URL("../../../system/scripts/", import.meta.url);
+/**
+ * Ship src/cli/config.ts (backs `deno task config`) into the game.
+ * Reads the sibling config.ts from a local checkout, fetches it when
+ * running from JSR — same read-or-fetch pattern as copySystemScripts.
+ * The file is self-contained (@std/flags + @std/path only, both mapped
+ * in scaffolded import maps).
+ */
+async function copyCliConfig(targetDir: string): Promise<void> {
+  const srcUrl = new URL("./config.ts", import.meta.url);
+  let content: string | null = null;
+  try {
+    content = srcUrl.protocol === "file:"
+      ? await Deno.readTextFile(fromFileUrl(srcUrl))
+      : await fetch(srcUrl.toString()).then((r) =>
+        r.ok ? r.text() : Promise.reject()
+      );
+  } catch { /* fall through */ }
+  if (!content) {
+    console.log("Skipped src/cli/config.ts (template unreachable)");
+    return;
+  }
+  await Deno.mkdir(join(targetDir, "src", "cli"), { recursive: true });
+  await Deno.writeTextFile(
+    join(targetDir, "src", "cli", "config.ts"),
+    content,
+  );
+}
+
+async function copySystemScripts(targetDir: string): Promise<void> {  const engineScriptsBase = new URL("../../../system/scripts/", import.meta.url);
   let scriptNames: string[] = [];
 
   if (engineScriptsBase.protocol === "file:") {
@@ -177,6 +204,8 @@ export async function scaffoldProject(
   console.log("Created src/main.ts");
   await Deno.writeTextFile(join(targetDir, "src", "telnet.ts"), gameTelnetTs());
   console.log("Created src/telnet.ts");
+  await copyCliConfig(targetDir);
+  console.log("Created src/cli/config.ts");
   const shellScripts: Array<[string, string]> = [
     ["_ports.sh", await gamePortsSh()],
     ["run.sh", await gameRunSh(name)],

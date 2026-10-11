@@ -7,7 +7,7 @@
  */
 
 import { parse } from "@std/flags";
-import { join, dirname } from "@std/path";
+import { join, dirname, fromFileUrl } from "@std/path";
 import { existsSync } from "@std/fs";
 import { bold, cyan, dim, green, red, yellow } from "@std/fmt/colors";
 import { GAME_PROJECT_TASKS, DEFAULT_PLUGINS_MANIFEST } from "./game-project-tasks.ts";
@@ -337,6 +337,25 @@ try {
   }
 } catch (e) {
   console.warn(`Warning: could not merge config sample — ${e}`);
+}
+
+// ── 6c. ensure src/cli/config.ts (backs `deno task config`) ───────────────
+// Never overwrites a game-owned copy; skips silently when unreachable.
+try {
+  const dest = join(cwd, "src", "cli", "config.ts");
+  if (!existsSync(dest)) {
+    const srcUrl = new URL("./config.ts", import.meta.url);
+    const content = srcUrl.protocol === "file:"
+      ? await Deno.readTextFile(fromFileUrl(srcUrl))
+      : await fetch(srcUrl.toString()).then((r) =>
+        r.ok ? r.text() : Promise.reject()
+      );
+    await Deno.mkdir(join(cwd, "src", "cli"), { recursive: true });
+    await Deno.writeTextFile(dest, content);
+    console.log(`${green("✓")} Added src/cli/config.ts (deno task config)`);
+  }
+} catch {
+  // Non-fatal: new scaffolds always ship the file.
 }
 
 if (entryPoints.length > 0) {

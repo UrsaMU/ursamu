@@ -21,6 +21,7 @@ export const GAME_PROJECT_TASKS: Record<string, string> = {
   "safe-update:reboot": "bash ./scripts/safe-update.sh --reboot",
   "server": `${DENO_RUN} --watch ./src/main.ts`,
   "telnet": `${DENO_RUN} ./src/telnet.ts`,
+  "config": "deno run -A ./src/cli/config.ts",
   "test":
     "deno test --allow-all --unstable-kv --no-check " +
     "--minimum-dependency-age=0",
