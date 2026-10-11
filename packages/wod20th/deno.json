@@ -1,6 +1,6 @@
 {
   "name": "@ursamu/wod20th",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "World of Darkness 20th multi-template plugin for UrsaMU (VtM, WtA, Mortal, Kinfolk).",
   "license": "MIT",
   "exports": "./index.ts",

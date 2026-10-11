@@ -74,7 +74,7 @@ async function tryResetTheme(): Promise<void> {
 
 export const plugin: IPlugin = {
   name: "wod20th",
-  version: "1.1.0",
+  version: "1.1.1",
   description:
     "WoD20th character generation -- WtA, Mortal, and Kinfolk splats " +
     "with guided step-based chargen, live budget feedback, and hooks.",

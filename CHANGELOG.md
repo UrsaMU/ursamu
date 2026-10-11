@@ -4,6 +4,13 @@ All notable changes to UrsaMU are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`@ursamu/wod20th` 1.1.1** — concept gates on Step 2, VtM
+  clan validated in Step 1, XP cap guard compares the final
+  attribute rating (closes raises past 5), help Latin-1 clean.
+  See `packages/wod20th/CHANGELOG.md`.
+
 ## [3.1.4] — 2026-10-05
 
 ### Added

@@ -152,7 +152,7 @@ export const optionalPackages: PackageOption[] = [
   {
     name: "World of Darkness 20th",
     pkgName: "@ursamu/wod20th",
-    jsrUrl: "jsr:@ursamu/wod20th@^1.1.0",
+    jsrUrl: "jsr:@ursamu/wod20th@^1.1.1",
     description: "WoD20th VtM/WtA/Mortal/Kinfolk chargen",
   },
 ];

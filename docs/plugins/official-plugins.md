@@ -29,7 +29,7 @@ recommended):
 {
   "imports": {
     "@ursamu/mush": "jsr:@ursamu/mush@1.0.40",
-    "@ursamu/wod20th": "jsr:@ursamu/wod20th@1.1.0"
+    "@ursamu/wod20th": "jsr:@ursamu/wod20th@1.1.1"
   }
 }
 ```
@@ -77,7 +77,7 @@ TTRPG systems and genre plugins.
 
 | Package | Version | Description |
 |---------|---------|-------------|
-| [`@ursamu/wod20th`](https://jsr.io/@ursamu/wod20th) | 1.1.0 | World of Darkness 20th — VtM, WtA, Mortal, Kinfolk templates. |
+| [`@ursamu/wod20th`](https://jsr.io/@ursamu/wod20th) | 1.1.1 | World of Darkness 20th — VtM, WtA, Mortal, Kinfolk templates. |
 | [`@ursamu/cinematic-plugin`](https://jsr.io/@ursamu/cinematic-plugin) | 1.0.0 | Cinematic Unisystem — chargen, D10 rolls, Drama Points, gear. |
 | [`@ursamu/cofd-plugin`](https://jsr.io/@ursamu/cofd-plugin) | 1.4.1 | Chronicles of Darkness 2e — sheets, chargen, d10 dice, CtL overlay. |
 | [`@ursamu/sprawl-plugin`](https://jsr.io/@ursamu/sprawl-plugin) | 1.0.4 | Sprawl Goons 2d6 — chargen, combat, net, chrome, city. |
