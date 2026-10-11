@@ -111,11 +111,18 @@ function step5Char(): IWoDChar {
 }
 
 describe("applySet -- Step 1 strings", () => {
-  it("sets concept", () => {
-    const char = baseChar();
+  it("sets concept once Step 1 is complete", () => {
+    const char = step1Char();
     const r = applySet(char, "concept", "Hunter");
     assertEquals(r.ok, true);
     assertEquals(char.concept, "Hunter");
+  });
+
+  it("blocks concept when Step 1 is incomplete", () => {
+    const char = baseChar();
+    const r = applySet(char, "concept", "Hunter");
+    assertEquals(r.ok, false);
+    assertStringIncludes(r.message, "Step 1");
   });
 
   it("sets breed to valid value", () => {

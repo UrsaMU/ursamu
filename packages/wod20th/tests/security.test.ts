@@ -39,11 +39,20 @@ function baseChar(): IWoDChar {
   };
 }
 
+function step1Char(): IWoDChar {
+  return {
+    ...baseChar(),
+    breed: "homid",
+    auspice: "ahroun",
+    tribe: "fianna",
+  };
+}
+
 // -- H1: MUSH code injection in string-free values ----------------------------
 
 describe("H1 -- MUSH code injection in string-free /set values", () => {
   it("concept must not store raw MUSH newline codes", () => {
-    const char = baseChar();
+    const char = step1Char();
     const r = applySet(char, "concept", "Wanderer%r%r%r%r%r"); // %r = newline
     assertEquals(r.ok, true);
     assert(
@@ -53,7 +62,7 @@ describe("H1 -- MUSH code injection in string-free /set values", () => {
   });
 
   it("concept must not store raw MUSH color codes", () => {
-    const char = baseChar();
+    const char = step1Char();
     const r = applySet(char, "concept", "%ch%crFAKE SYSTEM MESSAGE%cn");
     assertEquals(r.ok, true);
     assert(
@@ -73,7 +82,7 @@ describe("H1 -- MUSH code injection in string-free /set values", () => {
   });
 
   it("concept with MUSH codes is accepted but codes are stripped", () => {
-    const char = baseChar();
+    const char = step1Char();
     applySet(char, "concept", "%chBold Name%cn");
     // The underlying text content "Bold Name" should be preserved; codes stripped
     assertStringIncludes(char.concept, "Bold Name");
@@ -119,7 +128,7 @@ describe("H3 -- MUSH code injection in /note text (data-level gate)", () => {
 
 describe("M1 -- input length limits on free-text fields", () => {
   it("concept exceeding max length is rejected", () => {
-    const char = baseChar();
+    const char = step1Char();
     const r = applySet(char, "concept", "A".repeat(500));
     assertEquals(r.ok, false, "EXPLOIT: applySet accepted a 500-char concept without rejection");
     assertStringIncludes(r.message.toLowerCase(), "too long");

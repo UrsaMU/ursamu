@@ -592,93 +592,6 @@ Examples:
       return;
     }
 
-    // -- Staff: /approve -------------------------------------------------------
-    if (sw === "approve") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const target = await u.util.target(u.me, u.util.stripSubs(arg), true);
-      if (!target) { u.send("Target not found."); return; }
-      const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character.`); return; }
-      if (targetChar.status !== "submitted") {
-        u.send(`${u.util.displayName(target, u.me)}'s character is not submitted (currently ${targetChar.status}).`);
-        return;
-      }
-      await setStatus(targetChar.id, "approved", { approvedBy: u.me.id });
-      const currentFlags = new Set(target.flags);
-      currentFlags.add("approved");
-      await u.db.modify(target.id, "$set", { "flags": [...currentFlags] });
-      emitChargenApproved({ playerId: target.id, charId: targetChar.id, approvedBy: u.me.id, splat: targetChar.splat });
-      u.send(`%cg${u.util.displayName(target, u.me)}'s character approved.%cn`);
-      u.send(`%cgYour character has been approved! Welcome to the game.%cn`, target.id);
-      await sendChargenMail(
-        u.me.id,
-        target.id,
-        "Welcome -- character approved",
-        `Your ${targetChar.splat ?? "character"} has been approved by ${u.util.displayName(u.me, target)}.\n\n` +
-        `You are cleared to play. Type +sheet to review your final stats, +help for command guidance, and +chargen if you need to revisit notes.\n\n` +
-        `Welcome to the chronicle.`,
-      );
-      await notifyChargenChannel(
-        `${u.util.displayName(target, u.me)} was approved by ${u.util.displayName(u.me, u.me)}.`,
-      );
-      return;
-    }
-
-    // -- Staff: /deny ----------------------------------------------------------
-    if (sw === "deny") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const eqIdx = arg.indexOf("=");
-      if (eqIdx === -1) { u.send("Usage: +chargen/deny <target>=<reason>"); return; }
-      const targetName = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
-      const reason     = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
-      const target = await u.util.target(u.me, targetName, true);
-      if (!target) { u.send("Target not found."); return; }
-      const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character.`); return; }
-      await setStatus(targetChar.id, "denied", { deniedReason: reason });
-      emitChargenDenied({ playerId: target.id, charId: targetChar.id, deniedBy: u.me.id, reason });
-      u.send(`${u.util.displayName(target, u.me)}'s character denied.`);
-      u.send(`%crYour character application was denied.%cn Reason: ${reason}%rYou may use +chargen/reset and reapply.`, target.id);
-      await sendChargenMail(
-        u.me.id,
-        target.id,
-        "Character application denied",
-        `Your character application was denied by ${u.util.displayName(u.me, target)}.\n\n` +
-        `Reason given:\n  ${reason}\n\n` +
-        `You may revise your application with +chargen, or wipe and restart with '+chargen/reset confirm'. ` +
-        `If you have questions or want guidance, reply to this mail or page staff in-game.`,
-      );
-      return;
-    }
-
-    // -- Staff: /note ----------------------------------------------------------
-    if (sw === "note") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const eqIdx = arg.indexOf("=");
-      if (eqIdx === -1) { u.send("Usage: +chargen/note <target>=<text>"); return; }
-      const targetName = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
-      const note       = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
-      const target = await u.util.target(u.me, targetName, true);
-      if (!target) { u.send("Target not found."); return; }
-      const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send("No character found."); return; }
-      targetChar.staffNotes = targetChar.staffNotes
-        ? `${targetChar.staffNotes}\n${note}`
-        : note;
-      await saveChar(targetChar);
-      u.send(`Note added to ${u.util.displayName(target, u.me)}'s character.`);
-      return;
-    }
-
     // -- /meritlist ------------------------------------------------------------
     if (sw === "meritlist") {
       const parts = arg.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -702,36 +615,6 @@ Examples:
         cat || undefined,
         { all },
       ));
-      return;
-    }
-
-    // -- Staff: /staffreset ----------------------------------------------------
-    if (sw === "staffreset") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const target = await u.util.target(u.me, u.util.stripSubs(arg), true);
-      if (!target) { u.send("Target not found."); return; }
-      if (target.id === u.me.id) { u.send("Use +chargen/reset for your own character."); return; }
-      const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character in progress.`); return; }
-      const oldId = targetChar.id;
-      await setStatus(oldId, "denied");
-      emitChargenReset(target.id, oldId);
-      u.send(`%cy${u.util.displayName(target, u.me)}'s chargen wiped.%cn`);
-      u.send(`%cyYour character generation has been reset by staff.%cn%r` + await formatTemplatePicker(), target.id);
-      return;
-    }
-
-    // -- Staff: /queue ---------------------------------------------------------
-    if (sw === "queue") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const submitted = await findSubmitted();
-      u.send(await formatQueue(submitted));
       return;
     }
 

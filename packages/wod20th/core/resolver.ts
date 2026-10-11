@@ -15,7 +15,7 @@ import { getMagicPath } from "../splats/vtm/data/magicPaths.ts";
 // -- Known string fields ----------------------------------------------------
 
 const STRING_ENUM_STEP1 = new Set(["breed", "auspice", "tribe", "clan"]);
-const STRING_FREE_STEP1 = new Set(["concept", "deformity"]);
+const STRING_FREE_STEP1 = new Set(["deformity"]);
 
 /** Identity fields -- Step 2 (Concept), string-free. */
 const IDENTITY_FIELDS: Record<string, string> = {
@@ -24,6 +24,7 @@ const IDENTITY_FIELDS: Record<string, string> = {
   age:         "age",
   nature:      "nature",
   demeanor:    "demeanor",
+  concept:     "concept",
 };
 
 /** Pool traits -- freebie-spendable only (Step 6). Direct set blocked in chargen. */

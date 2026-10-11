@@ -8,10 +8,12 @@ See also: +help chargen (overview)
 PLAYER
   /start /template /set /priority
   /spend /unspend /done /submit /reset
+  /notes set|clear|public|private|list
 
 BROWSE
-  /traits /bglist /giftlist /freebies
+  /traits [all] /bglist [all] /giftlist [all]
   /meritlist [cat]   /flawlist [cat]
+  /freebies
 
 QUALIFIERS (parens preferred)
   Contacts(Street Cops)=3
@@ -19,6 +21,6 @@ QUALIFIERS (parens preferred)
   merit=Language(French)
 
 FREEBIES (step 6)
-  /spend <t>=n   /done   /freebies
+  /spend <t>=n   /unspend <t>   /done   /freebies
 
 SEE ALSO: +help chargen/steps, +help background

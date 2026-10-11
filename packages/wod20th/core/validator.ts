@@ -1,6 +1,6 @@
 // core/validator.ts -- Per-step validators. Each returns IStepBudget.
 // ChargenEngine calls these after every mutation and on advanceStep().
-import type { IWoDChar, IStepBudget, IWtaSplatExt, ISplat } from "./types.ts";
+import type { IWoDChar, IStepBudget, IWtaSplatExt, IVtmSplatExt, ISplat } from "./types.ts";
 import { SplatRegistry } from "./registry.ts";
 import {
   ATTRIBUTE_GROUPS,
@@ -28,12 +28,25 @@ export function validateStep(char: IWoDChar, step: 1 | 2 | 3 | 4 | 5 | 6): IStep
   }
 }
 
-// -- Step 1 -- Sub-template (breed / auspice / tribe) ------------------------
+// -- Step 1 -- Sub-template (breed / auspice / tribe / clan) ------------------
 
 function validateStep1(char: IWoDChar): IStepBudget {
   const issues: string[] = [];
   const splat = SplatRegistry.get(char.splat);
   const ext = splat?.ext as IWtaSplatExt | undefined;
+
+  if (char.splat === "vtm") {
+    const vtm = splat?.ext as IVtmSplatExt | undefined;
+    if (!char.clan) {
+      issues.push("clan is required (+chargen/set clan=<clan>)");
+    } else if (vtm?.clans?.length) {
+      const hit = vtm.clans.find(
+        (c) => c.id === char.clan || c.name.toLowerCase() === char.clan?.toLowerCase(),
+      );
+      if (!hit) issues.push(`Unknown clan "${char.clan}"`);
+    }
+    return { step: 1, complete: issues.length === 0, issues, remaining: {} };
+  }
 
   if (ext && char.splat === "wta") {
     // WtA only: breed required and must exist in registry

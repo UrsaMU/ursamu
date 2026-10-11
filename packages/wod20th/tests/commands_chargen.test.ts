@@ -14,7 +14,7 @@ import "../splats/kinfolk/index.ts";
 import "../commands/chargen.ts";
 import "../commands/stat.ts";
 
-import { createChar, findByPlayer, setStatus } from "../db/charDb.ts";
+import { createChar, findByPlayer, saveChar, setStatus } from "../db/charDb.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 // -- Required boilerplate (CmdParser triggers async file reads) ---------------
@@ -76,6 +76,16 @@ function getExec(name: string): (u: IUrsamuSDK) => Promise<void> {
   const cmd = cmds.find((c) => c.name === name);
   if (!cmd) throw new Error(`Command "${name}" not found in cmds registry`);
   return cmd.exec as (u: IUrsamuSDK) => Promise<void>;
+}
+
+/** Complete Step 1 (breed/auspice/tribe) so Step 2+ sets pass gating. */
+async function step1Done(playerId: string): Promise<void> {
+  const char = await findByPlayer(playerId);
+  if (!char) throw new Error(`no char for ${playerId}`);
+  char.breed = "homid";
+  char.auspice = "ahroun";
+  char.tribe = "fianna";
+  await saveChar(char);
 }
 
 /** Create a minimal draft WtA char for the given playerId. */
@@ -214,6 +224,7 @@ Deno.test("+chargen/set -- happy path: concept is stored via saveChar", OPTS, as
   const exec = getExec("+chargen");
   const playerId = "wod_setter1";
   await makeChar(playerId, "draft");
+  await step1Done(playerId);
 
   const u = mockU({
     me: { id: playerId, flags: new Set(["player", "connected"]) },
@@ -235,6 +246,7 @@ Deno.test("+chargen/set -- MUSH codes in trait name are stripped before lookup",
   const exec = getExec("+chargen");
   const playerId = "wod_setter2";
   await makeChar(playerId, "draft");
+  await step1Done(playerId);
 
   // Inject MUSH code into the trait name portion before the '='
   const u = mockU({

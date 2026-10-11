@@ -7,6 +7,7 @@ See also: +help chargen (overview)
 
 FLOW
   1  Sub-template  breed/auspice/tribe (or clan).
+                    metis: +chargen/set deformity=<desc>.
   2  Concept       name, concept, age, nature,
                    demeanor.
   3  Attributes    /priority, then set each 1-5.
