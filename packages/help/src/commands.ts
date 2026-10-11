@@ -3,6 +3,7 @@
  *
  * Registered commands:
  *   help [<topic>]             connected  — browse or look up a topic
+ *   +help [<topic>] / @help [<topic>]    — same (MUX muscle memory)
  *   help/section [<name>]      connected  — list topics in a section
  *   +help/set <topic>=<text>   admin+     — create/update a DB help entry
  *   +help/del <topic>          admin+     — delete a DB help entry
@@ -27,18 +28,33 @@ import {
 } from "./help-ui.ts";
 import { filterTopicsForViewer } from "./visibility.ts";
 
+/**
+ * Matches `help` / `+help` / `@help` (optional /section). The negative
+ * lookahead keeps +help/set|del|reload routing to the admin commands
+ * registered below (they would otherwise be shadowed — this command
+ * registers first). Exported for tests.
+ */
+export const HELP_PATTERN =
+  /^(?:help|@help|\+help)(?!\/(?:set|del|reload)\b)(?:\/(section))?\s*(.*)/i;
+
 // ── help ────────────────────────────────────────────────────────────────────
 
 addCmd({
   name: "help",
-  pattern: /^help(?:\/(section))?\s*(.*)/i,
+  // Accept MUX-style +help / @help bare forms. The negative lookahead
+  // keeps +help/set|del|reload routing to the admin commands below
+  // (they're registered after this one and would otherwise be shadowed).
+  pattern: HELP_PATTERN,
   lock: "connected",
   category: "General",
   help: `help [<topic>]           — Show help for a topic.
 help/section [<name>]    — List all topics in a section.
 
+Aliases: +help [<topic>], @help [<topic>].
+
 Examples:
   help              Show the top-level section index.
+  +help             Same as help.
   help mail         Show help for the "mail" topic or section.
   help mail/send    Show help for the sub-topic "mail/send".
   help/section mail List all topics in the "mail" section.`,

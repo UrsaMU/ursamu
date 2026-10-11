@@ -3,6 +3,7 @@
  */
 import { assertEquals } from "@std/assert";
 import {
+  isHelpLikeVerb,
   isRegisteredCmdVerb,
   shouldDefaultToSay,
 } from "../src/commands/addCmd.ts";
@@ -46,4 +47,27 @@ Deno.test("isRegisteredCmdVerb blocks speech rewrite", OPTS, () => {
   assertEquals(isRegisteredCmdVerb("wear vest", cmds), true);
   assertEquals(isRegisteredCmdVerb("hello there", cmds), false);
   assertEquals(isRegisteredCmdVerb("say wield", cmds), false);
+});
+
+Deno.test("isHelpLikeVerb: help/commands forms", OPTS, () => {
+  assertEquals(isHelpLikeVerb("help"), true);
+  assertEquals(isHelpLikeVerb("help mail"), true);
+  assertEquals(isHelpLikeVerb("help/section mail"), true);
+  assertEquals(isHelpLikeVerb("+help"), true);
+  assertEquals(isHelpLikeVerb("+help foo"), true);
+  assertEquals(isHelpLikeVerb("@help"), true);
+  assertEquals(isHelpLikeVerb("commands"), true);
+  assertEquals(isHelpLikeVerb("@commands"), true);
+  assertEquals(isHelpLikeVerb("+commands combat"), true);
+  assertEquals(isHelpLikeVerb("hello there"), false);
+  assertEquals(isHelpLikeVerb("helper"), false);
+  assertEquals(isHelpLikeVerb(""), false);
+});
+
+Deno.test("shouldDefaultToSay: never swallows help-like verbs", OPTS, () => {
+  // Volund trap: bare `help` with no help plugin became `say "help"`.
+  assertEquals(shouldDefaultToSay("help"), false);
+  assertEquals(shouldDefaultToSay("help mail"), false);
+  assertEquals(shouldDefaultToSay("commands"), false);
+  assertEquals(shouldDefaultToSay("commands combat"), false);
 });

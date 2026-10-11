@@ -388,6 +388,13 @@ export const initializeEngine = async (
   // JWT reauth and commands hit a fully-wired engine.
   await initializePlugins();
 
+  // Built-in help fallback (help/+help/@help) only when @ursamu/help
+  // isn't installed — the plugin's own `help` always wins.
+  try {
+    const { ensureHelpFallback } = await import("./verbs/help-fallback.ts");
+    ensureHelpFallback();
+  } catch { /* discovery fallback optional */ }
+
   if (autoCreateDefaultRooms) {
     await initializeDefaultRooms();
   }

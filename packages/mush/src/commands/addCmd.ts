@@ -134,7 +134,18 @@ function ensureHandlersRegistered(): void {
       await gameHooks.emit("command:fail", failEvent);
 
       if (!failEvent.handled) {
-        send([socketId], "Huh?  Type 'help' for help.");
+        // Volund trap: "Huh? Type 'help' for help." is a lie when the
+        // @ursamu/help plugin isn't installed — bare `help` would have
+        // autosayed above, or Huh-loop here. Give an honest pointer.
+        if (isHelpLikeVerb(rawMsg) && !isRegisteredCmdVerb("help", cmds)) {
+          send(
+            [socketId],
+            "Huh? The help system isn't installed on this game. " +
+              "Try 'commands' to list built-in commands, or ask staff to add @ursamu/help.",
+          );
+        } else {
+          send([socketId], "Huh?  Type 'help' for help.");
+        }
       }
     },
   });
@@ -143,16 +154,36 @@ function ensureHandlersRegistered(): void {
 /**
  * True when unmatched input should be spoken (say) instead of Huh.
  * Registered cmds / exits / $patterns already ran; this is speech UX.
+ *
+ * Never autosays help-like verbs (`help`, `+help`, `@help`, `commands`,
+ * ...) — even when the @ursamu/help plugin isn't installed. Swallowing
+ * `help` into `say "help"` is the Volund trap: the player can never
+ * discover help, they just say "help" aloud to the room.
  */
 export function shouldDefaultToSay(msg: string): boolean {
   const t = String(msg ?? "").trim();
   if (!t) return false;
+  // Help/discovery verbs stay explicit — Huh (with install hint), never say.
+  if (isHelpLikeVerb(t)) return false;
   // Already speech/pose forms — if unmatched, do not re-wrap
   if (/^(say|pose)\b/i.test(t)) return false;
   if (/^[:;"']/.test(t)) return false;
   // Staff / channel / path-style commands stay explicit
   if (/^[@+/\\]/.test(t)) return false;
   return true;
+}
+
+/**
+ * First token is a help/discovery verb (`help`, `+help`, `@help`,
+ * `commands`, `+commands`, `@commands`, including `/switch` forms like
+ * `help/section`). Used to keep discovery explicit when no handler matched.
+ */
+export function isHelpLikeVerb(msg: string): boolean {
+  const first = String(msg ?? "").trim().split(/\s+/)[0] ?? "";
+  if (!first) return false;
+  const stripped = first.replace(/^[@+]/, "").toLowerCase();
+  const base = stripped.split("/")[0];
+  return base === "help" || base === "commands";
 }
 
 /**
@@ -236,4 +267,6 @@ export async function loadDefaultCommands(): Promise<void> {
   await import("../verbs/softcode-flow.ts");
   // Globals-style social/staff commands (+finger, +staff, …)
   await import("../verbs/globals/mod.ts");
+  // Always-available discovery (never conflicts with plugins).
+  await import("../verbs/help-fallback.ts");
 }
