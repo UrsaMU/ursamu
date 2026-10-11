@@ -143,6 +143,8 @@ Production notes: [Deployment](./deployment.md).
 
 ## Next steps
 
+- [Project Layout](./project-layout.md) — where plugins and commands live
+- [Command Reference](./commands.md) — every built-in command
 - [Player Guide](./user-guide.md)
 - [Admin Guide](./admin-guide.md)
 - [CLI Reference](./cli.md)

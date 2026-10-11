@@ -104,6 +104,8 @@ Contributing:
 | I want to… | Read |
 |------------|------|
 | Install / first hour | [installation](docs/guides/installation.md) |
+| Project layout / where plugins go | [project-layout](docs/guides/project-layout.md) |
+| Command reference | [commands](docs/guides/commands.md) |
 | Run or deploy | [deployment](docs/guides/deployment.md) |
 | Write a plugin | [plugins](docs/plugins/index.md) |
 | Use the REST API | [REST](docs/api/rest.md) |

@@ -7,6 +7,15 @@ description: Complete reference for all built-in UrsaMU in-game commands — pla
 # Command Reference
 
 All built-in commands available in UrsaMU. Commands marked **admin+** require the `admin` or `wizard` flag. Commands marked **builder+** require `builder` or above.
+
+> **Finding commands in-game:** type `commands` to list every command your
+> character can use, or `help <command>` for detail on one command.
+> `help`, `+help`, and `@help` are aliases for the same lookup.
+> The full topic system (`help mail`, `help/section mail`, `+help/set`)
+> comes from [@ursamu/help](https://jsr.io/@ursamu/help), which the default
+> game stack installs. Without it, a built-in fallback still answers
+> `help`/`commands` from the live command registry — bare `help` is never
+> swallowed as speech.
 ---
 
 ## Player Commands
@@ -38,7 +47,9 @@ All built-in commands available in UrsaMU. Commands marked **admin+** require th
 | `quit` | Disconnect from the server |
 | `@version` | Show the engine version |
 | `@poll` | Show the current poll, if any |
-| `help [<topic>]` | Display help text (provided by [@ursamu/help](https://jsr.io/@ursamu/help)) |
+| `help [<topic>]` / `+help [<topic>]` / `@help [<topic>]` | Display help text (full topic system provided by [@ursamu/help](https://jsr.io/@ursamu/help); built-in fallback otherwise) |
+| `help/section [<name>]` | List all topics in a help section |
+| `commands [/category]` / `@commands` / `+commands` | List commands you can use, grouped by category (always available, no plugin needed) |
 ---
 
 ## Channel Commands
