@@ -5,6 +5,12 @@
 // or mojibake on the wire. Latin-1 itself (e.g. o-umlaut in Roetschreck
 // / Roe-tschreck spelling "Rötschreck") is OK.
 import { assertEquals } from "@std/assert";
+import { fromFileUrl, join } from "@std/path";
+
+// Anchor to the package dir so this test scans the plugin's own tree
+// no matter which cwd the runner uses (repo root or packages/wod20th).
+// (new URL("..") already strips the filename -- no extra dirname.)
+const PKG = fromFileUrl(new URL("..", import.meta.url));
 
 // Player-facing help + catalog (root-owned legacy files may still
 // hold ellipsis; gate what this plugin actively ships for +help).
@@ -35,7 +41,7 @@ const ROOTS = [
   "commands/hazard.ts",
   "commands/stake.ts",
   "commands/torpor.ts",
-];
+].map((r) => join(PKG, r));
 
 const EXT = new Set([".ts", ".md", ".json"]);
 

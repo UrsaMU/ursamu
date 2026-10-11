@@ -65,15 +65,15 @@ function prepThroughAbilities(c: IWoDChar): void {
     applyPriority(c, "attrs", "social/physical/mental").ok,
     true,
   );
-  applySet(c, "Charisma", "3");
-  applySet(c, "Manipulation", "2");
-  applySet(c, "Appearance", "2");
-  applySet(c, "Strength", "2");
-  applySet(c, "Dexterity", "2");
-  applySet(c, "Stamina", "1");
-  applySet(c, "Perception", "1");
-  applySet(c, "Intelligence", "1");
-  applySet(c, "Wits", "1");
+  applySet(c, "Charisma", "4");
+  applySet(c, "Manipulation", "3");
+  applySet(c, "Appearance", "3");
+  applySet(c, "Strength", "3");
+  applySet(c, "Dexterity", "3");
+  applySet(c, "Stamina", "2");
+  applySet(c, "Perception", "2");
+  applySet(c, "Intelligence", "2");
+  applySet(c, "Wits", "2");
   assertEquals(validateStep(c, 3).complete, true, "attrs");
   assertEquals(
     applyPriority(c, "abilities", "talents/skills/knowledges").ok,

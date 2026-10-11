@@ -2,7 +2,7 @@
 import type { IWoDChar, IXpEntry, IGiftDef, IVtmSplatExt } from "./types.ts";
 import { SplatRegistry } from "./registry.ts";
 import { resolveTrait } from "./resolver.ts";
-import { canonicalAttr, canonicalAbil } from "./attributes.ts";
+import { canonicalAttr, canonicalAbil, ATTR_BASE } from "./attributes.ts";
 import { WTA_GIFTS } from "../splats/wta/data/gifts.ts";
 import { WTA_RITES } from "../splats/wta/data/rites.ts";
 import { getMagicPath } from "../splats/vtm/data/magicPaths.ts";
@@ -195,8 +195,12 @@ export function spendXp(
   }
 
   const oldValue = (getField(char, res.field) as number) ?? 0;
+  // Attributes store extras above ATTR_BASE; compare the FINAL rating.
+  const oldTotal = res.field.startsWith("attributes.")
+    ? oldValue + ATTR_BASE
+    : oldValue;
   const hardMax = res.max ?? 5;
-  if (oldValue >= hardMax) {
+  if (oldTotal >= hardMax) {
     return { ok: false, message: `${rawTrait} is already at maximum (${hardMax}).` };
   }
 

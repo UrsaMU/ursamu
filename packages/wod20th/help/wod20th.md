@@ -1,6 +1,6 @@
 +WOD20TH
 
-World of Darkness 20th Anniversary — chargen, sheet, roll, combat.
+World of Darkness 20th Anniversary - chargen, sheet, roll, combat.
 
 START HERE
   +chargen            Character generation dashboard.
