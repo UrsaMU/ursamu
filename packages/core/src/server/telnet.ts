@@ -132,7 +132,18 @@ async function handleTelnetConnection(conn: Deno.TcpConn): Promise<void> {
   await gameHooks.emit("session:open", { socketId });
   log("info", "telnet:open", { socketId });
 
-  await conn.write(new Uint8Array([IAC, DO, NAWS_OPTION]));
+  try {
+    await conn.write(new Uint8Array([IAC, DO, NAWS_OPTION]));
+  } catch {
+    _senders.delete(socketId);
+    _rateLimits.delete(socketId);
+    untrackSocket(socketId);
+    sessions.close(socketId);
+    try {
+      conn.close();
+    } catch { /* already closed */ }
+    return;
+  }
 
   const buf = new Uint8Array(16384);
   let nawsCarry: Uint8Array<ArrayBuffer> = new Uint8Array(0);
