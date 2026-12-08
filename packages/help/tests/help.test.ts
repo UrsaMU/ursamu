@@ -12,23 +12,24 @@
  */
 
 import { assertEquals, assertStringIncludes } from "@std/assert";
-import { describe, it, beforeEach } from "@std/testing/bdd";
+import { beforeEach, describe, it } from "@std/testing/bdd";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 import type { HelpEntry, HelpProvider } from "../src/registry.ts";
 import {
   HelpRegistry,
+  helpRegistry,
   registerHelpEntry,
   slugify,
-  helpRegistry,
 } from "../src/registry.ts";
 
 function makeProvider(entries: HelpEntry[], priority: number): HelpProvider {
   return {
     priority,
-    get:  (topic: string) => Promise.resolve(entries.find((e) => e.name === topic) ?? null),
-    all:  () => Promise.resolve([...entries]),
+    get: (topic: string) =>
+      Promise.resolve(entries.find((e) => e.name === topic) ?? null),
+    all: () => Promise.resolve([...entries]),
   };
 }
 
@@ -81,15 +82,19 @@ describe("HelpRegistry", () => {
   });
 
   it("higher-priority provider wins on name collision", async () => {
-    registry.addProvider(makeProvider([makeEntry("mail", "general", "low-body")],  10));
-    registry.addProvider(makeProvider([makeEntry("mail", "general", "high-body")], 100));
+    registry.addProvider(
+      makeProvider([makeEntry("mail", "general", "low-body")], 10),
+    );
+    registry.addProvider(
+      makeProvider([makeEntry("mail", "general", "high-body")], 100),
+    );
     const entry = await registry.lookup("mail");
     assertEquals(entry?.content, "high-body");
   });
 
   it("lower-priority provider is still returned when higher has no match", async () => {
     registry.addProvider(makeProvider([makeEntry("other")], 100));
-    registry.addProvider(makeProvider([makeEntry("mail")],  10));
+    registry.addProvider(makeProvider([makeEntry("mail")], 10));
     const entry = await registry.lookup("mail");
     assertEquals(entry?.name, "mail");
   });
@@ -106,8 +111,12 @@ describe("HelpRegistry", () => {
   });
 
   it("all() deduplicates by name, higher-priority wins", async () => {
-    registry.addProvider(makeProvider([makeEntry("mail", "general", "low")],  10));
-    registry.addProvider(makeProvider([makeEntry("mail", "general", "high")], 100));
+    registry.addProvider(
+      makeProvider([makeEntry("mail", "general", "low")], 10),
+    );
+    registry.addProvider(
+      makeProvider([makeEntry("mail", "general", "high")], 100),
+    );
     const all = await registry.all();
     assertEquals(all.length, 1);
     assertEquals(all[0].content, "high");
@@ -177,7 +186,11 @@ describe("CommandProvider", () => {
 
 // ── FileProvider ──────────────────────────────────────────────────────────────
 
-import { FileProvider, registerHelpDir, bustCache } from "../src/providers/file.ts";
+import {
+  bustCache,
+  FileProvider,
+  registerHelpDir,
+} from "../src/providers/file.ts";
 
 describe("FileProvider", () => {
   it("has priority 50", () => {
@@ -264,7 +277,11 @@ describe("FileProvider", () => {
 
 // ── DbProvider ────────────────────────────────────────────────────────────────
 
-import { DbProvider, upsertEntry, deleteEntry } from "../src/providers/database.ts";
+import {
+  DbProvider,
+  deleteEntry,
+  upsertEntry,
+} from "../src/providers/database.ts";
 
 describe("DbProvider", () => {
   it("has priority 100", () => {
@@ -286,10 +303,7 @@ describe("DbProvider", () => {
 
 import { renderEntry, renderIndex, renderSection } from "../src/renderer.ts";
 
-import {
-  clearLayoutTemplates,
-  setLayoutTemplates,
-} from "@ursamu/mush";
+import { clearLayoutTemplates, setLayoutTemplates } from "@ursamu/mush";
 
 const TMUX_RULE = "-".repeat(78);
 

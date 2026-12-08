@@ -2,7 +2,7 @@
 // Attributes + abilities + backgrounds + willpower only.
 import type { ISplat } from "../../core/types.ts";
 import { SplatRegistry } from "../../core/registry.ts";
-import { ATTR_ALLOC, ABIL_ALLOC } from "../../core/attributes.ts";
+import { ABIL_ALLOC, ATTR_ALLOC } from "../../core/attributes.ts";
 
 const mortalSplat: ISplat = {
   id: "mortal",

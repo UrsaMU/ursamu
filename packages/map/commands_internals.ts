@@ -99,7 +99,10 @@ export function canClaimEntity(
  *     subject can see the same render (faction-shared FoV).
  */
 export function canViewSubject(
-  active: { entity: Pick<MapEntity, "id" | "factionId">; mode: "container" | "link" | "spectate" },
+  active: {
+    entity: Pick<MapEntity, "id" | "factionId">;
+    mode: "container" | "link" | "spectate";
+  },
   subject: Pick<MapEntity, "id" | "factionId">,
 ): boolean {
   if (active.mode === "spectate") return true;
@@ -149,7 +152,10 @@ export function canStackWith(
   return { ok: true };
 }
 
-export function validateCoord(coord: unknown, bounds?: MapBounds): Coord | null {
+export function validateCoord(
+  coord: unknown,
+  bounds?: MapBounds,
+): Coord | null {
   if (!coord || typeof coord !== "object") return null;
   const { x, y, z } = coord as Record<string, unknown>;
   const ok = (n: unknown): n is number =>
@@ -158,7 +164,9 @@ export function validateCoord(coord: unknown, bounds?: MapBounds): Coord | null 
   const c: Coord = { x, y, z };
   const realm = (coord as Record<string, unknown>).realm;
   if (realm !== undefined) {
-    if (typeof realm !== "string" || realm.length === 0 || realm.length > 32) return null;
+    if (typeof realm !== "string" || realm.length === 0 || realm.length > 32) {
+      return null;
+    }
     if (!/^[A-Za-z0-9_-]+$/.test(realm)) return null;
     c.realm = realm;
   }

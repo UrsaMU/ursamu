@@ -4,13 +4,12 @@
 
 export const ATTRIBUTE_GROUPS = {
   physical: ["Strength", "Dexterity", "Stamina"],
-  social:   ["Charisma", "Manipulation", "Appearance"],
-  mental:   ["Perception", "Intelligence", "Wits"],
+  social: ["Charisma", "Manipulation", "Appearance"],
+  mental: ["Perception", "Intelligence", "Wits"],
 } as const;
 
 export type AttributeGroup = keyof typeof ATTRIBUTE_GROUPS;
-export type AttributeName =
-  typeof ATTRIBUTE_GROUPS[AttributeGroup][number];
+export type AttributeName = typeof ATTRIBUTE_GROUPS[AttributeGroup][number];
 
 export const ALL_ATTRIBUTES: readonly AttributeName[] = [
   ...ATTRIBUTE_GROUPS.physical,
@@ -20,23 +19,45 @@ export const ALL_ATTRIBUTES: readonly AttributeName[] = [
 
 export const ABILITY_GROUPS = {
   talents: [
-    "Alertness", "Athletics", "Brawl", "Empathy",
-    "Expression", "Intimidation", "Leadership", "Primal-Urge",
-    "Streetwise", "Subterfuge",
+    "Alertness",
+    "Athletics",
+    "Brawl",
+    "Empathy",
+    "Expression",
+    "Intimidation",
+    "Leadership",
+    "Primal-Urge",
+    "Streetwise",
+    "Subterfuge",
   ],
   skills: [
-    "Animal-Ken", "Crafts", "Drive", "Etiquette", "Firearms",
-    "Larceny", "Melee", "Performance", "Stealth", "Survival",
+    "Animal-Ken",
+    "Crafts",
+    "Drive",
+    "Etiquette",
+    "Firearms",
+    "Larceny",
+    "Melee",
+    "Performance",
+    "Stealth",
+    "Survival",
   ],
   knowledges: [
-    "Academics", "Computer", "Enigmas", "Investigation", "Law",
-    "Medicine", "Occult", "Rituals", "Science", "Technology",
+    "Academics",
+    "Computer",
+    "Enigmas",
+    "Investigation",
+    "Law",
+    "Medicine",
+    "Occult",
+    "Rituals",
+    "Science",
+    "Technology",
   ],
 } as const;
 
 export type AbilityGroup = keyof typeof ABILITY_GROUPS;
-export type AbilityName =
-  typeof ABILITY_GROUPS[AbilityGroup][number];
+export type AbilityName = typeof ABILITY_GROUPS[AbilityGroup][number];
 
 export const ALL_ABILITIES: readonly AbilityName[] = [
   ...ABILITY_GROUPS.talents,
@@ -48,21 +69,31 @@ export const ALL_ABILITIES: readonly AbilityName[] = [
 export const SPECIALTY_OVERRIDE_LIST = ["Expression", "Crafts"] as const;
 
 /** Attribute specialty suggestions from WtA 20th Ed p.117. */
-export const ATTRIBUTE_SPECIALTY_SUGGESTIONS: Readonly<Record<AttributeName, string[]>> = {
-  Strength:     ["Steely Grip", "Lower Body", "Lifting"],
-  Dexterity:    ["Lightning Reflexes", "Preternatural Grace", "Fine Manipulation"],
-  Stamina:      ["Unbreakable", "Tireless", "Resilient"],
-  Charisma:     ["Air of Confidence", "Captivating", "Inspiring"],
+export const ATTRIBUTE_SPECIALTY_SUGGESTIONS: Readonly<
+  Record<AttributeName, string[]>
+> = {
+  Strength: ["Steely Grip", "Lower Body", "Lifting"],
+  Dexterity: ["Lightning Reflexes", "Preternatural Grace", "Fine Manipulation"],
+  Stamina: ["Unbreakable", "Tireless", "Resilient"],
+  Charisma: ["Air of Confidence", "Captivating", "Inspiring"],
   Manipulation: ["Forked Tongue", "Unswerving Logic", "Subtlety"],
-  Appearance:   ["Genial", "Exotic", "Alluring", "Noble Bearing"],
-  Perception:   ["Eyes in the Back of Your Head", "Farsighted", "Keen Nose"],
+  Appearance: ["Genial", "Exotic", "Alluring", "Noble Bearing"],
+  Perception: ["Eyes in the Back of Your Head", "Farsighted", "Keen Nose"],
   Intelligence: ["Lateral Problem Solver", "Creative Logic", "Analytical"],
-  Wits:         ["Snappy Retorts", "Cool-Headed", "Cunning"],
+  Wits: ["Snappy Retorts", "Cool-Headed", "Cunning"],
 };
 
 /** Valid category names for attrs.priority and abilities.priority. */
-export const ATTR_CATEGORY_NAMES: readonly AttributeGroup[] = ["physical", "social", "mental"];
-export const ABIL_CATEGORY_NAMES: readonly AbilityGroup[]   = ["talents", "skills", "knowledges"];
+export const ATTR_CATEGORY_NAMES: readonly AttributeGroup[] = [
+  "physical",
+  "social",
+  "mental",
+];
+export const ABIL_CATEGORY_NAMES: readonly AbilityGroup[] = [
+  "talents",
+  "skills",
+  "knowledges",
+];
 
 /**
  * Permanent attribute floor. Chargen records store *extra* dots above
@@ -137,9 +168,7 @@ export function canonicalAttr(name: string): AttributeName | undefined {
   if (!lower) return undefined;
   const exact = ALL_ATTRIBUTES.find((a) => a.toLowerCase() === lower);
   if (exact) return exact;
-  const hits = ALL_ATTRIBUTES.filter((a) =>
-    a.toLowerCase().startsWith(lower)
-  );
+  const hits = ALL_ATTRIBUTES.filter((a) => a.toLowerCase().startsWith(lower));
   return hits.length === 1 ? hits[0] : undefined;
 }
 
@@ -152,17 +181,17 @@ export function canonicalAbil(name: string): AbilityName | undefined {
   if (!lower) return undefined;
   const exact = ALL_ABILITIES.find((a) => a.toLowerCase() === lower);
   if (exact) return exact;
-  const hits = ALL_ABILITIES.filter((a) =>
-    a.toLowerCase().startsWith(lower)
-  );
+  const hits = ALL_ABILITIES.filter((a) => a.toLowerCase().startsWith(lower));
   return hits.length === 1 ? hits[0] : undefined;
 }
 
 /** Levenshtein distance for "did you mean?" suggestions. */
 function levenshtein(a: string, b: string): number {
   const m = a.length, n = b.length;
-  const dp: number[][] = Array.from({ length: m + 1 }, (_, i) =>
-    Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
+  const dp: number[][] = Array.from(
+    { length: m + 1 },
+    (_, i) =>
+      Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
   );
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {

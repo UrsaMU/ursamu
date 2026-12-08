@@ -1,5 +1,5 @@
 import { dbojs, evaluateLock, hydrate } from "@ursamu/mush";
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import type { IBoard } from "./db.ts";
 import { evalBoardLock } from "./lock-eval.ts";
 import { flagSetFromRaw } from "./rest-auth.ts";
@@ -26,8 +26,7 @@ async function isFactionMember(
   try {
     const faction = await dbojs.queryOne({ id: factionId });
     if (!faction) return false;
-    const contents =
-      (faction?.contents as string[] | undefined) ?? [];
+    const contents = (faction?.contents as string[] | undefined) ?? [];
     return contents.includes(playerId) ||
       contents.includes(`#${playerId}`);
   } catch (_e: unknown) {

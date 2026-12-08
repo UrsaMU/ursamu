@@ -16,10 +16,7 @@ import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
 import { divider, footer, header } from "../core/format.ts";
 import { findById, findByPlayer, saveChar } from "../db/charDb.ts";
-import {
-  findCaernById,
-  findCaernByRoom,
-} from "../db/caernDb.ts";
+import { findCaernById, findCaernByRoom } from "../db/caernDb.ts";
 import {
   findSeptByCaern,
   findSeptById,
@@ -33,26 +30,21 @@ import {
   findMoot,
   findMootsForSept,
   findOpenMootForSept,
-  saveMoot,
   type IMoot,
+  saveMoot,
 } from "../db/mootDb.ts";
 import {
   isMoothActive,
   MOOT_PHASE_INFO,
   MOOT_PHASE_ORDER,
-  nextPhase,
   type MoothPhase,
+  nextPhase,
 } from "../splats/wta/data/moots.ts";
 import type { IWoDChar } from "../core/types.ts";
 import type { RenownTrack } from "../core/renown.ts";
+import { isStaff } from "../core/isStaff.ts";
 
 const TRACKS: RenownTrack[] = ["glory", "honor", "wisdom"];
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
 
 /**
  * Master of the Howl resolution. Position strings are free text on the
@@ -138,13 +130,19 @@ async function renderList(moots: IMoot[]): Promise<string> {
 }
 
 /** Parse "<track>:<N>" prefix off a free-form spec; returns rest as reason. */
-function parseTrackSpec(spec: string): { track: RenownTrack; amount: number; reason: string } | string {
+function parseTrackSpec(
+  spec: string,
+): { track: RenownTrack; amount: number; reason: string } | string {
   const m = spec.match(/^(\w+)\s*:\s*(\d+)(?:\s+(.*))?$/);
   if (!m) return "Expected <track>:<N> [reason]";
   const track = m[1].toLowerCase() as RenownTrack;
-  if (!TRACKS.includes(track)) return `Unknown track "${m[1]}". Use glory, honor, or wisdom.`;
+  if (!TRACKS.includes(track)) {
+    return `Unknown track "${m[1]}". Use glory, honor, or wisdom.`;
+  }
   const n = parseInt(m[2], 10);
-  if (!Number.isInteger(n) || n < 1) return "Amount must be a positive integer.";
+  if (!Number.isInteger(n) || n < 1) {
+    return "Amount must be a positive integer.";
+  }
   return { track, amount: n, reason: (m[3] ?? "").trim() };
 }
 
@@ -166,7 +164,7 @@ Examples:
   +moot/close`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- /list (or no switch) ------------------------------------------------
@@ -178,7 +176,10 @@ Examples:
     // -- /info ---------------------------------------------------------------
     if (sw === "info") {
       const here = u.here as { id: string } | undefined;
-      if (!here?.id) { u.send("You are nowhere."); return; }
+      if (!here?.id) {
+        u.send("You are nowhere.");
+        return;
+      }
       const moot = await findActiveMootForCaernRoom(here.id);
       if (!moot) {
         u.send("No active moot in this caern room.");
@@ -196,26 +197,38 @@ Examples:
         return;
       }
       const sname = arg.slice(0, eqIdx).trim();
-      const when  = arg.slice(eqIdx + 1).trim();
+      const when = arg.slice(eqIdx + 1).trim();
       if (!sname || !when) {
         u.send("Usage: +moot/schedule <sept>=<when-text>");
         return;
       }
       const sept = await findSeptByName(sname);
-      if (!sept) { u.send(`No sept named "${sname}".`); return; }
+      if (!sept) {
+        u.send(`No sept named "${sname}".`);
+        return;
+      }
       if (!await isMootAuthority(u, sept)) {
-        u.send("Only staff or the sept's Master of the Howl may schedule moots.");
+        u.send(
+          "Only staff or the sept's Master of the Howl may schedule moots.",
+        );
         return;
       }
       const moot = await createMoot(sept.id, Date.now(), when);
-      u.send(`%cgMoot scheduled for sept "${sept.name}".%cn  (${when})  id=${moot.id.slice(0, 8)}`);
+      u.send(
+        `%cgMoot scheduled for sept "${sept.name}".%cn  (${when})  id=${
+          moot.id.slice(0, 8)
+        }`,
+      );
       return;
     }
 
     // -- /open  (in caern room of the sept) ----------------------------------
     if (sw === "open") {
       const here = u.here as { id: string } | undefined;
-      if (!here?.id) { u.send("You are nowhere."); return; }
+      if (!here?.id) {
+        u.send("You are nowhere.");
+        return;
+      }
       const caern = await findCaernByRoom(here.id);
       if (!caern) {
         u.send("You must be in a caern-bound room to open a moot.");
@@ -223,18 +236,24 @@ Examples:
       }
       const sept = await findSeptByCaern(caern.id);
       if (!sept) {
-        u.send(`Caern "${caern.name}" is not bound to a sept yet. ` +
-          `Ask staff to +sept/bind.`);
+        u.send(
+          `Caern "${caern.name}" is not bound to a sept yet. ` +
+            `Ask staff to +sept/bind.`,
+        );
         return;
       }
       if (!await isMootAuthority(u, sept)) {
-        u.send("Only staff or the sept's Master of the Howl may open the moot.");
+        u.send(
+          "Only staff or the sept's Master of the Howl may open the moot.",
+        );
         return;
       }
       const existing = await findOpenMootForSept(sept.id);
       if (existing) {
-        u.send(`%crSept "${sept.name}" already has an open moot ` +
-          `(phase: ${fmtPhase(existing.phase)}).%cn`);
+        u.send(
+          `%crSept "${sept.name}" already has an open moot ` +
+            `(phase: ${fmtPhase(existing.phase)}).%cn`,
+        );
         return;
       }
       const moots = await findMootsForSept(sept.id);
@@ -243,8 +262,10 @@ Examples:
         .sort((a, b) => b.scheduledAt - a.scheduledAt);
       const moot = scheduled[0];
       if (!moot) {
-        u.send(`No scheduled moot for sept "${sept.name}". ` +
-          `Schedule one first with +moot/schedule.`);
+        u.send(
+          `No scheduled moot for sept "${sept.name}". ` +
+            `Schedule one first with +moot/schedule.`,
+        );
         return;
       }
       moot.phase = "opening-howl";
@@ -257,18 +278,28 @@ Examples:
     // -- /attend -------------------------------------------------------------
     if (sw === "attend") {
       const here = u.here as { id: string } | undefined;
-      if (!here?.id) { u.send("You are nowhere."); return; }
+      if (!here?.id) {
+        u.send("You are nowhere.");
+        return;
+      }
       const moot = await findActiveMootForCaernRoom(here.id);
       if (!moot) {
         u.send("No active moot in this caern room.");
         return;
       }
       if (!isMoothActive(moot.phase)) {
-        u.send(`The moot is not currently in session (phase: ${fmtPhase(moot.phase)}).`);
+        u.send(
+          `The moot is not currently in session (phase: ${
+            fmtPhase(moot.phase)
+          }).`,
+        );
         return;
       }
       const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("You have no character on file."); return; }
+      if (!char) {
+        u.send("You have no character on file.");
+        return;
+      }
       if (char.splat !== "wta") {
         u.send("Only Garou may formally attend a moot.");
         return;
@@ -286,14 +317,20 @@ Examples:
     // -- /phase <next|<name>|close>  (staff or MotH) -------------------------
     if (sw === "phase") {
       const here = u.here as { id: string } | undefined;
-      if (!here?.id) { u.send("You are nowhere."); return; }
+      if (!here?.id) {
+        u.send("You are nowhere.");
+        return;
+      }
       const moot = await findActiveMootForCaernRoom(here.id);
       if (!moot) {
         u.send("No active moot in this caern room.");
         return;
       }
       const sept = await findSeptById(moot.septId);
-      if (!sept) { u.send("Moot's sept record is missing -- ask staff."); return; }
+      if (!sept) {
+        u.send("Moot's sept record is missing -- ask staff.");
+        return;
+      }
       if (!await isMootAuthority(u, sept)) {
         u.send("Only staff or the Master of the Howl may advance the phase.");
         return;
@@ -307,10 +344,15 @@ Examples:
       } else if ((MOOT_PHASE_ORDER as string[]).includes(target)) {
         nextP = target as MoothPhase;
       } else {
-        u.send("Usage: +moot/phase <next|opening-howl|inner-sky|cracking-the-bone|revel|close>");
+        u.send(
+          "Usage: +moot/phase <next|opening-howl|inner-sky|cracking-the-bone|revel|close>",
+        );
         return;
       }
-      if (!nextP) { u.send("The moot is already closed."); return; }
+      if (!nextP) {
+        u.send("The moot is already closed.");
+        return;
+      }
       if (nextP === "scheduled") {
         u.send("Cannot revert to scheduled.");
         return;
@@ -329,9 +371,15 @@ Examples:
 
     // -- /award <target>=<track>:<N> <reason>  (staff, during bone/revel) ---
     if (sw === "award") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const here = u.here as { id: string } | undefined;
-      if (!here?.id) { u.send("You are nowhere."); return; }
+      if (!here?.id) {
+        u.send("You are nowhere.");
+        return;
+      }
       const moot = await findActiveMootForCaernRoom(here.id);
       if (!moot) {
         u.send("No active moot in this caern room.");
@@ -352,17 +400,25 @@ Examples:
       const targetName = arg.slice(0, eqIdx).trim();
       const spec = arg.slice(eqIdx + 1).trim();
       const parsed = parseTrackSpec(spec);
-      if (typeof parsed === "string") { u.send(`%cr${parsed}%cn`); return; }
+      if (typeof parsed === "string") {
+        u.send(`%cr${parsed}%cn`);
+        return;
+      }
       const { track, amount, reason } = parsed;
       if (!reason) {
         u.send("A reason is required for moot renown awards.");
         return;
       }
       const targetObj = await u.util.target(u.me, targetName, true);
-      if (!targetObj) { u.send(`Player "${targetName}" not found.`); return; }
+      if (!targetObj) {
+        u.send(`Player "${targetName}" not found.`);
+        return;
+      }
       const tchar = await findByPlayer(targetObj.id);
       if (!tchar) {
-        u.send(`${u.util.displayName(targetObj, u.me)} has no character on file.`);
+        u.send(
+          `${u.util.displayName(targetObj, u.me)} has no character on file.`,
+        );
         return;
       }
       if (tchar.splat !== "wta") {
@@ -372,28 +428,41 @@ Examples:
       // Use awardRenown for parity with +renown/award.
       const { awardRenown } = await import("../core/renown.ts");
       const res = awardRenown(tchar, track, amount);
-      if (!res.ok) { u.send(`%cr${res.message}%cn`); return; }
+      if (!res.ok) {
+        u.send(`%cr${res.message}%cn`);
+        return;
+      }
       await saveChar(tchar);
       moot.renownAwards = [
         ...moot.renownAwards,
         { charId: tchar.id, track, amount, reason, awardedAt: Date.now() },
       ];
       await saveMoot(moot);
-      u.send(`%cg${u.util.displayName(targetObj, u.me)} -- +${amount} ${track} renown. (${reason})%cn`);
+      u.send(
+        `%cg${
+          u.util.displayName(targetObj, u.me)
+        } -- +${amount} ${track} renown. (${reason})%cn`,
+      );
       return;
     }
 
     // -- /close --------------------------------------------------------------
     if (sw === "close") {
       const here = u.here as { id: string } | undefined;
-      if (!here?.id) { u.send("You are nowhere."); return; }
+      if (!here?.id) {
+        u.send("You are nowhere.");
+        return;
+      }
       const moot = await findActiveMootForCaernRoom(here.id);
       if (!moot) {
         u.send("No active moot in this caern room.");
         return;
       }
       const sept = await findSeptById(moot.septId);
-      if (!sept) { u.send("Moot's sept record is missing -- ask staff."); return; }
+      if (!sept) {
+        u.send("Moot's sept record is missing -- ask staff.");
+        return;
+      }
       if (!await isMootAuthority(u, sept)) {
         u.send("Only staff or the Master of the Howl may close the moot.");
         return;
@@ -404,14 +473,24 @@ Examples:
 
     // -- /find <id|sept-name>  (debug aid for tests + staff) -----------------
     if (sw === "find") {
-      if (!arg) { u.send("Usage: +moot/find <sept-name>"); return; }
+      if (!arg) {
+        u.send("Usage: +moot/find <sept-name>");
+        return;
+      }
       const sept = await findSeptByName(arg);
-      if (!sept) { u.send(`No sept named "${arg}".`); return; }
+      if (!sept) {
+        u.send(`No sept named "${arg}".`);
+        return;
+      }
       const all = await findMootsForSept(sept.id);
       const lines: string[] = [header(`Moots for ${sept.name}`)];
       if (all.length === 0) lines.push("  (none)");
       for (const m of all) {
-        lines.push(`  ${m.id.slice(0, 8)}  ${fmtPhase(m.phase).padEnd(18)} ${fmtDate(m.scheduledAt)}`);
+        lines.push(
+          `  ${m.id.slice(0, 8)}  ${fmtPhase(m.phase).padEnd(18)} ${
+            fmtDate(m.scheduledAt)
+          }`,
+        );
       }
       lines.push(footer());
       u.send(lines.join("%r"));
@@ -437,7 +516,11 @@ async function closeMoot(u: IUrsamuSDK, moot: IMoot): Promise<void> {
     if (!c) continue;
     if (c.splat !== "wta") continue;
     const temp = c.renownTemp ?? { glory: 0, honor: 0, wisdom: 0 };
-    const next = { glory: temp.glory, honor: temp.honor + 0.5, wisdom: temp.wisdom };
+    const next = {
+      glory: temp.glory,
+      honor: temp.honor + 0.5,
+      wisdom: temp.wisdom,
+    };
     c.renownTemp = next;
     await saveChar(c);
     moot.renownAwards = [

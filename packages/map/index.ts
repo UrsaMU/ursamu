@@ -3,11 +3,7 @@
 // Phase 3: init() schedules periodic fog-memory pruning.
 
 import type { IPlugin } from "ursamu";
-import {
-  flags,
-  registerFormatHandler,
-  unregisterFormatHandler,
-} from "ursamu";
+import { flags, registerFormatHandler, unregisterFormatHandler } from "ursamu";
 import { registerHelpDir } from "@ursamu/help/register";
 
 import { descFormatHandler } from "./format.ts";
@@ -30,16 +26,16 @@ const MAP_CAPABLE_CODE = "M";
 
 // Public extension API surfaced for sibling plugins.
 export {
-  E,
   type DirectionDelta,
+  E,
   entityStep,
   type EntityStepOptions,
   type EntityStepResult,
   type GuardResult,
   type MoveContext,
+  moveCoord,
   type MoveGuard,
   type MoveResult,
-  moveCoord,
   N,
   NE,
   NW,
@@ -80,7 +76,7 @@ export {
   setOverlay,
 } from "./state.ts";
 export { hedgeMapConfig } from "./config/hedge.ts";
-export { chunkKey, chunkKeysInRegion, CHUNK_SIZE } from "./spatial.ts";
+export { CHUNK_SIZE, chunkKey, chunkKeysInRegion } from "./spatial.ts";
 
 export {
   type InfoLineFn,
@@ -100,11 +96,7 @@ export {
   unregisterMapConfig,
 } from "./mapconfig.ts";
 
-export {
-  effectiveRegions,
-  getRegion,
-  getRegionPath,
-} from "./regions.ts";
+export { effectiveRegions, getRegion, getRegionPath } from "./regions.ts";
 
 export {
   findPath,
@@ -114,9 +106,9 @@ export {
 
 export {
   migrateFogKeys,
-  type MigrationReport,
   migrateOverlayKeys,
   migrateToV3,
+  type MigrationReport,
 } from "./migrate.ts";
 
 const PRUNE_INTERVAL_MS = 15 * 60 * 1000;
@@ -149,8 +141,7 @@ function applyThemeFromConfig(): void {
 const mapPlugin: IPlugin = {
   name: "map",
   version: "3.2.1",
-  description:
-    "Procedural sector map — vehicles, fog, overlays, realms.",
+  description: "Procedural sector map — vehicles, fog, overlays, realms.",
   dependencies: [
     { name: "help", version: ">=1.0.0" },
   ],

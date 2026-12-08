@@ -7,17 +7,26 @@ export async function execChannel(u: IUrsamuSDK): Promise<void> {
 
   if (sw === "join") {
     const eqIdx = arg.indexOf("=");
-    if (eqIdx === -1) { u.send("Usage: @channel/join <channel>=<alias>"); return; }
+    if (eqIdx === -1) {
+      u.send("Usage: @channel/join <channel>=<alias>");
+      return;
+    }
     const chan = arg.slice(0, eqIdx).trim();
     const alias = arg.slice(eqIdx + 1).trim();
-    if (!chan || !alias) { u.send("Usage: @channel/join <channel>=<alias>"); return; }
+    if (!chan || !alias) {
+      u.send("Usage: @channel/join <channel>=<alias>");
+      return;
+    }
     await u.chan.join(chan, alias);
     u.send(`You have joined channel ${chan} with alias ${alias}.`);
     return;
   }
 
   if (sw === "leave") {
-    if (!arg) { u.send("Usage: @channel/leave <alias>"); return; }
+    if (!arg) {
+      u.send("Usage: @channel/leave <alias>");
+      return;
+    }
     await u.chan.leave(arg);
     u.send(`You have left the channel with alias ${arg}.`);
     return;
@@ -33,18 +42,27 @@ export async function execChannel(u: IUrsamuSDK): Promise<void> {
 
 export async function execChanhistory(u: IUrsamuSDK): Promise<void> {
   const input = (u.cmd.args[0] || "").trim();
-  if (!input) { u.send("Usage: @chanhistory <name>[=<lines>]"); return; }
+  if (!input) {
+    u.send("Usage: @chanhistory <name>[=<lines>]");
+    return;
+  }
 
   const [chanName, limitStr] = input.split("=");
   const name = chanName.trim().toLowerCase();
-  const limit = Math.max(Math.min(parseInt(limitStr || "20", 10) || 20, 500), 1);
+  const limit = Math.max(
+    Math.min(parseInt(limitStr || "20", 10) || 20, 500),
+    1,
+  );
 
   const history = await u.chan.history(name, limit);
   if (!Array.isArray(history) || (history as { error?: string }).error) {
     u.send(`Channel not found: ${name}`);
     return;
   }
-  if (history.length === 0) { u.send(`No history available for channel %ch${name}%cn.`); return; }
+  if (history.length === 0) {
+    u.send(`No history available for channel %ch${name}%cn.`);
+    return;
+  }
   u.send(`--- Channel History: ${name} (last ${history.length}) ---`);
   for (const entry of history) {
     u.send(`[${new Date(entry.timestamp).toUTCString()}] ${entry.message}`);
@@ -55,7 +73,10 @@ export async function execChanhistory(u: IUrsamuSDK): Promise<void> {
 export async function execChantranscript(u: IUrsamuSDK): Promise<void> {
   const input = (u.cmd.args[0] || "").trim();
   const match = input.match(/^([^=]+)=(\d+)$/);
-  if (!match) { u.send("Usage: @chantranscript <name>=<lines>"); return; }
+  if (!match) {
+    u.send("Usage: @chantranscript <name>=<lines>");
+    return;
+  }
 
   const name = match[1].trim().toLowerCase();
   const lines = Math.max(Math.min(parseInt(match[2], 10) || 20, 500), 1);
@@ -65,7 +86,10 @@ export async function execChantranscript(u: IUrsamuSDK): Promise<void> {
     u.send(`Channel not found: ${name}`);
     return;
   }
-  if (history.length === 0) { u.send(`No history available for channel %ch${name}%cn.`); return; }
+  if (history.length === 0) {
+    u.send(`No history available for channel %ch${name}%cn.`);
+    return;
+  }
   u.send(`--- Transcript: ${name} (${history.length} lines) ---`);
   for (const entry of history) {
     u.send(`[${new Date(entry.timestamp).toISOString()}] ${entry.message}`);
@@ -74,12 +98,19 @@ export async function execChantranscript(u: IUrsamuSDK): Promise<void> {
 }
 
 export async function execChancreate(u: IUrsamuSDK): Promise<void> {
-  const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-  if (!isAdmin) { u.send("Permission denied."); return; }
+  const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+    u.me.flags.has("superuser");
+  if (!isAdmin) {
+    u.send("Permission denied.");
+    return;
+  }
 
   const sw = (u.cmd.args[0] || "").toLowerCase().trim();
   const input = (u.cmd.args[1] || "").trim();
-  if (!input) { u.send("Usage: @chancreate <name>[=<header>]"); return; }
+  if (!input) {
+    u.send("Usage: @chancreate <name>[=<header>]");
+    return;
+  }
 
   const eqIdx = input.indexOf("=");
   const namePart = eqIdx >= 0 ? input.slice(0, eqIdx).trim() : input.trim();
@@ -87,11 +118,18 @@ export async function execChancreate(u: IUrsamuSDK): Promise<void> {
   const name = namePart.toLowerCase();
   const isLockSwitch = sw === "lock";
   const hidden = sw === "hidden";
-  const header = isLockSwitch ? `[${name.toUpperCase()}]` : valuePart || `[${name.toUpperCase()}]`;
+  const header = isLockSwitch
+    ? `[${name.toUpperCase()}]`
+    : valuePart || `[${name.toUpperCase()}]`;
   const lock = isLockSwitch ? valuePart : "";
 
-  const result = (await u.chan.create(name, { header, lock, hidden })) as { error?: string };
-  if (result?.error) { u.send(result.error); return; }
+  const result = (await u.chan.create(name, { header, lock, hidden })) as {
+    error?: string;
+  };
+  if (result?.error) {
+    u.send(result.error);
+    return;
+  }
 
   let msg = `Channel %ch${name}%cn created with header "${header}".`;
   if (lock) msg += ` Lock: ${lock}`;
@@ -100,21 +138,35 @@ export async function execChancreate(u: IUrsamuSDK): Promise<void> {
 }
 
 export async function execChandestroy(u: IUrsamuSDK): Promise<void> {
-  const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-  if (!isAdmin) { u.send("Permission denied."); return; }
+  const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+    u.me.flags.has("superuser");
+  if (!isAdmin) {
+    u.send("Permission denied.");
+    return;
+  }
 
   const name = (u.cmd.args[0] || "").trim().toLowerCase();
-  if (!name) { u.send("Usage: @chandestroy <name>"); return; }
+  if (!name) {
+    u.send("Usage: @chandestroy <name>");
+    return;
+  }
 
   const result = (await u.chan.destroy(name)) as { error?: string };
-  if (result?.error) { u.send(result.error); return; }
+  if (result?.error) {
+    u.send(result.error);
+    return;
+  }
   u.send(`Channel %ch${name}%cn has been destroyed.`);
 }
 
 export async function execChanset(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
-  const isAdmin = actor.flags.has("admin") || actor.flags.has("wizard") || actor.flags.has("superuser");
-  if (!isAdmin) { u.send("Permission denied."); return; }
+  const isAdmin = actor.flags.has("admin") || actor.flags.has("wizard") ||
+    actor.flags.has("superuser");
+  if (!isAdmin) {
+    u.send("Permission denied.");
+    return;
+  }
 
   const input = (u.cmd.args[0] || "").trim();
   const match = input.match(/^([^/]+)\/(\w+)\s*=\s*(.*)$/);
@@ -129,41 +181,68 @@ export async function execChanset(u: IUrsamuSDK): Promise<void> {
   const value = match[3].trim();
 
   if (!actor.flags.has("superuser")) {
-    const allChans = (await u.chan.list()) as { name: string; owner?: string }[];
+    const allChans = (await u.chan.list()) as {
+      name: string;
+      owner?: string;
+    }[];
     const chanObj = allChans.find((c) => c.name === chanName);
-    if (chanObj && chanObj.owner !== `#${actor.id}` && chanObj.owner !== actor.id) {
-      u.send("Permission denied. Only the channel owner or a superuser may modify this channel.");
+    if (
+      chanObj && chanObj.owner !== `#${actor.id}` && chanObj.owner !== actor.id
+    ) {
+      u.send(
+        "Permission denied. Only the channel owner or a superuser may modify this channel.",
+      );
       return;
     }
   }
 
   const options = buildChansetOptions(property, value);
   if (options === null) {
-    u.send(`Unknown property: ${property}. Valid: header, lock, hidden, masking, log, historyLimit`);
+    u.send(
+      `Unknown property: ${property}. Valid: header, lock, hidden, masking, log, historyLimit`,
+    );
     return;
   }
-  if (typeof options === "string") { u.send(options); return; }
+  if (typeof options === "string") {
+    u.send(options);
+    return;
+  }
 
   const result = (await u.chan.set(chanName, options)) as { error?: string };
-  if (result?.error) { u.send(result.error); return; }
+  if (result?.error) {
+    u.send(result.error);
+    return;
+  }
   u.send(`Channel %ch${chanName}%cn: ${property} set to "${value}".`);
 }
 
 type ChansetOptions = {
-  header?: string; lock?: string; hidden?: boolean;
-  masking?: boolean; logHistory?: boolean; historyLimit?: number;
+  header?: string;
+  lock?: string;
+  hidden?: boolean;
+  masking?: boolean;
+  logHistory?: boolean;
+  historyLimit?: number;
 };
 
-function buildChansetOptions(property: string, value: string): ChansetOptions | string | null {
+function buildChansetOptions(
+  property: string,
+  value: string,
+): ChansetOptions | string | null {
   const onOff = (v: string) =>
     v.toLowerCase() === "on" || v.toLowerCase() === "yes" || v === "1";
   switch (property) {
-    case "header":      return { header: value };
-    case "lock":        return { lock: value };
-    case "hidden":      return { hidden: onOff(value) };
-    case "masking":     return { masking: onOff(value) };
+    case "header":
+      return { header: value };
+    case "lock":
+      return { lock: value };
+    case "hidden":
+      return { hidden: onOff(value) };
+    case "masking":
+      return { masking: onOff(value) };
     case "log":
-    case "loghistory":  return { logHistory: onOff(value) };
+    case "loghistory":
+      return { logHistory: onOff(value) };
     case "historylimit": {
       const n = parseInt(value, 10);
       if (isNaN(n) || n < 1 || n > 5000) {
@@ -171,6 +250,7 @@ function buildChansetOptions(property: string, value: string): ChansetOptions | 
       }
       return { historyLimit: n };
     }
-    default: return null;
+    default:
+      return null;
   }
 }

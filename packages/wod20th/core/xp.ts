@@ -1,8 +1,8 @@
 // core/xp.ts -- XP advancement cost calculator and spend engine (W20 p.124).
-import type { IWoDChar, IXpEntry, IGiftDef, IVtmSplatExt } from "./types.ts";
+import type { IGiftDef, IVtmSplatExt, IWoDChar, IXpEntry } from "./types.ts";
 import { SplatRegistry } from "./registry.ts";
 import { resolveTrait } from "./resolver.ts";
-import { canonicalAttr, canonicalAbil } from "./attributes.ts";
+import { ATTR_BASE, canonicalAbil, canonicalAttr } from "./attributes.ts";
 import { WTA_GIFTS } from "../splats/wta/data/gifts.ts";
 import { WTA_RITES } from "../splats/wta/data/rites.ts";
 import { getMagicPath } from "../splats/vtm/data/magicPaths.ts";
@@ -21,16 +21,115 @@ export function isInClanDiscipline(char: IWoDChar, discName: string): boolean {
   return clan.disciplines.some((d) => d.toLowerCase() === q);
 }
 
+/** True when the character holds the Additional Discipline merit. */
+export function hasAdditionalDiscipline(char: IWoDChar): boolean {
+  const m = char.merits ?? {};
+  return Object.keys(m).some(
+    (k) => k.toLowerCase() === "additional discipline" && (m[k] ?? 0) > 0,
+  );
+}
+
+/**
+ * First non-clan base Discipline on the character (dots >= 1), excluding
+ * `except` (case-insensitive). Used to enforce the Additional Discipline
+ * merit's single extra pick. Magic paths are not base disciplines.
+ */
+export function firstNonClanDiscipline(
+  char: IWoDChar,
+  except?: string,
+): string | null {
+  const ext = SplatRegistry.get("vtm")?.ext as IVtmSplatExt | undefined;
+  const discs = char.disciplines ?? {};
+  const ex = (except ?? "").toLowerCase();
+  for (const name of Object.keys(discs)) {
+    if ((discs[name] ?? 0) < 1) continue;
+    if (name.toLowerCase() === ex) continue;
+    const isBase = ext && Object.values(ext.disciplines).some(
+      (d) => d.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (!isBase) continue;
+    if (isInClanDiscipline(char, name)) continue;
+    return name;
+  }
+  return null;
+}
+
+export interface DisciplineGate {
+  ok: boolean;
+  message?: string;
+}
+
+/**
+ * Chargen gate for VtM base Disciplines (V20 p.83, p.124).
+ * Clanned vampires pick from clan Disciplines only; Caitiff pick freely
+ * (caller flags staffNotes for ST approval); the Additional Discipline
+ * merit covers exactly one out-of-clan pick. Thaumaturgical Countermagic
+ * rides with Thaumaturgy. Non-vtm, clanless, and magic-path picks pass.
+ */
+export function chargenDisciplineGate(
+  char: IWoDChar,
+  discName: string,
+): DisciplineGate {
+  if (char.splat !== "vtm" || !char.clan) return { ok: true };
+  const ext = SplatRegistry.get("vtm")?.ext as IVtmSplatExt | undefined;
+  const clan = ext?.clans?.find(
+    (c) =>
+      c.id === char.clan?.toLowerCase() ||
+      c.name.toLowerCase() === char.clan?.toLowerCase(),
+  );
+  if (!clan) return { ok: true };
+  if (clan.disciplines.length === 0) return { ok: true }; // Caitiff free pick
+  const q = discName.toLowerCase();
+  if (clan.disciplines.some((d) => d.toLowerCase() === q)) return { ok: true };
+  if (
+    q === "thaumaturgical countermagic" &&
+    clan.disciplines.some((d) => d.toLowerCase() === "thaumaturgy")
+  ) {
+    return { ok: true };
+  }
+  if (hasAdditionalDiscipline(char)) {
+    const used = firstNonClanDiscipline(char, discName);
+    if (!used) return { ok: true };
+    return {
+      ok: false,
+      message: `Additional Discipline already covers "${used}". ` +
+        `Further out-of-clan Disciplines need staff exception.`,
+    };
+  }
+  return {
+    ok: false,
+    message: `"${discName}" is not a ${clan.name} clan Discipline ` +
+      `(${clan.disciplines.join(", ")}). ` +
+      `Take the Additional Discipline merit or ask staff for an exception.`,
+  };
+}
+
 // -- Pure cost helpers (M20) -----------------------------------------------
 
-export function attributeXpCost(currentRating: number): number  { return currentRating * 4; }
-export function abilityXpCost(currentRating: number): number    { return currentRating === 0 ? 3 : currentRating * 2; }
-export function backgroundXpCost(currentRating: number): number { return currentRating === 0 ? 2 : currentRating * 2; }
-export function willpowerXpCost(currentRating: number): number  { return currentRating; }
-export function rageXpCost(currentRating: number): number       { return currentRating; }
-export function gnosisXpCost(currentRating: number): number     { return currentRating * 2; }
-export function giftXpCost(level: number, isAffinity: boolean): number { return level * (isAffinity ? 3 : 5); }
-export function riteXpCost(level: number): number               { return level * 2; }
+export function attributeXpCost(currentRating: number): number {
+  return currentRating * 4;
+}
+export function abilityXpCost(currentRating: number): number {
+  return currentRating === 0 ? 3 : currentRating * 2;
+}
+export function backgroundXpCost(currentRating: number): number {
+  return currentRating === 0 ? 2 : currentRating * 2;
+}
+export function willpowerXpCost(currentRating: number): number {
+  return currentRating;
+}
+export function rageXpCost(currentRating: number): number {
+  return currentRating;
+}
+export function gnosisXpCost(currentRating: number): number {
+  return currentRating * 2;
+}
+export function giftXpCost(level: number, isAffinity: boolean): number {
+  return level * (isAffinity ? 3 : 5);
+}
+export function riteXpCost(level: number): number {
+  return level * 2;
+}
 
 /** Is this gift in-affinity for the given char (any breed/auspice/tribe match)? */
 export function isAffinityGift(char: IWoDChar, giftDef: IGiftDef): boolean {
@@ -171,7 +270,10 @@ export function spendXp(
   rawTrait: string,
 ): XpSpendResult & { entry?: IXpEntry } {
   if (char.status !== "approved") {
-    return { ok: false, message: "XP spending is only available on approved characters." };
+    return {
+      ok: false,
+      message: "XP spending is only available on approved characters.",
+    };
   }
 
   const res = resolveTrait(char, rawTrait);
@@ -181,7 +283,10 @@ export function spendXp(
 
   // Renown cannot be bought
   if (res.field.startsWith("renown.")) {
-    return { ok: false, message: "Renown is earned through play, not bought with XP." };
+    return {
+      ok: false,
+      message: "Renown is earned through play, not bought with XP.",
+    };
   }
 
   const cost = xpCost(char, res.field);
@@ -191,13 +296,23 @@ export function spendXp(
 
   const remaining = char.xpTotal - char.xpSpent;
   if (cost > remaining) {
-    return { ok: false, message: `Raising ${rawTrait} costs ${cost} XP -- you have ${remaining}.` };
+    return {
+      ok: false,
+      message: `Raising ${rawTrait} costs ${cost} XP -- you have ${remaining}.`,
+    };
   }
 
   const oldValue = (getField(char, res.field) as number) ?? 0;
+  // Attributes store extras above ATTR_BASE; compare the FINAL rating.
+  const oldTotal = res.field.startsWith("attributes.")
+    ? oldValue + ATTR_BASE
+    : oldValue;
   const hardMax = res.max ?? 5;
-  if (oldValue >= hardMax) {
-    return { ok: false, message: `${rawTrait} is already at maximum (${hardMax}).` };
+  if (oldTotal >= hardMax) {
+    return {
+      ok: false,
+      message: `${rawTrait} is already at maximum (${hardMax}).`,
+    };
   }
 
   // Apply
@@ -205,7 +320,13 @@ export function spendXp(
   char.xpSpent += cost;
 
   const ts = Date.now();
-  char.statLog.push({ staffId: char.playerId, trait: res.field, old: oldValue, new: oldValue + 1, ts });
+  char.statLog.push({
+    staffId: char.playerId,
+    trait: res.field,
+    old: oldValue,
+    new: oldValue + 1,
+    ts,
+  });
 
   const entry: IXpEntry = {
     id: crypto.randomUUID(),
@@ -216,13 +337,17 @@ export function spendXp(
     oldValue,
     newValue: oldValue + 1,
     amount: -cost,
-    reason: `Raised ${rawTrait} from ${traitDisplay(char, res.field, oldValue)} to ${traitDisplay(char, res.field, oldValue + 1)}`,
+    reason: `Raised ${rawTrait} from ${
+      traitDisplay(char, res.field, oldValue)
+    } to ${traitDisplay(char, res.field, oldValue + 1)}`,
     ts,
   };
 
   return {
     ok: true,
-    message: `Raised %ch${rawTrait}%cn to ${oldValue + 1} for %ch${cost} XP%cn. ${remaining - cost} XP remaining.`,
+    message: `Raised %ch${rawTrait}%cn to ${
+      oldValue + 1
+    } for %ch${cost} XP%cn. ${remaining - cost} XP remaining.`,
     cost,
     oldValue,
     newValue: oldValue + 1,
@@ -236,7 +361,10 @@ export function spendXpOnGift(
   giftName: string,
 ): XpSpendResult & { entry?: IXpEntry; slug?: string } {
   if (char.status !== "approved") {
-    return { ok: false, message: "XP spending is only available on approved characters." };
+    return {
+      ok: false,
+      message: "XP spending is only available on approved characters.",
+    };
   }
   const found = findGift(giftName);
   if (!found) return { ok: false, message: `Unknown gift: ${giftName}` };
@@ -247,28 +375,49 @@ export function spendXpOnGift(
   }
   // M20 gift level constrained by rank when known.
   if (char.rank !== undefined && def.level > char.rank) {
-    return { ok: false, message: `${def.name} is level ${def.level}; your rank is ${char.rank}.` };
+    return {
+      ok: false,
+      message: `${def.name} is level ${def.level}; your rank is ${char.rank}.`,
+    };
   }
   const affinity = isAffinityGift(char, def);
   const cost = giftXpCost(def.level, affinity);
   const remaining = char.xpTotal - char.xpSpent;
   if (cost > remaining) {
-    return { ok: false, message: `${def.name} costs ${cost} XP -- you have ${remaining}.` };
+    return {
+      ok: false,
+      message: `${def.name} costs ${cost} XP -- you have ${remaining}.`,
+    };
   }
   char.gifts = [...(char.gifts ?? []), def.name];
   char.xpSpent += cost;
   const entry: IXpEntry = {
-    id: crypto.randomUUID(), charId: char.id, playerId: char.playerId,
-    type: "spend", trait: `gifts.${def.name}`,
+    id: crypto.randomUUID(),
+    charId: char.id,
+    playerId: char.playerId,
+    type: "spend",
+    trait: `gifts.${def.name}`,
     amount: -cost,
-    reason: `Learned ${def.name} (L${def.level}, ${affinity ? "affinity" : "out-of-pool"})`,
+    reason: `Learned ${def.name} (L${def.level}, ${
+      affinity ? "affinity" : "out-of-pool"
+    })`,
     ts: Date.now(),
   };
-  char.statLog.push({ staffId: char.playerId, trait: `gifts.${def.name}`, old: null, new: def.name, ts: entry.ts });
+  char.statLog.push({
+    staffId: char.playerId,
+    trait: `gifts.${def.name}`,
+    old: null,
+    new: def.name,
+    ts: entry.ts,
+  });
   return {
     ok: true,
-    message: `Learned %ch${def.name}%cn (L${def.level}) for %ch${cost} XP%cn. ${remaining - cost} XP remaining.`,
-    cost, slug, entry,
+    message: `Learned %ch${def.name}%cn (L${def.level}) for %ch${cost} XP%cn. ${
+      remaining - cost
+    } XP remaining.`,
+    cost,
+    slug,
+    entry,
   };
 }
 
@@ -278,7 +427,10 @@ export function spendXpOnRite(
   riteSlug: string,
 ): XpSpendResult & { entry?: IXpEntry; slug?: string } {
   if (char.status !== "approved") {
-    return { ok: false, message: "XP spending is only available on approved characters." };
+    return {
+      ok: false,
+      message: "XP spending is only available on approved characters.",
+    };
   }
   const key = riteSlug.toLowerCase().trim();
   const def = WTA_RITES[key];
@@ -289,21 +441,38 @@ export function spendXpOnRite(
   const cost = riteXpCost(def.level);
   const remaining = char.xpTotal - char.xpSpent;
   if (cost > remaining) {
-    return { ok: false, message: `${def.name} costs ${cost} XP -- you have ${remaining}.` };
+    return {
+      ok: false,
+      message: `${def.name} costs ${cost} XP -- you have ${remaining}.`,
+    };
   }
   char.rites = [...(char.rites ?? []), key];
   char.xpSpent += cost;
   const entry: IXpEntry = {
-    id: crypto.randomUUID(), charId: char.id, playerId: char.playerId,
-    type: "spend", trait: `rites.${key}`, amount: -cost,
+    id: crypto.randomUUID(),
+    charId: char.id,
+    playerId: char.playerId,
+    type: "spend",
+    trait: `rites.${key}`,
+    amount: -cost,
     reason: `Learned ${def.name} (L${def.level})`,
     ts: Date.now(),
   };
-  char.statLog.push({ staffId: char.playerId, trait: `rites.${key}`, old: null, new: def.name, ts: entry.ts });
+  char.statLog.push({
+    staffId: char.playerId,
+    trait: `rites.${key}`,
+    old: null,
+    new: def.name,
+    ts: entry.ts,
+  });
   return {
     ok: true,
-    message: `Learned %ch${def.name}%cn (L${def.level}) for %ch${cost} XP%cn. ${remaining - cost} XP remaining.`,
-    cost, slug: key, entry,
+    message: `Learned %ch${def.name}%cn (L${def.level}) for %ch${cost} XP%cn. ${
+      remaining - cost
+    } XP remaining.`,
+    cost,
+    slug: key,
+    entry,
   };
 }
 
@@ -322,8 +491,14 @@ export function awardXp(
   if (!(amount > 0) || !Number.isFinite(amount)) {
     throw new Error("XP award must be a positive number.");
   }
-  if (amount > MAX_XP_AWARD) throw new Error(`Award amount ${amount} exceeds maximum of ${MAX_XP_AWARD}.`);
-  if (staffId === char.playerId) throw new Error("Cannot award XP to yourself.");
+  if (amount > MAX_XP_AWARD) {
+    throw new Error(
+      `Award amount ${amount} exceeds maximum of ${MAX_XP_AWARD}.`,
+    );
+  }
+  if (staffId === char.playerId) {
+    throw new Error("Cannot award XP to yourself.");
+  }
   char.xpTotal += amount;
   return {
     id: crypto.randomUUID(),
@@ -341,7 +516,9 @@ export function awardXp(
 
 function getField(obj: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((acc, key) => {
-    if (acc && typeof acc === "object") return (acc as Record<string, unknown>)[key];
+    if (acc && typeof acc === "object") {
+      return (acc as Record<string, unknown>)[key];
+    }
     return undefined;
   }, obj);
 }
@@ -363,4 +540,4 @@ function traitDisplay(char: IWoDChar, field: string, raw: number): string {
 }
 
 /** Exported so commands can use it without reimporting resolver. */
-export { resolveTrait, canonicalAttr, canonicalAbil };
+export { canonicalAbil, canonicalAttr, resolveTrait };

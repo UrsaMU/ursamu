@@ -1,4 +1,3 @@
-
 /**
  * @module ursamu-core
  * @description The core engine initialization and management module.
@@ -17,40 +16,40 @@ try {
 }
 import { handleRequest, setupRoutes } from "./app.ts";
 import "./reboot.ts";
-import { plugins, loadTxtDir, setFlags, loadPlugins, txtFiles } from "./main_utils.ts";
 import {
-  queue,
+  loadPlugins,
+  loadTxtDir,
+  plugins,
+  setFlags,
+  txtFiles,
+} from "./main_utils.ts";
+import {
+  broadcastAll,
+  createServer,
+  DBO,
+  gameHooks,
+  getConfig,
+  httpTransport,
   initConfig,
   loadPlugins as initializePlugins,
-  getConfig,
-  setConfig,
-  registerPlugin,
-  createServer,
-  websocketTransport,
-  telnetTransport,
-  httpTransport,
-  registerFallback,
-  broadcastAll,
-  gameHooks,
   log,
+  queue,
+  registerFallback,
+  registerPlugin,
   runPipeline,
   send,
   sendPayload,
-  setFormatter,
   sessions,
-  DBO,
+  setConfig,
+  setFormatter,
+  telnetTransport,
+  websocketTransport,
 } from "@ursamu/core";
 import type { IPlugin } from "@ursamu/core";
 import * as dpath from "@std/path";
 import { runStartupAttrs } from "./world/startup.ts";
 import { runSoftcodeSimple } from "./softcode/engine.ts";
-import {
-  dbojs,
-  chans,
-  counters,
-  texts,
-  createObj,
-} from "./world/dbobjs.ts";
+import { chans, counters, createObj, dbojs, texts } from "./world/dbobjs.ts";
 import parser from "./render/parser.ts";
 
 let __dirname;
@@ -64,8 +63,7 @@ try {
   __dirname = Deno.cwd();
 }
 
-const DEFAULT_WEB_LOGIN_MD =
-  "# Welcome\n\n" +
+const DEFAULT_WEB_LOGIN_MD = "# Welcome\n\n" +
   "Sign in to play, or create a character from the site menu.\n\n" +
   "- Use **connect** *name* *password* in the prompt below, or\n" +
   "- Use **create** *name* *password* for a new character.\n";
@@ -136,14 +134,16 @@ export const initializeEngine = async (
     await setFlags(player, "!connected");
   }
   if (staleConnected.length > 0) {
-    console.log(`[startup] Cleared stale 'connected' flag on ${staleConnected.length} player(s).`);
+    console.log(
+      `[startup] Cleared stale 'connected' flag on ${staleConnected.length} player(s).`,
+    );
   }
 
   // Load substitutions from config
   const substitutions = getConfig<Record<string, string>>("substitutions");
   if (substitutions) {
-      const { updateParserSubs } = await import("./render/parser.ts");
-      updateParserSubs(substitutions);
+    const { updateParserSubs } = await import("./render/parser.ts");
+    updateParserSubs(substitutions);
   }
 
   // Load layout mushcode templates (header / divider / footer / markdown.*)
@@ -155,10 +155,12 @@ export const initializeEngine = async (
   // Determine the project root and current directory context
   const isLocal = import.meta.url.startsWith("file://") &&
     !Deno.env.get("URSAMU_JSR_MODE");
-  
+
   // Load default commands if enabled
   if (loadDefaultCommands) {
-    const { loadDefaultCommands: loadCmds } = await import("./commands/addCmd.ts");
+    const { loadDefaultCommands: loadCmds } = await import(
+      "./commands/addCmd.ts"
+    );
     await loadCmds();
   }
 
@@ -192,13 +194,15 @@ export const initializeEngine = async (
   if (loadDefaultTextFiles) {
     const localTextDir = dpath.join(__dirname, "../text");
     const cwdTextDir = dpath.join(Deno.cwd(), "text");
-    const textDir = (await Deno.stat(cwdTextDir).then(() => true).catch(() => false))
+    const textDir = (await Deno.stat(cwdTextDir).then(() =>
+        true
+      ).catch(() => false))
       ? cwdTextDir
       : (isLocal ? localTextDir : cwdTextDir);
     // Only try to load if directory exists to avoid crash
     try {
       if (await Deno.stat(textDir).then(() => true).catch(() => false)) {
-          await loadTxtDir(textDir);
+        await loadTxtDir(textDir);
       }
     } catch (e) {
       console.warn(`Could not load default text files from ${textDir}:`, e);
@@ -292,16 +296,19 @@ export const initializeEngine = async (
 
   // Boot the server via @ursamu/core transports.
   // Align config keys: old engine used server.http for the combined WS+HTTP port.
-  const wsPort   = getConfig<number>("server.wsPort")   || getConfig<number>("server.ws")      || 4202;
-  const httpPort = getConfig<number>("server.apiPort") || getConfig<number>("server.port")    || 4203;
-  const tnPort   = getConfig<number>("server.telnet")  || getConfig<number>("server.telnetPort") || 4201;
+  const wsPort = getConfig<number>("server.wsPort") ||
+    getConfig<number>("server.ws") || 4202;
+  const httpPort = getConfig<number>("server.apiPort") ||
+    getConfig<number>("server.port") || 4203;
+  const tnPort = getConfig<number>("server.telnet") ||
+    getConfig<number>("server.telnetPort") || 4201;
 
   // Patch config so the transport reads the right port values.
   const { setConfig } = await import("@ursamu/core");
-  setConfig("server.wsPort",      wsPort);
-  setConfig("server.port",        httpPort);
-  setConfig("server.telnetPort",  tnPort);
-  setConfig("server.telnet",      tnPort);
+  setConfig("server.wsPort", wsPort);
+  setConfig("server.port", httpPort);
+  setConfig("server.telnetPort", tnPort);
+  setConfig("server.telnet", tnPort);
 
   // Wire REST routes (login/register/me/…) then fallback for the rest.
   setupRoutes();
@@ -335,8 +342,8 @@ export const initializeEngine = async (
       return;
     }
 
-    const clientType =
-      (session?.meta?.clientType as string | undefined) || "telnet";
+    const clientType = (session?.meta?.clientType as string | undefined) ||
+      "telnet";
 
     if (clientType === "web") {
       const entry = await texts.queryOne({ id: "welcome" });
@@ -364,18 +371,29 @@ export const initializeEngine = async (
 
   // Handle session close (cleanup connected flag and run adisconnect)
   gameHooks.on("session:close", async ({ socketId, actorId }) => {
-    console.log(`[session:close] Closed socketId: ${socketId}, actorId: ${actorId}`);
+    console.log(
+      `[session:close] Closed socketId: ${socketId}, actorId: ${actorId}`,
+    );
     if (actorId) {
       // Check if this player has other active sessions (multiple connections)
       const otherSessions = sessions.list().filter(
-        (s) => s.socketId !== socketId && (s as { actorId?: string | null }).actorId === actorId
+        (s) =>
+          s.socketId !== socketId &&
+          (s as { actorId?: string | null }).actorId === actorId,
       );
 
-      console.log(`[session:close] Other sessions for actorId ${actorId}:`, otherSessions.length);
+      console.log(
+        `[session:close] Other sessions for actorId ${actorId}:`,
+        otherSessions.length,
+      );
       if (otherSessions.length === 0) {
         const rawPlayer = await dbojs.queryOne({ id: actorId });
         if (rawPlayer) {
-          console.log(`[session:close] Unsetting connected flag and running adisconnect for ${rawPlayer.data?.name || actorId}`);
+          console.log(
+            `[session:close] Unsetting connected flag and running adisconnect for ${
+              rawPlayer.data?.name || actorId
+            }`,
+          );
           await setFlags(rawPlayer, "!connected");
           const { hooks: mushHooks } = await import("./events/hooks.ts");
           await mushHooks.adisconnect(rawPlayer, socketId);
@@ -387,6 +405,13 @@ export const initializeEngine = async (
   // Initialize all registered plugins BEFORE opening ports so
   // JWT reauth and commands hit a fully-wired engine.
   await initializePlugins();
+
+  // Built-in help fallback (help/+help/@help) only when @ursamu/help
+  // isn't installed — the plugin's own `help` always wins.
+  try {
+    const { ensureHelpFallback } = await import("./verbs/help-fallback.ts");
+    ensureHelpFallback();
+  } catch { /* discovery fallback optional */ }
 
   if (autoCreateDefaultRooms) {
     await initializeDefaultRooms();
@@ -415,7 +440,9 @@ export const initializeEngine = async (
   }
   await server.start();
 
-  console.log(`Server started — WS:${wsPort}  HTTP:${httpPort}  Telnet:${tnPort}`);
+  console.log(
+    `Server started — WS:${wsPort}  HTTP:${httpPort}  Telnet:${tnPort}`,
+  );
 
   // Fire STARTUP attributes on all objects that have one (fire-and-forget)
   // engine:ready fires regardless of whether runStartupAttrs succeeds — it
@@ -423,8 +450,14 @@ export const initializeEngine = async (
   // cleanly".  Catching first converts any rejection into a resolution so the
   // chained .then() always executes.
   runStartupAttrs(
-    async (ctx, cmd) => { await runPipeline({ ...ctx, raw: cmd, cmd: "" }); },
-    (code, opts) => runSoftcodeSimple(code, { actorId: opts.actorId, executorId: opts.actorId }),
+    async (ctx, cmd) => {
+      await runPipeline({ ...ctx, raw: cmd, cmd: "" });
+    },
+    (code, opts) =>
+      runSoftcodeSimple(code, {
+        actorId: opts.actorId,
+        executorId: opts.actorId,
+      }),
   )
     .catch((err) => console.error("[startup] runStartupAttrs failed:", err))
     .then(() => gameHooks.emit("engine:ready"));
@@ -492,8 +525,7 @@ async function initializeDefaultRooms() {
         flags: "room safe",
         data: {
           name: "OOC Lounge",
-          description:
-            "A comfortable out-of-character lounge. Soft chairs, " +
+          description: "A comfortable out-of-character lounge. Soft chairs, " +
             "quiet conversation, and a place to catch your breath " +
             "between scenes.",
         },
@@ -510,8 +542,7 @@ async function initializeDefaultRooms() {
       // #1 is occupied (often a mis-seeded player). Allocate a new room.
       const made = await createObj("room safe", {
         name: "OOC Lounge",
-        description:
-          "A comfortable out-of-character lounge. Soft chairs, " +
+        description: "A comfortable out-of-character lounge. Soft chairs, " +
           "quiet conversation, and a place to catch your breath " +
           "between scenes.",
       });
@@ -536,10 +567,8 @@ async function repairPlayerLocations(
 ): Promise<void> {
   if (!rooms.length) return;
 
-  const startId =
-    getConfig<string>("game.playerStart") || rooms[0].id;
-  const startRoom =
-    rooms.find((r) => r.id === startId) ?? rooms[0];
+  const startId = getConfig<string>("game.playerStart") || rooms[0].id;
+  const startRoom = rooms.find((r) => r.id === startId) ?? rooms[0];
   const roomIds = new Set(rooms.map((r) => r.id));
 
   const players = await dbojs.query({ flags: /player/i });
@@ -599,8 +628,6 @@ async function initializeDefaultChannels() {
   }
 }
 
-
-
 // Initialize the UrsaMU engine with custom configuration
 const config = {
   server: {
@@ -638,7 +665,9 @@ if (import.meta.main) {
   });
 
   try {
-    const game = await initializeEngine(config, undefined, { loadDefaultCommands: true });
+    const game = await initializeEngine(config, undefined, {
+      loadDefaultCommands: true,
+    });
     await checkAndCreateSuperuser();
     console.log(`${game.config.get("game.name")} main server is running!`);
   } catch (error) {
@@ -676,6 +705,8 @@ export async function checkAndCreateSuperuser() {
     const first = sorted[0];
     await setFlags(first, "superuser");
     const name = first.data?.name || first.id;
-    console.log(`\n[Init] No superuser found — promoted '${name}' (#${first.id}) to superuser.\n`);
+    console.log(
+      `\n[Init] No superuser found — promoted '${name}' (#${first.id}) to superuser.\n`,
+    );
   }
 }

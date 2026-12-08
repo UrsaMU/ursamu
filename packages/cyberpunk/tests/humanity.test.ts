@@ -1,15 +1,19 @@
 /**
  * Tests — Humanity Regain Utilities (lib/humanity.ts)
  */
-import { assertEquals, assertGreaterOrEqual, assertLessOrEqual } from "jsr:@std/assert@^1";
+import {
+  assertEquals,
+  assertGreaterOrEqual,
+  assertLessOrEqual,
+} from "jsr:@std/assert@^1";
 import { describe, it } from "@std/testing/bdd";
 import {
   HUMANITY_COOLDOWN_MS,
   HUMANITY_GAIN_TYPES,
-  rollHumanityGain,
-  isHumanityGainOnCooldown,
   humanityGainCooldownRemaining,
   type HumanityGainType,
+  isHumanityGainOnCooldown,
+  rollHumanityGain,
 } from "../engine/humanity.ts";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -23,10 +27,10 @@ describe("HUMANITY_COOLDOWN_MS", () => {
 describe("HUMANITY_GAIN_TYPES", () => {
   it("contains all four types", () => {
     const types = [...HUMANITY_GAIN_TYPES];
-    assertEquals(types.includes("connection"),  true);
+    assertEquals(types.includes("connection"), true);
     assertEquals(types.includes("achievement"), true);
-    assertEquals(types.includes("kindness"),    true);
-    assertEquals(types.includes("memory"),      true);
+    assertEquals(types.includes("kindness"), true);
+    assertEquals(types.includes("memory"), true);
     assertEquals(types.length, 4);
   });
 });
@@ -94,12 +98,18 @@ describe("isHumanityGainOnCooldown()", () => {
 
   it("returns false when cooldown has expired", () => {
     const now = Date.now();
-    assertEquals(isHumanityGainOnCooldown(now - HUMANITY_COOLDOWN_MS - 1, now), false);
+    assertEquals(
+      isHumanityGainOnCooldown(now - HUMANITY_COOLDOWN_MS - 1, now),
+      false,
+    );
   });
 
   it("returns false when last gain was exactly at cooldown boundary", () => {
     const now = Date.now();
-    assertEquals(isHumanityGainOnCooldown(now - HUMANITY_COOLDOWN_MS, now), false);
+    assertEquals(
+      isHumanityGainOnCooldown(now - HUMANITY_COOLDOWN_MS, now),
+      false,
+    );
   });
 });
 
@@ -115,7 +125,10 @@ describe("humanityGainCooldownRemaining()", () => {
 
   it("returns 0 when cooldown has expired", () => {
     const now = Date.now();
-    assertEquals(humanityGainCooldownRemaining(now - HUMANITY_COOLDOWN_MS - 1_000, now), 0);
+    assertEquals(
+      humanityGainCooldownRemaining(now - HUMANITY_COOLDOWN_MS - 1_000, now),
+      0,
+    );
   });
 
   it("remaining decreases over time", () => {

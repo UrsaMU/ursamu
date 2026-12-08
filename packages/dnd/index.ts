@@ -13,13 +13,9 @@ import "./commands.ts";
 import type { IPlugin } from "@ursamu/mush";
 import { registerHelpDir } from "@ursamu/help/register";
 import { registerJobBuckets } from "@ursamu/jobs";
-import { registerPluginRoute, gameHooks } from
-  "@ursamu/mush";
+import { gameHooks, registerPluginRoute } from "@ursamu/mush";
 import { routeHandler } from "./routes.ts";
-import {
-  initDndCombat,
-  removeDndCombat,
-} from "./src/combat/ports.ts";
+import { initDndCombat, removeDndCombat } from "./src/combat/ports.ts";
 import {
   initVendorHooks,
   removeVendorHooks,
@@ -74,8 +70,7 @@ const onEngineReady = () => {
 export const plugin: IPlugin = {
   name: "dnd",
   version: "1.0.0",
-  description:
-    "D&D 5e/2024 (SRD 5.2) plugin for UrsaMU — sheets, " +
+  description: "D&D 5e/2024 (SRD 5.2) plugin for UrsaMU — sheets, " +
     "chargen with CGEN jobs, REST API, combat ports.",
   dependencies: [
     { name: "help", version: ">=1.0.0" },
@@ -106,7 +101,7 @@ export const plugin: IPlugin = {
         order: 35,
         require: "connected",
       });
-    }).catch(() => { /* site plugin optional */ });
+    }).catch(() => {/* site plugin optional */});
     return true;
   },
 
@@ -122,7 +117,7 @@ export const plugin: IPlugin = {
       // deno-lint-ignore no-explicit-any
       const site = mod as any;
       site.unregisterSiteNav?.("chargen");
-    }).catch(() => { /* ignore */ });
+    }).catch(() => {/* ignore */});
   },
 };
 

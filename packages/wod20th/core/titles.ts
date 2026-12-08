@@ -29,50 +29,60 @@ const def = (t: ITitleDef): ITitleDef => t;
 export const WTA_TITLES: Record<string, ITitleDef> = {
   // -- Kill-count titles ------------------------------------------------
   "bane-killer": def({
-    slug: "bane-killer", name: "Bane Killer",
+    slug: "bane-killer",
+    name: "Bane Killer",
     description: "Has slain 5 banes; the corruption-spirits know their name.",
     reward: { track: "glory", amount: 1 },
     criterion: (c) => (c.npcKills?.bane ?? 0) >= 5,
   }),
   "bane-scourge": def({
-    slug: "bane-scourge", name: "Scourge of Banes",
-    description: "Has slain 25 banes. Mention of their name purges weak spirits.",
+    slug: "bane-scourge",
+    name: "Scourge of Banes",
+    description:
+      "Has slain 25 banes. Mention of their name purges weak spirits.",
     reward: { track: "glory", amount: 2 },
     criterion: (c) => (c.npcKills?.bane ?? 0) >= 25,
   }),
   "fomor-hunter": def({
-    slug: "fomor-hunter", name: "Fomor Hunter",
+    slug: "fomor-hunter",
+    name: "Fomor Hunter",
     description: "Has put down 5 Wyrm-touched mortals.",
     reward: { track: "honor", amount: 1 },
     criterion: (c) => (c.npcKills?.fomor ?? 0) >= 5,
   }),
   "spiral-breaker": def({
-    slug: "spiral-breaker", name: "Spiral Breaker",
+    slug: "spiral-breaker",
+    name: "Spiral Breaker",
     description: "Has felled a Black Spiral Dancer in single combat.",
     reward: { track: "glory", amount: 2 },
     criterion: (c) => (c.npcKills?.bsd ?? 0) >= 1,
   }),
   "spiral-end": def({
-    slug: "spiral-end", name: "End of Spirals",
-    description: "Has cut down 5 Black Spirals; their dance ends in your shadow.",
+    slug: "spiral-end",
+    name: "End of Spirals",
+    description:
+      "Has cut down 5 Black Spirals; their dance ends in your shadow.",
     reward: { track: "glory", amount: 3 },
     criterion: (c) => (c.npcKills?.bsd ?? 0) >= 5,
   }),
   "hellhound-tracker": def({
-    slug: "hellhound-tracker", name: "Hellhound Tracker",
+    slug: "hellhound-tracker",
+    name: "Hellhound Tracker",
     description: "Has run down 3 of the Wyrm's hounds.",
     reward: { track: "wisdom", amount: 1 },
     criterion: (c) => (c.npcKills?.creature ?? 0) >= 3,
   }),
   // -- Composite / scar-based titles -----------------------------------
   "war-scarred": def({
-    slug: "war-scarred", name: "War-Scarred",
+    slug: "war-scarred",
+    name: "War-Scarred",
     description: "Bears three or more permanent battle scars.",
     reward: { track: "glory", amount: 1 },
     criterion: (c) => (c.scars?.length ?? 0) >= 3,
   }),
   "the-marked": def({
-    slug: "the-marked", name: "The Marked",
+    slug: "the-marked",
+    name: "The Marked",
     description: "Bears five or more permanent battle scars. Living legend.",
     reward: { track: "honor", amount: 1 },
     criterion: (c) => (c.scars?.length ?? 0) >= 5,
@@ -114,8 +124,10 @@ export function maybeAwardTitles(char: IWoDChar): ITitleAward[] {
     owned.add(t.slug);
     awardRenown(char, t.reward.track, t.reward.amount);
     awarded.push({
-      slug: t.slug, name: t.name,
-      track: t.reward.track, amount: t.reward.amount,
+      slug: t.slug,
+      name: t.name,
+      track: t.reward.track,
+      amount: t.reward.amount,
     });
   }
   return awarded;

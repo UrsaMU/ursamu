@@ -904,7 +904,6 @@
   color: var(--site-text);
 }
 
-
 .play-md code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 0.85em;
@@ -1774,7 +1773,6 @@
   display: none;
 }
 
-
 /* ── Mobile / tablet play (≤1024) — full-bleed, stacked prompt ── */
 @media (max-width: 1024px) {
   /* Rails stack above main and steal height — hide in play */
@@ -1924,8 +1922,6 @@
   max-width: none;
 }
 
-
-
 .play-layout--help-topic .play-md {
   margin: 0.35rem 0 0.75rem;
 }
@@ -2026,4 +2022,3 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-

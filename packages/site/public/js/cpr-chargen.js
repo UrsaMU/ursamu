@@ -59,50 +59,72 @@
     { key: "method", short: "Method", name: "Method", phase: "method" },
     { key: "role_select", short: "Role", name: "Role", phase: "role" },
     {
-      key: "lifepath_cultural", short: "Origin",
-      name: "Cultural Origin", phase: "path",
+      key: "lifepath_cultural",
+      short: "Origin",
+      name: "Cultural Origin",
+      phase: "path",
     },
     {
-      key: "lifepath_personality", short: "Look",
-      name: "Personality", phase: "path",
+      key: "lifepath_personality",
+      short: "Look",
+      name: "Personality",
+      phase: "path",
     },
     {
-      key: "lifepath_motivations", short: "Drive",
-      name: "Motivations", phase: "path",
+      key: "lifepath_motivations",
+      short: "Drive",
+      name: "Motivations",
+      phase: "path",
     },
     {
-      key: "lifepath_family", short: "Family",
-      name: "Family", phase: "path",
+      key: "lifepath_family",
+      short: "Family",
+      name: "Family",
+      phase: "path",
     },
     {
-      key: "lifepath_friends", short: "Allies",
-      name: "Friends", phase: "path",
+      key: "lifepath_friends",
+      short: "Allies",
+      name: "Friends",
+      phase: "path",
     },
     {
-      key: "lifepath_enemies", short: "Foes",
-      name: "Enemies", phase: "path",
+      key: "lifepath_enemies",
+      short: "Foes",
+      name: "Enemies",
+      phase: "path",
     },
     {
-      key: "lifepath_events", short: "Events",
-      name: "Life Events", phase: "path",
+      key: "lifepath_events",
+      short: "Events",
+      name: "Life Events",
+      phase: "path",
     },
     {
-      key: "lifepath_role", short: "Role LP",
-      name: "Role Events", phase: "path",
+      key: "lifepath_role",
+      short: "Role LP",
+      name: "Role Events",
+      phase: "path",
     },
     { key: "stats", short: "Stats", name: "Stats", phase: "stats" },
     { key: "skills", short: "Skills", name: "Skills", phase: "skills" },
     {
-      key: "lifestyle", short: "Life",
-      name: "Lifestyle", phase: "lifestyle",
+      key: "lifestyle",
+      short: "Life",
+      name: "Lifestyle",
+      phase: "lifestyle",
     },
     {
-      key: "cyberware", short: "Chrome",
-      name: "Cyberware", phase: "chrome",
+      key: "cyberware",
+      short: "Chrome",
+      name: "Cyberware",
+      phase: "chrome",
     },
     {
-      key: "equipment", short: "Gear",
-      name: "Equipment", phase: "gear",
+      key: "equipment",
+      short: "Gear",
+      name: "Equipment",
+      phase: "gear",
     },
     { key: "review", short: "Review", name: "Review", phase: "review" },
   ];
@@ -125,8 +147,16 @@
   });
 
   var STAT_KEYS = [
-    "int", "ref", "dex", "tech", "cool",
-    "will", "luck", "move", "body", "emp",
+    "int",
+    "ref",
+    "dex",
+    "tech",
+    "cool",
+    "will",
+    "luck",
+    "move",
+    "body",
+    "emp",
   ];
 
   var LIFESTYLES = [
@@ -152,7 +182,9 @@
     try {
       var l = localStorage.getItem(AUTH_KEY) || "";
       if (l) {
-        try { sessionStorage.setItem(AUTH_KEY, l); } catch (_) {}
+        try {
+          sessionStorage.setItem(AUTH_KEY, l);
+        } catch (_) {}
         return l;
       }
     } catch (_) { /* ignore */ }
@@ -261,8 +293,16 @@
     } catch (_) { /* ignore */ }
     meta = meta || {
       roles: [
-        "rockerboy", "solo", "netrunner", "medtech", "tech",
-        "media", "exec", "lawman", "fixer", "nomad",
+        "rockerboy",
+        "solo",
+        "netrunner",
+        "medtech",
+        "tech",
+        "media",
+        "exec",
+        "lawman",
+        "fixer",
+        "nomad",
       ],
       methods: ["streetrat", "edgerunner", "complete"],
     };
@@ -376,22 +416,19 @@
         (draft() && draft().chargenComplete)));
 
     if (approved) {
-      var html =
-        '<section class="site-menu menu" ' +
+      var html = '<section class="site-menu menu" ' +
         'aria-label="Character sheet">' +
         '<h2 class="site-menu__title">Character</h2>' +
         '<ul class="site-menu__list">';
       LIVE_VIEWS.forEach(function (v) {
         var cur = v.id === liveSheetView;
-        html +=
-          "<li" + (cur ? ' class="is-current"' : "") + ">" +
+        html += "<li" + (cur ? ' class="is-current"' : "") + ">" +
           '<a href="#sheet-' + esc(v.id) + '" ' +
           'data-cpr-sheet-view="' + esc(v.id) + '"' +
           (cur ? ' aria-current="page"' : "") +
           ">" + esc(v.label) + "</a></li>";
       });
-      html +=
-        "</ul></section>" +
+      html += "</ul></section>" +
         '<section class="site-menu menu">' +
         '<h2 class="site-menu__title">Also</h2>' +
         '<ul class="site-menu__list">' +
@@ -406,8 +443,7 @@
         function (a) {
           a.onclick = function (ev) {
             if (ev && ev.preventDefault) ev.preventDefault();
-            liveSheetView =
-              a.getAttribute("data-cpr-sheet-view") ||
+            liveSheetView = a.getAttribute("data-cpr-sheet-view") ||
               "overview";
             // Re-render body only; paintLeft keeps left current
             if (state) renderMain(state);
@@ -418,16 +454,15 @@
     }
 
     // Draft / pending / gate
-    left.innerHTML =
-      '<section class="site-menu menu">' +
+    left.innerHTML = '<section class="site-menu menu">' +
       '<h2 class="site-menu__title">Character</h2>' +
       '<ul class="site-menu__list">' +
       '<li class="is-current">' +
       '<a href="/chargen" aria-current="page">Sheet</a></li>' +
-      "<li><a href=\"" + esc(wikiPath("rules/chargen")) +
-      "\">Rules</a></li>" +
-      "<li><a href=\"" + esc(helpPath("chargen")) +
-      "\">+cg help</a></li>" +
+      '<li><a href="' + esc(wikiPath("rules/chargen")) +
+      '">Rules</a></li>' +
+      '<li><a href="' + esc(helpPath("chargen")) +
+      '">+cg help</a></li>' +
       "</ul></section>";
   }
 
@@ -469,17 +504,17 @@
     if (!empty) {
       html += '<dl class="cg-runner__metrics">';
       if (hpMax != null) {
-        html += '<div><dt>HP</dt><dd>' + esc(String(hpMax)) +
+        html += "<div><dt>HP</dt><dd>" + esc(String(hpMax)) +
           "</dd></div>";
       }
       if (eb != null) {
-        html += '<div><dt>EB</dt><dd>' +
+        html += "<div><dt>EB</dt><dd>" +
           esc(String(eb).replace(/\B(?=(\d{3})+(?!\d))/g, ",")) +
           "</dd></div>";
       }
-      html += '<div><dt>HL</dt><dd>' + esc(String(hl)) +
+      html += "<div><dt>HL</dt><dd>" + esc(String(hl)) +
         "</dd></div>";
-      html += '<div><dt>Chrome</dt><dd>' +
+      html += "<div><dt>Chrome</dt><dd>" +
         esc(String(nChrome)) + "</dd></div>";
       html += "</dl>";
 
@@ -520,33 +555,25 @@
         } else if (skPool != null) {
           spent = Math.max(0, 86 - Number(skPool));
         }
-        html +=
-          '<div class="cg-runner__skills-wrap">' +
+        html += '<div class="cg-runner__skills-wrap">' +
           '<p class="cg-runner__section">Skills</p>' +
           '<dl class="cg-runner__skill-sum" ' +
           'aria-label="Skill points">';
         if (methodSk === "streetrat") {
-          html +=
-            "<div><dt>Package</dt><dd>" +
+          html += "<div><dt>Package</dt><dd>" +
             esc(String(skN)) + " set</dd></div>";
         } else {
-          html +=
-            "<div><dt>Spent</dt><dd>" +
-            (spent != null
-              ? esc(String(spent)) + " / 86"
-              : "—") +
+          html += "<div><dt>Spent</dt><dd>" +
+            (spent != null ? esc(String(spent)) + " / 86" : "—") +
             "</dd></div>" +
             "<div><dt>Left</dt><dd>" +
-            (skPool != null
-              ? esc(String(skPool))
-              : "—") +
+            (skPool != null ? esc(String(skPool)) : "—") +
             "</dd></div>" +
             "<div><dt>Ranks</dt><dd>" +
             esc(String(skN)) +
             "</dd></div>";
           if (skBad > 0) {
-            html +=
-              '<div class="is-bad"><dt>Invalid</dt><dd>' +
+            html += '<div class="is-bad"><dt>Invalid</dt><dd>' +
               esc(String(skBad)) +
               " (2–6)</dd></div>";
           }
@@ -570,8 +597,7 @@
         "fill this card.</p>";
     }
 
-    html +=
-      '<nav class="cg-runner__links" aria-label="Shortcuts">' +
+    html += '<nav class="cg-runner__links" aria-label="Shortcuts">' +
       '<a href="/play">Play</a>' +
       '<a href="/help/chargen">Help</a>' +
       "</nav></aside>";
@@ -589,11 +615,11 @@
       '<p class="cg-ready__kicker">Vitals</p>' +
       '<p class="cg-ready__role">' + esc(role) + "</p>" +
       '<p class="cg-ready__sub">Rank ' + esc(String(rank)) +
-      " · <span class=\"cg-ready__ok\">Approved</span></p>" +
+      ' · <span class="cg-ready__ok">Approved</span></p>' +
       "</header>" +
       renderVitalsPanel(d, { compact: true }) +
       '<p class="cg-ready__section">In-game</p>' +
-      "<ul class=\"cg-ready__tips\">" +
+      '<ul class="cg-ready__tips">' +
       "<li><code>+sheet</code> compact strip</li>" +
       "<li><code>+score</code> combat line</li>" +
       "<li>Left: deep sheet sections</li>" +
@@ -613,8 +639,7 @@
       return;
     }
     if (state.pending || draft().chargenStatus === "pending") {
-      right.innerHTML =
-        '<aside class="cg-ready" aria-label="Pending">' +
+      right.innerHTML = '<aside class="cg-ready" aria-label="Pending">' +
         '<header class="cg-ready__head">' +
         '<p class="cg-ready__kicker">Status</p>' +
         '<p class="cg-ready__role">Pending</p>' +
@@ -654,8 +679,7 @@
   function renderStepper(curIdx) {
     var stage = stageMetaAt(curIdx);
     var phaseIdx = phaseIndexForStage(stage.key);
-    var html =
-      '<nav class="cg-progress" aria-label="Chargen progress">' +
+    var html = '<nav class="cg-progress" aria-label="Chargen progress">' +
       '<ol class="cg-stepper cg-stepper--phases">';
 
     UI_PHASES.forEach(function (ph, i) {
@@ -664,8 +688,7 @@
       if (i === phaseIdx) cls += " is-current";
       var target = firstStageForPhase(ph.id);
       // Clickable jump — skip walking every lifepath beat
-      html +=
-        '<li class="' + cls + '">' +
+      html += '<li class="' + cls + '">' +
         '<button type="button" class="cg-stepper__btn" ' +
         'data-cpr-goto-stage="' + esc(target) + '" ' +
         'title="Go to ' + esc(ph.name) + '">' +
@@ -713,12 +736,10 @@
       add("Role", lp.roleEvents.length);
     }
     if (!chips.length) return "";
-    var html =
-      '<div class="cg-lp-trail" data-cpr-lp-trail ' +
+    var html = '<div class="cg-lp-trail" data-cpr-lp-trail ' +
       'aria-label="Path so far">';
     chips.forEach(function (c) {
-      html +=
-        '<span class="cg-lp-trail__chip" title="' +
+      html += '<span class="cg-lp-trail__chip" title="' +
         esc(c.val) + '">' +
         '<span class="cg-lp-trail__k">' + esc(c.label) +
         "</span> " +
@@ -844,21 +865,18 @@
       );
     }
     // One-line summary when short; multi-row stays compact
-    var html =
-      '<div class="cg-lp-result cg-lp-result--slim" ' +
-      'data-cpr-lp-result>' +
+    var html = '<div class="cg-lp-result cg-lp-result--slim" ' +
+      "data-cpr-lp-result>" +
       '<p class="cg-lp-result__title">' + esc(title) + "</p>";
     if (rows.length === 1) {
-      html +=
-        '<p class="cg-lp-result__one">' +
-        '<strong>' + esc(rows[0].k) + "</strong> " +
+      html += '<p class="cg-lp-result__one">' +
+        "<strong>" + esc(rows[0].k) + "</strong> " +
         esc(rows[0].v) +
         "</p>";
     } else {
       html += '<ul class="cg-lp-result__list">';
       rows.forEach(function (r) {
-        html +=
-          '<li><span class="cg-lp-result__k">' +
+        html += '<li><span class="cg-lp-result__k">' +
           esc(r.k) +
           '</span><span class="cg-lp-result__v">' +
           esc(r.v) +
@@ -873,7 +891,9 @@
   function renderMethod() {
     var cur = String(draft().chargenMethod || "");
     var methods = (meta && meta.methods) || [
-      "streetrat", "edgerunner", "complete",
+      "streetrat",
+      "edgerunner",
+      "complete",
     ];
     var blurb = {
       streetrat: "Book templates — 1d10 STAT row + fixed Role skills.",
@@ -885,8 +905,7 @@
       '<div class="cg-cards cg-cards--methods">';
     methods.forEach(function (m) {
       var sel = cur === m ? " is-selected" : "";
-      html +=
-        '<button type="button" class="cg-card' + sel +
+      html += '<button type="button" class="cg-card' + sel +
         '" data-cpr-set="method" data-cpr-val="' + esc(m) + '">' +
         '<p class="cg-card__name">' + esc(titleCase(m)) + "</p>" +
         '<p class="cg-card__key">' +
@@ -911,13 +930,10 @@
       var name = r.name || titleCase(slug);
       var ab = r.ability ? titleCase(r.ability) : "";
       var sel = cur === slug ? " is-selected" : "";
-      html +=
-        '<button type="button" class="cg-card' + sel +
+      html += '<button type="button" class="cg-card' + sel +
         '" data-cpr-set="role" data-cpr-val="' + esc(slug) + '">' +
         '<p class="cg-card__name">' + esc(name) + "</p>" +
-        (ab
-          ? '<p class="cg-card__key">' + esc(ab) + "</p>"
-          : "") +
+        (ab ? '<p class="cg-card__key">' + esc(ab) + "</p>" : "") +
         "</button>";
     });
     html += "</div>";
@@ -999,9 +1015,7 @@
       if (lp._enemyCount === 0) return "None yet";
       if (lp.enemies && lp.enemies.length) {
         return lp.enemies.map(function (e) {
-          return e && e.description
-            ? String(e.description)
-            : String(e);
+          return e && e.description ? String(e.description) : String(e);
         }).join(" · ");
       }
       return "";
@@ -1069,8 +1083,7 @@
     var all = lpAllDone();
     var open = total - done;
 
-    var html =
-      '<div class="cg-lp cg-lp--hub" data-cpr-lp-hub>' +
+    var html = '<div class="cg-lp cg-lp--hub" data-cpr-lp-hub>' +
       '<div class="cg-lp-hub__head">' +
       '<div class="cg-lp-hub__copy">' +
       '<p class="cg-lp-hub__kicker">// PATH</p>' +
@@ -1111,17 +1124,14 @@
       if (midCrisis) cls += " is-partial";
       if (!ok && !midCrisis) cls += " is-open";
 
-      html +=
-        '<li class="' + cls + '" data-cpr-lp-row="' +
+      html += '<li class="' + cls + '" data-cpr-lp-row="' +
         esc(key) + '">' +
         '<div class="cg-lp-hub__status" aria-hidden="true">' +
         (ok ? "✓" : midCrisis ? "!" : "○") +
         "</div>" +
         '<div class="cg-lp-hub__main">' +
         '<p class="cg-lp-hub__name">' + esc(ps.name) +
-        (midCrisis
-          ? ' <span class="cg-lp-hub__tag">needs crisis</span>'
-          : "") +
+        (midCrisis ? ' <span class="cg-lp-hub__tag">needs crisis</span>' : "") +
         "</p>" +
         '<p class="cg-lp-hub__sum' +
         (summary ? "" : " is-empty") + '">' +
@@ -1131,9 +1141,8 @@
 
       // Fixed label length so every row's Roll column matches
       var rollLab = ok ? "Reroll" : "Roll";
-      html +=
-        '<button type="button" class="cg-btn cg-btn--tiny ' +
-        'cg-lp-hub__btn' +
+      html += '<button type="button" class="cg-btn cg-btn--tiny ' +
+        "cg-lp-hub__btn" +
         (ok ? "" : " cg-btn--primary") +
         '" data-cpr-lp-roll="' + esc(key) + '">' +
         rollLab +
@@ -1142,21 +1151,18 @@
       // Always render select slot (bundle rows get a disabled
       // placeholder) so control columns stay uniform width.
       if (bundle) {
-        html +=
-          '<select class="cg-lp-hub__select is-bundle" disabled ' +
+        html += '<select class="cg-lp-hub__select is-bundle" disabled ' +
           'aria-label="' + esc(ps.name) + ' is a roll bundle">' +
           "<option>Bundle roll</option></select>";
       } else {
-        html +=
-          '<select class="cg-lp-hub__select" ' +
+        html += '<select class="cg-lp-hub__select" ' +
           'data-cpr-lp-pick="' + esc(key) + '" ' +
           'aria-label="Pick ' + esc(ps.name) + '">' +
           '<option value="">Pick…</option>';
         items.forEach(function (it) {
           var lab = it.n + ". " + (it.label || "");
           if (lab.length > 40) lab = lab.slice(0, 37) + "…";
-          html +=
-            '<option value="' + esc(String(it.n)) + '">' +
+          html += '<option value="' + esc(String(it.n)) + '">' +
             esc(lab) + "</option>";
         });
         html += "</select>";
@@ -1180,8 +1186,7 @@
     var method = draft().chargenMethod || "";
     var pool = draft().chargenStatPool;
     var locked = method === "streetrat";
-    var html =
-      '<p class="cg-stage__hint">';
+    var html = '<p class="cg-stage__hint">';
     if (locked) {
       html += "Streetrat presets are locked. Review and continue.";
     } else if (method === "complete") {
@@ -1196,8 +1201,7 @@
       '<div class="cg-ability-grid">';
     STAT_KEYS.forEach(function (k) {
       var v = Number(s[k] != null ? s[k] : 5);
-      html +=
-        '<div class="cg-field">' +
+      html += '<div class="cg-field">' +
         '<label class="cg-field__label">' +
         esc(k.toUpperCase()) +
         "</label>" +
@@ -1233,9 +1237,18 @@
 
     // Only skills this method can actually set
     var fallback = [
-      "athletics", "brawling", "concentration", "conversation",
-      "education", "evasion", "first_aid", "human_perception",
-      "local_expert", "perception", "persuasion", "stealth",
+      "athletics",
+      "brawling",
+      "concentration",
+      "conversation",
+      "education",
+      "evasion",
+      "first_aid",
+      "human_perception",
+      "local_expert",
+      "perception",
+      "persuasion",
+      "stealth",
     ].map(function (n) {
       return { slug: n, name: n, basic: true };
     });
@@ -1287,8 +1300,7 @@
     if (!locked) {
       var spent = 86 - Number(pool);
       if (spent < 0) spent = 0;
-      html +=
-        '<p class="cg-skill-pool" data-cpr-skill-pool>' +
+      html += '<p class="cg-skill-pool" data-cpr-skill-pool>' +
         "Skill budget: <strong>" + esc(String(spent)) +
         " / 86</strong> spent · <strong>" +
         esc(String(pool)) +
@@ -1298,8 +1310,7 @@
     }
 
     var invalidN = 0;
-    html +=
-      '<div class="cg-skill-grid" data-cpr-skills role="list">';
+    html += '<div class="cg-skill-grid" data-cpr-skills role="list">';
 
     show.forEach(function (s) {
       var name = s.slug || s.name || s;
@@ -1318,15 +1329,12 @@
       if (invalid) cls += " is-invalid";
       var canDown = editable && v > 0;
       var canUp = editable && v < 6 && pool >= mult;
-      html +=
-        '<div class="' + cls + '" role="listitem" ' +
-        (invalid
-          ? 'title="Needs rank 2–6 before leaving Skills"'
-          : "") +
+      html += '<div class="' + cls + '" role="listitem" ' +
+        (invalid ? 'title="Needs rank 2–6 before leaving Skills"' : "") +
         ">" +
         '<div class="cg-skill-row__name">' +
         "<span>" + esc(titleCase(name)) +
-        (mult === 2 ? " <span class=\"muted\">(x2)</span>" : "") +
+        (mult === 2 ? ' <span class="muted">(x2)</span>' : "") +
         "</span>" +
         (invalid
           ? '<span class="cg-skill-row__tag cg-skill-row__tag--bad" ' +
@@ -1358,8 +1366,7 @@
 
     html += "</div>";
     if (invalidN > 0 && !locked) {
-      html +=
-        '<p class="cg-skill-warn" data-cpr-skill-warn>' +
+      html += '<p class="cg-skill-warn" data-cpr-skill-warn>' +
         esc(String(invalidN)) +
         " skill" + (invalidN === 1 ? "" : "s") +
         " still outside 2–6 — raise or fix them before Next." +
@@ -1375,16 +1382,14 @@
     else if (typeof ls === "string") cur = ls;
     var items = LIFESTYLES;
     if (meta && meta.lifestyleItems) items = meta.lifestyleItems;
-    var html =
-      '<p class="cg-stage__hint">Monthly burn tier. Seeds starting ' +
+    var html = '<p class="cg-stage__hint">Monthly burn tier. Seeds starting ' +
       "eddies (1 month advance).</p>" +
       '<div class="cg-cards">';
     items.forEach(function (L) {
       var slug = L.slug || L.name;
       var name = L.name || titleCase(slug);
       var sel = cur === slug ? " is-selected" : "";
-      html +=
-        '<button type="button" class="cg-card' + sel +
+      html += '<button type="button" class="cg-card' + sel +
         '" data-cpr-set="lifestyle" data-cpr-val="' +
         esc(slug) + '">' +
         '<p class="cg-card__name">' + esc(name) + "</p>" +
@@ -1449,21 +1454,18 @@
     return n;
   }
 
-
   /** Segment meter for inventory side values (HL / SP / cost). */
   function invMeterHtml(n, max, kind) {
     max = max > 0 ? max : 10;
     var v = Math.max(0, Math.min(max, Number(n) || 0));
     var segs = 10;
     var on = Math.round((v / max) * segs);
-    var html =
-      '<span class="cpr-inv__meter' +
+    var html = '<span class="cpr-inv__meter' +
       (kind ? " cpr-inv__meter--" + kind : "") +
       '" aria-hidden="true">';
     var i;
     for (i = 0; i < segs; i++) {
-      html +=
-        '<span class="cpr-inv__meter-seg' +
+      html += '<span class="cpr-inv__meter-seg' +
         (i < on ? " is-on" : "") +
         '"></span>';
     }
@@ -1471,15 +1473,13 @@
   }
 
   function invStatusCell(label, valueHtml, barPct, barKind) {
-    var html =
-      '<div class="cpr-inv-status__cell">' +
+    var html = '<div class="cpr-inv-status__cell">' +
       '<span class="cpr-inv-status__lbl">' + esc(label) +
       "</span>" +
       '<span class="cpr-inv-status__val">' + valueHtml +
       "</span>";
     if (barPct != null) {
-      html +=
-        '<div class="cpr-inv-status__bar" role="presentation">' +
+      html += '<div class="cpr-inv-status__bar" role="presentation">' +
         '<div class="cpr-inv-status__fill' +
         (barKind ? " cpr-inv-status__fill--" + barKind : "") +
         '" style="width:' +
@@ -1506,8 +1506,14 @@
     var totalPieces = installed.length;
 
     var order = [
-      "fashionware", "neuralware", "chipware", "cyberoptics",
-      "cyberaudio", "internal", "external", "cyberlimb",
+      "fashionware",
+      "neuralware",
+      "chipware",
+      "cyberoptics",
+      "cyberaudio",
+      "internal",
+      "external",
+      "cyberlimb",
       "borgware",
     ];
     var groups = {};
@@ -1534,18 +1540,18 @@
     var activeList = groups[chromeCatTab] || [];
 
     var sockFree = chromeFreeSlots(
-      installed, items, "chipware_socket",
+      installed,
+      items,
+      "chipware_socket",
     );
     var sockCount = chromeCount(installed, "chipware_socket");
 
-    var html =
-      '<div class="cpr-sheet cg-chrome">' +
+    var html = '<div class="cpr-sheet cg-chrome">' +
       '<p class="cg-stage__hint">Foundations first (Neural Link, ' +
       "Cybereye…). Chipware needs a <strong>Chipware Socket</strong> " +
       "under Neuralware — each socket holds 1 chip.</p>";
 
-    html +=
-      '<div class="cpr-inv-status">' +
+    html += '<div class="cpr-inv-status">' +
       invStatusCell(
         "Humanity loss",
         esc(String(hl)) +
@@ -1568,16 +1574,13 @@
           esc(String(sockFree)) +
             ' <span class="muted">free / ' +
             esc(String(sockCount)) + "</span>",
-          sockCount
-            ? (sockFree / sockCount) * 100
-            : 0,
+          sockCount ? (sockFree / sockCount) * 100 : 0,
           null,
         )
         : "") +
       "</div>";
 
-    html +=
-      '<section class="cpr-live__block" aria-label="Installed chrome">' +
+    html += '<section class="cpr-live__block" aria-label="Installed chrome">' +
       '<h3 class="cpr-live__h">Installed' +
       (totalPieces ? " · " + totalPieces : "") +
       "</h3>";
@@ -1589,23 +1592,16 @@
           return (c.name || c) === n;
         })[0] || {};
         var pieceHl = piece.hl != null ? Number(piece.hl) : 0;
-        html +=
-          '<li class="cpr-inv__row is-on">' +
+        html += '<li class="cpr-inv__row is-on">' +
           '<div class="cpr-inv__main">' +
           '<p class="cpr-inv__name">' +
           esc(titleCase(n)) +
-          (cnt > 1
-            ? ' <span class="muted">×' + cnt + "</span>"
-            : "") +
+          (cnt > 1 ? ' <span class="muted">×' + cnt + "</span>" : "") +
           "</p>" +
           '<p class="cpr-inv__meta">' +
-          (piece.category
-            ? esc(titleCase(piece.category)) + " · "
-            : "") +
+          (piece.category ? esc(titleCase(piece.category)) + " · " : "") +
           "HL " + esc(String(pieceHl)) +
-          (piece.installType
-            ? " · " + esc(String(piece.installType))
-            : "") +
+          (piece.installType ? " · " + esc(String(piece.installType)) : "") +
           "</p></div>" +
           '<div class="cpr-inv__side">' +
           '<div><span class="cpr-inv__val-lbl">HL</span>' +
@@ -1621,33 +1617,28 @@
       });
       html += "</ul>";
     } else {
-      html +=
-        '<p class="cpr-inv__empty">None yet — install from the ' +
+      html += '<p class="cpr-inv__empty">None yet — install from the ' +
         "catalog below, or Next to skip.</p>";
     }
     html += "</section>";
 
     if (!items.length) {
-      html +=
-        '<p class="muted">Loading chrome catalog…</p></div>';
+      html += '<p class="muted">Loading chrome catalog…</p></div>';
       return html;
     }
 
     if (chromeCatTab === "chipware" && !sockCount) {
-      html +=
-        '<p class="cpr-inv-tip">No chipware sockets yet. Install ' +
+      html += '<p class="cpr-inv-tip">No chipware sockets yet. Install ' +
         '<button type="button" class="cg-linkish" ' +
         'data-cpr-chrome-tab="neuralware">Neuralware → ' +
         "Chipware Socket</button> (needs Neural Link) first." +
         "</p>";
     } else if (chromeCatTab === "chipware" && sockFree <= 0) {
-      html +=
-        '<p class="cpr-inv-tip">All sockets full. Install another ' +
+      html += '<p class="cpr-inv-tip">All sockets full. Install another ' +
         "Chipware Socket under Neuralware, or remove a chip.</p>";
     }
 
-    html +=
-      '<section class="cpr-live__block" aria-label="Chrome catalog">' +
+    html += '<section class="cpr-live__block" aria-label="Chrome catalog">' +
       '<h3 class="cpr-live__h">Catalog</h3>' +
       '<div class="cpr-inv-tabs" role="tablist" ' +
       'aria-label="Chrome category">';
@@ -1658,8 +1649,7 @@
         onN += countBy[c.name] || 0;
       });
       var sel = cat === chromeCatTab;
-      html +=
-        '<button type="button" role="tab" class="cpr-inv-tab' +
+      html += '<button type="button" role="tab" class="cpr-inv-tab' +
         (sel ? " is-active" : "") +
         '" data-cpr-chrome-tab="' + esc(cat) + '" ' +
         'aria-selected="' + (sel ? "true" : "false") + '">' +
@@ -1668,14 +1658,12 @@
         (onN ? " · " + onN + " on" : "") +
         "</span></button>";
     });
-    html += "</div><ul class=\"cpr-inv\">";
+    html += '</div><ul class="cpr-inv">';
 
     activeList.forEach(function (c) {
       var cnt = countBy[c.name] || 0;
       var multi = !!c.allowMultiple;
-      var need = c.requiresFoundation
-        ? titleCase(c.requiresFoundation)
-        : "";
+      var need = c.requiresFoundation ? titleCase(c.requiresFoundation) : "";
       var foundN = c.requiresFoundation
         ? chromeCount(installed, c.requiresFoundation)
         : 0;
@@ -1686,7 +1674,9 @@
         : (c.requiresFoundation ? 1 : 0);
       var freeOnParent = c.requiresFoundation
         ? chromeFreeSlots(
-          installed, items, c.requiresFoundation,
+          installed,
+          items,
+          c.requiresFoundation,
         )
         : 999;
       var hasSlots = slotNeed <= 0 || freeOnParent >= slotNeed;
@@ -1707,7 +1697,9 @@
       var slotBadge = "";
       if (c.optionSlots) {
         var freeHere = chromeFreeSlots(
-          installed, items, c.name,
+          installed,
+          items,
+          c.name,
         );
         if (cnt > 0) {
           slotBadge = freeHere + "/" +
@@ -1719,15 +1711,12 @@
       var cls = "cpr-inv__row";
       if (cnt > 0) cls += " is-on";
       if (!canAdd && cnt === 0) cls += " is-blocked";
-      html +=
-        '<li class="' + cls + '"' +
+      html += '<li class="' + cls + '"' +
         (why ? ' title="' + esc(why) + '"' : "") + ">" +
         '<div class="cpr-inv__main">' +
         '<p class="cpr-inv__name">' +
         esc(titleCase(c.name)) +
-        (cnt > 1
-          ? ' <span class="muted">×' + cnt + "</span>"
-          : "") +
+        (cnt > 1 ? ' <span class="muted">×' + cnt + "</span>" : "") +
         "</p>" +
         '<p class="cpr-inv__meta">' +
         "<strong>HL " + esc(String(pieceHl)) + "</strong>" +
@@ -1735,17 +1724,14 @@
           ? " · " + esc(String(slotNeed)) + " slot" +
             (slotNeed === 1 ? "" : "s")
           : "") +
-        (c.installType
-          ? " · " + esc(String(c.installType))
-          : "") +
+        (c.installType ? " · " + esc(String(c.installType)) : "") +
         (slotBadge ? " · " + esc(slotBadge) : "") +
         (multi ? " · multi" : "") +
         "</p>";
       if (need || why) {
         html += '<div class="cpr-inv__tags">';
         if (need) {
-          html +=
-            '<span class="cpr-inv__tag' +
+          html += '<span class="cpr-inv__tag' +
             (hasFound && hasSlots ? " cpr-inv__tag--ok" : "") +
             '">' +
             (hasFound
@@ -1755,14 +1741,12 @@
             "</span>";
         }
         if (why && !canAdd) {
-          html +=
-            '<span class="cpr-inv__tag cpr-inv__tag--bad">' +
+          html += '<span class="cpr-inv__tag cpr-inv__tag--bad">' +
             esc(why) + "</span>";
         }
         html += "</div>";
       }
-      html +=
-        "</div><div class=\"cpr-inv__side\">" +
+      html += '</div><div class="cpr-inv__side">' +
         '<div><span class="cpr-inv__val-lbl">HL</span>' +
         '<span class="cpr-inv__val">' +
         esc(String(pieceHl)) +
@@ -1770,18 +1754,15 @@
         invMeterHtml(pieceHl, 14, "hl") +
         '<div class="cpr-inv__actions">';
       if (canAdd) {
-        html +=
-          '<button type="button" class="cpr-inv__btn" ' +
+        html += '<button type="button" class="cpr-inv__btn" ' +
           'data-cpr-chrome="' + esc(c.name) +
           '">Install</button>';
       } else if (cnt === 0) {
-        html +=
-          '<button type="button" class="cpr-inv__btn" ' +
+        html += '<button type="button" class="cpr-inv__btn" ' +
           "disabled>Install</button>";
       }
       if (cnt > 0) {
-        html +=
-          '<button type="button" class="cpr-inv__btn ' +
+        html += '<button type="button" class="cpr-inv__btn ' +
           'cpr-inv__btn--off" data-cpr-chrome-rm="' +
           esc(c.name) +
           '">Remove</button>';
@@ -1830,9 +1811,11 @@
       { id: "weapons", label: "Weapons" },
       { id: "armor", label: "Armor" },
     ];
-    if (!gearCatTab || !tabs.some(function (t) {
-      return t.id === gearCatTab;
-    })) {
+    if (
+      !gearCatTab || !tabs.some(function (t) {
+        return t.id === gearCatTab;
+      })
+    ) {
       gearCatTab = "suggested";
     }
 
@@ -1868,35 +1851,23 @@
           (it.locations && it.locations.length
             ? " · " + esc(it.locations.join("/"))
             : "") +
-          (it.penalty
-            ? " · pen " + esc(String(it.penalty))
-            : "") +
+          (it.penalty ? " · pen " + esc(String(it.penalty)) : "") +
           (it.concealable ? " · conceal" : "");
       }
       return esc(String(it.damage || "?")) +
-        (it.rof != null
-          ? " · ROF " + esc(String(it.rof))
-          : "") +
-        (it.hands != null
-          ? " · " + esc(String(it.hands)) + "H"
-          : "") +
-        (it.skill
-          ? " · " + esc(titleCase(it.skill))
-          : "") +
-        (it.weaponType
-          ? " · " + esc(titleCase(it.weaponType))
-          : "");
+        (it.rof != null ? " · ROF " + esc(String(it.rof)) : "") +
+        (it.hands != null ? " · " + esc(String(it.hands)) + "H" : "") +
+        (it.skill ? " · " + esc(titleCase(it.skill)) : "") +
+        (it.weaponType ? " · " + esc(titleCase(it.weaponType)) : "");
     }
 
-    var html =
-      '<div class="cpr-sheet cg-gear">' +
+    var html = '<div class="cpr-sheet cg-gear">' +
       '<p class="cg-stage__hint">Spend leftover eddies on weapons ' +
       "and armor (same as <code>+chargen/gear</code>). " +
       "Role-skill weapons are under Suggested — skip anytime." +
       "</p>";
 
-    html +=
-      '<div class="cpr-inv-status">' +
+    html += '<div class="cpr-inv-status">' +
       invStatusCell(
         "Eddies left",
         esc(gearFmtEb(budget)) +
@@ -1924,8 +1895,7 @@
       ) +
       "</div>";
 
-    html +=
-      '<section class="cpr-live__block" aria-label="Loadout">' +
+    html += '<section class="cpr-live__block" aria-label="Loadout">' +
       '<h3 class="cpr-live__h">Loadout' +
       (loadout.length ? " · " + loadout.length : "") +
       "</h3>";
@@ -1939,8 +1909,7 @@
           it.type === "armor" ||
           (it.sp != null && !it.damage)
         );
-        html +=
-          '<li class="cpr-inv__row is-on">' +
+        html += '<li class="cpr-inv__row is-on">' +
           '<div class="cpr-inv__main">' +
           '<p class="cpr-inv__name">' +
           esc(titleCase(n)) + "</p>" +
@@ -1954,7 +1923,7 @@
           '<div class="cpr-inv__side">' +
           '<div><span class="cpr-inv__val-lbl">' +
           (isArmor ? "SP" : "EB") +
-          "</span><span class=\"cpr-inv__val\">" +
+          '</span><span class="cpr-inv__val">' +
           esc(
             isArmor
               ? String(it && it.sp != null ? it.sp : "?")
@@ -1980,30 +1949,26 @@
       });
       html += "</ul>";
     } else {
-      html +=
-        '<p class="cpr-inv__empty">Empty — pick below or Next ' +
+      html += '<p class="cpr-inv__empty">Empty — pick below or Next ' +
         "to skip.</p>";
     }
     html += "</section>";
 
     if (!weapons.length && !armor.length) {
-      html +=
-        '<p class="muted">Loading gear catalog…</p></div>';
+      html += '<p class="muted">Loading gear catalog…</p></div>';
       return html;
     }
 
     if (gearCatTab === "suggested" && !suggested.length) {
-      html +=
-        '<p class="cpr-inv-tip">No role-matched weapons in ' +
-        "budget. Browse <button type=\"button\" " +
+      html += '<p class="cpr-inv-tip">No role-matched weapons in ' +
+        'budget. Browse <button type="button" ' +
         'class="cg-linkish" data-cpr-gear-tab="weapons">' +
         "Weapons</button> or " +
         '<button type="button" class="cg-linkish" ' +
         'data-cpr-gear-tab="armor">Armor</button>.</p>';
     }
 
-    html +=
-      '<section class="cpr-live__block" aria-label="Gear catalog">' +
+    html += '<section class="cpr-live__block" aria-label="Gear catalog">' +
       '<h3 class="cpr-live__h">Catalog</h3>' +
       '<div class="cpr-inv-tabs" role="tablist" ' +
       'aria-label="Gear category">';
@@ -2017,8 +1982,7 @@
         return it.owned || loadout.indexOf(it.name) >= 0;
       }).length;
       var sel = t.id === gearCatTab;
-      html +=
-        '<button type="button" role="tab" class="cpr-inv-tab' +
+      html += '<button type="button" role="tab" class="cpr-inv-tab' +
         (sel ? " is-active" : "") +
         '" data-cpr-gear-tab="' + esc(t.id) + '" ' +
         'aria-selected="' + (sel ? "true" : "false") + '">' +
@@ -2030,8 +1994,7 @@
     html += '</div><ul class="cpr-inv">';
 
     if (!activeList.length) {
-      html +=
-        '<li class="cpr-inv__empty">Nothing in this tab.</li>';
+      html += '<li class="cpr-inv__empty">Nothing in this tab.</li>';
     }
 
     activeList.forEach(function (it) {
@@ -2045,34 +2008,25 @@
       var cls = "cpr-inv__row";
       if (on) cls += " is-on";
       if (tooRich) cls += " is-blocked";
-      var why = tooRich
-        ? "Need " + gearFmtEb(cost) + " eb"
-        : "";
-      html +=
-        '<li class="' + cls + '"' +
+      var why = tooRich ? "Need " + gearFmtEb(cost) + " eb" : "";
+      html += '<li class="' + cls + '"' +
         (why ? ' title="' + esc(why) + '"' : "") +
-        (it.description
-          ? ' data-tip="' + esc(it.description) + '"'
-          : "") +
+        (it.description ? ' data-tip="' + esc(it.description) + '"' : "") +
         ">" +
         '<div class="cpr-inv__main">' +
         '<p class="cpr-inv__name">' +
         esc(titleCase(it.name)) +
-        (it.suggested
-          ? ' <span class="cpr-inv__tag">role</span>'
-          : "") +
+        (it.suggested ? ' <span class="cpr-inv__tag">role</span>' : "") +
         "</p>" +
         '<p class="cpr-inv__meta">' +
         gearMetaLine(it) +
         "</p>";
       if (why) {
-        html +=
-          '<div class="cpr-inv__tags">' +
+        html += '<div class="cpr-inv__tags">' +
           '<span class="cpr-inv__tag cpr-inv__tag--bad">' +
           esc(why) + "</span></div>";
       }
-      html +=
-        '</div><div class="cpr-inv__side">' +
+      html += '</div><div class="cpr-inv__side">' +
         '<div><span class="cpr-inv__val-lbl">EB</span>' +
         '<span class="cpr-inv__val">' +
         esc(gearFmtEb(cost)) +
@@ -2090,18 +2044,15 @@
           )) +
         '<div class="cpr-inv__actions">';
       if (canBuy) {
-        html +=
-          '<button type="button" class="cpr-inv__btn" ' +
+        html += '<button type="button" class="cpr-inv__btn" ' +
           'data-cpr-gear="' + esc(it.name) +
           '">Add</button>';
       } else if (!on) {
-        html +=
-          '<button type="button" class="cpr-inv__btn" ' +
+        html += '<button type="button" class="cpr-inv__btn" ' +
           "disabled>Add</button>";
       }
       if (on) {
-        html +=
-          '<button type="button" class="cpr-inv__btn ' +
+        html += '<button type="button" class="cpr-inv__btn ' +
           'cpr-inv__btn--off" data-cpr-gear-rm="' +
           esc(it.name) +
           '">Remove</button>';
@@ -2171,16 +2122,17 @@
     var s = d.stats || {};
     var sk = d.skills || {};
     var chrome = d.cyberware || [];
-    var loadout =
-      (d.roleData && d.roleData.startingGear) || [];
+    var loadout = (d.roleData && d.roleData.startingGear) || [];
     var method = String(d.chargenMethod || "");
     var skN = 0;
     var skBad = 0;
     Object.keys(sk).forEach(function (k) {
       var rv = Number(sk[k]);
       if (rv > 0) skN++;
-      if (method === "edgerunner" && rv > 0 &&
-        (rv < 2 || rv > 6)) {
+      if (
+        method === "edgerunner" && rv > 0 &&
+        (rv < 2 || rv > 6)
+      ) {
         skBad++;
       }
     });
@@ -2197,15 +2149,19 @@
     var checks = [];
     if (!d.role) checks.push("Pick a Role");
     if (!method) checks.push("Pick a Method");
-    if (method === "edgerunner" && skPool != null &&
-      Number(skPool) !== 0) {
+    if (
+      method === "edgerunner" && skPool != null &&
+      Number(skPool) !== 0
+    ) {
       checks.push("Spend remaining skill pts (" + skPool + ")");
     }
     if (method === "edgerunner" && skBad > 0) {
       checks.push(skBad + " skill(s) outside 2–6");
     }
-    if (method === "complete" && skPool != null &&
-      Number(skPool) > 0) {
+    if (
+      method === "complete" && skPool != null &&
+      Number(skPool) > 0
+    ) {
       checks.push("Skill pts left: " + skPool);
     }
     var notes = String(d.conceptNotes || "").trim();
@@ -2220,16 +2176,14 @@
       checks.push("Staff rejected: " + d.chargenRejectReason);
     }
 
-    var html =
-      '<div class="cg-review">' +
+    var html = '<div class="cg-review">' +
       '<p class="cg-stage__hint">Submit for <strong>staff ' +
       "approval</strong>. Play unlocks after review — same as " +
       "<code>+chargen/done</code>. Concept notes are required." +
       "</p>";
 
     // Hero identity + key metrics
-    html +=
-      '<div class="cg-review__hero">' +
+    html += '<div class="cg-review__hero">' +
       '<div class="cg-review__id">' +
       '<p class="cg-review__role">' +
       esc(titleCase(d.role || "—")) +
@@ -2258,8 +2212,7 @@
       "</dl></div>";
 
     if (checks.length) {
-      html +=
-        '<div class="cg-review__warn" role="status">' +
+      html += '<div class="cg-review__warn" role="status">' +
         "<strong>Before you submit</strong>" +
         "<ul>";
       checks.forEach(function (c) {
@@ -2267,15 +2220,13 @@
       });
       html += "</ul></div>";
     } else {
-      html +=
-        '<p class="cg-review__ready" role="status">' +
+      html += '<p class="cg-review__ready" role="status">' +
         "Looks solid — hit <strong>Submit for approval</strong>." +
         "</p>";
     }
 
     // Concept / background notes (required)
-    html +=
-      '<section class="cg-review__panel">' +
+    html += '<section class="cg-review__panel">' +
       '<header class="cg-review__panel-h">' +
       "<h4>Concept notes</h4>" +
       '<span class="muted" data-cpr-notes-count>' +
@@ -2287,56 +2238,48 @@
       '<textarea class="cg-review__notes" data-cpr-notes ' +
       'rows="6" maxlength="4000" ' +
       'placeholder="Ex-corpo solo hunting the fixers who burned ' +
-      "her crew…\">" +
+      'her crew…">' +
       esc(notes) +
       "</textarea></section>";
 
     // Stats
-    html +=
-      '<section class="cg-review__panel">' +
+    html += '<section class="cg-review__panel">' +
       '<header class="cg-review__panel-h">' +
       "<h4>Stats</h4></header>" +
       '<ul class="cg-review__stats" aria-label="Stats">';
     STAT_KEYS.forEach(function (k) {
       var v = s[k] != null ? s[k] : "—";
-      html +=
-        "<li><span>" + esc(k.toUpperCase()) +
+      html += "<li><span>" + esc(k.toUpperCase()) +
         "</span><strong>" + esc(String(v)) +
         "</strong></li>";
     });
     html += "</ul></section>";
 
     // Skills summary
-    html +=
-      '<section class="cg-review__panel">' +
+    html += '<section class="cg-review__panel">' +
       '<header class="cg-review__panel-h">' +
       "<h4>Skills</h4>";
     if (method === "streetrat") {
-      html +=
-        '<span class="muted">' + esc(String(skN)) +
+      html += '<span class="muted">' + esc(String(skN)) +
         " package ranks</span>";
     } else if (skSpent != null) {
-      html +=
-        '<span class="muted">' +
+      html += '<span class="muted">' +
         esc(String(skSpent)) + " / 86 spent · " +
         esc(String(skPool != null ? skPool : "—")) +
         " left</span>";
     }
     html += "</header>";
     if (skBad > 0) {
-      html +=
-        '<p class="cg-review__panel-note is-bad">' +
+      html += '<p class="cg-review__panel-note is-bad">' +
         esc(String(skBad)) +
         " rank" + (skBad === 1 ? "" : "s") +
         " outside 2–6 — fix on the Skills stage." +
         "</p>";
     } else if (skN === 0) {
-      html +=
-        '<p class="cg-review__panel-note muted">' +
+      html += '<p class="cg-review__panel-note muted">' +
         "No skill ranks set.</p>";
     } else {
-      html +=
-        '<p class="cg-review__panel-note muted">' +
+      html += '<p class="cg-review__panel-note muted">' +
         esc(String(skN)) +
         " skill" + (skN === 1 ? "" : "s") +
         " with ranks — edit on the Skills stage." +
@@ -2345,23 +2288,20 @@
     html += "</section>";
 
     // Lifepath
-    html +=
-      '<section class="cg-review__panel">' +
+    html += '<section class="cg-review__panel">' +
       '<header class="cg-review__panel-h">' +
       "<h4>Lifepath</h4></header>";
     var trail = lpTrailHtml();
     if (trail) {
       html += trail;
     } else {
-      html +=
-        '<p class="cg-review__panel-note muted">' +
+      html += '<p class="cg-review__panel-note muted">' +
         "No path entries yet.</p>";
     }
     html += "</section>";
 
     // Chrome
-    html +=
-      '<section class="cg-review__panel">' +
+    html += '<section class="cg-review__panel">' +
       '<header class="cg-review__panel-h">' +
       "<h4>Chrome</h4>" +
       '<span class="muted">' +
@@ -2373,22 +2313,19 @@
       html += '<div class="cg-review__pills">';
       chrome.forEach(function (c) {
         var n = c.name || c;
-        html +=
-          '<span class="cg-review__pill" title="HL ' +
+        html += '<span class="cg-review__pill" title="HL ' +
           esc(String(c.hl != null ? c.hl : "?")) +
           '">' + esc(titleCase(n)) + "</span>";
       });
       html += "</div>";
     } else {
-      html +=
-        '<p class="cg-review__panel-note muted">' +
+      html += '<p class="cg-review__panel-note muted">' +
         "Meat only — no cyberware.</p>";
     }
     html += "</section>";
 
     // Gear + lifestyle
-    html +=
-      '<section class="cg-review__panel">' +
+    html += '<section class="cg-review__panel">' +
       '<header class="cg-review__panel-h">' +
       "<h4>Loadout</h4>" +
       '<span class="muted">' +
@@ -2398,14 +2335,12 @@
     if (loadout.length) {
       html += '<div class="cg-review__pills">';
       loadout.forEach(function (n) {
-        html +=
-          '<span class="cg-review__pill">' +
+        html += '<span class="cg-review__pill">' +
           esc(titleCase(n)) + "</span>";
       });
       html += "</div>";
     } else {
-      html +=
-        '<p class="cg-review__panel-note muted">' +
+      html += '<p class="cg-review__panel-note muted">' +
         "Empty pockets — add gear or finish as-is.</p>";
     }
     html += "</section>";
@@ -2445,8 +2380,7 @@
     var tone = "ok";
     if (pct <= 25) tone = "crit";
     else if (pct <= 50) tone = "warn";
-    var html =
-      '<div class="cpr-vbar cpr-vbar--' + esc(kind || "hp") +
+    var html = '<div class="cpr-vbar cpr-vbar--' + esc(kind || "hp") +
       " is-" + tone +
       (opts.compact ? " cpr-vbar--compact" : "") +
       '" role="img" aria-label="' +
@@ -2455,13 +2389,11 @@
       '<div class="cpr-vbar__track" aria-hidden="true">';
     var i;
     for (i = 0; i < segs; i++) {
-      html +=
-        '<span class="cpr-vbar__seg' +
+      html += '<span class="cpr-vbar__seg' +
         (i < filled ? " is-on" : "") +
         '"></span>';
     }
-    html +=
-      "</div>" +
+    html += "</div>" +
       '<span class="cpr-vbar__num">' +
       esc(String(cur)) + "/" + esc(String(max)) +
       "</span></div>";
@@ -2487,9 +2419,7 @@
     var stun = d.stun || {};
     var stunCur = stun.current != null ? Number(stun.current) : hpMax;
     var stunMax = stun.max != null ? Number(stun.max) : hpMax;
-    var empBase = s.empBase != null
-      ? Number(s.empBase)
-      : Number(s.emp) || 0;
+    var empBase = s.empBase != null ? Number(s.empBase) : Number(s.emp) || 0;
     var empCur = s.emp != null ? Number(s.emp) : empBase;
     var luckCur = d.luckRemaining != null
       ? Number(d.luckRemaining)
@@ -2500,18 +2430,13 @@
     var wound = String(d.woundState || "healthy");
     var bodyArm = d.armorBody;
     var headArm = d.armorHead;
-    var sw = d.swThreshold != null
-      ? d.swThreshold
-      : Math.ceil(hpMax / 2);
+    var sw = d.swThreshold != null ? d.swThreshold : Math.ceil(hpMax / 2);
     var barOpts = { compact: compact };
 
-    var html =
-      '<div class="cpr-live__vitals' +
+    var html = '<div class="cpr-live__vitals' +
       (compact ? " cpr-live__vitals--rail" : "") +
       '">' +
-      (compact
-        ? ""
-        : '<h3 class="cpr-live__h">Vitals</h3>') +
+      (compact ? "" : '<h3 class="cpr-live__h">Vitals</h3>') +
       '<div class="cpr-live__vrow">' +
       '<span class="cpr-live__vlbl">HP</span>' +
       renderVitalBar(hpCur, hpMax, "hp", barOpts) +
@@ -2543,44 +2468,36 @@
 
     html += '<div class="cpr-live__armor">';
     if (bodyArm && bodyArm.name) {
-      html +=
-        '<div class="cpr-live__arm">' +
+      html += '<div class="cpr-live__arm">' +
         '<span class="cpr-live__vlbl">Body</span>' +
         '<span class="cpr-live__arm-name">' +
         esc(titleCase(bodyArm.name)) + "</span>" +
         renderVitalBar(
-          bodyArm.currentSp != null
-            ? bodyArm.currentSp
-            : bodyArm.sp,
+          bodyArm.currentSp != null ? bodyArm.currentSp : bodyArm.sp,
           bodyArm.sp,
           "sp",
           barOpts,
         ) +
         "</div>";
     } else {
-      html +=
-        '<div class="cpr-live__arm cpr-live__arm--empty">' +
+      html += '<div class="cpr-live__arm cpr-live__arm--empty">' +
         '<span class="cpr-live__vlbl">Body</span>' +
         '<span class="muted">no armor</span></div>';
     }
     if (headArm && headArm.name) {
-      html +=
-        '<div class="cpr-live__arm">' +
+      html += '<div class="cpr-live__arm">' +
         '<span class="cpr-live__vlbl">Head</span>' +
         '<span class="cpr-live__arm-name">' +
         esc(titleCase(headArm.name)) + "</span>" +
         renderVitalBar(
-          headArm.currentSp != null
-            ? headArm.currentSp
-            : headArm.sp,
+          headArm.currentSp != null ? headArm.currentSp : headArm.sp,
           headArm.sp,
           "sp",
           barOpts,
         ) +
         "</div>";
     } else {
-      html +=
-        '<div class="cpr-live__arm cpr-live__arm--empty">' +
+      html += '<div class="cpr-live__arm cpr-live__arm--empty">' +
         '<span class="cpr-live__vlbl">Head</span>' +
         '<span class="muted">no armor</span></div>';
     }
@@ -2601,13 +2518,11 @@
   /** 10-seg rank meter (0–10). */
   function skillMeterHtml(rank) {
     var r = Math.max(0, Math.min(10, Number(rank) || 0));
-    var html =
-      '<span class="cpr-skill-meter" aria-hidden="true" data-rank="' +
+    var html = '<span class="cpr-skill-meter" aria-hidden="true" data-rank="' +
       esc(String(r)) + '">';
     var i;
     for (i = 0; i < 10; i++) {
-      html +=
-        '<span class="cpr-skill-meter__seg' +
+      html += '<span class="cpr-skill-meter__seg' +
         (i < r ? " is-on" : "") +
         '"></span>';
     }
@@ -2645,8 +2560,7 @@
     var html = '<span class="cpr-stat-meter" aria-hidden="true">';
     var i;
     for (i = 0; i < 10; i++) {
-      html +=
-        '<span class="cpr-stat-meter__seg' +
+      html += '<span class="cpr-stat-meter__seg' +
         (i < on ? " is-on" : "") +
         '"></span>';
     }
@@ -2722,8 +2636,7 @@
   function liveOverviewBody(d) {
     var s = d.stats || {};
     var chrome = d.cyberware || [];
-    var loadout =
-      (d.roleData && d.roleData.startingGear) || [];
+    var loadout = (d.roleData && d.roleData.startingGear) || [];
     var notes = String(d.conceptNotes || "").trim();
     var sk = d.skills || {};
     var top = Object.keys(sk)
@@ -2741,8 +2654,7 @@
       : (s.luck != null ? s.luck : "—");
     var luckMax = s.luck != null ? s.luck : "—";
 
-    var facts =
-      '<ul class="cpr-facts">' +
+    var facts = '<ul class="cpr-facts">' +
       fact(
         "Role",
         esc(titleCase(d.role || "—")) +
@@ -2785,8 +2697,7 @@
         list += skillRowHtml(k, sk[k]);
       });
       list += "</ul>";
-      list +=
-        '<p class="cpr-live__hint muted">Left menu → Skills ' +
+      list += '<p class="cpr-live__hint muted">Left menu → Skills ' +
         "for the full list.</p>";
       html += liveBlock("Highlights", list);
     }
@@ -2794,8 +2705,7 @@
     if (loadout.length) {
       var list = '<ul class="cpr-inv">';
       loadout.forEach(function (n) {
-        list +=
-          '<li class="cpr-inv__row is-on">' +
+        list += '<li class="cpr-inv__row is-on">' +
           '<div class="cpr-inv__main">' +
           '<p class="cpr-inv__name">' +
           esc(titleCase(n)) +
@@ -2812,8 +2722,7 @@
     if (chrome.length) {
       var chList = '<ul class="cpr-inv">';
       chrome.slice(0, 6).forEach(function (c) {
-        chList +=
-          '<li class="cpr-inv__row is-on">' +
+        chList += '<li class="cpr-inv__row is-on">' +
           '<div class="cpr-inv__main">' +
           '<p class="cpr-inv__name">' +
           esc(titleCase(c.name || c)) +
@@ -2831,13 +2740,11 @@
       });
       chList += "</ul>";
       if (chrome.length > 6) {
-        chList +=
-          '<p class="cpr-live__hint muted">+' +
+        chList += '<p class="cpr-live__hint muted">+' +
           (chrome.length - 6) +
           " more — Chrome tab.</p>";
       } else {
-        chList +=
-          '<p class="cpr-live__hint muted">Left menu → Chrome ' +
+        chList += '<p class="cpr-live__hint muted">Left menu → Chrome ' +
           "for full list.</p>";
       }
       html += liveBlock(
@@ -2863,8 +2770,7 @@
     });
     list += "</ul>";
     if (s.luck != null) {
-      list +=
-        '<ul class="cpr-facts cpr-sheet__list-gap">' +
+      list += '<ul class="cpr-facts cpr-sheet__list-gap">' +
         fact(
           "Luck pool",
           esc(String(
@@ -2924,9 +2830,16 @@
       byCat[cat].push(c);
     });
     var catOrder = [
-      "fashionware", "neuralware", "chipware", "cyberoptics",
-      "cyberaudio", "internal", "external", "cyberlimb",
-      "borgware", "other",
+      "fashionware",
+      "neuralware",
+      "chipware",
+      "cyberoptics",
+      "cyberaudio",
+      "internal",
+      "external",
+      "cyberlimb",
+      "borgware",
+      "other",
     ];
     var cats = catOrder.filter(function (c) {
       return byCat[c] && byCat[c].length;
@@ -2935,8 +2848,7 @@
       if (cats.indexOf(c) < 0) cats.push(c);
     });
 
-    var body =
-      '<div class="cpr-inv-status">' +
+    var body = '<div class="cpr-inv-status">' +
       invStatusCell(
         "EMP",
         esc(String(s.emp != null ? s.emp : "—")) +
@@ -2964,28 +2876,23 @@
       "</div>";
 
     if (!chrome.length) {
-      body +=
-        '<p class="cpr-inv__empty">Meat only — no cyberware ' +
+      body += '<p class="cpr-inv__empty">Meat only — no cyberware ' +
         "installed.</p>";
     } else {
       cats.forEach(function (cat) {
-        body +=
-          '<p class="cpr-inv__cat">' +
+        body += '<p class="cpr-inv__cat">' +
           esc(titleCase(cat)) +
           " · " + byCat[cat].length +
-          "</p><ul class=\"cpr-inv\">";
+          '</p><ul class="cpr-inv">';
         byCat[cat].forEach(function (c) {
           var pieceHl = c.hl != null ? Number(c.hl) : 0;
-          body +=
-            '<li class="cpr-inv__row is-on">' +
+          body += '<li class="cpr-inv__row is-on">' +
             '<div class="cpr-inv__main">' +
             '<p class="cpr-inv__name">' +
             esc(titleCase(c.name || c)) +
             "</p>" +
             '<p class="cpr-inv__meta">' +
-            (c.installType
-              ? esc(String(c.installType)) + " · "
-              : "") +
+            (c.installType ? esc(String(c.installType)) + " · " : "") +
             "HL " + esc(String(pieceHl)) +
             "</p></div>" +
             '<div class="cpr-inv__side">' +
@@ -3026,8 +2933,7 @@
       return null;
     }
 
-    var body =
-      '<div class="cpr-inv-status">' +
+    var body = '<div class="cpr-inv-status">' +
       invStatusCell(
         "Eddies",
         esc(gearFmtEb(eb)) +
@@ -3045,8 +2951,7 @@
       ) +
       "</div>";
 
-    body +=
-      '<p class="cpr-inv__cat">Armor</p><ul class="cpr-inv">';
+    body += '<p class="cpr-inv__cat">Armor</p><ul class="cpr-inv">';
     function armorRow(label, arm) {
       if (arm && arm.name) {
         var sp = arm.currentSp != null ? arm.currentSp : arm.sp;
@@ -3059,9 +2964,7 @@
           "</p>" +
           '<p class="cpr-inv__meta">' +
           esc(label) +
-          (arm.penalty
-            ? " · pen " + esc(String(arm.penalty))
-            : "") +
+          (arm.penalty ? " · pen " + esc(String(arm.penalty)) : "") +
           "</p></div>" +
           '<div class="cpr-inv__side">' +
           '<div><span class="cpr-inv__val-lbl">SP</span>' +
@@ -3084,8 +2987,7 @@
     body += "</ul>";
 
     if (loadout.length) {
-      body +=
-        '<p class="cpr-inv__cat">Loadout · ' +
+      body += '<p class="cpr-inv__cat">Loadout · ' +
         loadout.length +
         '</p><ul class="cpr-inv">';
       loadout.forEach(function (n) {
@@ -3105,12 +3007,8 @@
                 : "");
           } else {
             meta = esc(String(it.damage || "?")) +
-              (it.rof != null
-                ? " · ROF " + esc(String(it.rof))
-                : "") +
-              (it.skill
-                ? " · " + esc(titleCase(it.skill))
-                : "");
+              (it.rof != null ? " · ROF " + esc(String(it.rof)) : "") +
+              (it.skill ? " · " + esc(titleCase(it.skill)) : "");
           }
           if (it.costEb != null) {
             meta += (meta ? " · " : "") +
@@ -3118,8 +3016,7 @@
               " eb</strong>";
           }
         }
-        body +=
-          '<li class="cpr-inv__row is-on">' +
+        body += '<li class="cpr-inv__row is-on">' +
           '<div class="cpr-inv__main">' +
           '<p class="cpr-inv__name">' +
           esc(titleCase(n)) + "</p>" +
@@ -3145,8 +3042,7 @@
       });
       body += "</ul>";
     } else {
-      body +=
-        '<p class="cpr-inv__empty">No weapons or kit listed on ' +
+      body += '<p class="cpr-inv__empty">No weapons or kit listed on ' +
         "the sheet.</p>";
     }
 
@@ -3158,8 +3054,7 @@
   }
 
   function liveCombatBody(d) {
-    var body =
-      '<ul class="cpr-facts">' +
+    var body = '<ul class="cpr-facts">' +
       fact(
         "Wound",
         esc(String(d.woundState || "healthy").toUpperCase()),
@@ -3186,12 +3081,10 @@
       "are on the right rail.</p>";
     var inj = d.criticalInjuries || [];
     if (inj.length) {
-      body +=
-        '<p class="cpr-live__h cpr-sheet__subh">' +
-        "Critical injuries</p><ul class=\"cpr-live__skills\">";
+      body += '<p class="cpr-live__h cpr-sheet__subh">' +
+        'Critical injuries</p><ul class="cpr-live__skills">';
       inj.forEach(function (i) {
-        body +=
-          "<li><span>" +
+        body += "<li><span>" +
           esc(
             "[" +
               String(i.location || "").toUpperCase() +
@@ -3208,8 +3101,7 @@
   }
 
   function liveEconomyBody(d) {
-    var body =
-      '<ul class="cpr-facts">' +
+    var body = '<ul class="cpr-facts">' +
       fact(
         "Eddies",
         esc(gearFmtEb(d.eurodollars != null ? d.eurodollars : 0)),
@@ -3223,12 +3115,10 @@
       "</ul>";
     var deeds = d.reputationDeeds || [];
     if (deeds.length) {
-      body +=
-        '<p class="cpr-live__h cpr-sheet__subh">Known for</p>' +
+      body += '<p class="cpr-live__h cpr-sheet__subh">Known for</p>' +
         '<div class="cpr-sheet__pills">';
       deeds.slice(0, 10).forEach(function (deed) {
-        body +=
-          '<span class="cpr-sheet__pill cpr-sheet__pill--gear">' +
+        body += '<span class="cpr-sheet__pill cpr-sheet__pill--gear">' +
           esc(String(deed)) +
           "</span>";
       });
@@ -3282,8 +3172,7 @@
         break;
       }
     }
-    var html =
-      '<div class="cpr-sheet cpr-live" data-cpr-live ' +
+    var html = '<div class="cpr-sheet cpr-live" data-cpr-live ' +
       'data-cpr-view="' + esc(liveSheetView) + '">' +
       '<header class="cpr-live__id">' +
       '<p class="cpr-live__name">' +
@@ -3319,8 +3208,7 @@
       { t: "Build", d: "STATs, skills, chrome, gear" },
       { t: "Street", d: "Submit · staff approve · play" },
     ];
-    var html =
-      '<div class="cg-gate cg-gate--hero" data-cg-gate="' +
+    var html = '<div class="cg-gate cg-gate--hero" data-cg-gate="' +
       esc(mode) + '">' +
       '<div class="cg-gate__panel">' +
       '<p class="cg-gate__kicker">' +
@@ -3339,8 +3227,7 @@
       "</p>" +
       '<ul class="cg-gate__steps" aria-label="Chargen stages">';
     steps.forEach(function (s, i) {
-      html +=
-        "<li>" +
+      html += "<li>" +
         '<span class="cg-gate__step-n">' +
         esc(String(i + 1)) +
         "</span>" +
@@ -3352,26 +3239,22 @@
         esc(s.d) +
         "</span></span></li>";
     });
-    html +=
-      "</ul>" +
+    html += "</ul>" +
       '<div class="cg-gate__cta">';
     if (auth) {
-      html +=
-        '<a class="cg-btn cg-btn--primary cg-gate__btn" ' +
+      html += '<a class="cg-btn cg-btn--primary cg-gate__btn" ' +
         'href="/login?next=/chargen">Sign in to continue</a>' +
         '<p class="cg-gate__hint muted">No account? Register ' +
         "from the login screen — first account is staff.</p>";
     } else {
-      html +=
-        '<button type="button" ' +
+      html += '<button type="button" ' +
         'class="cg-btn cg-btn--primary cg-gate__btn" ' +
-        'data-cpr-start>Jack in — begin chargen</button>' +
+        "data-cpr-start>Jack in — begin chargen</button>" +
         '<p class="cg-gate__hint muted">You can also type ' +
         "<code>+chargen</code> in play once you are in-game." +
         "</p>";
     }
-    html +=
-      "</div>" +
+    html += "</div>" +
       '<div class="cg-gate__methods" aria-hidden="true">' +
       '<span class="cg-gate__chip">Streetrat</span>' +
       '<span class="cg-gate__chip">Edgerunner</span>' +
@@ -3394,16 +3277,14 @@
     }
 
     if (!st) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         '<p class="muted">Loading…</p></section>';
       paintRight();
       return;
     }
 
     if (st.needAuth) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         renderGate("auth") +
         "</section>";
       paintRight();
@@ -3411,8 +3292,7 @@
     }
 
     if (st.complete || draft().chargenComplete) {
-      main.innerHTML =
-        '<section class="site-section cg-root" data-cg-root>' +
+      main.innerHTML = '<section class="site-section cg-root" data-cg-root>' +
         renderLiveSheet() +
         "</section>";
       paintLeft();
@@ -3421,8 +3301,7 @@
     }
 
     if (st.pending || draft().chargenStatus === "pending") {
-      main.innerHTML =
-        '<section class="site-section cg-root" data-cg-root>' +
+      main.innerHTML = '<section class="site-section cg-root" data-cg-root>' +
         renderPendingGate() +
         "</section>";
       paintLeft();
@@ -3431,8 +3310,7 @@
     }
 
     if (!st.started) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         renderGate("start") +
         "</section>";
       paintLeft();
@@ -3454,8 +3332,7 @@
     } else if (stageMeta.name !== phaseMeta.name) {
       subLine = " · " + stageMeta.name;
     }
-    var html =
-      '<section class="site-section cg-root" data-cg-root>' +
+    var html = '<section class="site-section cg-root" data-cg-root>' +
       '<header class="cg-header">' +
       '<h2 class="cg-header__title">Character Generation</h2>' +
       '<p class="cg-header__sub">Phase ' + (phaseIdx + 1) +
@@ -3466,8 +3343,7 @@
     html += renderStepper(uiIdx);
     html += '<div class="cg-error" data-cpr-error hidden></div>';
     html += '<div class="cg-ok" data-cpr-ok hidden></div>';
-    html +=
-      '<div class="cg-stage" data-cpr-stage>' +
+    html += '<div class="cg-stage" data-cpr-stage>' +
       '<h3 class="cg-stage__title">' +
       esc(onPath ? "Lifepath" : stageMeta.name) +
       "</h3>" +
@@ -3478,17 +3354,14 @@
     var nextLabel = "Next stage";
     if (isLast) nextLabel = "Submit for approval";
     else if (onPath) {
-      nextLabel = lpAllDone()
-        ? "Continue to Stats →"
-        : "Skip to Stats →";
+      nextLabel = lpAllDone() ? "Continue to Stats →" : "Skip to Stats →";
     }
-    html +=
-      '<div class="cg-actions">' +
+    html += '<div class="cg-actions">' +
       '<button type="button" class="cg-btn" data-cpr-back' +
       (uiIdx <= 0 ? " disabled" : "") +
       ">Back</button>" +
       '<button type="button" class="cg-btn cg-btn--primary" ' +
-      'data-cpr-next>' +
+      "data-cpr-next>" +
       nextLabel +
       "</button>" +
       "</div></section>";
@@ -3521,13 +3394,12 @@
           role: role,
           crisis: "1",
         }).then(function (res) {
-          catalogs.lifepathByStage.lifepath_family_crisis =
-            res || { items: [] };
+          catalogs.lifepathByStage.lifepath_family_crisis = res ||
+            { items: [] };
         }),
       );
       await Promise.all(loads);
-      catalogs.lifepath =
-        catalogs.lifepathByStage[stage] || { items: [] };
+      catalogs.lifepath = catalogs.lifepathByStage[stage] || { items: [] };
     }
     if (stage === "skills") {
       catalogs.skills = await loadOptions("skills", { role: role });
@@ -3568,9 +3440,7 @@
       }
       var status = data.status ||
         (d && d.chargenStatus) ||
-        (data.complete || (d && d.chargenComplete)
-          ? "approved"
-          : "draft");
+        (data.complete || (d && d.chargenComplete) ? "approved" : "draft");
       state = {
         started: !!d && !data.complete && status !== "approved",
         complete: !!data.complete ||
@@ -3597,8 +3467,7 @@
       // Role skill package for approved sheet browser
       if (state.complete || state.pending) {
         try {
-          var roleSlug =
-            (state.draft && state.draft.role) || "solo";
+          var roleSlug = (state.draft && state.draft.role) || "solo";
           catalogs.skills = await loadOptions("skills", {
             role: roleSlug,
           });
@@ -3687,8 +3556,10 @@
     var names = Object.keys(sk);
     for (var i = 0; i < names.length; i++) {
       var n = names[i];
-      if (method === "edgerunner" && career.length &&
-        career.indexOf(n) < 0) {
+      if (
+        method === "edgerunner" && career.length &&
+        career.indexOf(n) < 0
+      ) {
         continue;
       }
       var r = Number(sk[n] || 0);
@@ -3718,8 +3589,10 @@
     var method = String(d.chargenMethod || "");
     var career = (catalogs.skills && catalogs.skills.career) || [];
     Object.keys(d.skills).forEach(function (n) {
-      if (method === "edgerunner" && career.length &&
-        career.indexOf(n) < 0) return;
+      if (
+        method === "edgerunner" && career.length &&
+        career.indexOf(n) < 0
+      ) return;
       var r = Number(d.skills[n] || 0);
       if (r > 0) checkSpent += r * skillCostMult(n);
     });
@@ -3890,9 +3763,18 @@
     }
     // complete — basics ≥ 2
     var basics = [
-      "athletics", "brawling", "concentration", "conversation",
-      "education", "evasion", "first_aid", "human_perception",
-      "local_expert", "perception", "persuasion", "stealth",
+      "athletics",
+      "brawling",
+      "concentration",
+      "conversation",
+      "education",
+      "evasion",
+      "first_aid",
+      "human_perception",
+      "local_expert",
+      "perception",
+      "persuasion",
+      "stealth",
     ];
     for (var j = 0; j < basics.length; j++) {
       var br = Number(sk[basics[j]] != null ? sk[basics[j]] : 0);
@@ -4040,8 +3922,10 @@
         var val = btn.getAttribute("data-cpr-val");
         await setField(field, val);
         // Auto-advance method/role like a clean wizard
-        if (field === "method" || field === "role" ||
-          field === "lifestyle") {
+        if (
+          field === "method" || field === "role" ||
+          field === "lifestyle"
+        ) {
           // role/method already advanced stage server-side
           lastRoll = null;
           await refresh();
@@ -4216,8 +4100,7 @@
 
   async function boot() {
     mainEl = qs(".site-main") || document.body;
-    mainEl.innerHTML =
-      '<section class="site-section cg-root">' +
+    mainEl.innerHTML = '<section class="site-section cg-root">' +
       '<p class="muted">Loading…</p></section>';
     paintRight();
     // Kick CSS fetch immediately (shared promise)

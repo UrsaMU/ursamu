@@ -17,38 +17,41 @@ import type { IGameTime } from "./types.ts";
 
 // ── Calendar constants ────────────────────────────────────────────────────────
 
-const MINUTES_PER_HOUR  = 60;
-const HOURS_PER_DAY     = 24;
-const DAYS_PER_MONTH    = 28;
-const MONTHS_PER_YEAR   = 12;
-const MINUTES_PER_DAY   = MINUTES_PER_HOUR  * HOURS_PER_DAY;
-const MINUTES_PER_MONTH = MINUTES_PER_DAY   * DAYS_PER_MONTH;
-const MINUTES_PER_YEAR  = MINUTES_PER_MONTH * MONTHS_PER_YEAR;
+const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
+const DAYS_PER_MONTH = 28;
+const MONTHS_PER_YEAR = 12;
+const MINUTES_PER_DAY = MINUTES_PER_HOUR * HOURS_PER_DAY;
+const MINUTES_PER_MONTH = MINUTES_PER_DAY * DAYS_PER_MONTH;
+const MINUTES_PER_YEAR = MINUTES_PER_MONTH * MONTHS_PER_YEAR;
 
 function epochToGameTime(epoch: number): IGameTime {
-  const e    = Math.max(0, Math.floor(epoch));
+  const e = Math.max(0, Math.floor(epoch));
   const year = Math.floor(e / MINUTES_PER_YEAR) + 1;
   const rem1 = e % MINUTES_PER_YEAR;
   const month = Math.floor(rem1 / MINUTES_PER_MONTH) + 1;
-  const rem2  = rem1 % MINUTES_PER_MONTH;
-  const day   = Math.floor(rem2 / MINUTES_PER_DAY) + 1;
-  const rem3  = rem2 % MINUTES_PER_DAY;
-  const hour  = Math.floor(rem3 / MINUTES_PER_HOUR);
+  const rem2 = rem1 % MINUTES_PER_MONTH;
+  const day = Math.floor(rem2 / MINUTES_PER_DAY) + 1;
+  const rem3 = rem2 % MINUTES_PER_DAY;
+  const hour = Math.floor(rem3 / MINUTES_PER_HOUR);
   const minute = rem3 % MINUTES_PER_HOUR;
   return { year, month, day, hour, minute };
 }
 
 function gameTimeToEpoch(t: IGameTime): number {
   return (
-    (t.year  - 1) * MINUTES_PER_YEAR  +
+    (t.year - 1) * MINUTES_PER_YEAR +
     (t.month - 1) * MINUTES_PER_MONTH +
-    (t.day   - 1) * MINUTES_PER_DAY   +
-    t.hour        * MINUTES_PER_HOUR  +
+    (t.day - 1) * MINUTES_PER_DAY +
+    t.hour * MINUTES_PER_HOUR +
     t.minute
   );
 }
 
-interface IClockRecord { id: string; epoch: number; }
+interface IClockRecord {
+  id: string;
+  epoch: number;
+}
 
 let _epoch = 0;
 const _db = new DBO<IClockRecord>("server.gameclock");
@@ -68,7 +71,9 @@ export const gameClock: {
   tick(realMs: number): void {
     const mult = getConfig<number>("game.timeMultiplier") ?? 1.0;
     _epoch += (realMs / 60_000) * mult;
-    this.save().catch((e: unknown) => console.error("[GameClock] save error:", e));
+    this.save().catch((e: unknown) =>
+      console.error("[GameClock] save error:", e)
+    );
   },
 
   format(t?: IGameTime): string {
@@ -81,8 +86,10 @@ export const gameClock: {
   set(partial: Partial<IGameTime>): void {
     const cur = this.now();
     _epoch = gameTimeToEpoch({
-      year: partial.year ?? cur.year, month: partial.month ?? cur.month,
-      day:  partial.day  ?? cur.day,  hour:  partial.hour  ?? cur.hour,
+      year: partial.year ?? cur.year,
+      month: partial.month ?? cur.month,
+      day: partial.day ?? cur.day,
+      hour: partial.hour ?? cur.hour,
       minute: partial.minute ?? cur.minute,
     });
   },

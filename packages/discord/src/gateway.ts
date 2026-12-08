@@ -3,7 +3,7 @@
  * Intents: GUILDS | GUILD_MESSAGES | MESSAGE_CONTENT
  */
 
-import { getBotCredentials, gameChannelForDiscord } from "./config.ts";
+import { gameChannelForDiscord, getBotCredentials } from "./config.ts";
 import { injectChannelMessage } from "./channel-bridge.ts";
 import { channelEvents } from "@ursamu/channels";
 
@@ -231,10 +231,9 @@ async function onInteractionCreate(
         return;
       }
 
-      const options =
-        (interaction.data?.options as Array<
-          { name: string; value?: string }
-        >) ?? [];
+      const options = (interaction.data?.options as Array<
+        { name: string; value?: string }
+      >) ?? [];
       followUpEphemeral(appId, iToken, async () => {
         const embeds = await buildHelpEmbeds(options);
         return { embeds };
@@ -247,10 +246,9 @@ async function onInteractionCreate(
       const { buildHelpAutocomplete } = await import(
         "./interactions/help-command.ts"
       );
-      const options =
-        (interaction.data?.options as Array<
-          { name: string; value?: string; focused?: boolean }
-        >) ?? [];
+      const options = (interaction.data?.options as Array<
+        { name: string; value?: string; focused?: boolean }
+      >) ?? [];
       const focused = options.find((o) => o.focused) ??
         options.find((o) => o.name === "topic");
       const body = await buildHelpAutocomplete(
@@ -330,9 +328,7 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
   if (content.toLowerCase().startsWith("+help")) {
     try {
       const topicArg = content.slice(5).trim();
-      const options = topicArg
-        ? [{ name: "topic", value: topicArg }]
-        : [];
+      const options = topicArg ? [{ name: "topic", value: topicArg }] : [];
       const { buildHelpEmbeds } = await import(
         "./interactions/help-command.ts"
       );
@@ -365,7 +361,7 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
   if (content.toLowerCase().startsWith("+register")) {
     const pin = content.slice(9).trim();
     let replyText = "Invalid PIN format. Use: `+register <6-digit-pin>`";
-    
+
     if (/^\d{6}$/.test(pin)) {
       const { dbojs } = await import("@ursamu/mush");
       // Find the player with matching unexpired PIN
@@ -374,7 +370,10 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
       });
 
       const state = player?.state as any;
-      if (player && state?.discordPinExpires && state.discordPinExpires > Date.now()) {
+      if (
+        player && state?.discordPinExpires &&
+        state.discordPinExpires > Date.now()
+      ) {
         const ps = { ...(player.state as any) || {} };
         delete ps.discordTempPin;
         delete ps.discordPinExpires;
@@ -382,11 +381,13 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
         ps.discordUsername = msg.author.username;
 
         await dbojs.modify({ id: player.id }, "$set", { "state": ps });
-        
+
         const charName = player.data?.name || player.name || "Unknown";
-        replyText = `✅ **Account Linked!**\nYour Discord account has been successfully linked to character: **${charName}** (${player.id}).`;
+        replyText =
+          `✅ **Account Linked!**\nYour Discord account has been successfully linked to character: **${charName}** (${player.id}).`;
       } else {
-        replyText = "❌ **Registration Failed:** PIN not found or expired. Generate a new PIN using `@discord/register` inside the game.";
+        replyText =
+          "❌ **Registration Failed:** PIN not found or expired. Generate a new PIN using `@discord/register` inside the game.";
       }
     }
 
@@ -410,9 +411,12 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
 
   // Handle in-game command execution (+jobs, +job, +request) directly from Discord
   const cmdLower = content.toLowerCase();
-  if (cmdLower.startsWith("+jobs") || cmdLower.startsWith("+job") || cmdLower.startsWith("+request")) {
+  if (
+    cmdLower.startsWith("+jobs") || cmdLower.startsWith("+job") ||
+    cmdLower.startsWith("+request")
+  ) {
     const { dbojs, cmds, evaluateLock, hydrate } = await import("@ursamu/mush");
-    
+
     // Resolve the linked character
     const player = await dbojs.queryOne({
       "state.discordId": msg.author.id,
@@ -427,7 +431,8 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            content: "❌ **Access Denied:** Your Discord account is not linked to any character. Use `@discord/register` inside the game first.",
+            content:
+              "❌ **Access Denied:** Your Discord account is not linked to any character. Use `@discord/register` inside the game first.",
             message_reference: { message_id: msg.id },
           }),
         });
@@ -446,20 +451,24 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
     const parts = content.split(" ");
     const cmdRootAndSw = parts[0];
     const cmdArg = parts.slice(1).join(" ").trim();
-    
+
     const swMatch = cmdRootAndSw.match(/^\+(\w+)(?:\/(\S+))?/i);
     const cmdName = swMatch ? `+${swMatch[1]}` : cmdRootAndSw;
     const cmdSwitches = swMatch && swMatch[2] ? swMatch[2].split("/") : [];
 
-    const cmd = cmds.find((c) => c.name.toLowerCase() === cmdName.toLowerCase());
+    const cmd = cmds.find((c) =>
+      c.name.toLowerCase() === cmdName.toLowerCase()
+    );
     if (!cmd) {
       outputLines.push(`❌ Command ${cmdName} not found.`);
-    } else if (!(await evaluateLock(cmd.lock || "", hydratedPlayer, hydratedPlayer))) {
+    } else if (
+      !(await evaluateLock(cmd.lock || "", hydratedPlayer, hydratedPlayer))
+    ) {
       outputLines.push("❌ Permission denied.");
     } else {
       let finalArgs = [cmdSwitches.join("/") || undefined, cmdArg];
-      const match = content.match(cmd.pattern) ?? 
-                    (content.replace(/^[@+]/, "").match(cmd.pattern));
+      const match = content.match(cmd.pattern) ??
+        (content.replace(/^[@+]/, "").match(cmd.pattern));
       if (match) {
         finalArgs = match.slice(1);
       }
@@ -477,7 +486,8 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
         },
         db: dbojs,
         util: {
-          stripSubs: (s: string) => s.replace(/%c[a-zA-Z0-9]/gi, "").replace(/%[rnth]/g, ""),
+          stripSubs: (s: string) =>
+            s.replace(/%c[a-zA-Z0-9]/gi, "").replace(/%[rnth]/g, ""),
         },
       };
 
@@ -511,7 +521,7 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
 
       if (dmChannelRes.ok) {
         const dmChannel = await dmChannelRes.json() as { id: string };
-        
+
         // 2. Post the help/command output embed to the DM channel
         await fetch(`${API}/channels/${dmChannel.id}/messages`, {
           method: "POST",
@@ -523,7 +533,8 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
             embeds: [{
               color: COLORS.teal,
               title: `Command: ${content}`,
-              description: cleanOutput.slice(0, 4000) || "❌ *Permission denied or invalid command switch.*",
+              description: cleanOutput.slice(0, 4000) ||
+                "❌ *Permission denied or invalid command switch.*",
               footer: { text: `Executed as ${charName}` },
             }],
           }),
@@ -564,16 +575,14 @@ async function onMessageCreate(token: string, msg: any): Promise<void> {
     `[discord] ${channelId} → game "${gameChan}" ` +
       `from ${msg.author?.username}: ${content.slice(0, 80)}`,
   );
-  
+
   // Append URLs of any attachments (images, videos, files)
   if (Array.isArray(msg.attachments) && msg.attachments.length > 0) {
     const urls = msg.attachments
       .map((att: any) => String(att.url ?? "").trim())
       .filter(Boolean);
     if (urls.length > 0) {
-      content = content 
-        ? `${content} ${urls.join(" ")}`
-        : urls.join(" ");
+      content = content ? `${content} ${urls.join(" ")}` : urls.join(" ");
     }
   }
 

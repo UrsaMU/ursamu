@@ -5,26 +5,19 @@
  * attachments, quota, and expiry. See docs/STABLE.md.
  */
 
-export {
-  plugin as mailPlugin,
-  plugin as default,
-} from "./src/index.ts";
+export { plugin as default, plugin as mailPlugin } from "./src/index.ts";
 export type { IMail } from "./src/mailDbo.ts";
+export { EXPIRY_SWEEP_MS, MAIL_QUOTA, mailDb } from "./src/mailDbo.ts";
 export {
-  mailDb,
-  MAIL_QUOTA,
-  EXPIRY_SWEEP_MS,
-} from "./src/mailDbo.ts";
-export {
-  getMyMail,
   countPlayerMail,
+  getMyMail,
   resolveNames,
   runExpirySweep,
 } from "./src/mailHelpers.ts";
 export { mailRouteHandler } from "./src/routes.ts";
 export {
   getDraft,
-  setDraft,
   getMailState,
   type MailPlayerState,
+  setDraft,
 } from "./src/draft.ts";

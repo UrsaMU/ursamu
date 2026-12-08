@@ -6,9 +6,27 @@ import type { AdvState } from "./conditions.ts";
 
 /** PHB XP thresholds by character level (index = level). */
 const XP_THRESHOLDS = [
-  0, 0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000,
-  64000, 85000, 100000, 120000, 140000, 165000, 195000,
-  225000, 265000, 305000, 355000,
+  0,
+  0,
+  300,
+  900,
+  2700,
+  6500,
+  14000,
+  23000,
+  34000,
+  48000,
+  64000,
+  85000,
+  100000,
+  120000,
+  140000,
+  165000,
+  195000,
+  225000,
+  265000,
+  305000,
+  355000,
 ];
 
 export function getXpRequired(level: number): number {

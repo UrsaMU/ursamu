@@ -4,10 +4,7 @@
  */
 import type { Encounter, Participant } from "./types.ts";
 import type { CombatPorts } from "./ports.ts";
-import {
-  getEncounterStore,
-  type EncounterStore,
-} from "./store.ts";
+import { type EncounterStore, getEncounterStore } from "./store.ts";
 
 export interface ActivateOptions {
   ports: CombatPorts;
@@ -99,14 +96,15 @@ export async function activateEncounter(
 
 export interface JoinActiveOptions extends ActivateOptions {
   /** Base participant fields (initiative filled by roll). */
-  participant: Omit<
-    Participant,
-    | "initiative"
-    | "appliedDefense"
-    | "isDodging"
-    | "isOut"
-  > &
-    Partial<Participant>;
+  participant:
+    & Omit<
+      Participant,
+      | "initiative"
+      | "appliedDefense"
+      | "isDodging"
+      | "isOut"
+    >
+    & Partial<Participant>;
 }
 
 /**
@@ -120,9 +118,7 @@ export async function joinActiveEncounter(
   const store = options.store ?? getEncounterStore();
   const enc = await store.get(encounterId);
   if (!enc) return null;
-  if (enc.participants.some((p) =>
-    p.actorId === options.participant.actorId
-  )) {
+  if (enc.participants.some((p) => p.actorId === options.participant.actorId)) {
     return enc;
   }
 

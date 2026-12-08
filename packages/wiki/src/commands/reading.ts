@@ -2,7 +2,12 @@ import { join, resolve } from "@std/path";
 import { addCmd, markdownToAnsi } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import {
-  WIKI_DIR, walkWiki, readPageFile, findPageFile, normalisePath, parseFrontmatter,
+  findPageFile,
+  normalisePath,
+  parseFrontmatter,
+  readPageFile,
+  walkWiki,
+  WIKI_DIR,
 } from "../fs.ts";
 import { canReadPage } from "../permissions.ts";
 import { scanBacklinks } from "../backlinks.ts";
@@ -53,13 +58,13 @@ Examples:
   +wiki/backlinks factions Show pages that link to factions.`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = (u.cmd.args[1] ?? "").trim();
 
     if (sw === "search") return await cmdSearch(u, arg);
-    if (sw === "tag")    return await cmdTagList(u, arg);
+    if (sw === "tag") return await cmdTagList(u, arg);
     if (sw === "recent") return await cmdRecent(u, arg);
-    if (sw === "toc")    return await cmdToc(u, arg);
+    if (sw === "toc") return await cmdToc(u, arg);
     if (sw === "backlinks") return await cmdBacklinks(u, arg);
 
     if (!arg) return await cmdRoot(u);
@@ -81,10 +86,16 @@ async function cmdRoot(u: IUrsamuSDK): Promise<void> {
         rootPages.push(e.name.replace(/\.md$/, ""));
       }
     }
-  } catch { u.send("Wiki directory is empty or does not exist."); return; }
+  } catch {
+    u.send("Wiki directory is empty or does not exist.");
+    return;
+  }
 
   const secList = [...sections].sort((a, b) => a.localeCompare(b));
-  if (!secList.length && !rootPages.length) { u.send("The wiki is empty."); return; }
+  if (!secList.length && !rootPages.length) {
+    u.send("The wiki is empty.");
+    return;
+  }
 
   const lines: string[] = [u.util.header("WIKI SYSTEM")];
   if (secList.length) {
@@ -112,13 +123,15 @@ async function cmdRead(u: IUrsamuSDK, wikiPath: string): Promise<void> {
       return;
     }
 
-    const title  = ((meta.title as string) || wikiPath).toUpperCase();
-    const date   = meta.date   ? ` | ${meta.date}`    : "";
+    const title = ((meta.title as string) || wikiPath).toUpperCase();
+    const date = meta.date ? ` | ${meta.date}` : "";
     const author = meta.author ? ` | By ${meta.author}` : "";
-    const tags   = Array.isArray(meta.tags) && meta.tags.length
-      ? ` | Tags: ${(meta.tags as string[]).join(", ")}` : "";
+    const tags = Array.isArray(meta.tags) && meta.tags.length
+      ? ` | Tags: ${(meta.tags as string[]).join(", ")}`
+      : "";
     const locked = meta.readLock && meta.readLock !== "connected"
-      ? ` | Lock: ${meta.readLock}` : "";
+      ? ` | Lock: ${meta.readLock}`
+      : "";
 
     const lines: string[] = [
       u.util.header(title),
@@ -133,7 +146,10 @@ async function cmdRead(u: IUrsamuSDK, wikiPath: string): Promise<void> {
 
   // Try directory (section) listing
   const dirAbs = resolve(join(WIKI_DIR, wikiPath));
-  if (!dirAbs.startsWith(resolve(WIKI_DIR))) { u.send("Invalid path."); return; }
+  if (!dirAbs.startsWith(resolve(WIKI_DIR))) {
+    u.send("Invalid path.");
+    return;
+  }
 
   const children: string[] = [];
   try {
@@ -146,9 +162,15 @@ async function cmdRead(u: IUrsamuSDK, wikiPath: string): Promise<void> {
         children.push(entry.name);
       }
     }
-  } catch { u.send(`No wiki page or section found at '${wikiPath}'.`); return; }
+  } catch {
+    u.send(`No wiki page or section found at '${wikiPath}'.`);
+    return;
+  }
 
-  if (!children.length) { u.send(`Section '${wikiPath}' is empty.`); return; }
+  if (!children.length) {
+    u.send(`Section '${wikiPath}' is empty.`);
+    return;
+  }
   children.sort((a, b) => a.localeCompare(b));
 
   const lines: string[] = [
@@ -163,7 +185,10 @@ async function cmdRead(u: IUrsamuSDK, wikiPath: string): Promise<void> {
 // ─── /search ─────────────────────────────────────────────────────────────────
 
 async function cmdSearch(u: IUrsamuSDK, arg: string): Promise<void> {
-  if (!arg) { u.send("Usage: +wiki/search <query>"); return; }
+  if (!arg) {
+    u.send("Usage: +wiki/search <query>");
+    return;
+  }
   const q = arg.toLowerCase();
   const hits: Array<{ path: string; title: string }> = [];
 
@@ -173,14 +198,20 @@ async function cmdSearch(u: IUrsamuSDK, arg: string): Promise<void> {
       const { meta, body } = parseFrontmatter(raw);
       if (!(await canReadPage(u, meta))) continue;
       const title = (meta.title as string) || urlPath;
-      const tags  = Array.isArray(meta.tags) ? (meta.tags as string[]) : [];
-      if (title.toLowerCase().includes(q) || body.toLowerCase().includes(q) || tags.some((t) => t.toLowerCase().includes(q))) {
+      const tags = Array.isArray(meta.tags) ? (meta.tags as string[]) : [];
+      if (
+        title.toLowerCase().includes(q) || body.toLowerCase().includes(q) ||
+        tags.some((t) => t.toLowerCase().includes(q))
+      ) {
         hits.push({ path: urlPath, title });
       }
     } catch { /* skip */ }
   }
 
-  if (!hits.length) { u.send(`No wiki pages match "${arg}".`); return; }
+  if (!hits.length) {
+    u.send(`No wiki pages match "${arg}".`);
+    return;
+  }
   const lines: string[] = [
     u.util.header(`SEARCH: "${arg.toUpperCase()}" (${hits.length})`),
   ];
@@ -194,20 +225,31 @@ async function cmdSearch(u: IUrsamuSDK, arg: string): Promise<void> {
 // ─── /tag ────────────────────────────────────────────────────────────────────
 
 async function cmdTagList(u: IUrsamuSDK, tag: string): Promise<void> {
-  if (!tag) { u.send("Usage: +wiki/tag <tag>"); return; }
+  if (!tag) {
+    u.send("Usage: +wiki/tag <tag>");
+    return;
+  }
   const q = tag.toLowerCase();
   const hits: Array<{ path: string; title: string }> = [];
 
   for await (const { urlPath, absPath } of walkWiki(resolve(WIKI_DIR))) {
     const page = await readPageFile(absPath);
     if (!page || !(await canReadPage(u, page.meta))) continue;
-    const tags = Array.isArray(page.meta.tags) ? (page.meta.tags as string[]) : [];
+    const tags = Array.isArray(page.meta.tags)
+      ? (page.meta.tags as string[])
+      : [];
     if (tags.some((t) => t.toLowerCase() === q)) {
-      hits.push({ path: urlPath, title: (page.meta.title as string) || urlPath });
+      hits.push({
+        path: urlPath,
+        title: (page.meta.title as string) || urlPath,
+      });
     }
   }
 
-  if (!hits.length) { u.send(`No wiki pages tagged "${tag}".`); return; }
+  if (!hits.length) {
+    u.send(`No wiki pages tagged "${tag}".`);
+    return;
+  }
   const lines: string[] = [
     u.util.header(`TAG: ${tag.toUpperCase()} (${hits.length})`),
   ];
@@ -221,7 +263,7 @@ async function cmdTagList(u: IUrsamuSDK, tag: string): Promise<void> {
 // ─── /recent ─────────────────────────────────────────────────────────────────
 
 async function cmdRecent(u: IUrsamuSDK, arg: string): Promise<void> {
-  const n    = Math.min(Math.max(parseInt(arg || "10", 10) || 10, 1), 50);
+  const n = Math.min(Math.max(parseInt(arg || "10", 10) || 10, 1), 50);
   const base = resolve(WIKI_DIR);
   const items: Array<{ path: string; title: string; mtime: number }> = [];
 
@@ -230,14 +272,21 @@ async function cmdRecent(u: IUrsamuSDK, arg: string): Promise<void> {
     if (!page || !(await canReadPage(u, page.meta))) continue;
     try {
       const stat = await Deno.stat(absPath);
-      items.push({ path: urlPath, title: (page.meta.title as string) || urlPath, mtime: stat.mtime?.getTime() ?? 0 });
+      items.push({
+        path: urlPath,
+        title: (page.meta.title as string) || urlPath,
+        mtime: stat.mtime?.getTime() ?? 0,
+      });
     } catch { /* skip */ }
   }
 
   items.sort((a, b) => b.mtime - a.mtime);
   const top = items.slice(0, n);
 
-  if (!top.length) { u.send("No wiki pages found."); return; }
+  if (!top.length) {
+    u.send("No wiki pages found.");
+    return;
+  }
   const lines: string[] = [
     u.util.header(`RECENT PAGES (${top.length})`),
   ];
@@ -253,14 +302,23 @@ async function cmdRecent(u: IUrsamuSDK, arg: string): Promise<void> {
 // ─── /toc ────────────────────────────────────────────────────────────────────
 
 async function cmdToc(u: IUrsamuSDK, arg: string): Promise<void> {
-  if (!arg) { u.send("Usage: +wiki/toc <path>"); return; }
+  if (!arg) {
+    u.send("Usage: +wiki/toc <path>");
+    return;
+  }
   const wikiPath = normalisePath(arg);
-  const found    = await findPageFile(wikiPath);
-  if (!found) { u.send(`Page '${wikiPath}' not found.`); return; }
+  const found = await findPageFile(wikiPath);
+  if (!found) {
+    u.send(`Page '${wikiPath}' not found.`);
+    return;
+  }
 
-  const raw  = await Deno.readTextFile(found);
+  const raw = await Deno.readTextFile(found);
   const { meta, body } = parseFrontmatter(raw);
-  if (!(await canReadPage(u, meta))) { u.send("%ch>Wiki:%cn Access denied."); return; }
+  if (!(await canReadPage(u, meta))) {
+    u.send("%ch>Wiki:%cn Access denied.");
+    return;
+  }
 
   const headings: string[] = [];
   for (const line of body.split("\n")) {
@@ -268,7 +326,10 @@ async function cmdToc(u: IUrsamuSDK, arg: string): Promise<void> {
     if (m) headings.push("  ".repeat(m[1].length - 1) + m[2]);
   }
 
-  if (!headings.length) { u.send(`'${wikiPath}' has no headings.`); return; }
+  if (!headings.length) {
+    u.send(`'${wikiPath}' has no headings.`);
+    return;
+  }
   const title = ((meta.title as string) || wikiPath).toUpperCase();
   const lines: string[] = [
     u.util.header(`TOC: ${title}`),
@@ -281,11 +342,17 @@ async function cmdToc(u: IUrsamuSDK, arg: string): Promise<void> {
 // ─── /backlinks ───────────────────────────────────────────────────────────────
 
 async function cmdBacklinks(u: IUrsamuSDK, arg: string): Promise<void> {
-  if (!arg) { u.send("Usage: +wiki/backlinks <path>"); return; }
+  if (!arg) {
+    u.send("Usage: +wiki/backlinks <path>");
+    return;
+  }
   const wikiPath = normalisePath(arg);
-  const links    = await scanBacklinks(wikiPath);
+  const links = await scanBacklinks(wikiPath);
 
-  if (!links.length) { u.send(`No pages link to '${wikiPath}'.`); return; }
+  if (!links.length) {
+    u.send(`No pages link to '${wikiPath}'.`);
+    return;
+  }
   const lines: string[] = [
     u.util.header(`BACKLINKS: ${wikiPath.toUpperCase()}`),
   ];

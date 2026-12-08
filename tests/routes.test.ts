@@ -13,7 +13,8 @@ import { dbObjHandler } from "@ursamu/mush";
 import { txtFiles } from "../packages/mush/src/main_utils.ts";
 import { DBO } from "@ursamu/core";
 import { dbojs } from "@ursamu/mush";
-import { hash, genSalt } from "../deps.ts";
+import bcrypt from "bcrypt";
+const { hash, genSalt } = bcrypt;
 import { createToken as sign } from "@ursamu/core";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

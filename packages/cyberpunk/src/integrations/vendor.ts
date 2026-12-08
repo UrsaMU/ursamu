@@ -2,8 +2,7 @@
  * Vendor gameHooks — CPR eurodollars + gear adapters.
  */
 import { gameHooks } from "@ursamu/mush";
-import type { ICPRCharacter, IGearItem } from
-  "../../db/schemas.ts";
+import type { ICPRCharacter, IGearItem } from "../../db/schemas.ts";
 import { getWeapon } from "../../data/weapons.ts";
 import { ARMOR_CATALOG } from "../../data/armor.ts";
 import { CYBERWARE_CATALOG } from "../../data/cyberware.ts";

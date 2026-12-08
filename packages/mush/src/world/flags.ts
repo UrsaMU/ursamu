@@ -22,43 +22,43 @@ import { Tags } from "@digibear/tags";
  *                 O opaque
  */
 export const flags: Tags = new Tags(
-  { name: "superuser",   code: "U", lvl: 10, lock: "superuser" },
-  { name: "admin",       code: "a", lvl: 9,  lock: "superuser" },
-  { name: "wizard",      code: "W", lvl: 9,  lock: "superuser" },
-  { name: "staff",       code: "w", lvl: 8,  lock: "admin" },
-  { name: "storyteller", code: "T", lvl: 8,  lock: "admin" },
-  { name: "builder",     code: "b", lvl: 7,  lock: "admin" },
+  { name: "superuser", code: "U", lvl: 10, lock: "superuser" },
+  { name: "admin", code: "a", lvl: 9, lock: "superuser" },
+  { name: "wizard", code: "W", lvl: 9, lock: "superuser" },
+  { name: "staff", code: "w", lvl: 8, lock: "admin" },
+  { name: "storyteller", code: "T", lvl: 8, lock: "admin" },
+  { name: "builder", code: "b", lvl: 7, lock: "admin" },
   // Chargen complete — builder+ only (players cannot self-grant).
   // +approve sets it; blocks +cg for approved non-staff.
-  { name: "approved",    code: "A", lock: "builder+" },
-  { name: "player",      code: "p", lvl: 1,  lock: "superuser" },
-  { name: "safe",        code: "s" },
-  { name: "void",        code: "z", lock: "superuser" },
-  { name: "dark",        code: "d" },
-  { name: "guest",       code: "g", lock: "superuser" },
-  { name: "room",        code: "r", lvl: 1,  lock: "superuser" },
+  { name: "approved", code: "A", lock: "builder+" },
+  { name: "player", code: "p", lvl: 1, lock: "superuser" },
+  { name: "safe", code: "s" },
+  { name: "void", code: "z", lock: "superuser" },
+  { name: "dark", code: "d" },
+  { name: "guest", code: "g", lock: "superuser" },
+  { name: "room", code: "r", lvl: 1, lock: "superuser" },
   // Portable objects (gear, props, shop NPCs). Required by createObj("thing")
   // and vendor isVendorObj — unknown names are dropped by Tags.set.
-  { name: "thing",       code: "t", lvl: 1 },
+  { name: "thing", code: "t", lvl: 1 },
   // Combat / AI actors that are not players
-  { name: "npc",         code: "n", lvl: 1, lock: "builder+" },
+  { name: "npc", code: "n", lvl: 1, lock: "builder+" },
   // In-character play space — +ooc bookmarks only rooms with this flag.
-  { name: "ic",          code: "I", lock: "builder+" },
-  { name: "exit",        code: "e", lvl: 1,  lock: "superuser" },
-  { name: "connected",   code: "c", lock: "superuser" },
-  { name: "mortal",      code: "m", lock: "builder+" },
-  { name: "ghoul",       code: "G", lock: "builder+" },
-  { name: "vampire",     code: "v", lock: "builder+" },
-  { name: "werewolf",    code: "f", lock: "builder+" },
-  { name: "kinfolk",     code: "k", lock: "builder+" },
+  { name: "ic", code: "I", lock: "builder+" },
+  { name: "exit", code: "e", lvl: 1, lock: "superuser" },
+  { name: "connected", code: "c", lock: "superuser" },
+  { name: "mortal", code: "m", lock: "builder+" },
+  { name: "ghoul", code: "G", lock: "builder+" },
+  { name: "vampire", code: "v", lock: "builder+" },
+  { name: "werewolf", code: "f", lock: "builder+" },
+  { name: "kinfolk", code: "k", lock: "builder+" },
   // Dual-look sight gates (CofD). Staff-set; chargen may sync via
   // syncSightFlags. Digibear Tags.set drops unknown names silently.
-  { name: "fae",         code: "F", lock: "builder+" },
-  { name: "forsaken",    code: "N", lock: "builder+" },
-  { name: "link_ok",     code: "l" },
-  { name: "enter_ok",    code: "E" },
-  { name: "visual",      code: "V" },
-  { name: "opaque",      code: "O" },
+  { name: "fae", code: "F", lock: "builder+" },
+  { name: "forsaken", code: "N", lock: "builder+" },
+  { name: "link_ok", code: "l" },
+  { name: "enter_ok", code: "E" },
+  { name: "visual", code: "V" },
+  { name: "opaque", code: "O" },
 );
 
 /**

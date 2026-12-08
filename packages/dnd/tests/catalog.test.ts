@@ -1,25 +1,25 @@
 /**
  * JSON catalog shape + lookup smoke.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
   BACKGROUND_METADATA,
-  CLASS_METADATA,
-  CONDITIONS,
-  FEATS,
-  NPC_TEMPLATES,
-  ORIGIN_FEATS,
-  SPECIES,
-  SKILL_ENTRIES,
-  SPELLS,
   backgroundBySlug,
+  CLASS_METADATA,
   classBySlug,
   conditionBySlug,
+  CONDITIONS,
+  FEATS,
   isKnownSpecies,
   isOriginFeatSlug,
   listNpcSlugs,
+  NPC_TEMPLATES,
   npcBySlug,
+  ORIGIN_FEATS,
+  SKILL_ENTRIES,
+  SPECIES,
   spellBySlug,
+  SPELLS,
   spellsByLevel,
 } from "../src/data/catalog.ts";
 
@@ -101,10 +101,12 @@ Deno.test("conditions and spells tables", OPTS, () => {
   for (const c of Object.values(CLASS_METADATA)) {
     const sc = c.spellcasting;
     if (!sc) continue;
-    for (const slug of [
-      ...(sc.cantripOptions ?? []),
-      ...(sc.spellOptions ?? []),
-    ]) {
+    for (
+      const slug of [
+        ...(sc.cantripOptions ?? []),
+        ...(sc.spellOptions ?? []),
+      ]
+    ) {
       assert(
         spellBySlug(slug),
         `missing spell for class option: ${slug}`,

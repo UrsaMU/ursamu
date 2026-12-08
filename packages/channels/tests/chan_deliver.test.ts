@@ -2,10 +2,7 @@
  * Channel delivery helpers.
  */
 import { assertEquals } from "@std/assert";
-import {
-  channelTagFromHeader,
-  plainChannelTag,
-} from "../src/chan-deliver.ts";
+import { channelTagFromHeader, plainChannelTag } from "../src/chan-deliver.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

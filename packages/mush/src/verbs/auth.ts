@@ -146,7 +146,9 @@ export async function execConnect(u: IUrsamuSDK): Promise<void> {
   if (lastLogin) u.send(`Last login: ${new Date(lastLogin).toLocaleString()}`);
   if (failedAttempts && failedAttempts > 0) {
     u.send(
-      `%ch%cr${failedAttempts} failed login attempt${failedAttempts === 1 ? "" : "s"} since your last visit.%cn`,
+      `%ch%cr${failedAttempts} failed login attempt${
+        failedAttempts === 1 ? "" : "s"
+      } since your last visit.%cn`,
     );
   }
 
@@ -184,26 +186,38 @@ export function execQuit(u: IUrsamuSDK): void {
 export async function execMotd(u: IUrsamuSDK): Promise<void> {
   const sw = (u.cmd.args[0] || "").toLowerCase().trim();
   const text = (u.cmd.args[1] || "").trim();
-  const isAdmin =
-    u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
+  const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+    u.me.flags.has("superuser");
 
   if (sw === "set") {
-    if (!isAdmin) { u.send("Permission denied."); return; }
-    if (!text) { u.send("Usage: @motd/set <message of the day>"); return; }
+    if (!isAdmin) {
+      u.send("Permission denied.");
+      return;
+    }
+    if (!text) {
+      u.send("Usage: @motd/set <message of the day>");
+      return;
+    }
     await u.text.set("motd", text);
     u.send("MOTD updated.");
     return;
   }
 
   if (sw === "clear") {
-    if (!isAdmin) { u.send("Permission denied."); return; }
+    if (!isAdmin) {
+      u.send("Permission denied.");
+      return;
+    }
     await u.text.set("motd", "");
     u.send("MOTD cleared.");
     return;
   }
 
   const motd = await u.text.read("motd");
-  if (!motd) { u.send("No message of the day has been set."); return; }
+  if (!motd) {
+    u.send("No message of the day has been set.");
+    return;
+  }
   u.send("%ch%cy--- Message of the Day ---%cn");
   u.send(motd);
   u.send("%ch%cy--------------------------%cn");
@@ -212,8 +226,8 @@ export async function execMotd(u: IUrsamuSDK): Promise<void> {
 export async function execPassword(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const input = (u.cmd.args[0] || "").trim();
-  const isStaff =
-    actor.flags.has("superuser") || actor.flags.has("admin") || actor.flags.has("wizard");
+  const isStaff = actor.flags.has("superuser") || actor.flags.has("admin") ||
+    actor.flags.has("wizard");
 
   const eqIdx = input.indexOf("=");
   if (eqIdx === -1 || !input) {
@@ -228,8 +242,14 @@ export async function execPassword(u: IUrsamuSDK): Promise<void> {
   const left = input.slice(0, eqIdx).trim();
   const newPass = input.slice(eqIdx + 1).trim();
 
-  if (!newPass) { u.send("New password cannot be empty."); return; }
-  if (newPass.length < 5) { u.send("Password must be at least 5 characters."); return; }
+  if (!newPass) {
+    u.send("New password cannot be empty.");
+    return;
+  }
+  if (newPass.length < 5) {
+    u.send("Password must be at least 5 characters.");
+    return;
+  }
 
   if (isStaff) {
     const results = await u.db.search(left);
@@ -243,7 +263,10 @@ export async function execPassword(u: IUrsamuSDK): Promise<void> {
   }
 
   const match = await u.auth.verify(actor.state.name as string, left);
-  if (!match) { u.send("Incorrect old password."); return; }
+  if (!match) {
+    u.send("Incorrect old password.");
+    return;
+  }
   await u.auth.setPassword(actor.id, newPass);
   u.send("Your password has been changed.");
 }

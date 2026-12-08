@@ -43,7 +43,10 @@ export async function migrateOverlayKeys(): Promise<MigrationReport> {
   let skipped = 0;
   for (const row of all) {
     const target = coordKey({
-      x: row.x, y: row.y, z: row.z, realm: row.realm,
+      x: row.x,
+      y: row.y,
+      z: row.z,
+      realm: row.realm,
     });
     if (row.id === target && row.key === target) {
       skipped += 1;
@@ -76,7 +79,10 @@ export async function migrateFogKeys(): Promise<MigrationReport> {
   let skipped = 0;
   for (const row of all) {
     const tail = coordKey({
-      x: row.x, y: row.y, z: row.z, realm: row.realm,
+      x: row.x,
+      y: row.y,
+      z: row.z,
+      realm: row.realm,
     });
     const target = `${row.ownerId}|${tail}`;
     if (row.id === target && row.key === target) {

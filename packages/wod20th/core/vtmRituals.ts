@@ -8,7 +8,7 @@ import {
   type IRitualDef,
   type RitualSchool,
 } from "../splats/vtm/data/rituals.ts";
-import { rollDice, type IDiceRoll } from "./dice.ts";
+import { type IDiceRoll, rollDice } from "./dice.ts";
 import { effectiveAttr } from "./attributes.ts";
 import { discDots } from "../splats/vtm/data/powers.ts";
 import { spendPool } from "./pools.ts";
@@ -22,9 +22,10 @@ export function schoolForRitual(def: IRitualDef): RitualSchool {
 
 /** School rating in dots (Thaumaturgy or Necromancy). */
 export function schoolRating(char: IWoDChar, school: RitualSchool): number {
-  return discDots(char.disciplines, school === "thaumaturgy"
-    ? "Thaumaturgy"
-    : "Necromancy");
+  return discDots(
+    char.disciplines,
+    school === "thaumaturgy" ? "Thaumaturgy" : "Necromancy",
+  );
 }
 
 export function knowsRitual(char: IWoDChar, slug: string): boolean {
@@ -66,7 +67,9 @@ export function learnRitual(
         ok: false,
         message:
           `${def.name} is a Level ${def.level} ${def.school} ritual -- ` +
-          `your ${def.school === "thaumaturgy" ? "Thaumaturgy" : "Necromancy"} ` +
+          `your ${
+            def.school === "thaumaturgy" ? "Thaumaturgy" : "Necromancy"
+          } ` +
           `is ${rating}.`,
       };
     }
@@ -129,7 +132,9 @@ export function castRitual(
     return {
       ok: false,
       message:
-        `${def.name} requires ${def.school === "thaumaturgy" ? "Thaumaturgy" : "Necromancy"} ` +
+        `${def.name} requires ${
+          def.school === "thaumaturgy" ? "Thaumaturgy" : "Necromancy"
+        } ` +
         `${def.level}; you have ${rating}.`,
       ritual: def,
     };
@@ -160,8 +165,7 @@ export function castRitual(
   if (roll.botch || roll.netSuccesses <= 0) {
     return {
       ok: false,
-      message:
-        `Ritual %ch${def.name}%cn fails${costNote}. ${rollLine}` +
+      message: `Ritual %ch${def.name}%cn fails${costNote}. ${rollLine}` +
         (roll.botch ? " Something goes horribly wrong (ST)." : ""),
       ritual: def,
       roll,
@@ -182,8 +186,7 @@ export function castRitual(
 
   return {
     ok: true,
-    message:
-      `You complete %ch${def.name}%cn${costNote}. ${rollLine} ` +
+    message: `You complete %ch${def.name}%cn${costNote}. ${rollLine} ` +
       `${def.blurb}`,
     ritual: def,
     roll,

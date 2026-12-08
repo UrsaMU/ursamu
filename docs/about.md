@@ -166,7 +166,7 @@ The WebSocket hub enforces **10 commands per second** per connection. Excess com
 | Web framework | Hono / Oak |
 | Database | dbojs (embedded, file-backed) |
 | Scripting | Web Workers (sandboxed ESM) |
-| Testing | `deno test` — 1464 tests, 0 failures |
+| Testing | `deno test` (must stay green on `main`) |
 | Docs | Lume (static site generator) |
 | CI | GitHub Actions |
 
@@ -186,15 +186,23 @@ The WebSocket hub enforces **10 commands per second** per connection. Excess com
 
 ## Project Status
 
-UrsaMU is at **v2.6.0** — production-ready since v2.0.0.
+Published engine pin: **`@ursamu/mush@1.0.40`** on
+**`@ursamu/core@1.0.6`** (CLI `@ursamu/cli@0.1.6`). Package versions
+live in each `packages/*/deno.json` and the
+[official plugins](./plugins/official-plugins.md) catalog.
 
-- **Test suite**: 1464 passing, 0 failing across 480 lint-clean files
-- **Core systems**: complete — 102 native commands, full TinyMUX 2.x softcode (250+ functions), sandbox, WebSocket, Telnet sidecar, Discord bridge, scenes, channels, zone system, format-handler pipeline, security hardening
-- **Plugin system**: atomic fail-fast installs with semver constraints and rollback (v2.6.0); typed `IPlugin` lifecycle and `gameHooks` declaration merging
-- **Stdlib (v2.5.1+)**: Noise, PRNG, physics, spatial, interpolation, vector primitives re-exported from `mod.ts`
-- **Status**: actively maintained, published on JSR as `@ursamu/mush`
+- **Test suite**: `deno task test` must stay green on `main`
+- **Core systems**: native verbs, TinyMUX-style softcode (250+
+  functions), sandbox, WebSocket, Telnet sidecar, Discord bridge,
+  scenes, channels, format-handler pipeline, security hardening
+- **Plugin system**: atomic fail-fast installs with semver checks and
+  rollback; typed `IPlugin` lifecycle and `gameHooks` merging
+- **Stdlib**: Noise, PRNG, physics, spatial, interpolation, vector
+  primitives re-exported from `@ursamu/mush`
+- **Status**: actively maintained on JSR under `@ursamu/*`
 
-The project is open-source under the MIT License. Contributions are welcome!
+The project is open-source under the MIT License. Contributions are
+welcome!
 ---
 
 ## Architecture

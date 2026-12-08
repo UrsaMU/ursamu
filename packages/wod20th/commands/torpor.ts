@@ -13,12 +13,7 @@ import { healDamage, initTrack } from "../core/health.ts";
 import { isIncapacitated } from "../core/wounds.ts";
 import { frame } from "../core/format.ts";
 import { poseRoom } from "../core/poseRoom.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 addCmd({
   name: "+torpor",
@@ -34,6 +29,11 @@ SYNTAX
 NOTES
   Torpor sets when you hit Incapacitated with lethal/agg.
   While in torpor you cannot act (feed, Disciplines, etc.).
+
+EXAMPLES
+  +torpor
+  +torpor/rise Marcus (Staff)
+  +torpor/info Marcus
 
 SEE ALSO: +help blood, +help beast, +help hurt`,
 

@@ -24,9 +24,7 @@ export async function spawnLootItem(
     dndData.type = "weapon";
     dndData.damage = parts[1] || "1d6";
     dndData.damageType = parts[2] || "slashing";
-    dndData.properties = parts.slice(3).map((p) =>
-      p.toLowerCase()
-    );
+    dndData.properties = parts.slice(3).map((p) => p.toLowerCase());
     dndData.weaponType = dndData.properties.includes("ranged")
       ? "ranged"
       : "melee";

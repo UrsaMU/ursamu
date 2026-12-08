@@ -1,9 +1,9 @@
-import { dbojs, DBO, evaluateLock, hydrate, getConfig } from "@ursamu/mush";
-import { send, rooms } from "@ursamu/core";
-import type { IChannel, IChanEntry } from "../types.ts";
+import { DBO, dbojs, evaluateLock, getConfig, hydrate } from "@ursamu/mush";
+import { rooms, send } from "@ursamu/core";
+import type { IChanEntry, IChannel } from "../types.ts";
 
 const chans = new DBO<IChannel>(() =>
-  getConfig<string>("plugins.channels.db", "server.chans"),
+  getConfig<string>("plugins.channels.db", "server.chans")
 );
 
 type ChanDefault = { name: string; alias: string; lock?: string };
@@ -76,8 +76,7 @@ export async function joinChans(
     }
 
     const existingIdx = chs.findIndex(
-      (c: IChanEntry) =>
-        c.channel.toLowerCase() === channel.name.toLowerCase(),
+      (c: IChanEntry) => c.channel.toLowerCase() === channel.name.toLowerCase(),
     );
     const existing = existingIdx >= 0 ? chs[existingIdx] : null;
     const isDefault = defaultNames.has(channel.name.toLowerCase());

@@ -11,12 +11,7 @@ import {
   saveBoon,
 } from "../db/boonDb.ts";
 import { footer, header } from "../core/format.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 addCmd({
   name: "+boon",
@@ -34,6 +29,12 @@ SYNTAX
   +boon/weights                List weight tiers.
 
 Weights: trivial, minor, major, life
+
+EXAMPLES
+  +boon
+  +boon/owe Marcus=major saved my unlife
+  +boon/pay 3
+  +boon/weights
 
 SEE ALSO: +help coterie, +help domain`,
 
@@ -99,9 +100,7 @@ SEE ALSO: +help coterie, +help domain`,
           `(id ${b.id.slice(0, 8)}...).`,
       );
       u.send(
-        `You are owed a ${weight} boon by ${
-          u.util.displayName(u.me, t)
-        }.`,
+        `You are owed a ${weight} boon by ${u.util.displayName(u.me, t)}.`,
         t.id,
       );
       return;

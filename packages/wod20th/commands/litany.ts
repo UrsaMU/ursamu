@@ -15,29 +15,20 @@ import {
   findCharge,
   findChargesByTarget,
   findOpenChargesByAccuser,
+  type ILitanyCharge,
   saveCharge,
   withdrawCharge,
-  type ILitanyCharge,
 } from "../db/litanyDb.ts";
-import {
-  allLaws,
-  getLaw,
-  type ILitanyLaw,
-} from "../splats/wta/data/litany.ts";
+import { allLaws, getLaw, type ILitanyLaw } from "../splats/wta/data/litany.ts";
 import { isFrenzied } from "../core/frenzy.ts";
 import { divider, footer, header } from "../core/format.ts";
 import type { IWoDChar } from "../core/types.ts";
 import { loseRenown, maybeAdvanceRank } from "../core/renown.ts";
+import { isStaff } from "../core/isStaff.ts";
 
 const MIN_REASON_LEN = 10;
 /** Anti-frivolous tax for dismissed accusations -- 0.5 temp Honor. */
 const DISMISS_HONOR_COST = 0.5;
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
 
 function shortName(c: IWoDChar | null, fallback: string): string {
   if (!c) return fallback;
@@ -46,10 +37,14 @@ function shortName(c: IWoDChar | null, fallback: string): string {
 
 function statusBadge(s: ILitanyCharge["status"]): string {
   switch (s) {
-    case "pending":   return "%cypending%cn";
-    case "upheld":    return "%crupheld%cn";
-    case "dismissed": return "%cgdismissed%cn";
-    case "withdrawn": return "%cwwithdrawn%cn";
+    case "pending":
+      return "%cypending%cn";
+    case "upheld":
+      return "%crupheld%cn";
+    case "dismissed":
+      return "%cgdismissed%cn";
+    case "withdrawn":
+      return "%cwwithdrawn%cn";
   }
 }
 
@@ -90,7 +85,10 @@ async function renderLaw(law: ILitanyLaw): Promise<string> {
   return lines.join("%r");
 }
 
-async function renderPending(rows: ILitanyCharge[], title: string): Promise<string> {
+async function renderPending(
+  rows: ILitanyCharge[],
+  title: string,
+): Promise<string> {
   const lines: string[] = [header(title)];
   if (rows.length === 0) {
     lines.push("  (No charges on record.)");
@@ -103,11 +101,11 @@ async function renderPending(rows: ILitanyCharge[], title: string): Promise<stri
     const law = getLaw(c.lawSlug);
     lines.push(
       `  %ch${c.id.slice(0, 8)}%cn  ${statusBadge(c.status)}  ` +
-      `${law ? law.name : c.lawSlug}`,
+        `${law ? law.name : c.lawSlug}`,
     );
     lines.push(
       `    accuser: ${shortName(accuser, c.accuserCharId)}` +
-      `   target: ${shortName(target, c.targetCharId)}`,
+        `   target: ${shortName(target, c.targetCharId)}`,
     );
     lines.push(`    reason: ${c.reason}`);
   }
@@ -125,7 +123,12 @@ function applyUpholdPenalty(
   track: "glory" | "honor" | "wisdom",
   amount: number,
   staffId: string,
-): { tempBefore: number; tempAfter: number; permBefore: number; permAfter: number } {
+): {
+  tempBefore: number;
+  tempAfter: number;
+  permBefore: number;
+  permAfter: number;
+} {
   const temp = (char.renownTemp ??= { glory: 0, honor: 0, wisdom: 0 });
   const perm = (char.renown ??= { glory: 0, honor: 0, wisdom: 0 });
   const tempBefore = temp[track];
@@ -151,8 +154,10 @@ function applyUpholdPenalty(
     ts: Date.now(),
   });
   return {
-    tempBefore, tempAfter: temp[track],
-    permBefore, permAfter: perm[track],
+    tempBefore,
+    tempAfter: temp[track],
+    permBefore,
+    permAfter: perm[track],
   };
 }
 
@@ -169,7 +174,7 @@ Examples:
   +help litany`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- /list (default) ----------------------------------------------------
@@ -180,9 +185,15 @@ Examples:
 
     // -- /info <slug> -------------------------------------------------------
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +litany/info <law-slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +litany/info <law-slug>");
+        return;
+      }
       const law = getLaw(arg);
-      if (!law) { u.send(`No such law: ${arg}. Try +litany/list.`); return; }
+      if (!law) {
+        u.send(`No such law: ${arg}. Try +litany/list.`);
+        return;
+      }
       u.send(await renderLaw(law));
       return;
     }
@@ -197,14 +208,23 @@ Examples:
           // is fine -- charges are public matters. Keep open.
         }
         const tgt = await u.util.target(u.me, arg, true);
-        if (!tgt) { u.send(`Target not found: ${arg}`); return; }
+        if (!tgt) {
+          u.send(`Target not found: ${arg}`);
+          return;
+        }
         const tc = await findByPlayer(tgt.id);
-        if (!tc) { u.send(`${u.util.displayName(tgt, u.me)} has no character.`); return; }
+        if (!tc) {
+          u.send(`${u.util.displayName(tgt, u.me)} has no character.`);
+          return;
+        }
         charId = tc.id;
         label = `Charges -- ${shortName(tc, tgt.name ?? "?")}`;
       } else {
         const self = await findByPlayer(u.me.id);
-        if (!self) { u.send("You have no character on file."); return; }
+        if (!self) {
+          u.send("You have no character on file.");
+          return;
+        }
         charId = self.id;
         label = `Charges -- ${shortName(self, u.me.name ?? "?")}`;
       }
@@ -216,7 +236,10 @@ Examples:
     // -- /charge <target>=<slug>/<reason> ----------------------------------
     if (sw === "charge") {
       const accuser = await findByPlayer(u.me.id);
-      if (!accuser) { u.send("You have no character on file."); return; }
+      if (!accuser) {
+        u.send("You have no character on file.");
+        return;
+      }
       if (accuser.splat !== "wta") {
         u.send("%crOnly the Garou may invoke the Litany.%cn");
         return;
@@ -252,12 +275,21 @@ Examples:
         return;
       }
       const law = getLaw(slug);
-      if (!law) { u.send(`No such law: ${slug}. Try +litany/list.`); return; }
+      if (!law) {
+        u.send(`No such law: ${slug}. Try +litany/list.`);
+        return;
+      }
 
       const tgt = await u.util.target(u.me, targetName, true);
-      if (!tgt) { u.send(`Target not found: ${targetName}`); return; }
+      if (!tgt) {
+        u.send(`Target not found: ${targetName}`);
+        return;
+      }
       const tchar = await findByPlayer(tgt.id);
-      if (!tchar) { u.send(`${u.util.displayName(tgt, u.me)} has no character.`); return; }
+      if (!tchar) {
+        u.send(`${u.util.displayName(tgt, u.me)} has no character.`);
+        return;
+      }
       if (tchar.splat !== "wta") {
         u.send("%crCharges may only be brought against Garou.%cn");
         return;
@@ -269,20 +301,28 @@ Examples:
 
       // Reject duplicate open (accuser, target, law) charge.
       const open = await findOpenChargesByAccuser(accuser.id);
-      if (open.some((c) => c.targetCharId === tchar.id && c.lawSlug === law.slug)) {
-        u.send(`%crYou already have an open ${law.slug} charge against ${u.util.displayName(tgt, u.me)}.%cn`);
+      if (
+        open.some((c) => c.targetCharId === tchar.id && c.lawSlug === law.slug)
+      ) {
+        u.send(
+          `%crYou already have an open ${law.slug} charge against ${
+            u.util.displayName(tgt, u.me)
+          }.%cn`,
+        );
         return;
       }
 
       const charge = await createCharge(accuser.id, tchar.id, law.slug, reason);
       u.send(
-        `%cgCharge filed:%cn ${law.name} against ${u.util.displayName(tgt, u.me)}.` +
-        `  id: %ch${charge.id.slice(0, 8)}%cn`,
+        `%cgCharge filed:%cn ${law.name} against ${
+          u.util.displayName(tgt, u.me)
+        }.` +
+          `  id: %ch${charge.id.slice(0, 8)}%cn`,
       );
       u.send(
         `%cyYou have been charged under ${law.slug} (${law.name}) ` +
-        `by ${shortName(accuser, u.me.name ?? "?")}.%cn  ` +
-        `Reason: ${reason}`,
+          `by ${shortName(accuser, u.me.name ?? "?")}.%cn  ` +
+          `Reason: ${reason}`,
         tgt.id,
       );
       return;
@@ -290,21 +330,41 @@ Examples:
 
     // -- /uphold <id>  (staff) ---------------------------------------------
     if (sw === "uphold") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
-      if (!arg) { u.send("Usage: +litany/uphold <id>"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +litany/uphold <id>");
+        return;
+      }
       const charge = await resolveChargeByPrefix(arg);
-      if (!charge) { u.send(`No charge matching "${arg}".`); return; }
+      if (!charge) {
+        u.send(`No charge matching "${arg}".`);
+        return;
+      }
       if (charge.status !== "pending") {
         u.send(`%crCharge is already ${charge.status}.%cn`);
         return;
       }
       const law = getLaw(charge.lawSlug);
-      if (!law) { u.send(`%crCharge references unknown law "${charge.lawSlug}".%cn`); return; }
+      if (!law) {
+        u.send(`%crCharge references unknown law "${charge.lawSlug}".%cn`);
+        return;
+      }
 
       const tchar = await findById(charge.targetCharId);
-      if (!tchar) { u.send("Target character missing from DB."); return; }
+      if (!tchar) {
+        u.send("Target character missing from DB.");
+        return;
+      }
 
-      const result = applyUpholdPenalty(tchar, law.penalty.track, law.penalty.amount, u.me.id);
+      const result = applyUpholdPenalty(
+        tchar,
+        law.penalty.track,
+        law.penalty.amount,
+        u.me.id,
+      );
       // Permanent loss can drop the char below their current rank threshold,
       // but rank does NOT auto-demote in canon. Still call maybeAdvanceRank()?
       // No -- penalties never advance.  Leave rank untouched; staff may /lose
@@ -320,20 +380,29 @@ Examples:
 
       u.send(
         `%cgCharge upheld:%cn ${law.name}.  ` +
-        `${shortName(tchar, charge.targetCharId)} loses ` +
-        `${law.penalty.amount} ${law.penalty.track} renown ` +
-        `(temp ${result.tempBefore}->${result.tempAfter}, ` +
-        `perm ${result.permBefore}->${result.permAfter}).`,
+          `${shortName(tchar, charge.targetCharId)} loses ` +
+          `${law.penalty.amount} ${law.penalty.track} renown ` +
+          `(temp ${result.tempBefore}->${result.tempAfter}, ` +
+          `perm ${result.permBefore}->${result.permAfter}).`,
       );
       return;
     }
 
     // -- /dismiss <id>  (staff) ---------------------------------------------
     if (sw === "dismiss") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
-      if (!arg) { u.send("Usage: +litany/dismiss <id>"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +litany/dismiss <id>");
+        return;
+      }
       const charge = await resolveChargeByPrefix(arg);
-      if (!charge) { u.send(`No charge matching "${arg}".`); return; }
+      if (!charge) {
+        u.send(`No charge matching "${arg}".`);
+        return;
+      }
       if (charge.status !== "pending") {
         u.send(`%crCharge is already ${charge.status}.%cn`);
         return;
@@ -361,17 +430,25 @@ Examples:
       await saveCharge(charge);
 
       u.send(
-        `%cyCharge dismissed.%cn ${accuser ? shortName(accuser, charge.accuserCharId) : "Accuser"} ` +
-        `loses ${DISMISS_HONOR_COST} temp Honor (frivolous accusation).`,
+        `%cyCharge dismissed.%cn ${
+          accuser ? shortName(accuser, charge.accuserCharId) : "Accuser"
+        } ` +
+          `loses ${DISMISS_HONOR_COST} temp Honor (frivolous accusation).`,
       );
       return;
     }
 
     // -- /withdraw <id>  (accuser only) -------------------------------------
     if (sw === "withdraw") {
-      if (!arg) { u.send("Usage: +litany/withdraw <id>"); return; }
+      if (!arg) {
+        u.send("Usage: +litany/withdraw <id>");
+        return;
+      }
       const charge = await resolveChargeByPrefix(arg);
-      if (!charge) { u.send(`No charge matching "${arg}".`); return; }
+      if (!charge) {
+        u.send(`No charge matching "${arg}".`);
+        return;
+      }
       if (charge.status !== "pending") {
         u.send(`%crCharge is already ${charge.status}.%cn`);
         return;
@@ -404,4 +481,9 @@ async function resolveChargeByPrefix(s: string): Promise<ILitanyCharge | null> {
 }
 
 // Test-only exports.
-export const _testing = { isStaff, applyUpholdPenalty, MIN_REASON_LEN, DISMISS_HONOR_COST };
+export const _testing = {
+  isStaff,
+  applyUpholdPenalty,
+  MIN_REASON_LEN,
+  DISMISS_HONOR_COST,
+};

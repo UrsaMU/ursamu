@@ -1,14 +1,14 @@
 /**
  * Tests -- Stun Pool / Non-Lethal Damage (engine/stun.ts)
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
   applyStunDamage,
+  calcMaxStun,
   ensureStunPool,
   isUnconscious,
   recoverStun,
-  calcMaxStun,
 } from "../engine/stun.ts";
 import { buildNewCharacter } from "../engine/character.ts";
 import type { ICPRCharacter } from "../db/schemas.ts";

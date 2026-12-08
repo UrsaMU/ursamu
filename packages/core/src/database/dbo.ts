@@ -1,4 +1,4 @@
-import type { IDatabase, Query, DottedSetData } from "./types.ts";
+import type { DottedSetData, IDatabase, Query } from "./types.ts";
 import { TypeGraphAdapter } from "./typegraph.ts";
 import { DenoKvAdapter } from "./denokv.ts";
 import { isDenoTestMain } from "./path.ts";
@@ -7,13 +7,19 @@ interface WithId {
   id: string;
 }
 
-export type AdapterFactory = <T extends WithId>(namespace: string) => IDatabase<T>;
+export type AdapterFactory = <T extends WithId>(
+  namespace: string,
+) => IDatabase<T>;
 
 // Override Deno.test to disable sanitizers for PGlite WASM resource/timer leaks.
 if (isDenoTestMain()) {
   const originalTest = Deno.test;
   // deno-lint-ignore no-explicit-any
-  const customTest = function (nameOrOptions: any, optionsOrFn?: any, maybeFn?: any) {
+  const customTest = function (
+    nameOrOptions: any,
+    optionsOrFn?: any,
+    maybeFn?: any,
+  ) {
     if (typeof nameOrOptions === "object") {
       nameOrOptions.sanitizeOps = false;
       nameOrOptions.sanitizeResources = false;
@@ -21,11 +27,18 @@ if (isDenoTestMain()) {
       optionsOrFn.sanitizeOps = false;
       optionsOrFn.sanitizeResources = false;
     } else if (typeof optionsOrFn === "function") {
-      return originalTest(nameOrOptions, { sanitizeOps: false, sanitizeResources: false }, optionsOrFn);
+      return originalTest(nameOrOptions, {
+        sanitizeOps: false,
+        sanitizeResources: false,
+      }, optionsOrFn);
     }
     return originalTest(nameOrOptions, optionsOrFn, maybeFn);
   };
-  Object.defineProperty(Deno, "test", { value: customTest, configurable: true, writable: true });
+  Object.defineProperty(Deno, "test", {
+    value: customTest,
+    configurable: true,
+    writable: true,
+  });
 }
 
 let _adapterFactory: AdapterFactory = <T extends WithId>(namespace: string) => {
@@ -73,7 +86,11 @@ export class DBO<T extends WithId> implements IDatabase<T> {
     return this.adapter.all();
   }
 
-  modify(query: Query<T>, operator: string, data: DottedSetData<T>): Promise<T[]> {
+  modify(
+    query: Query<T>,
+    operator: string,
+    data: DottedSetData<T>,
+  ): Promise<T[]> {
     return this.adapter.modify(query, operator, data);
   }
 
@@ -85,7 +102,11 @@ export class DBO<T extends WithId> implements IDatabase<T> {
     return this.adapter.clear();
   }
 
-  atomicModify(id: string, transform: (current: T) => T, retries?: number): Promise<T> {
+  atomicModify(
+    id: string,
+    transform: (current: T) => T,
+    retries?: number,
+  ): Promise<T> {
     return this.adapter.atomicModify(id, transform, retries);
   }
 
@@ -94,9 +115,17 @@ export class DBO<T extends WithId> implements IDatabase<T> {
   }
 
   // ── Backwards-compat aliases ─────────────────────────────────────────────────
-  find(q?: Query<T>): Promise<T[]> { return this.query(q); }
-  findOne(q?: Query<T>): Promise<T | undefined> { return this.queryOne(q); }
-  async update(q: Query<T>, opOrData: string | DottedSetData<T>, data?: DottedSetData<T>): Promise<T[]> {
+  find(q?: Query<T>): Promise<T[]> {
+    return this.query(q);
+  }
+  findOne(q?: Query<T>): Promise<T | undefined> {
+    return this.queryOne(q);
+  }
+  async update(
+    q: Query<T>,
+    opOrData: string | DottedSetData<T>,
+    data?: DottedSetData<T>,
+  ): Promise<T[]> {
     let results: T[];
     if (typeof opOrData === "string") {
       results = await this.modify(q, opOrData, data ?? {} as DottedSetData<T>);
@@ -107,7 +136,10 @@ export class DBO<T extends WithId> implements IDatabase<T> {
       const payload = typeof opOrData === "string"
         ? (opOrData === "$set" ? data : {})
         : opOrData;
-      const record = { id: q.id, ...(payload as Record<string, unknown>) } as unknown as T;
+      const record = {
+        id: q.id,
+        ...(payload as Record<string, unknown>),
+      } as unknown as T;
       await this.create(record);
       return [record];
     }

@@ -12,7 +12,10 @@ const SRC_FILES = [
 function stripModuleSyntax(src: string): string {
   return src
     .replace(/^import\s+[^;]*;?\s*$/gm, "")
-    .replace(/^export\s+(?=(?:async\s+)?(?:function|const|let|var|interface|type|enum|class))/gm, "")
+    .replace(
+      /^export\s+(?=(?:async\s+)?(?:function|const|let|var|interface|type|enum|class))/gm,
+      "",
+    )
     .replace(/^export\s+\{[^}]*\};?\s*$/gm, "");
 }
 
@@ -25,7 +28,9 @@ export async function buildGarbleSnippet(): Promise<string> {
     const raw = await Deno.readTextFile(dpath.join(srcDir, f));
     parts.push(`// ── ${f} ──`, stripModuleSyntax(raw).trim());
   }
-  parts.push("// ─── end inlined garble engine ────────────────────────────────────────────");
+  parts.push(
+    "// ─── end inlined garble engine ────────────────────────────────────────────",
+  );
   return parts.join("\n\n") + "\n";
 }
 

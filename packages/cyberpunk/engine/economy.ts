@@ -13,14 +13,24 @@ import { getDrug } from "../data/drugs.ts";
  */
 export const applyDrug = (
   char: ICPRCharacter,
-  drugName: string
+  drugName: string,
 ): { newEffects: IDrugEffect[]; isInstant: boolean; effect: string } => {
   const def = getDrug(drugName);
-  if (!def) return { newEffects: char.activeEffects, isInstant: false, effect: "Unknown drug." };
+  if (!def) {
+    return {
+      newEffects: char.activeEffects,
+      isInstant: false,
+      effect: "Unknown drug.",
+    };
+  }
 
   if (def.durationMs === 0) {
     // Instant effect -- caller handles mechanical result
-    return { newEffects: char.activeEffects, isInstant: true, effect: def.effects };
+    return {
+      newEffects: char.activeEffects,
+      isInstant: true,
+      effect: def.effects,
+    };
   }
 
   const newEffect: IDrugEffect = {
@@ -31,7 +41,11 @@ export const applyDrug = (
 
   // Replace existing effect of same drug (no double-stacking same drug)
   const filtered = char.activeEffects.filter((e) => e.drug !== drugName);
-  return { newEffects: [...filtered, newEffect], isInstant: false, effect: def.effects };
+  return {
+    newEffects: [...filtered, newEffect],
+    isInstant: false,
+    effect: def.effects,
+  };
 };
 
 /** Remove all drug effects (Rapidetox). */
@@ -45,7 +59,9 @@ export const pruneExpiredEffects = (effects: IDrugEffect[]): IDrugEffect[] => {
 
 /** Check if a specific drug is currently active. */
 export const isDrugActive = (char: ICPRCharacter, drugName: string): boolean =>
-  char.activeEffects.some((e) => e.drug === drugName && e.expiresAt > Date.now());
+  char.activeEffects.some((e) =>
+    e.drug === drugName && e.expiresAt > Date.now()
+  );
 
 // -- Speedheal -----------------------------------------------------------------
 
@@ -80,7 +96,10 @@ export const synthesisDurationMs = (priceCategory: string): number => {
  * Fixer Haggle: amount saved from a purchase.
  * 10% at Rank 1-4, 15% at 5-8, 20% at 9-10.
  */
-export const fixerHaggledSavings = (rank: number, originalPrice: number): number => {
+export const fixerHaggledSavings = (
+  rank: number,
+  originalPrice: number,
+): number => {
   const pct = rank >= 9 ? 0.2 : rank >= 5 ? 0.15 : 0.1;
   return Math.floor(originalPrice * pct);
 };

@@ -16,9 +16,9 @@ import type { IUrsamuSDK } from "@ursamu/mush";
  *   @open/inventory North=Cellar
  */
 export default async (u: IUrsamuSDK) => {
-  const actor    = u.me;
+  const actor = u.me;
   const fullArgs = (u.cmd.args[0] || "").trim();
-  const swtch    = (u.cmd.switches?.[0] || "").toLowerCase();
+  const swtch = (u.cmd.switches?.[0] || "").toLowerCase();
 
   const match = fullArgs.match(/^([^=,]+)\s*=\s*([^,]+)(?:,\s*(.*))?/i);
   if (!match) {
@@ -28,12 +28,12 @@ export default async (u: IUrsamuSDK) => {
     return;
   }
 
-  const exitName     = match[1].trim();
-  const destName     = match[2].trim();
+  const exitName = match[1].trim();
+  const destName = match[2].trim();
   const backExitName = match[3] ? match[3].trim() : "";
 
   const searchResults = await u.db.search(destName);
-  const destination   = searchResults[0];
+  const destination = searchResults[0];
   if (!destination) {
     u.send(`Could not find destination: ${destName}`);
     return;
@@ -42,8 +42,8 @@ export default async (u: IUrsamuSDK) => {
   const isStaff = actor.flags.has("wizard") ||
     actor.flags.has("admin") ||
     actor.flags.has("superuser");
-  const quota   = (actor.state.quota as number) ?? 0;
-  const cost    = 1 + (backExitName ? 1 : 0);
+  const quota = (actor.state.quota as number) ?? 0;
+  const cost = 1 + (backExitName ? 1 : 0);
 
   if (!isStaff && quota < cost) {
     u.send(

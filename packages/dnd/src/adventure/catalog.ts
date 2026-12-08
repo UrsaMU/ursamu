@@ -12,8 +12,10 @@ import treasureJson from "../../resources/treasure.json" with {
 export const ADVENTURES: Record<string, AdventureDef> =
   adventuresJson as Record<string, AdventureDef>;
 
-export const TREASURE: Record<string, TreasureTable> =
-  treasureJson as Record<string, TreasureTable>;
+export const TREASURE: Record<string, TreasureTable> = treasureJson as Record<
+  string,
+  TreasureTable
+>;
 
 export function adventureBySlug(
   raw: string,

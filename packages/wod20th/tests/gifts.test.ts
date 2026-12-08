@@ -6,13 +6,29 @@ import { WTA_GIFTS } from "../splats/wta/data/gifts.ts";
 
 const VALID_POOLS = new Set<string>([
   // breeds
-  "homid", "metis", "lupus",
+  "homid",
+  "metis",
+  "lupus",
   // auspices
-  "ragabash", "theurge", "philodox", "galliard", "ahroun",
+  "ragabash",
+  "theurge",
+  "philodox",
+  "galliard",
+  "ahroun",
   // tribes
-  "black-furies", "bone-gnawers", "children-of-gaia", "fianna",
-  "get-of-fenris", "glass-walkers", "red-talons", "shadow-lords",
-  "silent-striders", "silver-fangs", "stargazers", "uktena", "wendigo",
+  "black-furies",
+  "bone-gnawers",
+  "children-of-gaia",
+  "fianna",
+  "get-of-fenris",
+  "glass-walkers",
+  "red-talons",
+  "shadow-lords",
+  "silent-striders",
+  "silver-fangs",
+  "stargazers",
+  "uktena",
+  "wendigo",
 ]);
 
 describe("WTA_GIFTS database", () => {

@@ -1,7 +1,7 @@
 /**
  * Walker-backed +combat start / attack / pass / end.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
   beginEncounter,
   currentActor,
@@ -102,9 +102,7 @@ function seed(
   sheet.abilities.strength = 16;
   sheet.abilities.dexterity = 14;
   const flags = new Set(
-    kind === "npc"
-      ? ["npc", "thing"]
-      : ["player", "connected"],
+    kind === "npc" ? ["npc", "thing"] : ["player", "connected"],
   );
   return store.put({
     id,
@@ -139,8 +137,7 @@ function mockU(
     },
     util: {
       stripSubs: (s: string) => s,
-      displayName: (o: { name?: string }) =>
-        (o.name ?? "?").split(";")[0],
+      displayName: (o: { name?: string }) => (o.name ?? "?").split(";")[0],
       ljust: (s: string, w: number) => s.padEnd(w),
       target: async (_a: unknown, q: string) => {
         const low = q.toLowerCase();
@@ -262,7 +259,7 @@ Deno.test(
       (p) => p.actorId === "n1",
     )!;
     const before = // deno-lint-ignore no-explicit-any
-      ((store.map.get("n1")!.state as any).dnd.hp.current as number);
+      (store.map.get("n1")!.state as any).dnd.hp.current as number;
 
     let hit = false;
     for (let i = 0; i < 15; i++) {

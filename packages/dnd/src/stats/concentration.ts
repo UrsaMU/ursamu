@@ -1,10 +1,7 @@
 /**
  * Concentration checks when taking damage.
  */
-import {
-  getAbilityMod,
-  type DndSheet,
-} from "./dnd_sheet.ts";
+import { type DndSheet, getAbilityMod } from "./dnd_sheet.ts";
 
 export type ConcResult = {
   sheet: DndSheet;

@@ -6,14 +6,13 @@ import {
   type CombatPorts,
   type Encounter,
   type EncounterStore,
-  type Participant,
   jsonStrategyBrain,
+  type Participant,
   registerCombatBrain,
   registerEncounterStore,
   unregisterEncounterStore,
 } from "@ursamu/combat";
-import { DBO, type IDBObj, type IUrsamuSDK } from
-  "@ursamu/mush";
+import { DBO, type IDBObj, type IUrsamuSDK } from "@ursamu/mush";
 import {
   cprOf,
   executeCprAttack,
@@ -22,8 +21,7 @@ import {
   npcOf,
 } from "./resolve.ts";
 import { rollD10Critical } from "../../engine/dice.ts";
-import { woundActionPenalty } from
-  "../../engine/character.ts";
+import { woundActionPenalty } from "../../engine/character.ts";
 
 // deno-lint-ignore no-explicit-any
 type Q = any;
@@ -49,8 +47,8 @@ export const cprEncounterStore: EncounterStore = {
     if (!rows.length) return null;
     return (
       rows.find((e) => e.status === "active") ??
-      rows[0] ??
-      null
+        rows[0] ??
+        null
     );
   },
   async advanceTurn(id) {
@@ -217,12 +215,8 @@ export function makeCprPorts(u: IUrsamuSDK): CombatPorts {
       const npc = npcOf(a);
       const ref = cpr?.stats?.ref ?? npc?.stats?.ref ?? 5;
       const { total: d10 } = rollD10Critical();
-      const wound = cpr
-        ? woundActionPenalty(cpr.woundState, cpr.cyberware)
-        : 0;
-      const kere = cpr?.cyberware?.some((cw) =>
-        cw.name === "kerenzikov"
-      )
+      const wound = cpr ? woundActionPenalty(cpr.woundState, cpr.cyberware) : 0;
+      const kere = cpr?.cyberware?.some((cw) => cw.name === "kerenzikov")
         ? 2
         : 0;
       return ref + d10 + wound + kere;
@@ -309,9 +303,7 @@ export function makeCprPorts(u: IUrsamuSDK): CombatPorts {
         }
       };
       const pcs = enc.participants.filter((p) => p.kind === "pc");
-      const npcs = enc.participants.filter((p) =>
-        p.kind === "npc"
-      );
+      const npcs = enc.participants.filter((p) => p.kind === "npc");
       const pcsDown = pcs.length > 0 && pcs.every((p) => p.isOut);
       const npcsDown = npcs.length > 0 &&
         npcs.every((p) => p.isOut);

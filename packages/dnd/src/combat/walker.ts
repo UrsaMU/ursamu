@@ -6,11 +6,7 @@ import {
   type Encounter,
 } from "@ursamu/combat";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import {
-  dndEncounterStore,
-  initDndCombat,
-  makeDndPorts,
-} from "./ports.ts";
+import { dndEncounterStore, initDndCombat, makeDndPorts } from "./ports.ts";
 
 export async function advanceTurnSmart(
   encounterId: string,

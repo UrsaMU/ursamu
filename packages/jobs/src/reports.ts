@@ -3,7 +3,7 @@
  */
 import type { IJob } from "./types.ts";
 import { isOpenJob, isOverdue } from "./filter.ts";
-import { header, divider, footer } from "./format.ts";
+import { divider, footer, header } from "./format.ts";
 
 export const REPORT_NAMES = [
   "open",
@@ -59,7 +59,7 @@ function reportOverdue(all: IJob[]): string {
     divider(),
     ...od.map((j) =>
       `  #${j.number} ${(j.bucket || "?").padEnd(10)} ` +
-        j.title.slice(0, 40)
+      j.title.slice(0, 40)
     ),
     divider(),
     `  Count: ${od.length}`,
@@ -111,9 +111,7 @@ function reportActby(all: IJob[], _arg: string): string {
     }
   }
   const lines = [header("Actions by Author"), divider()];
-  for (const [n, c] of [...by.entries()].sort((x, y) =>
-    y[1] - x[1]
-  )) {
+  for (const [n, c] of [...by.entries()].sort((x, y) => y[1] - x[1])) {
     lines.push(`  ${n.padEnd(20)} ${String(c).padStart(4)}`);
   }
   lines.push(footer());

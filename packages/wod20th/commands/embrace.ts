@@ -14,12 +14,7 @@ import {
   setGhoulDiscipline,
   ungoul,
 } from "../core/ghoul.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 async function resolveSireAndTarget(
   u: IUrsamuSDK,
@@ -95,6 +90,13 @@ SYNTAX
   +embrace/status [<ghoul>]      Ghoul dependency status.
   +embrace/withdraw <ghoul>      (Staff) Force withdrawal.
   +embrace/ungoul <ghoul>        (Staff) Clear ghoul state.
+
+EXAMPLES
+  +embrace mortal_char
+  +embrace sire_char mortal_char
+  +embrace/ghoul mortal_char
+  +embrace/vitae ghoul_char
+  +embrace/status ghoul_char
 
 SEE ALSO: +help bond, +help blood, +help diablerie`,
 
@@ -209,9 +211,7 @@ SEE ALSO: +help bond, +help blood, +help diablerie`,
         u.send("No character.");
         return;
       }
-      const r = sw === "withdraw"
-        ? applyGhoulWithdrawal(g, true)
-        : ungoul(g);
+      const r = sw === "withdraw" ? applyGhoulWithdrawal(g, true) : ungoul(g);
       if (!r.ok) {
         u.send(`%cr${r.message}%cn`);
         return;

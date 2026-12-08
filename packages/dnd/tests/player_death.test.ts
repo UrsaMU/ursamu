@@ -1,7 +1,7 @@
 /**
  * Player death → corpse + underworld; +res restores gear.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { defaultSheet } from "../src/stats/dnd_sheet.ts";
 import { applyDamage, isDead } from "../src/stats/vitality.ts";
 import {

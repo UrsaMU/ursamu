@@ -187,7 +187,7 @@ export interface TileOverlay {
 export interface TopologySample {
   coord: Coord;
   elevation: number; // 0..1
-  moisture: number;  // 0..1
+  moisture: number; // 0..1
   biome: BiomeDefinition;
 }
 
@@ -195,8 +195,14 @@ export interface NeighborhoodSample {
   centre: TopologySample;
   /** 8 Moore-neighborhood samples keyed by cardinal/ordinal direction. */
   ring: {
-    N: TopologySample; NE: TopologySample; E: TopologySample; SE: TopologySample;
-    S: TopologySample; SW: TopologySample; W: TopologySample; NW: TopologySample;
+    N: TopologySample;
+    NE: TopologySample;
+    E: TopologySample;
+    SE: TopologySample;
+    S: TopologySample;
+    SW: TopologySample;
+    W: TopologySample;
+    NW: TopologySample;
   };
 }
 

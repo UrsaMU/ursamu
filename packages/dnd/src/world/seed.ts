@@ -1,13 +1,7 @@
 /**
  * Idempotent Havenbrook starter world seed (engine:ready).
  */
-import {
-  createObj,
-  dbojs,
-  DBO,
-  getConfig,
-  setConfig,
-} from "@ursamu/mush";
+import { createObj, DBO, dbojs, getConfig, setConfig } from "@ursamu/mush";
 import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import { NPC_TEMPLATES } from "../combat/npc-templates.ts";
 import type {
@@ -17,10 +11,7 @@ import type {
   WorldNpcDef,
   WorldVendorDef,
 } from "./types.ts";
-import {
-  seedTownMapOverlays,
-  validateTownMap,
-} from "./map-seed.ts";
+import { seedTownMapOverlays, validateTownMap } from "./map-seed.ts";
 import worldJson from "../../resources/starter-world.json" with {
   type: "json",
 };
@@ -279,9 +270,7 @@ async function seedNpc(
 
   const made = await createObj("thing npc", {
     name: def.name,
-    description: t
-      ? `A ${t.name} (CR ${t.cr ?? "?"}).`
-      : "A creature.",
+    description: t ? `A ${t.name} (CR ${t.cr ?? "?"}).` : "A creature.",
     dndStarter: townId,
     dnd: sheet,
     owner: "1",
@@ -357,9 +346,7 @@ export async function getTownSeed(
   ) {
     return getSeedRecord();
   }
-  const sid = townId.startsWith("town:")
-    ? townId
-    : `town:${townId}`;
+  const sid = townId.startsWith("town:") ? townId : `town:${townId}`;
   const row = await seedDb.queryOne({ id: sid });
   return (row as SeedRecord) || null;
 }
@@ -369,7 +356,7 @@ export async function listTownSeeds(): Promise<SeedRecord[]> {
   return all as SeedRecord[];
 }
 
-export { exitExists, createRoom, seedDb };
+export { createRoom, exitExists, seedDb };
 
 /**
  * Seed Havenbrook once. force=true recreates only if prior
@@ -425,8 +412,7 @@ export async function seedStarterWorld(
         return {
           ok: true,
           skipped: true,
-          message:
-            `Starter world already seeded ` +
+          message: `Starter world already seeded ` +
             `(${WORLD.name}, start #${startId}). ` +
             `Vendors repaired: ${fixedVendors.length}. ` +
             (mapR.skipped
@@ -439,8 +425,7 @@ export async function seedStarterWorld(
       return {
         ok: true,
         skipped: true,
-        message:
-          `Starter world already seeded ` +
+        message: `Starter world already seeded ` +
           `(${WORLD.name}, start #${startId}). ` +
           `Vendors repaired: ${fixedVendors.length}.`,
         record: rec,
@@ -572,8 +557,7 @@ export async function seedStarterWorld(
 
   return {
     ok: true,
-    message:
-      `Seeded ${WORLD.name}: ${Object.keys(roomIds).length} rooms, ` +
+    message: `Seeded ${WORLD.name}: ${Object.keys(roomIds).length} rooms, ` +
       `${vendorIds.length} vendors, ${npcIds.length} NPCs` +
       (startId ? ` (start #${startId})` : "") +
       "." + mapNote,
@@ -673,8 +657,7 @@ export async function seedTown(
 
   return {
     ok: true,
-    message:
-      `Seeded town ${town.name}: ` +
+    message: `Seeded town ${town.name}: ` +
       `${Object.keys(roomIds).length} rooms` +
       (mapR.placed ? `, ${mapR.placed} map tiles` : "") +
       (mapR.skipped ? ` (${mapR.skipped})` : "") +

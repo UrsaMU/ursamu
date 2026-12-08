@@ -46,6 +46,8 @@ export interface IComboActivation {
   poolSize?: number;
   poolLabel?: string;
   roll?: IDiceRoll;
+  /** VtM combo regain effect: Blood the command layer should restore. */
+  regainBlood?: number;
 }
 
 /** Look up a combo gift by slug (accepts hyphen/space variants). */
@@ -172,7 +174,9 @@ export function canAffordComboCost(
 ): string | null {
   if (cost.gnosis && cost.gnosis > 0) {
     const cur = char.gnosisCurrent ?? char.gnosis ?? 0;
-    if (cur < cost.gnosis) return `Insufficient Gnosis (${cur}/${cost.gnosis}).`;
+    if (cur < cost.gnosis) {
+      return `Insufficient Gnosis (${cur}/${cost.gnosis}).`;
+    }
   }
   if (cost.willpower && cost.willpower > 0) {
     const cur = char.willpowerCurrent ?? char.willpower ?? 0;

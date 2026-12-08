@@ -1,15 +1,15 @@
 // tests/powers.test.ts -- Power tables, opposed resists, claws.
 import { assert, assertEquals } from "@std/assert";
 import {
+  ACTIVE_POWERS,
+  discDots,
   getPower,
   matchPower,
   powersKnown,
-  discDots,
-  ACTIVE_POWERS,
 } from "../splats/vtm/data/powers.ts";
 import { useDisciplinePower } from "../core/disciplineUse.ts";
 import { resolveAttack } from "../core/combat.ts";
-import { evaluateRoll, DEFAULT_DIFFICULTY } from "../core/dice.ts";
+import { DEFAULT_DIFFICULTY, evaluateRoll } from "../core/dice.ts";
 import { initTrack } from "../core/health.ts";
 import type { IWoDChar } from "../core/types.ts";
 import "../splats/vtm/index.ts";
@@ -123,7 +123,11 @@ Deno.test("Command opposed: target resists", () => {
   ];
   const rng = (pool: number, diff = 6) => {
     const dice = rolls[i++] ?? [2];
-    return evaluateRoll(dice.slice(0, Math.min(pool, dice.length)), diff, false);
+    return evaluateRoll(
+      dice.slice(0, Math.min(pool, dice.length)),
+      diff,
+      false,
+    );
   };
   const r = useDisciplinePower(a, "command", {
     target: d,

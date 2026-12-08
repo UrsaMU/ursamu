@@ -90,16 +90,53 @@ export interface ObjectMovedEvent {
 }
 
 // Aliases used by the scene plugin and mail system in src/
-export type ObjectCreatedEvent   = ObjectEvent;
+export type ObjectCreatedEvent = ObjectEvent;
 export type ObjectDestroyedEvent = ObjectEvent;
-export type ObjectModifiedEvent  = ObjectEvent;
+export type ObjectModifiedEvent = ObjectEvent;
 
-export interface SceneCreatedEvent { sceneId: string; actorId: string; roomId: string; sceneName?: string; [k: string]: unknown; }
-export interface ScenePoseEvent    { sceneId: string; actorId: string; pose?: string; type?: string; msg?: string; sceneName?: string; [k: string]: unknown; }
-export interface SceneSetEvent     { sceneId: string; actorId: string; key?: string; value?: unknown; sceneName?: string; [k: string]: unknown; }
-export interface SceneTitleEvent   { sceneId: string; actorId: string; title?: string; oldName?: string; [k: string]: unknown; }
-export interface SceneClearEvent   { sceneId: string; actorId: string; sceneName?: string; [k: string]: unknown; }
-export interface MailReceivedEvent { to: string; from: string; subject: string; body: string; }
+export interface SceneCreatedEvent {
+  sceneId: string;
+  actorId: string;
+  roomId: string;
+  sceneName?: string;
+  [k: string]: unknown;
+}
+export interface ScenePoseEvent {
+  sceneId: string;
+  actorId: string;
+  pose?: string;
+  type?: string;
+  msg?: string;
+  sceneName?: string;
+  [k: string]: unknown;
+}
+export interface SceneSetEvent {
+  sceneId: string;
+  actorId: string;
+  key?: string;
+  value?: unknown;
+  sceneName?: string;
+  [k: string]: unknown;
+}
+export interface SceneTitleEvent {
+  sceneId: string;
+  actorId: string;
+  title?: string;
+  oldName?: string;
+  [k: string]: unknown;
+}
+export interface SceneClearEvent {
+  sceneId: string;
+  actorId: string;
+  sceneName?: string;
+  [k: string]: unknown;
+}
+export interface MailReceivedEvent {
+  to: string;
+  from: string;
+  subject: string;
+  body: string;
+}
 
 /** Marker type — imported from mod.ts to signal that MushHookMap augmentation is active. */
 // deno-lint-ignore no-empty-interface

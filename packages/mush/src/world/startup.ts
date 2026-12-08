@@ -10,7 +10,8 @@ import type { IAttribute } from "./types.ts";
 type ForceFn = (ctx: any, cmd: string) => Promise<void>;
 
 function isSoftcodeAttr(attr: { value: string; type?: string }): boolean {
-  return attr.type === "softcode" || attr.value.trimStart().startsWith("[") || attr.value.trimStart().startsWith("@");
+  return attr.type === "softcode" || attr.value.trimStart().startsWith("[") ||
+    attr.value.trimStart().startsWith("@");
 }
 
 /**
@@ -28,15 +29,18 @@ export async function runStartupAttrs(
 
   for (const obj of objs) {
     const attrRecord = (obj.data?.attributes as IAttribute[] | undefined)
-      ?.find(a => a.name.toUpperCase() === "STARTUP");
+      ?.find((a) => a.name.toUpperCase() === "STARTUP");
 
-    const startupValue = attrRecord?.value
-      ?? (typeof obj.data?.STARTUP === "string" ? obj.data.STARTUP as string : undefined);
+    const startupValue = attrRecord?.value ??
+      (typeof obj.data?.STARTUP === "string"
+        ? obj.data.STARTUP as string
+        : undefined);
 
     if (!startupValue?.trim()) continue;
 
     const f = (obj.flags || "").toLowerCase();
-    const hasElevated = f.includes("wizard") || f.includes("admin") || f.includes("superuser");
+    const hasElevated = f.includes("wizard") || f.includes("admin") ||
+      f.includes("superuser");
     if (!hasElevated) continue;
 
     try {
@@ -49,7 +53,14 @@ export async function runStartupAttrs(
       await force(
         {
           // deno-lint-ignore no-explicit-any
-          socket: { cid: obj.id, id: `startup-${obj.id}`, join: () => {}, leave: () => {}, send: () => {}, disconnect: () => {} } as any,
+          socket: {
+            cid: obj.id,
+            id: `startup-${obj.id}`,
+            join: () => {},
+            leave: () => {},
+            send: () => {},
+            disconnect: () => {},
+          } as any,
         },
         cmd,
       );

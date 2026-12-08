@@ -13,36 +13,38 @@ async function runBenchmark() {
 
   for (let i = 0; i < numEvents; i++) {
     const ev: IGameEvent = {
-        id: `ev-${i}`,
-        number: i,
-        title: `Test Event ${i}`,
-        description: `This is a test event ${i}`,
-        startTime: Date.now() + 1000 * 60 * 60 * 24 * i,
-        createdBy: "player-1",
-        createdByName: "Player 1",
-        status: "upcoming",
-        tags: [],
-        maxAttendees: 0,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
+      id: `ev-${i}`,
+      number: i,
+      title: `Test Event ${i}`,
+      description: `This is a test event ${i}`,
+      startTime: Date.now() + 1000 * 60 * 60 * 24 * i,
+      createdBy: "player-1",
+      createdByName: "Player 1",
+      status: "upcoming",
+      tags: [],
+      maxAttendees: 0,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
     };
     await gameEvents.create(ev);
     events.push(ev);
 
     for (let j = 0; j < numRsvpsPerEvent; j++) {
-        await eventRsvps.create({
-            id: crypto.randomUUID(),
-            eventId: ev.id,
-            playerId: `player-${j}`,
-            playerName: `Player ${j}`,
-            status: "attending",
-            createdAt: Date.now()
-        });
+      await eventRsvps.create({
+        id: crypto.randomUUID(),
+        eventId: ev.id,
+        playerId: `player-${j}`,
+        playerName: `Player ${j}`,
+        status: "attending",
+        createdAt: Date.now(),
+      });
     }
   }
 
   const visible = events;
-  console.log(`Testing with ${numEvents} events and ${numRsvpsPerEvent} RSVPs each.`);
+  console.log(
+    `Testing with ${numEvents} events and ${numRsvpsPerEvent} RSVPs each.`,
+  );
 
   // Baseline: N+1
   const startNPlus1 = performance.now();
@@ -53,8 +55,11 @@ async function runBenchmark() {
 
   // Optimization: 1 Query + In-Memory Grouping
   const startOpt = performance.now();
-  const visibleIds = visible.map(e => e.id);
-  const allRsvps = await eventRsvps.find({ eventId: { $in: visibleIds }, status: "attending" });
+  const visibleIds = visible.map((e) => e.id);
+  const allRsvps = await eventRsvps.find({
+    eventId: { $in: visibleIds },
+    status: "attending",
+  });
 
   const rsvpsByEventId = new Map<string, typeof allRsvps>();
   for (const rsvp of allRsvps) {
@@ -74,7 +79,6 @@ async function runBenchmark() {
   console.log("Cleaning up data...");
   await gameEvents.clear();
   await eventRsvps.clear();
-
 }
 
 // Only run when executed directly (not under `deno test`).

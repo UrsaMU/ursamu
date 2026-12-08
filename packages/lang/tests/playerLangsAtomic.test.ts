@@ -9,7 +9,11 @@ Deno.test("setSkill — writes only the targeted language sub-path (no overwrite
   const [, op, payload] = calls[0] as [string, string, Record<string, unknown>];
   assertEquals(op, "$set");
   const keys = Object.keys(payload);
-  assertEquals(keys.length, 1, `expected single sub-path key, got: ${keys.join(",")}`);
+  assertEquals(
+    keys.length,
+    1,
+    `expected single sub-path key, got: ${keys.join(",")}`,
+  );
   assert(
     keys[0] === "data.languages.known.huttese",
     `expected sub-path "data.languages.known.huttese", got "${keys[0]}"`,

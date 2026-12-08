@@ -21,8 +21,11 @@ function makeTimestamp(): string {
  * Save a snapshot of the current page content before overwriting.
  * Snapshots are append-only — this function never deletes them.
  */
-export async function saveSnapshot(wikiPath: string, content: string): Promise<void> {
-  const dir  = historyDir(wikiPath);
+export async function saveSnapshot(
+  wikiPath: string,
+  content: string,
+): Promise<void> {
+  const dir = historyDir(wikiPath);
   const file = join(dir, `${makeTimestamp()}.md`);
   await ensureDir(dir);
   await Deno.writeTextFile(file, content);
@@ -41,7 +44,9 @@ export async function listHistory(wikiPath: string): Promise<string[]> {
         timestamps.push(e.name.replace(/\.md$/, ""));
       }
     }
-  } catch { return []; }
+  } catch {
+    return [];
+  }
 
   // Sort lexicographically descending — ISO timestamps sort correctly this way
   return timestamps.sort((a, b) => b.localeCompare(a));
@@ -54,7 +59,7 @@ export async function listHistory(wikiPath: string): Promise<string[]> {
  */
 export async function readSnapshot(
   wikiPath: string,
-  timestamp: string
+  timestamp: string,
 ): Promise<string | null> {
   // Sanitise timestamp: only allow ISO-like characters
   if (!/^[\d\-T.Z]+$/.test(timestamp)) return null;
@@ -62,7 +67,11 @@ export async function readSnapshot(
   const safe = resolve(file);
   // Path traversal guard
   if (!safe.startsWith(resolve(join(WIKI_DIR, HISTORY_DIR)))) return null;
-  try { return await Deno.readTextFile(safe); } catch { return null; }
+  try {
+    return await Deno.readTextFile(safe);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -71,7 +80,7 @@ export async function readSnapshot(
  */
 export async function migrateHistory(
   oldPath: string,
-  newPath: string
+  newPath: string,
 ): Promise<void> {
   const oldDir = historyDir(oldPath);
   const newDir = historyDir(newPath);

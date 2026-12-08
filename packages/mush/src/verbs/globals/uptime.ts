@@ -3,7 +3,7 @@
  */
 import { addCmd } from "../../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../../commands/types.ts";
-import { header, footer } from "../../format/handlers.ts";
+import { footer, header } from "../../format/handlers.ts";
 import { fmtDurationMs } from "./time-fmt.ts";
 
 export async function execUptime(u: IUrsamuSDK): Promise<void> {

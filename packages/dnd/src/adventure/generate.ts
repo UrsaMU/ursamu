@@ -11,10 +11,7 @@ import type {
   DungeonSkin,
   SkinPropPool,
 } from "./types.ts";
-import {
-  bossGuardCount,
-  scaleFodderRange,
-} from "./party.ts";
+import { bossGuardCount, scaleFodderRange } from "./party.ts";
 
 function pick<T>(arr: T[], rng: () => number): T {
   return arr[Math.floor(rng() * arr.length) % arr.length]!;
@@ -51,9 +48,7 @@ function rollProp(
     `A ${kind} marked by time and use.`,
   ];
   const description = pick(descs, rng);
-  const table = pool.tables?.length
-    ? pick(pool.tables, rng)
-    : undefined;
+  const table = pool.tables?.length ? pick(pool.tables, rng) : undefined;
   return {
     room,
     name,
@@ -90,11 +85,7 @@ export function generateFromSkin(
 
   const rooms: AdvRoomDef[] = [];
   for (let i = 0; i < n; i++) {
-    const key = i === 0
-      ? "entry"
-      : i === n - 1
-      ? "boss"
-      : `r${i}`;
+    const key = i === 0 ? "entry" : i === n - 1 ? "boss" : `r${i}`;
     const baseName = namePool[i % namePool.length] ??
       `Chamber ${i + 1}`;
     // Boss room prefers "end-ish" names if available
@@ -213,12 +204,14 @@ export function generateFromSkin(
   // Props in non-boss rooms (and spur)
   for (const r of rooms) {
     if (r.key === bossRoom) continue;
-    for (const kind of [
-      "chest",
-      "view",
-      "altar",
-      "campfire",
-    ] as const) {
+    for (
+      const kind of [
+        "chest",
+        "view",
+        "altar",
+        "campfire",
+      ] as const
+    ) {
       // Avoid second chest competing with boss hoard too often
       if (kind === "chest" && rng() > 0.85) continue;
       const pool = skin.props[kind];

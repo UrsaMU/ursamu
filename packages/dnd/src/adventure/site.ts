@@ -1,21 +1,15 @@
 /**
  * Materialize / reset adventure site instances in the world DB.
  */
-import { createObj, dbojs, DBO } from "@ursamu/mush";
+import { createObj, DBO, dbojs } from "@ursamu/mush";
 import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import { NPC_TEMPLATES } from "../combat/npc-templates.ts";
 import { attacksFromTemplate } from "../combat/npc-attacks.ts";
 import { noGetData } from "../world/interact.ts";
 import { getSeedRecord } from "../world/seed.ts";
-import {
-  adventureBySlug,
-  listAdventures,
-} from "./catalog.ts";
-import { skinBySlug, listSkins } from "./skins.ts";
-import {
-  generateFromSkin,
-  makeRunSlug,
-} from "./generate.ts";
+import { adventureBySlug, listAdventures } from "./catalog.ts";
+import { listSkins, skinBySlug } from "./skins.ts";
+import { generateFromSkin, makeRunSlug } from "./generate.ts";
 import type {
   AdventureDef,
   AdventureInstance,
@@ -117,9 +111,7 @@ async function spawnMob(
 
   const made = await createObj("thing npc", {
     name: def.name,
-    description: t
-      ? `A ${t.name} (CR ${t.cr ?? "?"}).`
-      : "A foe.",
+    description: t ? `A ${t.name} (CR ${t.cr ?? "?"}).` : "A foe.",
     dndAdventure: slug,
     dnd: sheet,
     owner: "1",
@@ -137,22 +129,25 @@ async function spawnChest(
   slug: string,
   description?: string,
 ): Promise<string> {
-  const made = await createObj("thing", noGetData({
-    name: `${name};chest;coffer;box`,
-    description: description ??
-      "A sturdy container. The %chlid%cn looks ready to %chopen%cn.",
-    dndAdventure: slug,
-    dnd: {
-      type: "chest",
-      table,
-      opened: false,
-      noGet: true,
-    },
-    // Softcode open attrs (core open verb)
-    OPEN: "You lift the lid.",
-    OOPEN: "opens the chest.",
-    owner: "1",
-  }));
+  const made = await createObj(
+    "thing",
+    noGetData({
+      name: `${name};chest;coffer;box`,
+      description: description ??
+        "A sturdy container. The %chlid%cn looks ready to %chopen%cn.",
+      dndAdventure: slug,
+      dnd: {
+        type: "chest",
+        table,
+        opened: false,
+        noGet: true,
+      },
+      // Softcode open attrs (core open verb)
+      OPEN: "You lift the lid.",
+      OOPEN: "opens the chest.",
+      owner: "1",
+    }),
+  );
   const id = made[0]?.id;
   if (!id) throw new Error(name);
   await dbojs.modify({ id }, "$set", {
@@ -193,24 +188,27 @@ async function spawnProp(
     : prop.kind === "view"
     ? " A quiet place to %chlook%cn longer."
     : "";
-  const made = await createObj("thing", noGetData({
-    name: `${prop.name}${aliases}`,
-    description: `${descBase}${cue}`,
-    dndAdventure: slug,
-    dnd: {
-      type: prop.kind,
-      interact: prop.kind === "altar" ||
-        prop.kind === "campfire",
-      noGet: true,
-    },
-    USE: prop.kind === "campfire"
-      ? "You warm your hands."
-      : "You lay a hand on the stone.",
-    OUSE: prop.kind === "campfire"
-      ? "warms themself by the fire."
-      : "touches the altar.",
-    owner: "1",
-  }));
+  const made = await createObj(
+    "thing",
+    noGetData({
+      name: `${prop.name}${aliases}`,
+      description: `${descBase}${cue}`,
+      dndAdventure: slug,
+      dnd: {
+        type: prop.kind,
+        interact: prop.kind === "altar" ||
+          prop.kind === "campfire",
+        noGet: true,
+      },
+      USE: prop.kind === "campfire"
+        ? "You warm your hands."
+        : "You lay a hand on the stone.",
+      OUSE: prop.kind === "campfire"
+        ? "warms themself by the fire."
+        : "touches the altar.",
+      owner: "1",
+    }),
+  );
   const id = made[0]?.id;
   if (!id) throw new Error(prop.name);
   await dbojs.modify({ id }, "$set", {
@@ -251,8 +249,7 @@ export async function startDelve(
   if (!skin) {
     return {
       ok: false,
-      message:
-        `Unknown skin "${skinRaw}". Try +adv/skins.`,
+      message: `Unknown skin "${skinRaw}". Try +adv/skins.`,
     };
   }
   const partySize = Math.max(1, opts.partySize ?? 1);
@@ -265,8 +262,7 @@ export async function startDelve(
   const foes = def.mobs.length;
   return {
     ok: true,
-    message:
-      `${def.name} delve: ${n} rooms, ${foes} foes ` +
+    message: `${def.name} delve: ${n} rooms, ${foes} foes ` +
       `(party ${partySize}), boss at end, ` +
       `${props} props (${runSlug}).`,
     instance: inst,
@@ -523,4 +519,4 @@ export function catalogSummary(): string[] {
   return lines;
 }
 
-export { listAdventures, adventureBySlug, listSkins, skinBySlug };
+export { adventureBySlug, listAdventures, listSkins, skinBySlug };

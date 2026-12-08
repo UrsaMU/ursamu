@@ -3,16 +3,36 @@
  */
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import type { ICPRCharacter, StatKey, Role } from "../db/schemas.ts";
+import type { ICPRCharacter, Role, StatKey } from "../db/schemas.ts";
 import { ROLES } from "../data/roles.ts";
-import { recalcDerived, STAT_MIN, STAT_MAX } from "../engine/character.ts";
+import { recalcDerived, STAT_MAX, STAT_MIN } from "../engine/character.ts";
+import { approveDraft, rejectDraft } from "../engine/chargen-ops.ts";
 import {
-  approveDraft,
-  rejectDraft,
-} from "../engine/chargen-ops.ts";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row } from "./chargen.ts";
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+} from "./chargen.ts";
 
-const STAT_KEYS: StatKey[] = ["int", "ref", "dex", "tech", "cool", "will", "luck", "move", "body", "emp"];
+const STAT_KEYS: StatKey[] = [
+  "int",
+  "ref",
+  "dex",
+  "tech",
+  "cool",
+  "will",
+  "luck",
+  "move",
+  "body",
+  "emp",
+];
 
 addCmd({
   name: "+ip",
@@ -30,34 +50,49 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const targetName = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-    const amount     = parseInt(u.cmd.args[1] ?? "", 10);
+    const amount = parseInt(u.cmd.args[1] ?? "", 10);
 
     if (!targetName || isNaN(amount) || amount <= 0) {
-      u.send(`${ERR}Usage: ${val("+ip <target>=<amount>")} (amount must be a positive integer).`);
+      u.send(
+        `${ERR}Usage: ${
+          val("+ip <target>=<amount>")
+        } (amount must be a positive integer).`,
+      );
       return;
     }
 
     const target = await u.util.target(u.me, targetName || "", true);
-    if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+    if (!target) {
+      u.send(`${ERR}Target not found in sector.`);
+      return;
+    }
 
     const cpr = target.state.cpr as ICPRCharacter | undefined;
     if (!cpr) {
-      u.send(`${ERR}${acc(u.util.displayName(target, u.me))} has no CPR data on file.`);
+      u.send(
+        `${ERR}${
+          acc(u.util.displayName(target, u.me))
+        } has no CPR data on file.`,
+      );
       return;
     }
 
     await u.db.modify(target.id, "$inc", {
       "state.cpr.improvementPoints": amount,
-      "state.cpr.ipLifetime":        amount,
+      "state.cpr.ipLifetime": amount,
     });
 
     const newBalance = (cpr.improvementPoints ?? 0) + amount;
     u.send(
-      `${OK}Awarded ${val(String(amount))} IP to ${acc(u.util.displayName(target, u.me))}. New balance: ${val(String(newBalance))} IP.`,
+      `${OK}Awarded ${val(String(amount))} IP to ${
+        acc(u.util.displayName(target, u.me))
+      }. New balance: ${val(String(newBalance))} IP.`,
       target.id,
     );
     u.send(
-      `${OK}${acc(u.util.displayName(u.me, u.me))} awarded you ${val(String(amount))} IP. Balance: ${val(String(newBalance))} IP.`,
+      `${OK}${acc(u.util.displayName(u.me, u.me))} awarded you ${
+        val(String(amount))
+      } IP. Balance: ${val(String(newBalance))} IP.`,
     );
   },
 });
@@ -331,24 +366,54 @@ async function adminSetStat(u: IUrsamuSDK, arg: string): Promise<void> {
   const statVal = parseInt(arg.slice(eqIdx + 1), 10);
 
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
   const cpr = target.state.cpr as ICPRCharacter | undefined;
-  if (!cpr) { u.send(`${ERR}${acc(u.util.displayName(target, u.me))} has no CPR data on file.`); return; }
-  if (!STAT_KEYS.includes(stat)) { u.send(`${ERR}Unknown stat ${val(stat)}. Valid: ${STAT_KEYS.map(val).join(dim(", "))}`); return; }
+  if (!cpr) {
+    u.send(
+      `${ERR}${acc(u.util.displayName(target, u.me))} has no CPR data on file.`,
+    );
+    return;
+  }
+  if (!STAT_KEYS.includes(stat)) {
+    u.send(
+      `${ERR}Unknown stat ${val(stat)}. Valid: ${
+        STAT_KEYS.map(val).join(dim(", "))
+      }`,
+    );
+    return;
+  }
   if (isNaN(statVal) || statVal < STAT_MIN || statVal > STAT_MAX) {
-    u.send(`${ERR}Value out of range -- must be ${acc(String(STAT_MIN))}${dim("-")}${acc(String(STAT_MAX))}.`);
+    u.send(
+      `${ERR}Value out of range -- must be ${acc(String(STAT_MIN))}${dim("-")}${
+        acc(String(STAT_MAX))
+      }.`,
+    );
     return;
   }
 
-  const newStats = { ...cpr.stats, [stat]: statVal, ...(stat === "emp" ? { empBase: statVal } : {}) };
-  const recalced = recalcDerived({ ...cpr, stats: newStats as typeof cpr.stats });
+  const newStats = {
+    ...cpr.stats,
+    [stat]: statVal,
+    ...(stat === "emp" ? { empBase: statVal } : {}),
+  };
+  const recalced = recalcDerived({
+    ...cpr,
+    stats: newStats as typeof cpr.stats,
+  });
   await u.db.modify(target.id, "$set", {
     "state.cpr.stats": recalced.stats,
     "state.cpr.hp": recalced.hp,
     "state.cpr.swThreshold": recalced.swThreshold,
     "state.cpr.deathSave": recalced.deathSave,
   });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} ${lbl(stat.toUpperCase())} overridden to ${val(statVal)}.`);
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} ${
+      lbl(stat.toUpperCase())
+    } overridden to ${val(statVal)}.`,
+  );
 }
 
 async function adminSetSkill(u: IUrsamuSDK, arg: string): Promise<void> {
@@ -359,16 +424,32 @@ async function adminSetSkill(u: IUrsamuSDK, arg: string): Promise<void> {
     return;
   }
   const targetName = arg.slice(0, slashIdx).trim();
-  const skill = arg.slice(slashIdx + 1, eqIdx).trim().toLowerCase().replace(/ /g, "_");
+  const skill = arg.slice(slashIdx + 1, eqIdx).trim().toLowerCase().replace(
+    / /g,
+    "_",
+  );
   const skillVal = parseInt(arg.slice(eqIdx + 1), 10);
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
-  if (isNaN(skillVal) || skillVal < 0 || skillVal > 10) {
-    u.send(`${ERR}Skill value out of range -- must be ${acc("0")}${dim("-")}${acc("10")}.`);
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
     return;
   }
-  await u.db.modify(target.id, "$set", { [`state.cpr.skills.${skill}`]: skillVal });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} ${lbl(skill)} ${dim("->")} ${val(skillVal)}.`);
+  if (isNaN(skillVal) || skillVal < 0 || skillVal > 10) {
+    u.send(
+      `${ERR}Skill value out of range -- must be ${acc("0")}${dim("-")}${
+        acc("10")
+      }.`,
+    );
+    return;
+  }
+  await u.db.modify(target.id, "$set", {
+    [`state.cpr.skills.${skill}`]: skillVal,
+  });
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} ${lbl(skill)} ${
+      dim("->")
+    } ${val(skillVal)}.`,
+  );
 }
 
 async function adminSetRole(u: IUrsamuSDK, arg: string): Promise<void> {
@@ -378,13 +459,24 @@ async function adminSetRole(u: IUrsamuSDK, arg: string): Promise<void> {
     return;
   }
   if (!ROLES.find((r) => r.name === roleName)) {
-    u.send(`${ERR}Unknown role ${val(roleName)}. Valid roles: ${ROLES.map((r) => acc(r.name)).join(dim(", "))}`);
+    u.send(
+      `${ERR}Unknown role ${val(roleName)}. Valid roles: ${
+        ROLES.map((r) => acc(r.name)).join(dim(", "))
+      }`,
+    );
     return;
   }
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
   await u.db.modify(target.id, "$set", { "state.cpr.role": roleName });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} Role reassigned to ${val(roleName)}.`);
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} ${
+      dim("--")
+    } Role reassigned to ${val(roleName)}.`,
+  );
 }
 
 async function adminSetRank(u: IUrsamuSDK, arg: string): Promise<void> {
@@ -395,9 +487,16 @@ async function adminSetRank(u: IUrsamuSDK, arg: string): Promise<void> {
     return;
   }
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
   await u.db.modify(target.id, "$set", { "state.cpr.roleRank": rankVal });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} Role Rank set to ${val(rankVal)}.`);
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} ${
+      dim("--")
+    } Role Rank set to ${val(rankVal)}.`,
+  );
 }
 
 async function adminSetEB(u: IUrsamuSDK, arg: string): Promise<void> {
@@ -407,11 +506,21 @@ async function adminSetEB(u: IUrsamuSDK, arg: string): Promise<void> {
     u.send(`${ERR}Usage: ${val("+seteb <target>=<amount>")}`);
     return;
   }
-  if (ebVal < 0) { u.send(`${ERR}EB cannot be set below 0.`); return; }
+  if (ebVal < 0) {
+    u.send(`${ERR}EB cannot be set below 0.`);
+    return;
+  }
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
   await u.db.modify(target.id, "$set", { "state.cpr.eurodollars": ebVal });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} EB balance set to ${val(ebVal)} ${dim("eb")}.`);
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} ${
+      dim("--")
+    } EB balance set to ${val(ebVal)} ${dim("eb")}.`,
+  );
 }
 
 async function adminSetRep(u: IUrsamuSDK, arg: string): Promise<void> {
@@ -422,9 +531,16 @@ async function adminSetRep(u: IUrsamuSDK, arg: string): Promise<void> {
     return;
   }
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
   await u.db.modify(target.id, "$set", { "state.cpr.reputation": repVal });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} Reputation set to ${val(repVal)}.`);
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} ${
+      dim("--")
+    } Reputation set to ${val(repVal)}.`,
+  );
 }
 
 async function adminSetHL(u: IUrsamuSDK, arg: string): Promise<void> {
@@ -435,25 +551,54 @@ async function adminSetHL(u: IUrsamuSDK, arg: string): Promise<void> {
     return;
   }
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
   const cpr = target.state.cpr as ICPRCharacter | undefined;
-  if (!cpr) { u.send(`${ERR}${acc(u.util.displayName(target, u.me))} has no CPR data on file.`); return; }
+  if (!cpr) {
+    u.send(
+      `${ERR}${acc(u.util.displayName(target, u.me))} has no CPR data on file.`,
+    );
+    return;
+  }
   const recalced = recalcDerived({ ...cpr, humanityLoss: hlVal });
-  await u.db.modify(target.id, "$set", { "state.cpr.humanityLoss": hlVal, "state.cpr.stats": recalced.stats });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} HL set to ${val(hlVal)}. ${lbl("EMP")} recalculated: ${val(recalced.stats.emp)}.`);
+  await u.db.modify(target.id, "$set", {
+    "state.cpr.humanityLoss": hlVal,
+    "state.cpr.stats": recalced.stats,
+  });
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} HL set to ${
+      val(hlVal)
+    }. ${lbl("EMP")} recalculated: ${val(recalced.stats.emp)}.`,
+  );
 }
 
 async function adminHeal(u: IUrsamuSDK, arg: string): Promise<void> {
   const target = await u.util.target(u.me, arg || u.me.name || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
   const cpr = target.state.cpr as ICPRCharacter | undefined;
-  if (!cpr) { u.send(`${ERR}${acc(u.util.displayName(target, u.me))} has no CPR data on file.`); return; }
+  if (!cpr) {
+    u.send(
+      `${ERR}${acc(u.util.displayName(target, u.me))} has no CPR data on file.`,
+    );
+    return;
+  }
   await u.db.modify(target.id, "$set", {
     "state.cpr.hp.current": cpr.hp.max,
     "state.cpr.woundState": "healthy",
     "state.cpr.deathSavePenalty": 0,
   });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} fully patched. ${lbl("HP")} ${val(cpr.hp.max)}${dim("/")}${val(cpr.hp.max)} ${dim("-- wound state cleared.")}`);
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} fully patched. ${
+      lbl("HP")
+    } ${val(cpr.hp.max)}${dim("/")}${val(cpr.hp.max)} ${
+      dim("-- wound state cleared.")
+    }`,
+  );
 }
 
 async function adminApprove(
@@ -599,28 +744,57 @@ async function adminSetMaker(u: IUrsamuSDK, arg: string): Promise<void> {
   const targetName = arg.slice(0, slashIdx).trim();
   const specialty = arg.slice(slashIdx + 1, eqIdx).trim().toLowerCase();
   const makerVal = parseInt(arg.slice(eqIdx + 1), 10);
-  const VALID = ["field", "upgrade", "fabrication", "invention", "surgery", "pharmaceuticals", "cryosystem_operation"];
+  const VALID = [
+    "field",
+    "upgrade",
+    "fabrication",
+    "invention",
+    "surgery",
+    "pharmaceuticals",
+    "cryosystem_operation",
+  ];
   if (!VALID.includes(specialty)) {
-    u.send(`${ERR}Unknown specialty ${val(specialty)}. Valid: ${VALID.map(acc).join(dim(", "))}`);
+    u.send(
+      `${ERR}Unknown specialty ${val(specialty)}. Valid: ${
+        VALID.map(acc).join(dim(", "))
+      }`,
+    );
     return;
   }
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
-  await u.db.modify(target.id, "$set", { [`state.cpr.roleData.makerSpecialties.${specialty}`]: makerVal });
-  u.send(`${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} ${lbl(specialty)} specialty set to ${val(makerVal)}.`);
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
+  await u.db.modify(target.id, "$set", {
+    [`state.cpr.roleData.makerSpecialties.${specialty}`]: makerVal,
+  });
+  u.send(
+    `${OK}${acc(u.util.displayName(target, u.me))} ${dim("--")} ${
+      lbl(specialty)
+    } specialty set to ${val(makerVal)}.`,
+  );
 }
 
 async function adminInfo(u: IUrsamuSDK, arg: string): Promise<void> {
   const target = await u.util.target(u.me, arg || u.me.name || "", true);
-  if (!target) { u.send(`${ERR}Target not found in sector.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found in sector.`);
+    return;
+  }
   const cpr = target.state.cpr as ICPRCharacter | undefined;
-  if (!cpr) { u.send(`${ERR}No CPR data on file for ${acc(u.util.displayName(target, u.me))}.`); return; }
+  if (!cpr) {
+    u.send(
+      `${ERR}No CPR data on file for ${acc(u.util.displayName(target, u.me))}.`,
+    );
+    return;
+  }
   const s = cpr.stats;
   u.send([
     bar(),
     hdr(`SYSADMIN DUMP :: ${u.util.displayName(target, u.me)}`),
     bar(),
-    row("ROLE",    `${val(cpr.role ?? "--")} ${dim("rank")} ${val(cpr.roleRank)}`),
+    row("ROLE", `${val(cpr.role ?? "--")} ${dim("rank")} ${val(cpr.roleRank)}`),
     row(
       "CHARGEN",
       `${
@@ -639,20 +813,29 @@ async function adminInfo(u: IUrsamuSDK, arg: string): Promise<void> {
         dim(" chars"),
     ),
     div(),
-    row("INT / REF / DEX",  `${val(s.int)} ${dim("/")} ${val(s.ref)} ${dim("/")} ${val(s.dex)}`),
-    row("TECH / COOL / WILL", `${val(s.tech)} ${dim("/")} ${val(s.cool)} ${dim("/")} ${val(s.will)}`),
-    row("LUCK / MOVE / BODY", `${val(s.luck)} ${dim("/")} ${val(s.move)} ${dim("/")} ${val(s.body)}`),
-    row("EMP",     `${val(s.emp)} ${dim("base:")} ${val(s.empBase)}`),
+    row(
+      "INT / REF / DEX",
+      `${val(s.int)} ${dim("/")} ${val(s.ref)} ${dim("/")} ${val(s.dex)}`,
+    ),
+    row(
+      "TECH / COOL / WILL",
+      `${val(s.tech)} ${dim("/")} ${val(s.cool)} ${dim("/")} ${val(s.will)}`,
+    ),
+    row(
+      "LUCK / MOVE / BODY",
+      `${val(s.luck)} ${dim("/")} ${val(s.move)} ${dim("/")} ${val(s.body)}`,
+    ),
+    row("EMP", `${val(s.emp)} ${dim("base:")} ${val(s.empBase)}`),
     div(),
-    row("HP",      `${val(cpr.hp.current)} ${dim("/")} ${val(cpr.hp.max)}`),
-    row("WOUND",   val(cpr.woundState)),
-    row("HL",      val(cpr.humanityLoss)),
-    row("REP",     val(cpr.reputation)),
-    row("EB",      `${val(cpr.eurodollars)} ${dim("eb")}`),
+    row("HP", `${val(cpr.hp.current)} ${dim("/")} ${val(cpr.hp.max)}`),
+    row("WOUND", val(cpr.woundState)),
+    row("HL", val(cpr.humanityLoss)),
+    row("REP", val(cpr.reputation)),
+    row("EB", `${val(cpr.eurodollars)} ${dim("eb")}`),
     div(),
-    row("CYBERWARE",  val(cpr.cyberware.length)),
-    row("INJURIES",   val(cpr.criticalInjuries.length)),
-    row("SKILLS",     val(Object.keys(cpr.skills).length)),
+    row("CYBERWARE", val(cpr.cyberware.length)),
+    row("INJURIES", val(cpr.criticalInjuries.length)),
+    row("SKILLS", val(Object.keys(cpr.skills).length)),
     bar(),
   ].join("\r\n"));
 }

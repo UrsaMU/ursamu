@@ -164,27 +164,31 @@ Deno.test("service status hooks cancel/complete/delete", OPTS, async () => {
   });
 });
 
-Deno.test("service edit field + list hides cancelled from players", OPTS, async () => {
-  await withDb(async () => {
-    const created = await createEvent({
-      title: "Old",
-      description: "D",
-      startTime: Date.now() + 5000,
-      createdBy: "staff-1",
-    });
-    if (!created.ok) return;
-    const edited = await editEventField(created.value, "title", "New");
-    assertEquals(edited.ok, true);
-    if (!edited.ok) return;
-    assertEquals(edited.value.title, "New");
+Deno.test(
+  "service edit field + list hides cancelled from players",
+  OPTS,
+  async () => {
+    await withDb(async () => {
+      const created = await createEvent({
+        title: "Old",
+        description: "D",
+        startTime: Date.now() + 5000,
+        createdBy: "staff-1",
+      });
+      if (!created.ok) return;
+      const edited = await editEventField(created.value, "title", "New");
+      assertEquals(edited.ok, true);
+      if (!edited.ok) return;
+      assertEquals(edited.value.title, "New");
 
-    await cancelEvent(edited.value);
-    const players = await listEvents({ staff: false });
-    assertEquals(players.length, 0);
-    const staff = await listEvents({ staff: true });
-    assertEquals(staff.length, 1);
-  });
-});
+      await cancelEvent(edited.value);
+      const players = await listEvents({ staff: false });
+      assertEquals(players.length, 0);
+      const staff = await listEvents({ staff: true });
+      assertEquals(staff.length, 1);
+    });
+  },
+);
 
 Deno.test("service listUpcoming filters past", OPTS, async () => {
   await withDb(async () => {

@@ -34,7 +34,10 @@ export function registerFormatHandler(
   registry.set(slot, list);
 }
 
-export function unregisterFormatHandler(slot: FormatSlot, fn: FormatHandler): void {
+export function unregisterFormatHandler(
+  slot: FormatSlot,
+  fn: FormatHandler,
+): void {
   const list = registry.get(slot);
   if (!list) return;
   const idx = list.indexOf(fn);
@@ -176,8 +179,7 @@ export async function resolveGlobalFormatOr(
 const COLOR_TOKEN =
   /%c[a-zA-Z]|%[nrtbR]|<#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})>|\x1b\[[0-9;]*m/gi;
 
-const stripAnsi = (s: string) =>
-  String(s ?? "").replace(COLOR_TOKEN, "");
+const stripAnsi = (s: string) => String(s ?? "").replace(COLOR_TOKEN, "");
 
 const visLen = (s: string) => stripAnsi(s).length;
 
@@ -271,7 +273,11 @@ export const rjust = (s = "", len: number, fill = " "): string => {
   return repeatStr(fill, len - sl) + s;
 };
 
-export type LayoutFn = (label?: string, filler?: string, width?: number) => string;
+export type LayoutFn = (
+  label?: string,
+  filler?: string,
+  width?: number,
+) => string;
 
 export type MarkdownTemplates = {
   h1?: string;
@@ -314,9 +320,9 @@ let _layoutTemplates: LayoutTemplates = {};
 
 export function setLayoutTemplates(t: LayoutTemplates): void {
   _layoutTemplates = {
-    header:  typeof t.header  === "string" ? t.header  : undefined,
+    header: typeof t.header === "string" ? t.header : undefined,
     divider: typeof t.divider === "string" ? t.divider : undefined,
-    footer:  typeof t.footer  === "string" ? t.footer  : undefined,
+    footer: typeof t.footer === "string" ? t.footer : undefined,
     markdown: typeof t.markdown === "object" && t.markdown !== null
       ? { ...t.markdown }
       : undefined,
@@ -402,11 +408,39 @@ function layoutArgs(raw: string): string[] {
 
 /** Layout softcode subset recognized by expandBareCalls. */
 const LAYOUT_FNS = new Set([
-  "center", "ljust", "rjust", "repeat", "space", "cat", "lit",
-  "strlen", "words", "if", "eq", "neq", "and", "or", "not",
-  "gt", "lt", "gte", "lte", "add", "sub", "mul", "div",
-  "min", "max", "abs", "first", "rest", "mid", "left",
-  "right", "strip", "trim",
+  "center",
+  "ljust",
+  "rjust",
+  "repeat",
+  "space",
+  "cat",
+  "lit",
+  "strlen",
+  "words",
+  "if",
+  "eq",
+  "neq",
+  "and",
+  "or",
+  "not",
+  "gt",
+  "lt",
+  "gte",
+  "lte",
+  "add",
+  "sub",
+  "mul",
+  "div",
+  "min",
+  "max",
+  "abs",
+  "first",
+  "rest",
+  "mid",
+  "left",
+  "right",
+  "strip",
+  "trim",
 ]);
 
 function isLayoutFn(name: string): boolean {
@@ -455,7 +489,7 @@ function callLayoutFn(name: string, args: string[]): string | null {
     // but does not alter the original title used in center().
     const text = (args[0] ?? "").trim();
     if (!text) return "0";
-    const delim = (args[1] ?? " ");
+    const delim = args[1] ?? " ";
     if (delim === " " || delim.trim() === "") {
       return String(text.split(/\s+/).filter(Boolean).length);
     }
@@ -464,9 +498,7 @@ function callLayoutFn(name: string, args: string[]): string | null {
     );
   }
   if (n === "if") {
-    return truthy(args[0] ?? "")
-      ? (args[1] ?? "")
-      : (args[2] ?? "");
+    return truthy(args[0] ?? "") ? (args[1] ?? "") : (args[2] ?? "");
   }
   if (n === "eq") {
     return (args[0] ?? "") === (args[1] ?? "") ? "1" : "0";
@@ -688,35 +720,58 @@ export function markdownToAnsi(md: string, width = 78): string {
 
   // [[wikilinks]] -> %ch%cc[[Target]]%cn
   const tWikilink = t.wikilink ?? "%ch%cc[[%0]]%cn";
-  out = out.replace(/\[\[([^\]]+)\]\]/g, (_, target) =>
-    expandLayoutTemplate(tWikilink, [target])
+  out = out.replace(
+    /\[\[([^\]]+)\]\]/g,
+    (_, target) => expandLayoutTemplate(tWikilink, [target]),
   );
 
   // Markdown links [text](url) -> text (url)
   const tLink = t.link ?? "%0 (%ch%cb%1%cn)";
-  out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) =>
-    expandLayoutTemplate(tLink, [label, url])
+  out = out.replace(
+    /\[([^\]]+)\]\(([^)]+)\)/g,
+    (_, label, url) => expandLayoutTemplate(tLink, [label, url]),
   );
 
   // Headings
   const tH1 = t.h1 ?? "%ch%cc%0%cn";
   const tH2 = t.h2 ?? "%ch%cy%0%cn";
   const tH3 = t.h3 ?? "%ch%cw%0%cn";
-  out = out.replace(/^# (.+)$/gm, (_, title) => expandLayoutTemplate(tH1, [title]));
-  out = out.replace(/^## (.+)$/gm, (_, title) => expandLayoutTemplate(tH2, [title]));
-  out = out.replace(/^### (.+)$/gm, (_, title) => expandLayoutTemplate(tH3, [title]));
+  out = out.replace(
+    /^# (.+)$/gm,
+    (_, title) => expandLayoutTemplate(tH1, [title]),
+  );
+  out = out.replace(
+    /^## (.+)$/gm,
+    (_, title) => expandLayoutTemplate(tH2, [title]),
+  );
+  out = out.replace(
+    /^### (.+)$/gm,
+    (_, title) => expandLayoutTemplate(tH3, [title]),
+  );
 
   // Bold, italic, inline code
   const tBold = t.bold ?? "%ch%0%cn";
   const tItalic = t.italic ?? "%ci%0%cn";
   const tCode = t.code ?? "%ch%cg%0%cn";
-  out = out.replace(/\*\*([^*]+)\*\*/g, (_, text) => expandLayoutTemplate(tBold, [text]));
-  out = out.replace(/\*([^*]+)\*/g, (_, text) => expandLayoutTemplate(tItalic, [text]));
-  out = out.replace(/`([^`]+)`/g, (_, text) => expandLayoutTemplate(tCode, [text]));
+  out = out.replace(
+    /\*\*([^*]+)\*\*/g,
+    (_, text) => expandLayoutTemplate(tBold, [text]),
+  );
+  out = out.replace(
+    /\*([^*]+)\*/g,
+    (_, text) => expandLayoutTemplate(tItalic, [text]),
+  );
+  out = out.replace(
+    /`([^`]+)`/g,
+    (_, text) => expandLayoutTemplate(tCode, [text]),
+  );
 
   // Bullet lists
   const tBullet = t.bullet ?? "  • %0";
-  out = out.replace(/^\s*-\s+(.+)$/gm, (_, item) => expandLayoutTemplate(tBullet, [item]));
+  out = out.replace(
+    /^\s*-\s+(.+)$/gm,
+    (_, item) => expandLayoutTemplate(tBullet, [item]),
+  );
 
   // Word wrap lines
   return wordWrap(out, width);
@@ -742,15 +797,30 @@ const _headerStack: LayoutFn[] = [_defaultHeader];
 const _dividerStack: LayoutFn[] = [_defaultDivider];
 const _footerStack: LayoutFn[] = [_defaultFooter];
 
-export function registerHeader(fn: LayoutFn): void  { _headerStack.push(fn); }
-export function registerDivider(fn: LayoutFn): void { _dividerStack.push(fn); }
-export function registerFooter(fn: LayoutFn): void  { _footerStack.push(fn); }
+export function registerHeader(fn: LayoutFn): void {
+  _headerStack.push(fn);
+}
+export function registerDivider(fn: LayoutFn): void {
+  _dividerStack.push(fn);
+}
+export function registerFooter(fn: LayoutFn): void {
+  _footerStack.push(fn);
+}
 
-export function unregisterHeader(fn: LayoutFn): void  { const i = _headerStack.lastIndexOf(fn);  if (i > 0) _headerStack.splice(i, 1); }
-export function unregisterDivider(fn: LayoutFn): void { const i = _dividerStack.lastIndexOf(fn); if (i > 0) _dividerStack.splice(i, 1); }
-export function unregisterFooter(fn: LayoutFn): void  { const i = _footerStack.lastIndexOf(fn);  if (i > 0) _footerStack.splice(i, 1); }
+export function unregisterHeader(fn: LayoutFn): void {
+  const i = _headerStack.lastIndexOf(fn);
+  if (i > 0) _headerStack.splice(i, 1);
+}
+export function unregisterDivider(fn: LayoutFn): void {
+  const i = _dividerStack.lastIndexOf(fn);
+  if (i > 0) _dividerStack.splice(i, 1);
+}
+export function unregisterFooter(fn: LayoutFn): void {
+  const i = _footerStack.lastIndexOf(fn);
+  if (i > 0) _footerStack.splice(i, 1);
+}
 
-export const header  = (string = "", filler = "=", width = 78): string => {
+export const header = (string = "", filler = "=", width = 78): string => {
   const tpl = _layoutTemplates.header;
   if (tpl) {
     return expandLayoutTemplate(tpl, [
@@ -760,7 +830,9 @@ export const header  = (string = "", filler = "=", width = 78): string => {
     ]);
   }
   return _headerStack[_headerStack.length - 1](
-    string, filler, width,
+    string,
+    filler,
+    width,
   );
 };
 export const divider = (string = "", filler = "-", width = 78): string => {
@@ -773,10 +845,12 @@ export const divider = (string = "", filler = "-", width = 78): string => {
     ]);
   }
   return _dividerStack[_dividerStack.length - 1](
-    string, filler, width,
+    string,
+    filler,
+    width,
   );
 };
-export const footer  = (string = "", filler = "=", width = 78): string => {
+export const footer = (string = "", filler = "=", width = 78): string => {
   const tpl = _layoutTemplates.footer;
   if (tpl) {
     return expandLayoutTemplate(tpl, [
@@ -786,7 +860,9 @@ export const footer  = (string = "", filler = "=", width = 78): string => {
     ]);
   }
   return _footerStack[_footerStack.length - 1](
-    string, filler, width,
+    string,
+    filler,
+    width,
   );
 };
 

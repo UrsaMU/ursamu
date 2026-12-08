@@ -207,7 +207,6 @@ async function adjudicateRound(
 // ─── Register all hooks ───────────────────────────────────────────────────────
 
 export function registerHooks(ctx: IHookContext): void {
-
   async function liveConfig(): Promise<IGMConfig> {
     return await ctx.getConfig();
   }
@@ -229,8 +228,7 @@ export function registerHooks(ctx: IHookContext): void {
       // Open a round if none is open
       let round = await getOpenRound(roomId);
       if (!round) {
-        const sessionId =
-          (await ctx.getSessionId()) ?? "no-session";
+        const sessionId = (await ctx.getSessionId()) ?? "no-session";
         round = await openRound(
           roomId,
           sessionId,
@@ -278,8 +276,7 @@ export function registerHooks(ctx: IHookContext): void {
 
   gameHooks.on("player:say", async (e) => {
     try {
-      const { actorId, actorName: _actorName, roomId, message } =
-        e;
+      const { actorId, actorName: _actorName, roomId, message } = e;
       const cfg = await ctx.getConfig();
 
       if (!cfg.watchedRooms.includes(roomId)) return;
@@ -487,13 +484,12 @@ export function registerHooks(ctx: IHookContext): void {
 
   gameHooks.on("scene:set", async (e) => {
     try {
-      const { actorId, actorName, roomId, description } =
-        e as unknown as {
-          actorId: string;
-          actorName: string;
-          roomId: string;
-          description: string;
-        };
+      const { actorId, actorName, roomId, description } = e as unknown as {
+        actorId: string;
+        actorName: string;
+        roomId: string;
+        description: string;
+      };
 
       if (!(await liveConfig()).watchedRooms.includes(roomId)) return;
 
@@ -591,8 +587,7 @@ export function registerHooks(ctx: IHookContext): void {
       // deno-lint-ignore no-explicit-any
       registerGameSystem(system as any);
 
-      const charCollection =
-        (system as Record<string, unknown>).charCollection;
+      const charCollection = (system as Record<string, unknown>).charCollection;
       const cfg = await liveConfig();
       const patch: Record<string, unknown> = {};
 
@@ -620,10 +615,8 @@ export function registerHooks(ctx: IHookContext): void {
         patch.systemId = "cyberpunk-red";
         patch.persona = {
           name: "Night City",
-          tone:
-            "gritty cyberpunk noir, chrome and blood, Night City 2045",
-          style:
-            "terse, visceral, present tense, second person, " +
+          tone: "gritty cyberpunk noir, chrome and blood, Night City 2045",
+          style: "terse, visceral, present tense, second person, " +
             "fiction-first, Cyberpunk RED core rules",
           oocBrackets: true,
         };
@@ -638,10 +631,8 @@ export function registerHooks(ctx: IHookContext): void {
         patch.systemId = "utopia";
         patch.persona = {
           name: "The City",
-          tone:
-            "neo-future after The Fall, hope and inequality",
-          style:
-            "terse, present tense, the city as judge not companion",
+          tone: "neo-future after The Fall, hope and inequality",
+          style: "terse, present tense, the city as judge not companion",
           oocBrackets: true,
         };
       }
@@ -650,9 +641,7 @@ export function registerHooks(ctx: IHookContext): void {
         const { saveConfig } = await import("./providers.ts");
         await saveConfig(patch);
         console.log(
-          `[GM] Active system set to "${
-            patch.systemId ?? cfg.systemId
-          }".`,
+          `[GM] Active system set to "${patch.systemId ?? cfg.systemId}".`,
         );
       }
 
@@ -681,8 +670,10 @@ export function registerHooks(ctx: IHookContext): void {
               const roomId = String(payload.roomId ?? "");
               if (!roomId) return;
               const cfg = await liveConfig();
-              if (!cfg.watchedRooms.includes(roomId) &&
-                !cfg.watchedRooms.map(String).includes(roomId)) {
+              if (
+                !cfg.watchedRooms.includes(roomId) &&
+                !cfg.watchedRooms.map(String).includes(roomId)
+              ) {
                 // still inject if open round exists
               }
               if (
@@ -759,8 +750,7 @@ export function registerHooks(ctx: IHookContext): void {
     broadcast: ctx.broadcast,
     getPlayersInRoom: ctx.getPlayersInRoom,
     getSessionId: ctx.getSessionId,
-    buildInjectOpts: (roomId, ids) =>
-      buildInjectOpts(ctx, roomId, ids),
+    buildInjectOpts: (roomId, ids) => buildInjectOpts(ctx, roomId, ids),
   });
 
   gh.on("shadowrun:roll", async (event: unknown) => {

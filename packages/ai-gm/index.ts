@@ -44,11 +44,7 @@ interface IPlugin {
 }
 import "./commands.ts";
 
-import {
-  createModel,
-  loadConfig,
-  requireModel,
-} from "./providers.ts";
+import { createModel, loadConfig, requireModel } from "./providers.ts";
 import { loadCustomSystems } from "./systems/index.ts";
 import { embedText } from "./rag.ts";
 import { seedBoards } from "@ursamu/bbs";
@@ -139,10 +135,8 @@ const gmPlugin: IPlugin = {
             charCollection: "cpr.players",
             persona: {
               name: "Night City",
-              tone:
-                "gritty cyberpunk noir, chrome and blood, Night City 2045",
-              style:
-                "terse, visceral, present tense, second person, " +
+              tone: "gritty cyberpunk noir, chrome and blood, Night City 2045",
+              style: "terse, visceral, present tense, second person, " +
                 "fiction-first, Cyberpunk RED core rules",
               oocBrackets: true,
             },
@@ -254,9 +248,7 @@ const gmPlugin: IPlugin = {
           );
           return;
         }
-        const text = message.startsWith("[GM]")
-          ? message
-          : `[GM] ${message}`;
+        const text = message.startsWith("[GM]") ? message : `[GM] ${message}`;
         send(socks, text);
         console.log(
           `[GM] broadcast → ${socks.length} socket(s) in ${roomId}`,

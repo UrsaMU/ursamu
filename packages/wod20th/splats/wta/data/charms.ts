@@ -50,19 +50,22 @@ const charm = (
 export const WTA_CHARMS: Record<string, ISpiritCharm> = {
   // -- Universals (all spirits) ---------------------------------------------
   "airt-sense": charm(
-    "airt-sense", "Airt Sense",
+    "airt-sense",
+    "Airt Sense",
     "Sense the currents of the Umbra, locate moon-bridges, and orient toward " +
       "any known landmark in the spirit world.",
     { cost: { power: 1 }, duration: "scene" },
   ),
   "re-form": charm(
-    "re-form", "Re-form",
+    "re-form",
+    "Re-form",
     "After being destroyed (Power reduced to 0), the spirit reforms in its " +
       "home realm over a span of days equal to its original Power.",
     { duration: "permanent" },
   ),
   "materialize": charm(
-    "materialize", "Materialize",
+    "materialize",
+    "Materialize",
     "Cross the Gauntlet and take corporeal form. Power spent buys equivalent " +
       "physical traits per W20 p.323 chart.",
     { cost: { power: 7 }, duration: "scene" },
@@ -70,154 +73,243 @@ export const WTA_CHARMS: Record<string, ISpiritCharm> = {
 
   // -- Common active charms --------------------------------------------------
   "realm-sense": charm(
-    "realm-sense", "Realm Sense",
+    "realm-sense",
+    "Realm Sense",
     "Identify the nature, age, and dominant resonance of any spirit realm or " +
       "locus the spirit currently inhabits.",
     { cost: { power: 1 }, duration: "turn" },
   ),
   "healing": charm(
-    "healing", "Healing",
+    "healing",
+    "Healing",
     "Heal one Health Level of Bashing or Lethal damage on a touched target. " +
       "Aggravated requires an extended cost.",
     { cost: { power: 5 }, duration: "permanent" },
   ),
   "tracking": charm(
-    "tracking", "Tracking",
+    "tracking",
+    "Tracking",
     "Lock onto a known target and pursue across the Gauntlet. Roll vs target's " +
       "Willpower to maintain lock if they actively evade.",
-    { cost: { power: 1 }, roll: { pool: "Gnosis", difficulty: 7 }, duration: "scene" },
+    {
+      cost: { power: 1 },
+      roll: { pool: "Gnosis", difficulty: 7 },
+      duration: "scene",
+    },
   ),
   "blast-flame": charm(
-    "blast-flame", "Blast (Flame)",
+    "blast-flame",
+    "Blast (Flame)",
     "Hurl a gout of spirit fire. Roll Rage; each success inflicts one Aggravated " +
       "Health Level on a target within line of sight.",
-    { cost: { power: 1 }, roll: { pool: "Rage", difficulty: 7 }, duration: "instant" },
-    ),
+    {
+      cost: { power: 1 },
+      roll: { pool: "Rage", difficulty: 7 },
+      duration: "instant",
+    },
+  ),
   "blast-frost": charm(
-    "blast-frost", "Blast (Frost)",
+    "blast-frost",
+    "Blast (Frost)",
     "Lash out with biting cold. Roll Rage; each success inflicts one Lethal " +
       "Health Level and reduces the target's next-turn dice pool by 1.",
-    { cost: { power: 1 }, roll: { pool: "Rage", difficulty: 7 }, duration: "instant" },
+    {
+      cost: { power: 1 },
+      roll: { pool: "Rage", difficulty: 7 },
+      duration: "instant",
+    },
   ),
   "blast-lightning": charm(
-    "blast-lightning", "Blast (Lightning)",
+    "blast-lightning",
+    "Blast (Lightning)",
     "Strike with a bolt of spirit lightning. Roll Rage at difficulty 7; each " +
       "success inflicts one Lethal Health Level, ignoring half of mundane armor.",
-    { cost: { power: 1 }, roll: { pool: "Rage", difficulty: 7 }, duration: "instant" },
+    {
+      cost: { power: 1 },
+      roll: { pool: "Rage", difficulty: 7 },
+      duration: "instant",
+    },
   ),
   "armor": charm(
-    "armor", "Armor",
+    "armor",
+    "Armor",
     "Manifest spirit armor; soak pool gains +3 dice against Bashing and Lethal " +
       "(no soak vs Aggravated unless the spirit normally soaks Aggravated).",
     { cost: { power: 2 }, duration: "scene" },
   ),
   "open-moon-bridge": charm(
-    "open-moon-bridge", "Open Moon Bridge",
+    "open-moon-bridge",
+    "Open Moon Bridge",
     "Open a moon-bridge connecting two caerns. Caster supplies destination caern " +
       "name; bridge stays open for one scene.",
-    { cost: { power: 5, gnosis: 1 }, roll: { pool: "Gnosis", difficulty: 8 }, duration: "scene" },
+    {
+      cost: { power: 5, gnosis: 1 },
+      roll: { pool: "Gnosis", difficulty: 8 },
+      duration: "scene",
+    },
   ),
   "possession": charm(
-    "possession", "Possession",
+    "possession",
+    "Possession",
     "Take control of a willing or unwilling mortal vessel. Contested by target's " +
       "Willpower; spirit's net successes equal the duration in turns.",
-    { cost: { power: 3 }, roll: { pool: "Gnosis", difficulty: 8 }, duration: "scene" },
+    {
+      cost: { power: 3 },
+      roll: { pool: "Gnosis", difficulty: 8 },
+      duration: "scene",
+    },
   ),
   "shapeshift": charm(
-    "shapeshift", "Shapeshift",
+    "shapeshift",
+    "Shapeshift",
     "Alter the spirit's outward form into another shape of equal or lesser Power. " +
       "Stats remain the spirit's; appearance and movement mode shift.",
     { cost: { power: 1 }, duration: "scene" },
   ),
   "spirit-speech": charm(
-    "spirit-speech", "Spirit Speech",
+    "spirit-speech",
+    "Spirit Speech",
     "Speak with any spirit regardless of realm or affinity. Universal lingua " +
       "franca; bypasses normal communication barriers.",
     { duration: "scene" },
   ),
   "iron-will": charm(
-    "iron-will", "Iron Will",
+    "iron-will",
+    "Iron Will",
     "Resist mental influence; the spirit's Willpower pool gains +3 dice against " +
       "domination, hypnosis, or Mind effects until the end of the scene.",
     { cost: { power: 1 }, duration: "scene" },
   ),
   "updraft": charm(
-    "updraft", "Updraft",
+    "updraft",
+    "Updraft",
     "Summon a rising column of wind. Carries up to one mortal-mass target per " +
       "Power spent; Willpower roll to halt or redirect.",
     { cost: { power: 2 }, duration: "scene" },
   ),
   "solidify-reality": charm(
-    "solidify-reality", "Solidify Reality",
+    "solidify-reality",
+    "Solidify Reality",
     "Anchor a Penumbral object into the material world (or vice versa) for one " +
       "scene per success.",
-    { cost: { power: 4 }, roll: { pool: "Gnosis", difficulty: 8 }, duration: "scene" },
+    {
+      cost: { power: 4 },
+      roll: { pool: "Gnosis", difficulty: 8 },
+      duration: "scene",
+    },
   ),
   "influence-weather": charm(
-    "influence-weather", "Influence (Weather)",
+    "influence-weather",
+    "Influence (Weather)",
     "Shape local weather over an area: shift wind, summon rain, dispel fog. " +
       "Scope grows with successes.",
-    { cost: { power: 3 }, roll: { pool: "Gnosis", difficulty: 7 }, duration: "scene" },
+    {
+      cost: { power: 3 },
+      roll: { pool: "Gnosis", difficulty: 7 },
+      duration: "scene",
+    },
   ),
   "influence-electricity": charm(
-    "influence-electricity", "Influence (Electricity)",
+    "influence-electricity",
+    "Influence (Electricity)",
     "Manipulate electrical currents: kill power, surge a circuit, redirect a " +
       "lightning strike within line of sight.",
-    { cost: { power: 2 }, roll: { pool: "Gnosis", difficulty: 7 }, duration: "scene" },
+    {
+      cost: { power: 2 },
+      roll: { pool: "Gnosis", difficulty: 7 },
+      duration: "scene",
+    },
   ),
   "influence-plants": charm(
-    "influence-plants", "Influence (Plants)",
+    "influence-plants",
+    "Influence (Plants)",
     "Command nearby flora: knot vines, accelerate growth, force a tree to bear " +
       "or shed fruit out of season.",
-    { cost: { power: 2 }, roll: { pool: "Gnosis", difficulty: 7 }, duration: "scene" },
+    {
+      cost: { power: 2 },
+      roll: { pool: "Gnosis", difficulty: 7 },
+      duration: "scene",
+    },
   ),
   "berserker-rage": charm(
-    "berserker-rage", "Berserker Rage",
+    "berserker-rage",
+    "Berserker Rage",
     "Grant a touched target one round of frenzy-like fury: +2 dice to Brawl and " +
       "Melee pools, but no defensive actions allowed.",
     { cost: { power: 2 }, duration: "scene" },
   ),
   "corruption": charm(
-    "corruption", "Corruption",
+    "corruption",
+    "Corruption",
     "Whisper Wyrm-thoughts into a target's mind. Contested by Willpower; each " +
       "net success adds one die to the next degeneration roll.",
-    { cost: { power: 2 }, roll: { pool: "Gnosis", difficulty: 8 }, duration: "scene" },
+    {
+      cost: { power: 2 },
+      roll: { pool: "Gnosis", difficulty: 8 },
+      duration: "scene",
+    },
   ),
   "web-sense": charm(
-    "web-sense", "Web Sense",
+    "web-sense",
+    "Web Sense",
     "Read the Pattern Web within line of sight: trace bindings, identify Weaver " +
       "constructs, sense recent disturbances.",
     { cost: { power: 1 }, duration: "scene" },
   ),
   "short-out": charm(
-    "short-out", "Short Out",
+    "short-out",
+    "Short Out",
     "Disable an electronic device by touch. Complex machines roll their rating " +
       "vs the spirit's Gnosis; simple devices fail outright.",
-    { cost: { power: 1 }, roll: { pool: "Gnosis", difficulty: 6 }, duration: "scene" },
+    {
+      cost: { power: 1 },
+      roll: { pool: "Gnosis", difficulty: 6 },
+      duration: "scene",
+    },
   ),
   "venom": charm(
-    "venom", "Venom",
+    "venom",
+    "Venom",
     "A successful bite or strike injects spirit-venom: target loses 1 die from " +
       "all pools per turn for (spirit's Gnosis) turns.",
-    { cost: { power: 1 }, roll: { pool: "Rage", difficulty: 7 }, duration: "scene" },
+    {
+      cost: { power: 1 },
+      roll: { pool: "Rage", difficulty: 7 },
+      duration: "scene",
+    },
   ),
   "trickster-mask": charm(
-    "trickster-mask", "Trickster's Mask",
+    "trickster-mask",
+    "Trickster's Mask",
     "Assume the appearance of a known mortal or spirit. Contested by Perception " +
       "+ Alertness at difficulty (spirit's Gnosis).",
-    { cost: { power: 2 }, roll: { pool: "Gnosis", difficulty: 7 }, duration: "scene" },
+    {
+      cost: { power: 2 },
+      roll: { pool: "Gnosis", difficulty: 7 },
+      duration: "scene",
+    },
   ),
   "trample": charm(
-    "trample", "Trample",
+    "trample",
+    "Trample",
     "Charge through a line of opponents. Each target rolls Dex + Athletics " +
       "(diff 7) or takes Bashing equal to half the spirit's Power.",
-    { cost: { power: 2 }, roll: { pool: "Rage", difficulty: 6 }, duration: "instant" },
+    {
+      cost: { power: 2 },
+      roll: { pool: "Rage", difficulty: 6 },
+      duration: "instant",
+    },
   ),
   "wisdom-of-the-ages": charm(
-    "wisdom-of-the-ages", "Wisdom of the Ages",
+    "wisdom-of-the-ages",
+    "Wisdom of the Ages",
     "Recall any fact known to the spirit world that has any link to the topic at " +
       "hand. Storyteller arbitrates relevance per success.",
-    { cost: { power: 2 }, roll: { pool: "Gnosis", difficulty: 7 }, duration: "scene" },
+    {
+      cost: { power: 2 },
+      roll: { pool: "Gnosis", difficulty: 7 },
+      duration: "scene",
+    },
   ),
 };
 
@@ -237,7 +329,9 @@ export function allCharms(): ISpiritCharm[] {
 
 /** Universal charms every spirit possesses per W20 p.323. */
 export const UNIVERSAL_CHARMS: readonly string[] = [
-  "airt-sense", "re-form", "materialize",
+  "airt-sense",
+  "re-form",
+  "materialize",
 ];
 
 /** Map a free-text charm string (as used in ISpiritDef.charms) onto a catalog

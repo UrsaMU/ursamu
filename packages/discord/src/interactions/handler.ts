@@ -3,18 +3,9 @@
  */
 
 import { getBotCredentials } from "../config.ts";
-import {
-  readSignatureHeaders,
-  verifyDiscordSignature,
-} from "./verify.ts";
-import {
-  buildHelpAutocomplete,
-  buildHelpEmbeds,
-} from "./help-command.ts";
-import {
-  deferredEphemeralResponse,
-  followUpEphemeral,
-} from "./respond.ts";
+import { readSignatureHeaders, verifyDiscordSignature } from "./verify.ts";
+import { buildHelpAutocomplete, buildHelpEmbeds } from "./help-command.ts";
+import { deferredEphemeralResponse, followUpEphemeral } from "./respond.ts";
 
 // deno-lint-ignore no-explicit-any
 type Interaction = Record<string, any>;
@@ -70,10 +61,9 @@ export async function handleInteraction(req: Request): Promise<Response> {
   // type 2 APPLICATION_COMMAND
   if (interaction.type === 2) {
     const name = interaction.data?.name as string | undefined;
-    const options =
-      (interaction.data?.options as Array<
-        { name: string; value?: string }
-      >) ?? [];
+    const options = (interaction.data?.options as Array<
+      { name: string; value?: string }
+    >) ?? [];
 
     // /help can scan 200+ topics — defer within 3s, fill later.
     if (name === "help") {
@@ -115,10 +105,9 @@ export async function handleInteraction(req: Request): Promise<Response> {
   if (interaction.type === 4) {
     const name = interaction.data?.name as string | undefined;
     if (name === "help") {
-      const options =
-        (interaction.data?.options as Array<
-          { name: string; value?: string; focused?: boolean }
-        >) ?? [];
+      const options = (interaction.data?.options as Array<
+        { name: string; value?: string; focused?: boolean }
+      >) ?? [];
       const focused = options.find((o) => o.focused) ??
         options.find((o) => o.name === "topic");
       try {

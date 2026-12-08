@@ -2,8 +2,8 @@
  * +staff — online, non-dark, on-duty staff roster.
  */
 import { addCmd } from "../../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../../commands/types.ts";
-import { header, divider, footer } from "../../format/handlers.ts";
+import type { IDBObj, IUrsamuSDK } from "../../commands/types.ts";
+import { divider, footer, header } from "../../format/handlers.ts";
 import { fmtIdle, fmtOnFor, isStaffFlags } from "./time-fmt.ts";
 
 const NW = 24;

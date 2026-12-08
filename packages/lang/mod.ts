@@ -1,6 +1,6 @@
 export { plugin, plugin as default } from "./index.ts";
 export { garble, tierFor } from "./src/garble.ts";
-export { genWord, genSyllable, syllableCountFor } from "./src/phonemes.ts";
+export { genSyllable, genWord, syllableCountFor } from "./src/phonemes.ts";
 export { fnv1a, mulberry32, seedFor } from "./src/rng.ts";
 export { validateLangDef } from "./src/schema.ts";
 export type { LangDef, ValidationResult } from "./src/schema.ts";
@@ -23,10 +23,10 @@ export {
 } from "./src/playerLangs.ts";
 export type { PlayerLangs } from "./src/playerLangs.ts";
 export type {
-  LangGetActiveCtx,
-  LangGetSkillCtx,
-  LangGetKnownCtx,
-  LangSkillChangedEvent,
   LangActiveChangedEvent,
+  LangGetActiveCtx,
+  LangGetKnownCtx,
+  LangGetSkillCtx,
+  LangSkillChangedEvent,
 } from "./src/hooks.ts";
 export { emitLang } from "./src/hooks.ts";

@@ -3,9 +3,8 @@
  */
 import { addCmd, DBO, type IUrsamuSDK } from "@ursamu/mush";
 import { roomIdOf } from "../combat/session.ts";
-import { spendCoins, formatPurse } from "../stats/currency.ts";
-import { migrateSheet, defaultSheet } from
-  "../stats/dnd_sheet.ts";
+import { formatPurse, spendCoins } from "../stats/currency.ts";
+import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import { getSeedRecord } from "../world/seed.ts";
 
 type CampStage = "camp" | "outpost" | "hamlet";
@@ -52,8 +51,7 @@ addCmd({
   pattern: /^\+camp(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+camp — Status of camp here.\n` +
+  help: `+camp — Status of camp here.\n` +
     `+camp/found <name> — Claim this room as your camp.\n` +
     `+camp/upgrade — Pay gp to grow camp→outpost→hamlet.\n` +
     `+camp/list — Your camps.`,
@@ -84,9 +82,7 @@ addCmd({
       return;
     }
 
-    const here = (await camps.all()).find((c) =>
-      c.roomId === roomId
-    );
+    const here = (await camps.all()).find((c) => c.roomId === roomId);
 
     if (!sw || sw === "status" || sw === "here") {
       if (!here) {
@@ -122,7 +118,11 @@ addCmd({
       // Block claiming core Havenbrook civic rooms
       const seed = await getSeedRecord();
       const civic = new Set([
-        "square", "forge", "inn", "temple", "barracks",
+        "square",
+        "forge",
+        "inn",
+        "temple",
+        "barracks",
       ]);
       if (seed?.rooms) {
         for (const [k, id] of Object.entries(seed.rooms)) {

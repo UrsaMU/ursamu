@@ -18,11 +18,10 @@ From your UrsaMU game root:
 deno add @lhi/sgp-language-plugin
 ```
 
-This adds the entry to your `deno.json` `imports`. The first time you
-import from it, Deno will fetch and cache the package from JSR.
+This adds the entry to your `deno.json` `imports`. The first time you import
+from it, Deno will fetch and cache the package from JSR.
 
-For local development, clone the repo into your game's plugin tree
-instead:
+For local development, clone the repo into your game's plugin tree instead:
 
 ```bash
 git clone <repo-url> plugins/sgp-language-plugin
@@ -32,8 +31,8 @@ git clone <repo-url> plugins/sgp-language-plugin
 
 ## 2. Register the plugin
 
-Add it to wherever your game collects plugins (commonly
-`system/plugins.ts` or a `plugins` array in your bootstrap file):
+Add it to wherever your game collects plugins (commonly `system/plugins.ts` or a
+`plugins` array in your bootstrap file):
 
 ```ts
 import sgpLanguage from "@lhi/sgp-language-plugin";
@@ -44,16 +43,15 @@ export const plugins = [
 ];
 ```
 
-If you want a non-default languages directory, set it *before* the
-host calls `init`:
+If you want a non-default languages directory, set it _before_ the host calls
+`init`:
 
 ```ts
 import sgpLanguage from "@lhi/sgp-language-plugin";
 sgpLanguage.config = { languagesDir: "data/my-languages" };
 ```
 
-Relative paths resolve from `Deno.cwd()`; absolute paths are used
-as-is.
+Relative paths resolve from `Deno.cwd()`; absolute paths are used as-is.
 
 ## 3. First boot
 
@@ -71,9 +69,9 @@ What just happened:
 2. Because the directory was empty, it copied the bundled samples
    (`huttese.json`, `shyriiwook.json`, `sylvan.json`) into it.
 3. It loaded those three files.
-4. It baked the garble engine and the loaded defs into
-   `system/scripts/say.ts` and `system/scripts/pose.ts`, after backing
-   up the originals to `*.original.ts`.
+4. It baked the garble engine and the loaded defs into `system/scripts/say.ts`
+   and `system/scripts/pose.ts`, after backing up the originals to
+   `*.original.ts`.
 
 ## 4. Smoke test in-game
 
@@ -84,9 +82,9 @@ What just happened:
 say Hello, friend.
 ```
 
-You should see `You say in shyriiwook, "Hello, friend."`. Another
-connected character in the same room — without any shyriiwook skill —
-will see a garbled version.
+You should see `You say in shyriiwook, "Hello, friend."`. Another connected
+character in the same room — without any shyriiwook skill — will see a garbled
+version.
 
 ## 5. Verify the overrides
 
@@ -96,8 +94,8 @@ head -3 system/scripts/say.ts
 #   // ─── sgp-language inlined garble engine (do not edit; …) ───
 ```
 
-`system/scripts/say.original.ts` should now exist as a backup of
-whatever was there before.
+`system/scripts/say.original.ts` should now exist as a backup of whatever was
+there before.
 
 ## Removal
 
@@ -108,10 +106,10 @@ export const plugins = [
 ];
 ```
 
-On a clean shutdown that calls `plugin.remove()`, the original
-`say.ts` / `pose.ts` are restored from `*.original.ts`. If you simply
-stop loading the plugin without an orderly remove, the *baked* scripts
-keep working — they're self-contained.
+On a clean shutdown that calls `plugin.remove()`, the original `say.ts` /
+`pose.ts` are restored from `*.original.ts`. If you simply stop loading the
+plugin without an orderly remove, the _baked_ scripts keep working — they're
+self-contained.
 
 To clear the override manually:
 
@@ -124,8 +122,7 @@ mv system/scripts/pose.original.ts system/scripts/pose.ts
 
 The override files are generated. Either:
 
-- **Commit them as build output** when you ship a tagged plugin
-  version, or
+- **Commit them as build output** when you ship a tagged plugin version, or
 - **Gitignore them** so your repo always reflects "stock" UrsaMU:
 
   ```gitignore

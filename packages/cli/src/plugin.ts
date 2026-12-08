@@ -20,29 +20,34 @@
  *   -h, --help               Show this help
  */
 import { parse } from "@std/flags";
-import { join, basename } from "@std/path";
+import { basename, join } from "@std/path";
 import { exists } from "@std/fs";
-import type { PluginManifest, Registry, RegistryEntry, RemoteRegistry, RemotePluginEntry } from "./types.ts";
+import type {
+  PluginManifest,
+  Registry,
+  RegistryEntry,
+  RemotePluginEntry,
+  RemoteRegistry,
+} from "./types.ts";
 import { buildCloneSteps } from "./plugin-security.ts";
 
 const args = parse(Deno.args, {
   boolean: ["help", "force", "all"],
-  string:  ["tag", "ref"],
-  alias:   { h: "help", f: "force", a: "all", t: "tag", r: "ref" },
+  string: ["tag", "ref"],
+  alias: { h: "help", f: "force", a: "all", t: "tag", r: "ref" },
 });
 
 const command = String(args._[0] || "");
-const subArgs  = args._.slice(1).map(String);
+const subArgs = args._.slice(1).map(String);
 
 // Resolve relative to the user's working directory — works with local,
 // global, and JSR installs.
-const PLUGINS_DIR   = join(Deno.cwd(), "src", "plugins");
+const PLUGINS_DIR = join(Deno.cwd(), "src", "plugins");
 const REGISTRY_PATH = join(PLUGINS_DIR, ".registry.json");
 
 // The hosted community registry. Override with URSAMU_REGISTRY_URL for
 // testing or private registries.
-const REMOTE_REGISTRY_URL =
-  Deno.env.get("URSAMU_REGISTRY_URL") ??
+const REMOTE_REGISTRY_URL = Deno.env.get("URSAMU_REGISTRY_URL") ??
   "https://raw.githubusercontent.com/UrsaMU/plugin-registry/main/registry.json";
 
 // ─── local registry helpers ───────────────────────────────────────────────────
@@ -73,12 +78,12 @@ function buildEntry(
   const now = new Date().toISOString();
   return {
     name,
-    version:     manifest?.version     ?? "unknown",
+    version: manifest?.version ?? "unknown",
     description: manifest?.description ?? "",
     source,
-    author:      manifest?.author      ?? "unknown",
+    author: manifest?.author ?? "unknown",
     installedAt: existing?.installedAt ?? now,
-    updatedAt:   now,
+    updatedAt: now,
   };
 }
 
@@ -87,15 +92,19 @@ function buildEntry(
 async function fetchRemoteRegistry(): Promise<RemoteRegistry> {
   const res = await fetch(REMOTE_REGISTRY_URL);
   if (!res.ok) {
-    throw new Error(`Registry returned HTTP ${res.status}: ${REMOTE_REGISTRY_URL}`);
+    throw new Error(
+      `Registry returned HTTP ${res.status}: ${REMOTE_REGISTRY_URL}`,
+    );
   }
   return await res.json() as RemoteRegistry;
 }
 
 /** Look up a plugin by name in the remote registry. */
-async function resolveRemotePlugin(name: string): Promise<RemotePluginEntry | null> {
+async function resolveRemotePlugin(
+  name: string,
+): Promise<RemotePluginEntry | null> {
   const remote = await fetchRemoteRegistry();
-  return remote.plugins.find(p => p.name === name) ?? null;
+  return remote.plugins.find((p) => p.name === name) ?? null;
 }
 
 // ─── manifest helpers ─────────────────────────────────────────────────────────
@@ -107,11 +116,19 @@ async function tryReadManifest(dir: string): Promise<PluginManifest | null> {
     const raw = await Deno.readTextFile(manifestPath);
     const m = JSON.parse(raw) as Partial<PluginManifest>;
     for (const field of ["name", "version", "description", "ursamu"] as const) {
-      if (!m[field]) console.warn(`  [warn] ursamu.plugin.json is missing field: "${field}"`);
+      if (!m[field]) {
+        console.warn(
+          `  [warn] ursamu.plugin.json is missing field: "${field}"`,
+        );
+      }
     }
     return m as PluginManifest;
   } catch (e) {
-    console.warn(`  [warn] Could not parse ursamu.plugin.json: ${e instanceof Error ? e.message : e}`);
+    console.warn(
+      `  [warn] Could not parse ursamu.plugin.json: ${
+        e instanceof Error ? e.message : e
+      }`,
+    );
     return null;
   }
 }
@@ -125,12 +142,14 @@ function printManifest(manifest: PluginManifest | null, url: string) {
     console.log(`  Version     : ${manifest.version}`);
     console.log(`  Description : ${manifest.description}`);
     console.log(`  UrsaMU req. : ${manifest.ursamu}`);
-    console.log(`  Author      : ${manifest.author      ?? "(unknown)"}`);
-    console.log(`  License     : ${manifest.license     ?? "(unspecified)"}`);
+    console.log(`  Author      : ${manifest.author ?? "(unknown)"}`);
+    console.log(`  License     : ${manifest.license ?? "(unspecified)"}`);
     console.log(`  Tags        : ${manifest.tags?.join(", ") ?? "(none)"}`);
-    console.log(`  Entry file  : ${manifest.main        ?? "index.ts"}`);
+    console.log(`  Entry file  : ${manifest.main ?? "index.ts"}`);
   } else {
-    console.log("  (No ursamu.plugin.json found — proceeding without manifest)");
+    console.log(
+      "  (No ursamu.plugin.json found — proceeding without manifest)",
+    );
   }
   console.log(`  Source      : ${url}`);
   console.log("  ──────────────────────────────────────────");
@@ -163,7 +182,8 @@ async function cloneAndInstall(
     }
 
     const manifest = await tryReadManifest(tempDir);
-    const pluginName = nameOverride ?? manifest?.name ?? basename(url).replace(/\.git$/, "");
+    const pluginName = nameOverride ?? manifest?.name ??
+      basename(url).replace(/\.git$/, "");
 
     printManifest(manifest, url);
 
@@ -177,7 +197,9 @@ async function cloneAndInstall(
 
     const entryFile = manifest?.main ?? "index.ts";
     if (!await exists(join(tempDir, entryFile))) {
-      console.error(`Entry file "${entryFile}" not found in repository. Is this an UrsaMU plugin?`);
+      console.error(
+        `Entry file "${entryFile}" not found in repository. Is this an UrsaMU plugin?`,
+      );
       Deno.exit(1);
     }
 
@@ -189,14 +211,20 @@ async function cloneAndInstall(
       console.log(`  Replacing existing installation of "${pluginName}"...`);
       await Deno.remove(targetDir, { recursive: true });
     }
-    if (!await exists(PLUGINS_DIR)) await Deno.mkdir(PLUGINS_DIR, { recursive: true });
+    if (!await exists(PLUGINS_DIR)) {
+      await Deno.mkdir(PLUGINS_DIR, { recursive: true });
+    }
     await Deno.rename(tempDir, targetDir);
 
     const reg = await readRegistry();
     reg[pluginName] = buildEntry(pluginName, url, manifest, existingEntry);
     await writeRegistry(reg);
 
-    console.log(`Successfully installed plugin: ${pluginName}  (v${reg[pluginName].version})`);
+    console.log(
+      `Successfully installed plugin: ${pluginName}  (v${
+        reg[pluginName].version
+      })`,
+    );
   } catch (err) {
     await Deno.remove(tempDir, { recursive: true }).catch(() => {});
     throw err;
@@ -217,7 +245,9 @@ async function searchPlugins(query: string, tag: string | null): Promise<void> {
   try {
     remote = await fetchRemoteRegistry();
   } catch (e) {
-    console.error(`Could not reach plugin registry: ${e instanceof Error ? e.message : e}`);
+    console.error(
+      `Could not reach plugin registry: ${e instanceof Error ? e.message : e}`,
+    );
     console.error(`Registry URL: ${REMOTE_REGISTRY_URL}`);
     Deno.exit(1);
   }
@@ -226,15 +256,17 @@ async function searchPlugins(query: string, tag: string | null): Promise<void> {
 
   if (tag) {
     const t = tag.toLowerCase();
-    results = results.filter(p => p.tags?.some(pt => pt.toLowerCase() === t));
+    results = results.filter((p) =>
+      p.tags?.some((pt) => pt.toLowerCase() === t)
+    );
   }
 
   if (query) {
     const q = query.toLowerCase();
-    results = results.filter(p =>
+    results = results.filter((p) =>
       p.name.toLowerCase().includes(q) ||
       p.description.toLowerCase().includes(q) ||
-      p.tags?.some(t => t.toLowerCase().includes(q))
+      p.tags?.some((t) => t.toLowerCase().includes(q))
     );
   }
 
@@ -245,14 +277,16 @@ async function searchPlugins(query: string, tag: string | null): Promise<void> {
 
   const reg = await readRegistry();
 
-  console.log(`\nFound ${results.length} plugin${results.length !== 1 ? "s" : ""}:\n`);
+  console.log(
+    `\nFound ${results.length} plugin${results.length !== 1 ? "s" : ""}:\n`,
+  );
   for (const p of results) {
     const installed = reg[p.name];
     const badge = installed
       ? `  [installed v${installed.version}]`
       : installed === undefined && await exists(join(PLUGINS_DIR, p.name))
-        ? "  [installed — unregistered]"
-        : "";
+      ? "  [installed — unregistered]"
+      : "";
     console.log(`  ${p.name}${badge}`);
     console.log(`    ${p.description}`);
     if (p.tags?.length) console.log(`    tags: ${p.tags.join(", ")}`);
@@ -278,8 +312,7 @@ async function installPlugin(nameOrUrl: string): Promise<void> {
 
   let url = nameOrUrl;
 
-  const looksLikeUrl =
-    nameOrUrl.startsWith("http://") ||
+  const looksLikeUrl = nameOrUrl.startsWith("http://") ||
     nameOrUrl.startsWith("https://") ||
     nameOrUrl.endsWith(".git");
 
@@ -289,14 +322,18 @@ async function installPlugin(nameOrUrl: string): Promise<void> {
     try {
       entry = await resolveRemotePlugin(nameOrUrl);
     } catch (e) {
-      console.error(`Could not reach plugin registry: ${e instanceof Error ? e.message : e}`);
+      console.error(
+        `Could not reach plugin registry: ${
+          e instanceof Error ? e.message : e
+        }`,
+      );
       Deno.exit(1);
     }
     if (!entry) {
       console.error(
         `Plugin "${nameOrUrl}" was not found in the registry.\n` +
-        `Use a full GitHub URL to install unlisted plugins:\n` +
-        `  ursamu plugin install https://github.com/owner/repo`
+          `Use a full GitHub URL to install unlisted plugins:\n` +
+          `  ursamu plugin install https://github.com/owner/repo`,
       );
       Deno.exit(1);
     }
@@ -304,11 +341,15 @@ async function installPlugin(nameOrUrl: string): Promise<void> {
     console.log(`  Resolved to: ${url}`);
   }
 
-  console.log(`Fetching plugin from ${url}${args.ref ? `@${args.ref}` : ""} ...`);
+  console.log(
+    `Fetching plugin from ${url}${args.ref ? `@${args.ref}` : ""} ...`,
+  );
   try {
     await cloneAndInstall(url, null, undefined, false, args.ref);
   } catch (err) {
-    console.error(`Failed to install plugin: ${err instanceof Error ? err.message : err}`);
+    console.error(
+      `Failed to install plugin: ${err instanceof Error ? err.message : err}`,
+    );
     Deno.exit(1);
   }
 }
@@ -329,7 +370,7 @@ async function updatePlugin(names: string[]): Promise<void> {
   if (!updateAll && names.length === 0) {
     console.error(
       "Usage: ursamu plugin update <name> [name...]\n" +
-      "       ursamu plugin update --all"
+        "       ursamu plugin update --all",
     );
     Deno.exit(1);
   }
@@ -351,20 +392,26 @@ async function updatePlugin(names: string[]): Promise<void> {
       skipped++;
       continue;
     }
-    console.log(`\nUpdating "${name}"  (${entry.version} → latest)  from ${entry.source} ...`);
+    console.log(
+      `\nUpdating "${name}"  (${entry.version} → latest)  from ${entry.source} ...`,
+    );
     try {
       await cloneAndInstall(entry.source, name, entry, true);
       ok++;
     } catch (e) {
-      console.error(`  [error] Failed to update "${name}": ${e instanceof Error ? e.message : e}`);
+      console.error(
+        `  [error] Failed to update "${name}": ${
+          e instanceof Error ? e.message : e
+        }`,
+      );
       failed++;
     }
   }
 
   if (toUpdate.length > 1) {
     const parts = [`\nUpdate complete:`];
-    if (ok)      parts.push(`${ok} updated`);
-    if (failed)  parts.push(`${failed} failed`);
+    if (ok) parts.push(`${ok} updated`);
+    if (failed) parts.push(`${failed} failed`);
     if (skipped) parts.push(`${skipped} skipped`);
     console.log(parts.join("  "));
   }
@@ -385,18 +432,27 @@ async function removePlugin(name: string): Promise<void> {
   }
 
   const answer = args.force ? "y" : prompt(`Remove plugin "${name}"? [y/N]: `);
-  if (answer?.toLowerCase() !== "y") { console.log("Aborted."); return; }
+  if (answer?.toLowerCase() !== "y") {
+    console.log("Aborted.");
+    return;
+  }
 
   await Deno.remove(targetDir, { recursive: true });
 
   const reg = await readRegistry();
-  if (reg[name]) { delete reg[name]; await writeRegistry(reg); }
+  if (reg[name]) {
+    delete reg[name];
+    await writeRegistry(reg);
+  }
 
   console.log(`Removed plugin: ${name}`);
 }
 
 async function listPlugins(): Promise<void> {
-  if (!await exists(PLUGINS_DIR)) { console.log("No plugins installed."); return; }
+  if (!await exists(PLUGINS_DIR)) {
+    console.log("No plugins installed.");
+    return;
+  }
 
   const reg = await readRegistry();
   const entries: string[] = [];
@@ -406,16 +462,27 @@ async function listPlugins(): Promise<void> {
     const r = reg[entry.name];
     if (r) {
       const date = r.updatedAt.slice(0, 10);
-      entries.push(`  ${entry.name.padEnd(24)} v${r.version.padEnd(10)} ${date}  ${r.source}`);
+      entries.push(
+        `  ${entry.name.padEnd(24)} v${
+          r.version.padEnd(10)
+        } ${date}  ${r.source}`,
+      );
     } else {
       entries.push(`  ${entry.name.padEnd(24)} (unregistered)`);
     }
   }
 
-  if (!entries.length) { console.log("No plugins installed."); return; }
+  if (!entries.length) {
+    console.log("No plugins installed.");
+    return;
+  }
 
   console.log("\nInstalled plugins:");
-  console.log(`  ${"Name".padEnd(24)} ${"Version".padEnd(11)} ${"Updated".padEnd(12)} Source`);
+  console.log(
+    `  ${"Name".padEnd(24)} ${"Version".padEnd(11)} ${
+      "Updated".padEnd(12)
+    } Source`,
+  );
   console.log("  " + "─".repeat(80));
   for (const line of entries) console.log(line);
   console.log("");
@@ -453,10 +520,10 @@ async function infoPlugin(name: string): Promise<void> {
     console.log(`  Version     : ${manifest.version}`);
     console.log(`  Description : ${manifest.description}`);
     console.log(`  UrsaMU req. : ${manifest.ursamu}`);
-    console.log(`  Author      : ${manifest.author   ?? "(unknown)"}`);
-    console.log(`  License     : ${manifest.license  ?? "(unspecified)"}`);
+    console.log(`  Author      : ${manifest.author ?? "(unknown)"}`);
+    console.log(`  License     : ${manifest.license ?? "(unspecified)"}`);
     console.log(`  Tags        : ${manifest.tags?.join(", ") ?? "(none)"}`);
-    console.log(`  Entry file  : ${manifest.main     ?? "index.ts"}`);
+    console.log(`  Entry file  : ${manifest.main ?? "index.ts"}`);
   } else {
     console.log("  (No ursamu.plugin.json found in installed directory)");
   }

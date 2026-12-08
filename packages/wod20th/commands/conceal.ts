@@ -47,11 +47,17 @@ SEE ALSO: +help spot, +help wod20th`,
 
   exec: async (u: IUrsamuSDK) => {
     const verb = (u.cmd.args[0] ?? "").toLowerCase().trim();
-    const arg  = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-    if (!arg) { u.send(`Usage: +${verb} <item>`); return; }
+    const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
+    if (!arg) {
+      u.send(`Usage: +${verb} <item>`);
+      return;
+    }
 
     const item = findHeldByName(u, arg);
-    if (!item) { u.send(`You are not carrying anything called "${arg}".`); return; }
+    if (!item) {
+      u.send(`You are not carrying anything called "${arg}".`);
+      return;
+    }
 
     const meta = getEqMeta(item);
     const display = typeof item.name === "string" ? item.name : "item";
@@ -62,17 +68,25 @@ SEE ALSO: +help spot, +help wod20th`,
         return;
       }
       if (!meta.worn && !meta.wielded) {
-        u.send("It is already out of sight -- conceal only matters for worn or wielded gear.");
+        u.send(
+          "It is already out of sight -- conceal only matters for worn or wielded gear.",
+        );
         return;
       }
-      if (meta.concealed) { u.send(`The ${display} is already concealed.`); return; }
+      if (meta.concealed) {
+        u.send(`The ${display} is already concealed.`);
+        return;
+      }
       await u.db.modify(item.id, "$set", { "state.concealed": true });
       u.send(`%cyYou tuck the ${display} out of sight.%cn`);
       return;
     }
 
     // reveal
-    if (!meta.concealed) { u.send(`The ${display} is not concealed.`); return; }
+    if (!meta.concealed) {
+      u.send(`The ${display} is not concealed.`);
+      return;
+    }
     await u.db.modify(item.id, "$unset", { "state.concealed": "" });
     u.send(`You produce the ${display}.`);
     const actor = u.util.displayName(u.me, u.me);

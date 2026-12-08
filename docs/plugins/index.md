@@ -17,7 +17,10 @@ combination of:
 
 Plugins are **auto-discovered**. Drop a folder into `src/plugins/` with an
 `index.ts` that exports a default `IPlugin` object and the engine loads it on
-next start — no registration required.
+next start — no registration required. JSR plugin packages (listed in
+`config/config.json` under `server.plugins`) load the same way. New here?
+Read [Project Layout](../guides/project-layout.md) first — it maps the
+monorepo vs your game, both plugin kinds, and where commands live.
 ---
 
 ## Plugin Structure
@@ -55,7 +58,7 @@ directly — it is a fully working reference implementation.
 Every plugin implements `IPlugin`:
 
 ```typescript
-import type { IPlugin } from "../../@types/IPlugin.ts";
+import type { IPlugin } from "ursamu/types";
 
 const myPlugin: IPlugin = {
   name: "my-plugin",        // unique slug — used for logging and config namespacing
@@ -94,8 +97,8 @@ Import `addCmd` and call it at module load time (in `commands.ts`, not inside
 `init()`). The `exec` function receives a fully populated `IUrsamuSDK` (`u`).
 
 ```typescript
-import { addCmd } from "../../services/commands/cmdParser.ts";
-import type { IUrsamuSDK } from "../../@types/UrsamuSDK.ts";
+import { addCmd } from "ursamu/commands";
+import type { IUrsamuSDK } from "ursamu/types";
 
 addCmd({
   name: "+greet",
@@ -145,7 +148,7 @@ Register a route handler from `init()`:
 
 ```typescript
 // index.ts
-import { registerPluginRoute } from "../../app.ts";
+import { registerPluginRoute } from "ursamu/app";
 import { myRouteHandler } from "./router.ts";
 
 init: async () => {
@@ -190,7 +193,7 @@ All CORS headers are added automatically by the engine.
 Create a typed `DBO<T>` collection in `db.ts`:
 
 ```typescript
-import { DBO } from "../../services/Database/database.ts";
+import { DBO } from "ursamu/database";
 
 export interface IMyRecord {
   id: string;
@@ -221,7 +224,7 @@ Plugins declare defaults in the `config` property. Values are read via
 `getConfig`:
 
 ```typescript
-import { getConfig } from "../../services/Config/mod.ts";
+import { getConfig } from "ursamu";
 
 const maxItems = getConfig<number>("plugins.my-plugin.maxItems") ?? 50;
 ```
@@ -315,13 +318,15 @@ ursamu plugin install --force https://github.com/user/my-plugin
 
 ## Real Examples
 
-The bundled plugins demonstrate every capability:
+Scaffold the reference implementation into your game and read it:
 
-| Plugin | What it shows |
-|--------|---------------|
-| `src/plugins/example/` | Minimal template — commands, REST, database, config |
-| `src/plugins/jobs/` | Full CRUD REST API, staff permission checks, in-game commands with switches |
-| `src/plugins/events/` | Sequential IDs, RSVP capacity enforcement, cancelled-event visibility rules, REST + in-game commands |
+```bash
+deno run -A jsr:@ursamu/cli plugin my-plugin   # from the game root
+```
+
+It demonstrates every capability (commands with switches, REST + staff
+permission checks, config defaults). Published examples live in the
+monorepo under `packages/` (e.g. `packages/jobs`, `packages/events`).
 ---
 
 ## Plugin Docs Index

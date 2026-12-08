@@ -24,7 +24,12 @@ export function mockPlayer(overrides: Partial<IPlayer> = {}): IPlayer {
 }
 
 export function mockStaff(overrides: Partial<IPlayer> = {}): IPlayer {
-  return mockPlayer({ id: "staff1", name: "Admin", flags: new Set(["player", "connected", "admin"]), ...overrides });
+  return mockPlayer({
+    id: "staff1",
+    name: "Admin",
+    flags: new Set(["player", "connected", "admin"]),
+    ...overrides,
+  });
 }
 
 export interface MockUOpts {
@@ -68,12 +73,13 @@ export function mockU(opts: MockUOpts = {}): MockU {
         await opts.dbModify?.(...a);
       },
       search: opts.dbSearch ?? (() => Promise.resolve([])),
-      create: (d: unknown) => Promise.resolve({
-        ...(d as object),
-        id: "99",
-        flags: new Set(),
-        contents: [],
-      }),
+      create: (d: unknown) =>
+        Promise.resolve({
+          ...(d as object),
+          id: "99",
+          flags: new Set(),
+          contents: [],
+        }),
       destroy: () => Promise.resolve(),
     },
     util: {

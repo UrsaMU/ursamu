@@ -3,11 +3,11 @@
  */
 import { assertEquals } from "jsr:@std/assert@^0.224.0";
 import {
+  listNameMatches,
   nameMatches,
   nameMatchesExact,
-  pickNameMatch,
   parseNameOrdinal,
-  listNameMatches,
+  pickNameMatch,
 } from "../src/world/name-match.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

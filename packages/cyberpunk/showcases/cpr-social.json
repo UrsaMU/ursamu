@@ -5,22 +5,75 @@
   "setup": {
     "targets": {
       "Ganger Boss": {
-        "stats": { "int": 4, "ref": 6, "dex": 5, "tech": 3, "cool": 6, "will": 6, "luck": 3, "move": 6, "body": 6, "emp": 4, "empBase": 4 },
+        "stats": {
+          "int": 4,
+          "ref": 6,
+          "dex": 5,
+          "tech": 3,
+          "cool": 6,
+          "will": 6,
+          "luck": 3,
+          "move": 6,
+          "body": 6,
+          "emp": 4,
+          "empBase": 4
+        },
         "hp": { "max": 35, "current": 35 },
-        "swThreshold": 18, "deathSave": 6, "deathSavePenalty": 0,
-        "role": "solo", "roleRank": 2, "roleData": {},
-        "skills": { "athletics": 3, "brawling": 4, "handgun": 4, "evasion": 3, "perception": 3, "intimidation": 4 },
-        "luckRemaining": 3, "woundState": "healthy", "criticalInjuries": [],
-        "armorBody": { "name": "Kevlar", "sp": 7, "currentSp": 7, "penalty": 0 }, "armorHead": null,
-        "cyberware": [], "humanityLoss": 0, "bodysculpt": [], "activeEffects": [],
-        "reputation": 2, "reputationDeeds": [], "eurodollars": 500,
-        "lifestyle": null, "lifepath": {},
-        "chargenComplete": true, "chargenStage": "complete", "chargenMethod": "streetrat",
-        "restTimer": null, "humanityGainedAt": null, "locationEffects": []
+        "swThreshold": 18,
+        "deathSave": 6,
+        "deathSavePenalty": 0,
+        "role": "solo",
+        "roleRank": 2,
+        "roleData": {},
+        "skills": {
+          "athletics": 3,
+          "brawling": 4,
+          "handgun": 4,
+          "evasion": 3,
+          "perception": 3,
+          "intimidation": 4
+        },
+        "luckRemaining": 3,
+        "woundState": "healthy",
+        "criticalInjuries": [],
+        "armorBody": {
+          "name": "Kevlar",
+          "sp": 7,
+          "currentSp": 7,
+          "penalty": 0
+        },
+        "armorHead": null,
+        "cyberware": [],
+        "humanityLoss": 0,
+        "bodysculpt": [],
+        "activeEffects": [],
+        "reputation": 2,
+        "reputationDeeds": [],
+        "eurodollars": 500,
+        "lifestyle": null,
+        "lifepath": {},
+        "chargenComplete": true,
+        "chargenStage": "complete",
+        "chargenMethod": "streetrat",
+        "restTimer": null,
+        "humanityGainedAt": null,
+        "locationEffects": []
       }
     },
     "character": {
-      "stats": { "int": 7, "ref": 7, "dex": 6, "tech": 5, "cool": 8, "will": 7, "luck": 6, "move": 6, "body": 6, "emp": 7, "empBase": 8 },
+      "stats": {
+        "int": 7,
+        "ref": 7,
+        "dex": 6,
+        "tech": 5,
+        "cool": 8,
+        "will": 7,
+        "luck": 6,
+        "move": 6,
+        "body": 6,
+        "emp": 7,
+        "empBase": 8
+      },
       "hp": { "max": 45, "current": 45 },
       "swThreshold": 23,
       "deathSave": 6,
@@ -28,23 +81,59 @@
       "role": "rockerboy",
       "roleRank": 4,
       "roleData": {},
-      "skills": { "athletics": 4, "brawling": 3, "concentration": 4, "conversation": 6, "education": 4, "evasion": 4, "handgun": 4, "human_perception": 6, "interrogation": 3, "local_expert": 4, "perception": 5, "performance": 6, "persuasion": 7, "stealth": 3, "streetwise": 5 },
+      "skills": {
+        "athletics": 4,
+        "brawling": 3,
+        "concentration": 4,
+        "conversation": 6,
+        "education": 4,
+        "evasion": 4,
+        "handgun": 4,
+        "human_perception": 6,
+        "interrogation": 3,
+        "local_expert": 4,
+        "perception": 5,
+        "performance": 6,
+        "persuasion": 7,
+        "stealth": 3,
+        "streetwise": 5
+      },
       "luckRemaining": 6,
       "woundState": "healthy",
       "criticalInjuries": [],
-      "armorBody": { "name": "Leather jacket", "sp": 4, "currentSp": 4, "penalty": 0 },
+      "armorBody": {
+        "name": "Leather jacket",
+        "sp": 4,
+        "currentSp": 4,
+        "penalty": 0
+      },
       "armorHead": null,
       "cyberware": [
-        { "id": "cw1", "name": "neural_link", "category": "neuralware", "hl": 7, "installType": "clinic", "installedAt": 0 }
+        {
+          "id": "cw1",
+          "name": "neural_link",
+          "category": "neuralware",
+          "hl": 7,
+          "installType": "clinic",
+          "installedAt": 0
+        }
       ],
       "humanityLoss": 7,
       "bodysculpt": [],
       "activeEffects": [],
       "reputation": 7,
-      "reputationDeeds": ["Rallied 10,000 fans against Arasaka", "Organized the Night City Uprising"],
+      "reputationDeeds": [
+        "Rallied 10,000 fans against Arasaka",
+        "Organized the Night City Uprising"
+      ],
       "eurodollars": 4000,
       "lifestyle": { "tier": "medium", "nextDueDate": 0 },
-      "lifepath": { "culturalOrigin": "North American", "language": "English", "personality": "Charismatic rebel", "clothingStyle": "Rock star" },
+      "lifepath": {
+        "culturalOrigin": "North American",
+        "language": "English",
+        "personality": "Charismatic rebel",
+        "clothingStyle": "Rock star"
+      },
       "chargenComplete": true,
       "chargenStage": "complete",
       "chargenMethod": "complete",

@@ -8,8 +8,8 @@ tags: [lore, place]
 
 ## Overview
 
-Forty hubs. One SOFT. Visit a hub, clear the THREAT, move on
-before SYS traces you.
+Forty hubs. One SOFT. Visit a hub, clear the THREAT, move on before SYS traces
+you.
 
 ### Hubs
 

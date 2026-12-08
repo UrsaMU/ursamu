@@ -2,10 +2,7 @@
  * Player login names must be unique across @name / create / pcreate.
  */
 import { assertEquals } from "@std/assert";
-import {
-  isPlayerNameTaken,
-  primaryName,
-} from "../src/main_utils.ts";
+import { isPlayerNameTaken, primaryName } from "../src/main_utils.ts";
 import { dbojs } from "../src/world/dbobjs.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

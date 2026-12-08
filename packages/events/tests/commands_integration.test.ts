@@ -41,7 +41,9 @@ function renderList(
     const n = attendingCounts.get(e.id) || 0;
     lines.push(
       `#${e.number} ${e.title} ${formatDateTime(e.startTime)} ` +
-        `${formatCapacity(n, e.maxAttendees)} ${statusColor(e.status)}${e.status}`,
+        `${formatCapacity(n, e.maxAttendees)} ${
+          statusColor(e.status)
+        }${e.status}`,
     );
   }
   return lines;
@@ -82,8 +84,9 @@ Deno.test(
       assertEquals(rsvp.ok, true);
       if (!rsvp.ok) return;
 
-      const msg =
-        `RSVP'd ${rsvpColor(rsvp.value.rsvp.status)}${rsvp.value.rsvp.status}%cn for "${created.value.title}".`;
+      const msg = `RSVP'd ${
+        rsvpColor(rsvp.value.rsvp.status)
+      }${rsvp.value.rsvp.status}%cn for "${created.value.title}".`;
       assertStringIncludes(msg, "attending");
       assertStringIncludes(msg, "Summer Gala");
 

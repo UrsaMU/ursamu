@@ -1,7 +1,8 @@
 import { assertEquals } from "@std/assert";
 import { authHandler } from "@ursamu/mush";
 import { dbojs } from "@ursamu/mush";
-import { hash } from "../deps.ts";
+import bcrypt from "bcrypt";
+const { hash } = bcrypt;
 import { DBO } from "@ursamu/core";
 
 // Mock KV

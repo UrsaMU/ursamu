@@ -4,7 +4,19 @@
   "vars": { "player": "Rache" },
   "setup": {
     "character": {
-      "stats": { "int": 8, "ref": 6, "dex": 6, "tech": 8, "cool": 5, "will": 5, "luck": 5, "move": 5, "body": 5, "emp": 5, "empBase": 6 },
+      "stats": {
+        "int": 8,
+        "ref": 6,
+        "dex": 6,
+        "tech": 8,
+        "cool": 5,
+        "will": 5,
+        "luck": 5,
+        "move": 5,
+        "body": 5,
+        "emp": 5,
+        "empBase": 6
+      },
       "hp": { "max": 35, "current": 35 },
       "swThreshold": 18,
       "deathSave": 5,
@@ -12,15 +24,44 @@
       "role": "netrunner",
       "roleRank": 4,
       "roleData": {},
-      "skills": { "athletics": 3, "brawling": 2, "concentration": 4, "conversation": 3, "education": 5, "evasion": 4, "handgun": 4, "human_perception": 4, "interface": 6, "local_expert": 3, "perception": 5, "persuasion": 3, "stealth": 4, "streetwise": 3 },
+      "skills": {
+        "athletics": 3,
+        "brawling": 2,
+        "concentration": 4,
+        "conversation": 3,
+        "education": 5,
+        "evasion": 4,
+        "handgun": 4,
+        "human_perception": 4,
+        "interface": 6,
+        "local_expert": 3,
+        "perception": 5,
+        "persuasion": 3,
+        "stealth": 4,
+        "streetwise": 3
+      },
       "luckRemaining": 5,
       "woundState": "healthy",
       "criticalInjuries": [],
       "armorBody": { "name": "Kevlar", "sp": 7, "currentSp": 7, "penalty": 0 },
       "armorHead": null,
       "cyberware": [
-        { "id": "cw1", "name": "neural_link", "category": "neuralware", "hl": 7, "installType": "clinic", "installedAt": 0 },
-        { "id": "cw2", "name": "interface_plugs", "category": "neuralware", "hl": 3, "installType": "clinic", "installedAt": 0 }
+        {
+          "id": "cw1",
+          "name": "neural_link",
+          "category": "neuralware",
+          "hl": 7,
+          "installType": "clinic",
+          "installedAt": 0
+        },
+        {
+          "id": "cw2",
+          "name": "interface_plugs",
+          "category": "neuralware",
+          "hl": 3,
+          "installType": "clinic",
+          "installedAt": 0
+        }
       ],
       "humanityLoss": 10,
       "bodysculpt": [],
@@ -29,7 +70,10 @@
       "reputationDeeds": ["Cracked a Militech black site from Night City"],
       "eurodollars": 3000,
       "lifestyle": { "tier": "streetrat", "nextDueDate": 9999999999999 },
-      "lifepath": { "culturalOrigin": "Eastern European", "language": "Polish" },
+      "lifepath": {
+        "culturalOrigin": "Eastern European",
+        "language": "Polish"
+      },
       "chargenComplete": true,
       "chargenStage": "complete",
       "chargenMethod": "complete",

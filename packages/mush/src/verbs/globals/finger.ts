@@ -2,18 +2,18 @@
  * +finger / +finger/set — character profile card.
  */
 import { addCmd } from "../../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../../commands/types.ts";
-import { header, divider, footer } from "../../format/handlers.ts";
+import type { IDBObj, IUrsamuSDK } from "../../commands/types.ts";
+import { divider, footer, header } from "../../format/handlers.ts";
 import { fmtIdle, isStaffFlags } from "./time-fmt.ts";
 import {
   DEFAULT_FIELDS,
-  readFingerField,
-  readCustomFinger,
   dotLine,
-  humanize,
   fitLine,
-  visLen,
+  humanize,
+  readCustomFinger,
+  readFingerField,
   truncVis,
+  visLen,
 } from "./finger-fields.ts";
 import { doFingerSet } from "./finger-set.ts";
 
@@ -70,10 +70,10 @@ function fullNameIdleLine(
   fullName: string,
   idle: string,
 ): string {
-  const right = `| Idle: ${idle}`;
+  const right = `| %cyIdle:%cn ${idle}`;
   const rightW = visLen(right);
   const leftBudget = Math.max(10, WIDTH - rightW);
-  const leftRaw = ` Full Name: ${fullName}`;
+  const leftRaw = ` %cyFull Name:%cn ${fullName}`;
   const left = fitLine(leftRaw, leftBudget);
   const pad = Math.max(0, leftBudget - visLen(left));
   return fitLine(left + " ".repeat(pad) + right, WIDTH);
@@ -86,8 +86,7 @@ async function doFingerDisplay(
   const charName = String(
     char.state?.name || char.name || "Unknown",
   );
-  const lastCmd =
-    (char.state?.lastCommand as number | undefined) || undefined;
+  const lastCmd = (char.state?.lastCommand as number | undefined) || undefined;
   const isConnected = char.flags.has("connected");
   const fullName = String(
     char.state?.fullname || char.state?.FULLNAME || charName,
@@ -98,7 +97,7 @@ async function doFingerDisplay(
   pushChrome(lines, header(fingerTitle(charName), "=", WIDTH));
   lines.push(fullNameIdleLine(fullName, idle));
   pushChrome(lines, divider("", "-", WIDTH));
-  lines.push(fitLine(` Status: ${statusLine(char)}`, WIDTH));
+  lines.push(fitLine(` %cyStatus:%cn ${statusLine(char)}`, WIDTH));
   pushChrome(lines, divider("", "-", WIDTH));
   lines.push("");
 

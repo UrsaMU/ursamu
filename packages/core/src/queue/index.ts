@@ -1,4 +1,12 @@
-const kv = await Deno.openKv();
+// KV is opened lazily on first queue use -- never at import time.
+// A top-level openKv() breaks any process that merely imports core
+// (e.g. package test runs) when the default KV path is unavailable.
+let _kv: Deno.Kv | null = null;
+
+async function getKv(): Promise<Deno.Kv> {
+  if (!_kv) _kv = await Deno.openKv();
+  return _kv;
+}
 
 export interface IQueueEntry {
   pid: number;
@@ -29,17 +37,22 @@ export function registerExecutor(fn: ExecutorFn): void {
 let _pidSeq = 0;
 
 async function nextPid(): Promise<number> {
+  const kv = await getKv();
   const key = ["queue_pid_counter"] as const;
   for (let i = 0; i < 10; i++) {
     const cur = await kv.get<number>(key);
     const next = (cur.value ?? _pidSeq) + 1;
     const r = await kv.atomic().check(cur).set(key, next).commit();
-    if (r.ok) { _pidSeq = next; return next; }
+    if (r.ok) {
+      _pidSeq = next;
+      return next;
+    }
   }
   return ++_pidSeq;
 }
 
 async function atomicCounter(semId: string, delta: number): Promise<number> {
+  const kv = await getKv();
   const key = ["semaphore_counter", semId] as const;
   for (let i = 0; i < 10; i++) {
     const cur = await kv.get<number>(key);
@@ -58,9 +71,13 @@ export const queue = {
     entry: Omit<IQueueEntry, "pid" | "scheduledAt">,
     delay = 0,
   ): Promise<number> => {
+    const kv = await getKv();
     const pid = await nextPid();
     const scheduledAt = Date.now() + delay;
-    await kv.set(["queue", pid], { ...entry, pid, scheduledAt } satisfies IQueueEntry);
+    await kv.set(
+      ["queue", pid],
+      { ...entry, pid, scheduledAt } satisfies IQueueEntry,
+    );
     await kv.enqueue({ pid }, { delay });
     return pid;
   },
@@ -69,6 +86,7 @@ export const queue = {
     entry: Omit<ISemEntry, "pid" | "queuedAt" | "semaphoreId">,
     semaphoreId: string,
   ): Promise<number> => {
+    const kv = await getKv();
     const pid = await nextPid();
     const queuedAt = Date.now();
     const full: ISemEntry = { ...entry, pid, semaphoreId, queuedAt };
@@ -77,9 +95,13 @@ export const queue = {
       const cur = await kv.get<number>(counterKey);
       const count = cur.value ?? 0;
       if (count <= 0) break;
-      const r = await kv.atomic().check(cur).set(counterKey, count - 1).commit();
+      const r = await kv.atomic().check(cur).set(counterKey, count - 1)
+        .commit();
       if (r.ok) {
-        await kv.set(["queue", pid], { ...full, scheduledAt: queuedAt } as unknown as IQueueEntry);
+        await kv.set(
+          ["queue", pid],
+          { ...full, scheduledAt: queuedAt } as unknown as IQueueEntry,
+        );
         await kv.enqueue({ pid }, { delay: 0 });
         return pid;
       }
@@ -89,6 +111,7 @@ export const queue = {
   },
 
   cancel: async (pid: number): Promise<boolean> => {
+    const kv = await getKv();
     const res = await kv.get(["queue", pid]);
     if (!res.value) return false;
     await kv.delete(["queue", pid]);
@@ -96,14 +119,19 @@ export const queue = {
   },
 
   cancelAll: async (executor: string): Promise<number> => {
+    const kv = await getKv();
     let n = 0;
     for await (const e of kv.list<IQueueEntry>({ prefix: ["queue"] })) {
-      if (e.value?.executor === executor) { await kv.delete(e.key); n++; }
+      if (e.value?.executor === executor) {
+        await kv.delete(e.key);
+        n++;
+      }
     }
     return n;
   },
 
   list: async (executorId?: string): Promise<IQueueEntry[]> => {
+    const kv = await getKv();
     const out: IQueueEntry[] = [];
     for await (const e of kv.list<IQueueEntry>({ prefix: ["queue"] })) {
       if (!e.value) continue;
@@ -114,6 +142,7 @@ export const queue = {
   },
 
   listSemaphore: async (executorId?: string): Promise<ISemEntry[]> => {
+    const kv = await getKv();
     const out: ISemEntry[] = [];
     for await (const e of kv.list<ISemEntry>({ prefix: ["semaphore_queue"] })) {
       if (!e.value) continue;
@@ -124,6 +153,7 @@ export const queue = {
   },
 
   notifySemaphore: async (semaphoreId: string, count = 1): Promise<number> => {
+    const kv = await getKv();
     const prefix = ["semaphore_queue", semaphoreId] as const;
     const toRelease: { key: Deno.KvKey; entry: ISemEntry }[] = [];
     for await (const item of kv.list<ISemEntry>({ prefix })) {
@@ -138,7 +168,10 @@ export const queue = {
     for (const { key, entry } of toRelease) {
       const pid = await nextPid();
       await kv.delete(key);
-      await kv.set(["queue", pid], { ...entry, pid, scheduledAt: Date.now() } as unknown as IQueueEntry);
+      await kv.set(
+        ["queue", pid],
+        { ...entry, pid, scheduledAt: Date.now() } as unknown as IQueueEntry,
+      );
       await kv.enqueue({ pid }, { delay: 0 });
     }
     const remainder = count - toRelease.length;
@@ -147,8 +180,11 @@ export const queue = {
   },
 
   drainSemaphore: async (semaphoreId: string): Promise<number> => {
+    const kv = await getKv();
     let n = 0;
-    for await (const e of kv.list({ prefix: ["semaphore_queue", semaphoreId] })) {
+    for await (
+      const e of kv.list({ prefix: ["semaphore_queue", semaphoreId] })
+    ) {
       await kv.delete(e.key);
       n++;
     }
@@ -157,24 +193,31 @@ export const queue = {
   },
 
   countSemaphore: async (semaphoreId: string): Promise<number> => {
+    const kv = await getKv();
     let n = 0;
-    for await (const _ of kv.list({ prefix: ["semaphore_queue", semaphoreId] })) n++;
+    for await (
+      const _ of kv.list({ prefix: ["semaphore_queue", semaphoreId] })
+    ) n++;
     return n;
   },
 
   init: (): void => {
-    kv.listenQueue(async (msg: unknown) => {
-      const { pid } = msg as { pid: number };
-      const res = await kv.get<IQueueEntry>(["queue", pid]);
-      if (!res.value) return;
-      const entry = res.value;
-      try {
-        await kv.delete(["queue", pid]);
-        await _executor(entry);
-      } catch (err: unknown) {
-        console.error(`[Queue] PID ${pid} failed:`, err);
-      }
+    getKv().then((kv) => {
+      kv.listenQueue(async (msg: unknown) => {
+        const { pid } = msg as { pid: number };
+        const res = await kv.get<IQueueEntry>(["queue", pid]);
+        if (!res.value) return;
+        const entry = res.value;
+        try {
+          await kv.delete(["queue", pid]);
+          await _executor(entry);
+        } catch (err: unknown) {
+          console.error(`[Queue] PID ${pid} failed:`, err);
+        }
+      });
+      console.log("[Queue] Service initialized.");
+    }).catch((err: unknown) => {
+      console.error("[Queue] KV unavailable:", err);
     });
-    console.log("[Queue] Service initialized.");
   },
 };

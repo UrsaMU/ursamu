@@ -147,14 +147,11 @@ export function getReadSet(
   player: Record<string, unknown>,
   boardNum: number,
 ): Set<string> {
-  const state =
-    (player.state as Record<string, unknown> | undefined) ??
+  const state = (player.state as Record<string, unknown> | undefined) ??
     {};
-  const data =
-    (player.data as Record<string, unknown> | undefined) ??
+  const data = (player.data as Record<string, unknown> | undefined) ??
     {};
-  const bbRead =
-    (state.bb_read as Record<string, string[]> | undefined) ??
+  const bbRead = (state.bb_read as Record<string, string[]> | undefined) ??
     (data.bb_read as Record<string, string[]> | undefined) ??
     {};
   return new Set(bbRead[String(boardNum)] ?? []);

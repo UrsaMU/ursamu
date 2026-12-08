@@ -20,9 +20,12 @@ interface IDBObj {
 
 function mockPlayer(overrides: Partial<IDBObj> = {}): IDBObj {
   return {
-    id: "1", name: "TestPlayer",
+    id: "1",
+    name: "TestPlayer",
     flags: new Set(["player", "connected"]),
-    state: {}, location: "2", contents: [],
+    state: {},
+    location: "2",
+    contents: [],
     ...overrides,
   };
 }
@@ -36,21 +39,33 @@ function _mockU(opts: {
   const sent: string[] = [];
   return Object.assign({
     me: mockPlayer(opts.me ?? {}),
-    here: { ...mockPlayer({ id: "2", name: "Room", flags: new Set(["room"]) }), broadcast: () => {} },
+    here: {
+      ...mockPlayer({ id: "2", name: "Room", flags: new Set(["room"]) }),
+      broadcast: () => {},
+    },
     cmd: { name: "", original: "", args: opts.args ?? [], switches: [] },
-    send: (m: string) => { sent.push(m); },
+    send: (m: string) => {
+      sent.push(m);
+    },
     broadcast: () => {},
     canEdit: () => Promise.resolve(opts.canEditResult ?? true),
     db: {
       modify: () => Promise.resolve(),
       search: () => Promise.resolve([]),
-      create: (d: unknown) => Promise.resolve({ ...(d as object), id: "99", flags: new Set(), contents: [] }),
+      create: (d: unknown) =>
+        Promise.resolve({
+          ...(d as object),
+          id: "99",
+          flags: new Set(),
+          contents: [],
+        }),
       destroy: () => Promise.resolve(),
     },
     util: {
       target: () => Promise.resolve(opts.targetResult ?? null),
       displayName: (o: IDBObj) => o.name ?? "Unknown",
-      stripSubs: (s: string) => s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),
       rjust: (s: string, w: number) => s.padStart(w),
@@ -61,33 +76,57 @@ function _mockU(opts: {
 
 // ─── format.ts ────────────────────────────────────────────────────────────────
 
-import { isStaffFlags, header, jobHeader, divider, footer, formatDate, formatTimeShort, formatTimeFull, getEscalation, isNew, formatJobList } from "../src/format.ts";
+import {
+  divider,
+  footer,
+  formatDate,
+  formatJobList,
+  formatTimeFull,
+  formatTimeShort,
+  getEscalation,
+  header,
+  isNew,
+  isStaffFlags,
+  jobHeader,
+} from "../src/format.ts";
 import type { IJob } from "../src/types.ts";
 
 function makeJob(overrides: Partial<IJob> = {}): IJob {
   return {
-    id: "job-1", number: 1, title: "Test Issue",
-    bucket: "BUG", status: "open",
-    submittedBy: "player-1", submitterName: "Alice",
-    description: "Something broke.", comments: [],
-    createdAt: 1700000000000, updatedAt: 1700000000000,
+    id: "job-1",
+    number: 1,
+    title: "Test Issue",
+    bucket: "BUG",
+    status: "open",
+    submittedBy: "player-1",
+    submitterName: "Alice",
+    description: "Something broke.",
+    comments: [],
+    createdAt: 1700000000000,
+    updatedAt: 1700000000000,
     ...overrides,
   };
 }
 
 describe("isStaffFlags", () => {
-  it("returns true for admin", () => assertEquals(isStaffFlags(new Set(["player", "admin"])), true));
-  it("returns true for wizard", () => assertEquals(isStaffFlags(new Set(["wizard"])), true));
-  it("returns true for superuser", () => assertEquals(isStaffFlags(new Set(["superuser"])), true));
-  it("returns false for plain player", () => assertEquals(isStaffFlags(new Set(["player", "connected"])), false));
-  it("does not pass on substring (e.g. notadmin)", () => assertEquals(isStaffFlags(new Set(["notadmin"])), false));
+  it("returns true for admin", () =>
+    assertEquals(isStaffFlags(new Set(["player", "admin"])), true));
+  it("returns true for wizard", () =>
+    assertEquals(isStaffFlags(new Set(["wizard"])), true));
+  it("returns true for superuser", () =>
+    assertEquals(isStaffFlags(new Set(["superuser"])), true));
+  it("returns false for plain player", () =>
+    assertEquals(isStaffFlags(new Set(["player", "connected"])), false));
+  it("does not pass on substring (e.g. notadmin)", () =>
+    assertEquals(isStaffFlags(new Set(["notadmin"])), false));
 });
 
 describe("header / divider / footer", () => {
   it("header is 77 chars wide", () => assertEquals(header("Test").length, 77));
   it("divider is 77 chars wide", () => assertEquals(divider().length, 77));
   it("footer is 77 chars wide", () => assertEquals(footer().length, 77));
-  it("jobHeader contains the title text", () => assertStringIncludes(jobHeader("Jobs"), "Jobs"));
+  it("jobHeader contains the title text", () =>
+    assertStringIncludes(jobHeader("Jobs"), "Jobs"));
 });
 
 describe("formatDate", () => {
@@ -96,7 +135,8 @@ describe("formatDate", () => {
     const epoch = new Date(2024, 0, 15).getTime();
     assertEquals(formatDate(epoch), "01-15-24");
   });
-  it("returns ??? for invalid epoch", () => assertEquals(formatDate(NaN), "???"));
+  it("returns ??? for invalid epoch", () =>
+    assertEquals(formatDate(NaN), "???"));
 });
 
 describe("formatTimeShort", () => {
@@ -120,8 +160,10 @@ describe("getEscalation", () => {
 
   it("> 96h since last staff activity returns DUE (red)", () => {
     const staffComment = {
-      authorId: "staff-1", authorName: "Staff",
-      text: "Looking into it.", timestamp: Date.now() - 100 * 3600000,
+      authorId: "staff-1",
+      authorName: "Staff",
+      text: "Looking into it.",
+      timestamp: Date.now() - 100 * 3600000,
       published: true,
     };
     const job = makeJob({ submittedBy: "player-1", comments: [staffComment] });
@@ -132,8 +174,10 @@ describe("getEscalation", () => {
 
   it("< 48h since staff comment returns no label", () => {
     const staffComment = {
-      authorId: "staff-1", authorName: "Staff",
-      text: "Looking into it.", timestamp: Date.now() - 3600000,
+      authorId: "staff-1",
+      authorName: "Staff",
+      text: "Looking into it.",
+      timestamp: Date.now() - 3600000,
       published: true,
     };
     const job = makeJob({ submittedBy: "player-1", comments: [staffComment] });
@@ -143,13 +187,30 @@ describe("getEscalation", () => {
 });
 
 describe("isNew", () => {
-  it("returns true with no comments", () => assertEquals(isNew(makeJob()), true));
+  it("returns true with no comments", () =>
+    assertEquals(isNew(makeJob()), true));
   it("returns true with only submitter comments", () => {
-    const job = makeJob({ comments: [{ authorId: "player-1", authorName: "Alice", text: "update", timestamp: 0, published: true }] });
+    const job = makeJob({
+      comments: [{
+        authorId: "player-1",
+        authorName: "Alice",
+        text: "update",
+        timestamp: 0,
+        published: true,
+      }],
+    });
     assertEquals(isNew(job), true);
   });
   it("returns false when staff commented", () => {
-    const job = makeJob({ comments: [{ authorId: "staff-1", authorName: "Staff", text: "ACK", timestamp: 0, published: true }] });
+    const job = makeJob({
+      comments: [{
+        authorId: "staff-1",
+        authorName: "Staff",
+        text: "ACK",
+        timestamp: 0,
+        published: true,
+      }],
+    });
     assertEquals(isNew(job), false);
   });
 });
@@ -194,14 +255,16 @@ describe("router — isStaffUser flag parsing", () => {
   it("wizard flag string detected correctly", () => {
     const flags = "player connected wizard";
     const flagSet = new Set(flags.split(" ").filter(Boolean));
-    const result = flagSet.has("admin") || flagSet.has("wizard") || flagSet.has("superuser");
+    const result = flagSet.has("admin") || flagSet.has("wizard") ||
+      flagSet.has("superuser");
     assertEquals(result, true);
   });
 
   it("non-staff flags rejected", () => {
     const flags = "player connected builder";
     const flagSet = new Set(flags.split(" ").filter(Boolean));
-    const result = flagSet.has("admin") || flagSet.has("wizard") || flagSet.has("superuser");
+    const result = flagSet.has("admin") || flagSet.has("wizard") ||
+      flagSet.has("superuser");
     assertEquals(result, false);
   });
 });

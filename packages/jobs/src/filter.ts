@@ -103,9 +103,7 @@ function sortByPri(jobs: IJob[]): IJob[] {
     if (e.color.includes("%cy")) return 1;
     return 2;
   };
-  return [...jobs].sort((a, b) =>
-    rank(a) - rank(b) || a.number - b.number
-  );
+  return [...jobs].sort((a, b) => rank(a) - rank(b) || a.number - b.number);
 }
 
 /** Parse due specs: 12/25/09, 1d 12h, epoch ms, or hours number. */

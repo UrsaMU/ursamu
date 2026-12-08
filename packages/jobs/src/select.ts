@@ -2,18 +2,9 @@
  * +jobs/select runner — eval AST from select-parse.
  */
 import type { IJob } from "./types.ts";
-import {
-  isOpenJob,
-  isOverdue,
-  matchesMine,
-  parseDue,
-} from "./filter.ts";
+import { isOpenJob, isOverdue, matchesMine, parseDue } from "./filter.ts";
 import { getEscalation, isNew } from "./format.ts";
-import {
-  parseExpr,
-  tokenize,
-  type SelectAst,
-} from "./select-parse.ts";
+import { parseExpr, type SelectAst, tokenize } from "./select-parse.ts";
 
 const MAX_LEN = 512;
 
@@ -205,8 +196,7 @@ function applySort(jobs: IJob[], sort: string): IJob[] {
       return (a.dueAt ?? Infinity) - (b.dueAt ?? Infinity);
     }
     if (key === "pri") {
-      const r = (j: IJob) =>
-        j.esc === "red" ? 0 : j.esc === "yellow" ? 1 : 2;
+      const r = (j: IJob) => j.esc === "red" ? 0 : j.esc === "yellow" ? 1 : 2;
       return r(a) - r(b) || a.number - b.number;
     }
     return a.number - b.number;

@@ -1,11 +1,11 @@
 // core/diablerie.ts -- Amaranth (diablerie) pure helpers (V20 simplified).
 
 import type { IWoDChar } from "./types.ts";
-import { isKindred, kindredBlockMessage, isInTorpor } from "./kindred.ts";
+import { isInTorpor, isKindred, kindredBlockMessage } from "./kindred.ts";
 import { isIncapacitated } from "./wounds.ts";
 import { applyGenerationPools } from "../splats/vtm/data/generation.ts";
 import { humanityCheck, type IHumanityCheckResult } from "./humanity.ts";
-import { rollDice, type IDiceRoll } from "./dice.ts";
+import { type IDiceRoll, rollDice } from "./dice.ts";
 import { assamiteVitaeDiff } from "./clanWeakness.ts";
 
 export interface IDiablerieResult {
@@ -52,8 +52,7 @@ export function attemptDiablerie(
   if (!isIncapacitated(victim) && !isInTorpor(victim)) {
     return {
       ok: false,
-      message:
-        "Victim must be incapacitated or in torpor to diablerize.",
+      message: "Victim must be incapacitated or in torpor to diablerize.",
     };
   }
 
@@ -130,8 +129,7 @@ export function attemptDiablerie(
 
   return {
     ok: true,
-    message:
-      `Diablerie complete against gen ${vicGen}. ` + notes.join(" "),
+    message: `Diablerie complete against gen ${vicGen}. ` + notes.join(" "),
     generationBefore: genBefore,
     generationAfter: genAfter,
     stains: predator.diablerieStains,
@@ -140,4 +138,3 @@ export function attemptDiablerie(
     notes,
   };
 }
-

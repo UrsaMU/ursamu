@@ -7,7 +7,8 @@ addCmd({
   pattern: /^[@+]?lock(?:\/(\w+))?\s+([^=]+)\s*=\s*(.*)/i,
   lock: "connected builder+",
   category: "Building",
-  help: `@lock[/<switch>] <target>=<lock>  — Set the default or named lock on an object.
+  help:
+    `@lock[/<switch>] <target>=<lock>  — Set the default or named lock on an object.
 
 SWITCHES
   /<name>   Set a named lock (e.g. @lock/use obj=flag(wizard)).
@@ -35,8 +36,8 @@ EXAMPLES
     }
 
     if (sw) {
-      const locks =
-        (tar.state.locks as Record<string, string> | undefined) ?? {};
+      const locks = (tar.state.locks as Record<string, string> | undefined) ??
+        {};
       locks[sw.toLowerCase()] = key;
       await u.db.modify(tar.id, "$set", { "data.locks": locks });
       u.send(
@@ -55,7 +56,8 @@ addCmd({
   pattern: /^[@+]?unlock(?:\/(\w+))?\s+(.*)/i,
   lock: "connected builder+",
   category: "Building",
-  help: `@unlock[/<switch>] <target>  — Remove the default or named lock on an object.
+  help:
+    `@unlock[/<switch>] <target>  — Remove the default or named lock on an object.
 
 SWITCHES
   /<name>   Remove a named lock.
@@ -78,8 +80,8 @@ EXAMPLES
     }
 
     if (sw) {
-      const locks =
-        (tar.state.locks as Record<string, string> | undefined) ?? {};
+      const locks = (tar.state.locks as Record<string, string> | undefined) ??
+        {};
       delete locks[sw.toLowerCase()];
       await u.db.modify(tar.id, "$set", { "data.locks": locks });
       u.send(

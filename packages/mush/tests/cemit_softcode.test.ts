@@ -3,7 +3,7 @@
  */
 import { assertEquals } from "@std/assert";
 import { rooms } from "@ursamu/core";
-import { dbojs, chans } from "../src/world/dbobjs.ts";
+import { chans, dbojs } from "../src/world/dbobjs.ts";
 import { runSoftcodeSimple } from "../src/softcode/engine.ts";
 import { deliverCemit } from "../src/softcode/cemit.ts";
 import "../src/softcode/stdlib/index.ts";
@@ -28,11 +28,13 @@ Deno.test(
   async () => {
     const prior = await chans.queryOne({ id: "public" });
     if (!prior) {
-      await chans.create({
-        id: "public",
-        name: "Public",
-        header: "[Public]",
-      } as Record<string, unknown> & { id: string; name: string });
+      await chans.create(
+        {
+          id: "public",
+          name: "Public",
+          header: "[Public]",
+        } as Record<string, unknown> & { id: string; name: string },
+      );
     }
     const a = await dbojs.queryOne({ id: "cemit_actor" });
     if (a) await dbojs.delete({ id: "cemit_actor" });

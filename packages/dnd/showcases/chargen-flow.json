@@ -26,11 +26,17 @@
 
     { "sub": "Stage 3: Determine Ability Scores" },
     { "note": "Assign Point Buy ability scores costing exactly 27 points." },
-    { "cmd": "+cg/set intelligence=15", "label": "Set base Intelligence to 15" },
+    {
+      "cmd": "+cg/set intelligence=15",
+      "label": "Set base Intelligence to 15"
+    },
     { "expect": "intelligence" },
     { "cmd": "+cg/set dexterity=14", "label": "Set base Dexterity to 14" },
     { "expect": "dexterity" },
-    { "cmd": "+cg/set constitution=13", "label": "Set base Constitution to 13" },
+    {
+      "cmd": "+cg/set constitution=13",
+      "label": "Set base Constitution to 13"
+    },
     { "expect": "constitution" },
     { "cmd": "+cg/set wisdom=12", "label": "Set base Wisdom to 12" },
     { "expect": "wisdom" },
@@ -45,13 +51,19 @@
     { "note": "Select skill proficiencies allowed by your class." },
     { "cmd": "+cg/set skill=insight", "label": "Select Insight proficiency" },
     { "expect": "insight" },
-    { "cmd": "+cg/set skill=investigation", "label": "Select Investigation proficiency" },
+    {
+      "cmd": "+cg/set skill=investigation",
+      "label": "Select Investigation proficiency"
+    },
     { "expect": "investigation" },
     { "cmd": "+cg/next", "label": "Advance to Stage 5" },
     { "expect": "STAGE 5" },
     { "sub": "Stage 5: Choose Feats" },
     { "note": "Choose 1 origin feat (or 2 if Human)." },
-    { "cmd": "+cg/set feat=lucky", "label": "Customize feat selection to Lucky" },
+    {
+      "cmd": "+cg/set feat=lucky",
+      "label": "Customize feat selection to Lucky"
+    },
     { "expect": "lucky" },
     { "cmd": "+cg/next", "label": "Advance to Stage 6" },
     { "expect": "STAGE 6" },
@@ -64,7 +76,10 @@
     { "expect": "light" },
     { "cmd": "+cg/set spell=mage_hand", "label": "Choose Mage Hand cantrip" },
     { "expect": "mage_hand" },
-    { "cmd": "+cg/set spell=magic_missile", "label": "Choose Magic Missile spell" },
+    {
+      "cmd": "+cg/set spell=magic_missile",
+      "label": "Choose Magic Missile spell"
+    },
     { "expect": "magic_missile" },
     { "cmd": "+cg/set spell=shield", "label": "Choose Shield spell" },
     { "expect": "shield" },
@@ -96,9 +111,15 @@
 
     { "sub": "Weapons and Equipment" },
     { "note": "Spawn D&D weapons and armor." },
-    { "cmd": "+item/create Longsword=weapon:1d8:slashing", "label": "Spawn Longsword" },
+    {
+      "cmd": "+item/create Longsword=weapon:1d8:slashing",
+      "label": "Spawn Longsword"
+    },
     { "expect": "Created item" },
-    { "cmd": "+item/create Leather Armor=armor:11:light", "label": "Spawn Leather Armor" },
+    {
+      "cmd": "+item/create Leather Armor=armor:11:light",
+      "label": "Spawn Leather Armor"
+    },
     { "expect": "Created item" },
 
     { "note": "Wield the weapon and wear the armor." },

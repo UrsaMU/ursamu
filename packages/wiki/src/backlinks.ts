@@ -1,5 +1,5 @@
 import { resolve } from "@std/path";
-import { WIKI_DIR, walkWiki, readPageFile } from "./fs.ts";
+import { readPageFile, walkWiki, WIKI_DIR } from "./fs.ts";
 import type { WikiStub } from "./fs.ts";
 
 // Wikilinks use [[path/to/page]] or [[Page Title]] syntax.
@@ -33,15 +33,18 @@ export async function scanBacklinks(targetPath: string): Promise<WikiStub[]> {
 
     let found = false;
     for (const match of page.body.matchAll(WIKILINK_RE)) {
-      if (normWikilinkTarget(match[1]) === normTarget) { found = true; break; }
+      if (normWikilinkTarget(match[1]) === normTarget) {
+        found = true;
+        break;
+      }
     }
 
     if (found) {
       results.push({
-        path:  urlPath,
+        path: urlPath,
         title: (page.meta.title as string) || urlPath,
-        type:  "page",
-        meta:  page.meta,
+        type: "page",
+        meta: page.meta,
       });
     }
   }

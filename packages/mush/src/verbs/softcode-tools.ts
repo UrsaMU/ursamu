@@ -27,14 +27,19 @@ async function collectWithParents(
 ): Promise<Array<{ objName: string; objId: string; attrs: IAttribute[] }>> {
   if (!obj || visited.has(obj.id) || depth > MAX_PARENT_DEPTH) return [];
   visited.add(obj.id);
-  const attrs: IAttribute[] = (obj.data?.attributes as IAttribute[] | undefined) ?? [];
-  const results: Array<{ objName: string; objId: string; attrs: IAttribute[] }> = [
+  const attrs: IAttribute[] =
+    (obj.data?.attributes as IAttribute[] | undefined) ?? [];
+  const results: Array<
+    { objName: string; objId: string; attrs: IAttribute[] }
+  > = [
     { objName: obj.name ?? obj.id, objId: obj.id, attrs },
   ];
   const parentId = obj.data?.parent as string | undefined;
   if (parentId) {
     const parent = await Obj.get(parentId);
-    if (parent) results.push(...await collectWithParents(parent, visited, depth + 1));
+    if (parent) {
+      results.push(...await collectWithParents(parent, visited, depth + 1));
+    }
   }
   return results;
 }
@@ -59,18 +64,22 @@ Examples:
   @grep/regexp me=*,^say      Find attrs on me whose value starts with "say".`,
   exec: async (u: IUrsamuSDK) => {
     const swRaw = (u.cmd.args[0] ?? "").toLowerCase();
-    const rest  = (u.cmd.args[1] ?? "").trim();
-    const doQuiet  = swRaw.includes("quiet");
+    const rest = (u.cmd.args[1] ?? "").trim();
+    const doQuiet = swRaw.includes("quiet");
     const doRegexp = swRaw.includes("regexp");
     const doParent = swRaw.includes("parent");
 
     const eqIdx = rest.indexOf("=");
-    if (eqIdx === -1) return u.send("Usage: @grep[/switches] <object>=<attrglob>,<string>");
-    const objRef    = rest.slice(0, eqIdx).trim();
-    const afterEq   = rest.slice(eqIdx + 1);
-    const commaIdx  = afterEq.indexOf(",");
-    if (commaIdx === -1) return u.send("Usage: @grep[/switches] <object>=<attrglob>,<string>");
-    const attrGlob  = afterEq.slice(0, commaIdx).trim() || "*";
+    if (eqIdx === -1) {
+      return u.send("Usage: @grep[/switches] <object>=<attrglob>,<string>");
+    }
+    const objRef = rest.slice(0, eqIdx).trim();
+    const afterEq = rest.slice(eqIdx + 1);
+    const commaIdx = afterEq.indexOf(",");
+    if (commaIdx === -1) {
+      return u.send("Usage: @grep[/switches] <object>=<attrglob>,<string>");
+    }
+    const attrGlob = afterEq.slice(0, commaIdx).trim() || "*";
     const searchStr = afterEq.slice(commaIdx + 1);
     if (!searchStr) return u.send("Search string cannot be empty.");
 
@@ -85,27 +94,39 @@ Examples:
     let valueRe: RegExp;
     try {
       if (doRegexp) {
-        if (isReDoSProne(searchStr)) return u.send(`Unsafe regular expression: ${searchStr}`);
+        if (isReDoSProne(searchStr)) {
+          return u.send(`Unsafe regular expression: ${searchStr}`);
+        }
         valueRe = new RegExp(searchStr, "i");
       } else {
-        valueRe = new RegExp(searchStr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+        valueRe = new RegExp(
+          searchStr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          "i",
+        );
       }
     } catch (e: unknown) {
       void e;
       return u.send(`Invalid regular expression: ${searchStr}`);
     }
 
-    const sources = doParent
-      ? await collectWithParents(obj)
-      : [{ objName: obj.name ?? obj.id, objId: obj.id, attrs: (obj.data?.attributes as IAttribute[] | undefined) ?? [] }];
+    const sources = doParent ? await collectWithParents(obj) : [{
+      objName: obj.name ?? obj.id,
+      objId: obj.id,
+      attrs: (obj.data?.attributes as IAttribute[] | undefined) ?? [],
+    }];
 
     let found = 0;
     for (const { objName, objId, attrs } of sources) {
       const hdr = doParent ? `${objName}(#${objId})` : null;
-      const hits = attrs.filter((a) => attrRe.test(a.name) && valueRe.test(a.value));
+      const hits = attrs.filter((a) =>
+        attrRe.test(a.name) && valueRe.test(a.value)
+      );
       if (hits.length === 0) continue;
       if (hdr) u.send(`%ch${hdr}:%cn`);
-      for (const a of hits) { u.send(`  ${a.name.toUpperCase()}`); found++; }
+      for (const a of hits) {
+        u.send(`  ${a.name.toUpperCase()}`);
+        found++;
+      }
     }
 
     if (found === 0) u.send("No matching attributes found.");
@@ -116,9 +137,20 @@ Examples:
 // ── @include ─────────────────────────────────────────────────────────────
 
 const SYSTEM_ATTRS = new Set([
-  "name", "password", "owner", "lock", "locks", "home",
-  "parent", "zone", "moniker", "lastLogout", "termWidth",
-  "quota", "money", "channels",
+  "name",
+  "password",
+  "owner",
+  "lock",
+  "locks",
+  "home",
+  "parent",
+  "zone",
+  "moniker",
+  "lastLogout",
+  "termWidth",
+  "quota",
+  "money",
+  "channels",
 ]);
 
 addCmd({
@@ -126,7 +158,8 @@ addCmd({
   pattern: /^@include\s+([^=]+)=([^/\r\n]+)(?:\/(.+))?/i,
   lock: "connected builder+",
   category: "Building",
-  help: `@include <dest>=<source>[/<glob>]  — Copy attributes from source to destination.
+  help:
+    `@include <dest>=<source>[/<glob>]  — Copy attributes from source to destination.
 
   <dest>    Object to copy attributes into.
   <source>  Object to copy attributes from.
@@ -137,33 +170,63 @@ Examples:
   @include myobj=template/DESC*    Copy only DESC* attrs from 'template'.`,
   exec: async (u: IUrsamuSDK) => {
     const destArg = (u.cmd.args[0] ?? "").trim();
-    const srcArg  = (u.cmd.args[1] ?? "").trim();
+    const srcArg = (u.cmd.args[1] ?? "").trim();
     const globPat = ((u.cmd.args[2] ?? "").trim()) || "*";
-    if (!destArg || !srcArg) { u.send("Usage: @include <dest>=<source>[/<glob>]"); return; }
+    if (!destArg || !srcArg) {
+      u.send("Usage: @include <dest>=<source>[/<glob>]");
+      return;
+    }
 
-    const srcResult  = await u.util.target(u.me, srcArg, true);
+    const srcResult = await u.util.target(u.me, srcArg, true);
     const destResult = await u.util.target(u.me, destArg, true);
-    if (!srcResult)  { u.send(`Source '${srcArg}' not found.`);       return; }
-    if (!destResult) { u.send(`Destination '${destArg}' not found.`); return; }
-    if (!await u.canEdit(u.me, srcResult))  { u.send("Permission denied on source.");      return; }
-    if (!await u.canEdit(u.me, destResult)) { u.send("Permission denied on destination."); return; }
+    if (!srcResult) {
+      u.send(`Source '${srcArg}' not found.`);
+      return;
+    }
+    if (!destResult) {
+      u.send(`Destination '${destArg}' not found.`);
+      return;
+    }
+    if (!await u.canEdit(u.me, srcResult)) {
+      u.send("Permission denied on source.");
+      return;
+    }
+    if (!await u.canEdit(u.me, destResult)) {
+      u.send("Permission denied on destination.");
+      return;
+    }
 
-    const srcObj  = await Obj.get(srcResult.id);
+    const srcObj = await Obj.get(srcResult.id);
     const destObj = await Obj.get(destResult.id);
-    if (!srcObj)  { u.send("Source object not found.");      return; }
-    if (!destObj) { u.send("Destination object not found."); return; }
+    if (!srcObj) {
+      u.send("Source object not found.");
+      return;
+    }
+    if (!destObj) {
+      u.send("Destination object not found.");
+      return;
+    }
 
     const re = globToRegex(globPat);
-    const srcAttrs: IAttribute[]  = (srcObj.data?.attributes  as IAttribute[] | undefined) ?? [];
+    const srcAttrs: IAttribute[] =
+      (srcObj.data?.attributes as IAttribute[] | undefined) ?? [];
     if (!destObj.dbobj.data) destObj.dbobj.data = { attributes: [] };
-    const destAttrs: IAttribute[] = (destObj.data?.attributes as IAttribute[] | undefined) ?? [];
+    const destAttrs: IAttribute[] =
+      (destObj.data?.attributes as IAttribute[] | undefined) ?? [];
 
     let count = 0;
     for (const attr of srcAttrs) {
       if (SYSTEM_ATTRS.has(attr.name.toLowerCase())) continue;
       if (!re.test(attr.name.toUpperCase())) continue;
-      const existingIdx = destAttrs.findIndex((a) => a.name.toLowerCase() === attr.name.toLowerCase());
-      const newAttr: IAttribute = { name: attr.name.toUpperCase(), value: attr.value, setter: u.me.id, type: attr.type };
+      const existingIdx = destAttrs.findIndex((a) =>
+        a.name.toLowerCase() === attr.name.toLowerCase()
+      );
+      const newAttr: IAttribute = {
+        name: attr.name.toUpperCase(),
+        value: attr.value,
+        setter: u.me.id,
+        type: attr.type,
+      };
       if (existingIdx >= 0) destAttrs[existingIdx] = newAttr;
       else destAttrs.push(newAttr);
       count++;
@@ -171,6 +234,10 @@ Examples:
 
     destObj.dbobj.data.attributes = destAttrs;
     await destObj.save();
-    u.send(`${count} attribute${count === 1 ? "" : "s"} copied from ${srcObj.name} to ${destObj.name}.`);
+    u.send(
+      `${count} attribute${
+        count === 1 ? "" : "s"
+      } copied from ${srcObj.name} to ${destObj.name}.`,
+    );
   },
 });

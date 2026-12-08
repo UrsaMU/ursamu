@@ -1,7 +1,7 @@
 /**
  * Combat target: partial names + ordinals + ambiguous list.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
   formatAmbiguous,
   matchRoomTargets,
@@ -17,8 +17,7 @@ function mockU(objs: IDBObj[], me: IDBObj) {
     send: () => {},
     util: {
       stripSubs: (s: string) => s,
-      displayName: (o: IDBObj) =>
-        String(o.name || o.state?.name || "?"),
+      displayName: (o: IDBObj) => String(o.name || o.state?.name || "?"),
       target: async (_m: IDBObj, q: string) => {
         const bare = q.replace(/^#/, "");
         return objs.find((o) => o.id === bare) ?? null;

@@ -9,7 +9,7 @@
  * (it needs per-iteration re-evaluation of both cond and body).
  */
 
-import { register, lookup, entries } from "./registry.ts";
+import { entries, lookup, register } from "./registry.ts";
 import { resolveObj } from "./object-shared.ts";
 
 // ── template(attr, list, [sep], [osep]) — alias for map() ────────────────────
@@ -35,7 +35,9 @@ register("parents", async (a, ctx) => {
   const visited = new Set<string>([obj.id]);
   let cur = obj;
   while (true) {
-    const pid = (cur.state as Record<string, unknown>)?.parent as string | undefined;
+    const pid = (cur.state as Record<string, unknown>)?.parent as
+      | string
+      | undefined;
     if (!pid || visited.has(pid)) break;
     visited.add(pid);
     chain.push(`#${pid}`);
@@ -55,7 +57,15 @@ if (_lcmdsFn) register("cmds", _lcmdsFn);
 // Includes both stdlib-registry functions and the engine-registered lazy forms
 // (iter/parse/while/localize/switch) that are not in the stdlib registry.
 
-const ENGINE_LAZY_FUNCS = ["if", "ifelse", "iter", "localize", "parse", "switch", "while"];
+const ENGINE_LAZY_FUNCS = [
+  "if",
+  "ifelse",
+  "iter",
+  "localize",
+  "parse",
+  "switch",
+  "while",
+];
 
 register("listfunctions", async () => {
   const all = new Set<string>([
@@ -69,14 +79,53 @@ register("listfunctions", async () => {
 // Returns the known flags in the UrsaMU flag system.
 
 const KNOWN_FLAGS = [
-  "abode", "admin", "ansi", "audible", "blind", "builder", "chown_ok",
-  "connected", "dark", "destroy_ok", "enter_ok", "exit", "fixed",
-  "going", "guest", "haven", "inherit", "jump_ok", "keep_key",
-  "link_ok", "listener", "loud", "monitor", "no_command", "no_inherit",
-  "no_tel", "opaque", "parent_ok", "player", "puppet", "quiet",
-  "robot", "room", "safe", "slave", "startup", "sticky", "storyteller",
-  "superuser", "suspended", "thing", "transparent", "unfindable",
-  "verbose", "visual", "void", "wizard",
+  "abode",
+  "admin",
+  "ansi",
+  "audible",
+  "blind",
+  "builder",
+  "chown_ok",
+  "connected",
+  "dark",
+  "destroy_ok",
+  "enter_ok",
+  "exit",
+  "fixed",
+  "going",
+  "guest",
+  "haven",
+  "inherit",
+  "jump_ok",
+  "keep_key",
+  "link_ok",
+  "listener",
+  "loud",
+  "monitor",
+  "no_command",
+  "no_inherit",
+  "no_tel",
+  "opaque",
+  "parent_ok",
+  "player",
+  "puppet",
+  "quiet",
+  "robot",
+  "room",
+  "safe",
+  "slave",
+  "startup",
+  "sticky",
+  "storyteller",
+  "superuser",
+  "suspended",
+  "thing",
+  "transparent",
+  "unfindable",
+  "verbose",
+  "visual",
+  "void",
+  "wizard",
 ];
 
 register("listflags", async () => KNOWN_FLAGS.join(" "));

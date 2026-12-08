@@ -16,14 +16,11 @@ import {
   findAllCaerns,
   findCaernByName,
   findCaernByRoom,
-  saveCaern,
   type ICaern,
+  saveCaern,
 } from "../db/caernDb.ts";
 import { divider, footer, header } from "../core/format.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function validCaernName(name: string): string | null {
   const n = name.trim();
@@ -80,8 +77,10 @@ async function renderList(caerns: ICaern[]): Promise<string> {
     lines.push("  (No caerns recorded.)");
   } else {
     for (const c of caerns) {
-      lines.push(`  %ch${c.name.padEnd(24)}%cn  L${c.level} ${c.type.padEnd(10)}` +
-        `   ${c.packIds.length} pack(s)`);
+      lines.push(
+        `  %ch${c.name.padEnd(24)}%cn  L${c.level} ${c.type.padEnd(10)}` +
+          `   ${c.packIds.length} pack(s)`,
+      );
     }
   }
   lines.push(footer());
@@ -106,10 +105,19 @@ SYNTAX
   +caern/guardian <name>=<player>     (Alpha/Staff) Name a warder.
   +caern/disband <name>               (Staff) Destroy a caern.
 
+EXAMPLES
+  +caern/list
+  +caern/info Heart of the Forest
+  +caern/claim Heart of the Forest
+  +caern/create Heart of the Forest=3=Earth (Staff)
+
 SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    // Authorization: staff gates via isStaff() for create/setroom/disband;
+    // pack alpha gates via pack.alpha === char.id for claim/release/guardian.
+    // No u.canEdit() call needed -- game-logic permissions, not MUSH object perms.
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- /list ---------------------------------------------------------------
@@ -120,16 +128,25 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
 
     // -- /info <name> --------------------------------------------------------
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +caern/info <name>"); return; }
+      if (!arg) {
+        u.send("Usage: +caern/info <name>");
+        return;
+      }
       const c = await findCaernByName(arg);
-      if (!c) { u.send(`No caern named "${arg}".`); return; }
+      if (!c) {
+        u.send(`No caern named "${arg}".`);
+        return;
+      }
       u.send(await renderCaern(c));
       return;
     }
 
     // -- /create <name>=<level>=<type>  (staff) ------------------------------
     if (sw === "create") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const parts = arg.split("=").map((s) => s.trim());
       if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
         u.send("Usage: +caern/create <name>=<level>=<type>");
@@ -137,13 +154,18 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
       }
       const [name, levelStr, type] = parts;
       const nameErr = validCaernName(name);
-      if (nameErr) { u.send(`%cr${nameErr}%cn`); return; }
+      if (nameErr) {
+        u.send(`%cr${nameErr}%cn`);
+        return;
+      }
       const lvl = parseInt(levelStr, 10);
       if (!Number.isInteger(lvl) || lvl < 1 || lvl > 5) {
-        u.send("Level must be an integer 1-5."); return;
+        u.send("Level must be an integer 1-5.");
+        return;
       }
       if (await findCaernByName(name)) {
-        u.send(`A caern named "${name}" already exists.`); return;
+        u.send(`A caern named "${name}" already exists.`);
+        return;
       }
       const caern = await createCaern(name, lvl as CaernLevel, type);
       u.send(`%cgCaern "${caern.name}" created (level ${lvl} ${type}).%cn`);
@@ -152,16 +174,26 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
 
     // -- /setroom <name>=<roomId>  (staff) -----------------------------------
     if (sw === "setroom") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const eqIdx = arg.indexOf("=");
-      if (eqIdx < 0) { u.send("Usage: +caern/setroom <name>=<roomId>"); return; }
+      if (eqIdx < 0) {
+        u.send("Usage: +caern/setroom <name>=<roomId>");
+        return;
+      }
       const name = arg.slice(0, eqIdx).trim();
       const roomId = arg.slice(eqIdx + 1).trim();
       if (!name || !roomId) {
-        u.send("Usage: +caern/setroom <name>=<roomId>"); return;
+        u.send("Usage: +caern/setroom <name>=<roomId>");
+        return;
       }
       const caern = await findCaernByName(name);
-      if (!caern) { u.send(`No caern named "${name}".`); return; }
+      if (!caern) {
+        u.send(`No caern named "${name}".`);
+        return;
+      }
 
       // Validate the target id resolves to an actual room. Without this,
       // staff could accidentally bind a caern to a player, exit, or thing.
@@ -171,11 +203,16 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
         // deno-lint-ignore no-explicit-any
         roomObj = await (u.db as any).get?.(roomId);
       } catch { /* engine variants -- non-fatal */ }
-      if (!roomObj) { u.send(`Room "${roomId}" not found.`); return; }
+      if (!roomObj) {
+        u.send(`Room "${roomId}" not found.`);
+        return;
+      }
       const flags = roomObj.flags;
       const isRoom = flags instanceof Set
         ? flags.has("room")
-        : Array.isArray(flags) ? flags.includes("room") : false;
+        : Array.isArray(flags)
+        ? flags.includes("room")
+        : false;
       if (!isRoom) {
         u.send(`Object "${roomId}" is not a room.`);
         return;
@@ -184,8 +221,10 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
       // Detach any prior binding on that room.
       const prior = await findCaernByRoom(roomId);
       if (prior && prior.id !== caern.id) {
-        u.send(`%crRoom ${roomId} is already bound to caern "${prior.name}". ` +
-          `Unbind it first.%cn`);
+        u.send(
+          `%crRoom ${roomId} is already bound to caern "${prior.name}". ` +
+            `Unbind it first.%cn`,
+        );
         return;
       }
       caern.locationRoomId = roomId;
@@ -200,22 +239,40 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
 
     // -- /claim <name>  (alpha) ----------------------------------------------
     if (sw === "claim") {
-      if (!arg) { u.send("Usage: +caern/claim <name>"); return; }
-      const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("You have no character on file."); return; }
-      if (char.splat !== "wta") {
-        u.send("Only Garou (WtA) characters can claim caerns."); return;
+      if (!arg) {
+        u.send("Usage: +caern/claim <name>");
+        return;
       }
-      if (!char.packId) { u.send("You are not in a pack."); return; }
+      const char = await findByPlayer(u.me.id);
+      if (!char) {
+        u.send("You have no character on file.");
+        return;
+      }
+      if (char.splat !== "wta") {
+        u.send("Only Garou (WtA) characters can claim caerns.");
+        return;
+      }
+      if (!char.packId) {
+        u.send("You are not in a pack.");
+        return;
+      }
       const pack = await findPackById(char.packId);
-      if (!pack) { u.send("Your pack record is missing -- ask staff."); return; }
+      if (!pack) {
+        u.send("Your pack record is missing -- ask staff.");
+        return;
+      }
       if (pack.alpha !== char.id) {
-        u.send("Only the alpha may claim a caern for the pack."); return;
+        u.send("Only the alpha may claim a caern for the pack.");
+        return;
       }
       const caern = await findCaernByName(arg);
-      if (!caern) { u.send(`No caern named "${arg}".`); return; }
+      if (!caern) {
+        u.send(`No caern named "${arg}".`);
+        return;
+      }
       if (caern.packIds.includes(pack.id)) {
-        u.send(`Your pack already shares the caern "${caern.name}".`); return;
+        u.send(`Your pack already shares the caern "${caern.name}".`);
+        return;
       }
       caern.packIds = [...caern.packIds, pack.id];
       await saveCaern(caern);
@@ -225,22 +282,40 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
 
     // -- /release <name>  (alpha) --------------------------------------------
     if (sw === "release") {
-      if (!arg) { u.send("Usage: +caern/release <name>"); return; }
-      const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("You have no character on file."); return; }
-      if (char.splat !== "wta") {
-        u.send("Only Garou (WtA) characters can release caerns."); return;
+      if (!arg) {
+        u.send("Usage: +caern/release <name>");
+        return;
       }
-      if (!char.packId) { u.send("You are not in a pack."); return; }
+      const char = await findByPlayer(u.me.id);
+      if (!char) {
+        u.send("You have no character on file.");
+        return;
+      }
+      if (char.splat !== "wta") {
+        u.send("Only Garou (WtA) characters can release caerns.");
+        return;
+      }
+      if (!char.packId) {
+        u.send("You are not in a pack.");
+        return;
+      }
       const pack = await findPackById(char.packId);
-      if (!pack) { u.send("Your pack record is missing -- ask staff."); return; }
+      if (!pack) {
+        u.send("Your pack record is missing -- ask staff.");
+        return;
+      }
       if (pack.alpha !== char.id) {
-        u.send("Only the alpha may release the pack's claim."); return;
+        u.send("Only the alpha may release the pack's claim.");
+        return;
       }
       const caern = await findCaernByName(arg);
-      if (!caern) { u.send(`No caern named "${arg}".`); return; }
+      if (!caern) {
+        u.send(`No caern named "${arg}".`);
+        return;
+      }
       if (!caern.packIds.includes(pack.id)) {
-        u.send(`Your pack does not hold the caern "${caern.name}".`); return;
+        u.send(`Your pack does not hold the caern "${caern.name}".`);
+        return;
       }
       caern.packIds = caern.packIds.filter((p) => p !== pack.id);
       await saveCaern(caern);
@@ -251,14 +326,21 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
     // -- /guardian <name>=<player>  (alpha or staff) -------------------------
     if (sw === "guardian") {
       const eqIdx = arg.indexOf("=");
-      if (eqIdx < 0) { u.send("Usage: +caern/guardian <name>=<player>"); return; }
+      if (eqIdx < 0) {
+        u.send("Usage: +caern/guardian <name>=<player>");
+        return;
+      }
       const cname = arg.slice(0, eqIdx).trim();
       const pname = arg.slice(eqIdx + 1).trim();
       if (!cname || !pname) {
-        u.send("Usage: +caern/guardian <name>=<player>"); return;
+        u.send("Usage: +caern/guardian <name>=<player>");
+        return;
       }
       const caern = await findCaernByName(cname);
-      if (!caern) { u.send(`No caern named "${cname}".`); return; }
+      if (!caern) {
+        u.send(`No caern named "${cname}".`);
+        return;
+      }
 
       // Permission: alpha of a pack that holds this caern, or staff.
       let allowed = isStaff(u);
@@ -266,49 +348,73 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
         const char = await findByPlayer(u.me.id);
         if (char?.packId) {
           const pack = await findPackById(char.packId);
-          if (pack && pack.alpha === char.id && caern.packIds.includes(pack.id)) {
+          if (
+            pack && pack.alpha === char.id && caern.packIds.includes(pack.id)
+          ) {
             allowed = true;
           }
         }
       }
       if (!allowed) {
-        u.send("Only the alpha of a claiming pack (or staff) may name guardians.");
+        u.send(
+          "Only the alpha of a claiming pack (or staff) may name guardians.",
+        );
         return;
       }
 
       const target = await u.util.target(u.me, pname, true);
-      if (!target) { u.send(`Player "${pname}" not found.`); return; }
+      if (!target) {
+        u.send(`Player "${pname}" not found.`);
+        return;
+      }
       const tchar = await findByPlayer(target.id);
       if (!tchar) {
         u.send(`${u.util.displayName(target, u.me)} has no character on file.`);
         return;
       }
       if (caern.guardians.includes(tchar.id)) {
-        u.send(`${u.util.displayName(target, u.me)} already guards "${caern.name}".`);
+        u.send(
+          `${u.util.displayName(target, u.me)} already guards "${caern.name}".`,
+        );
         return;
       }
       caern.guardians = [...caern.guardians, tchar.id];
       await saveCaern(caern);
-      u.send(`%cgGuardian set: ${u.util.displayName(target, u.me)} now wards ` +
-        `caern "${caern.name}".%cn`);
+      u.send(
+        `%cgGuardian set: ${u.util.displayName(target, u.me)} now wards ` +
+          `caern "${caern.name}".%cn`,
+      );
       return;
     }
 
     // -- /disband <name>  (staff) --------------------------------------------
     if (sw === "disband") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
-      if (!arg) { u.send("Usage: +caern/disband <name>"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +caern/disband <name>");
+        return;
+      }
       const caern = await findCaernByName(arg);
-      if (!caern) { u.send(`No caern named "${arg}".`); return; }
+      if (!caern) {
+        u.send(`No caern named "${arg}".`);
+        return;
+      }
       if (caern.packIds.length > 0) {
-        u.send(`%crCaern "${caern.name}" still has ${caern.packIds.length} pack(s) ` +
-          `claiming it. Have them /release first, or use /disband after.%cn`);
+        u.send(
+          `%crCaern "${caern.name}" still has ${caern.packIds.length} pack(s) ` +
+            `claiming it. Have them /release first, or use /disband after.%cn`,
+        );
         return;
       }
       // Clear the room binding too.
       if (caern.locationRoomId) {
         try {
-          await u.db.modify(caern.locationRoomId, "$unset", { "state.caernId": "" });
+          await u.db.modify(caern.locationRoomId, "$unset", {
+            "state.caernId": "",
+          });
         } catch { /* non-fatal */ }
       }
       await deleteCaern(caern.id);
@@ -316,7 +422,10 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
       return;
     }
 
-    if (sw) { u.send(`Unknown switch: /${sw}. See +help caern.`); return; }
+    if (sw) {
+      u.send(`Unknown switch: /${sw}. See +help caern.`);
+      return;
+    }
 
     // No switch -- show the caern bound to the actor's pack (first claim),
     // else list all.
@@ -324,7 +433,10 @@ SEE ALSO: +help caern, +help sept, +help pack, +help wod20th`,
     if (char?.packId) {
       const all = await findAllCaerns();
       const mine = all.find((c) => c.packIds.includes(char.packId!));
-      if (mine) { u.send(await renderCaern(mine)); return; }
+      if (mine) {
+        u.send(await renderCaern(mine));
+        return;
+      }
     }
     u.send(await renderList(await findAllCaerns()));
   },

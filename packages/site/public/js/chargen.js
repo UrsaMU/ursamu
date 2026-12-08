@@ -102,9 +102,15 @@
         virtue: "",
         vice: "",
         attributes: {
-          intelligence: 1, wits: 1, resolve: 1,
-          strength: 1, dexterity: 1, stamina: 1,
-          presence: 1, manipulation: 1, composure: 1,
+          intelligence: 1,
+          wits: 1,
+          resolve: 1,
+          strength: 1,
+          dexterity: 1,
+          stamina: 1,
+          presence: 1,
+          manipulation: 1,
+          composure: 1,
         },
         skills: {},
         specialties: {},
@@ -154,8 +160,10 @@
     }
     if (stage === 3 && sh.template === "vampire") {
       var vneed = [
-        "clan", "covenant",
-        "touchstonemask", "touchstonedirge",
+        "clan",
+        "covenant",
+        "touchstonemask",
+        "touchstonedirge",
       ];
       for (var vi = 0; vi < vneed.length; vi++) {
         if (!(sh.customFields || {})[vneed[vi]]) {
@@ -192,7 +200,7 @@
     if (stage === 6) {
       var tBudget = String(sh.template || "").toLowerCase();
       var budget = (tBudget === "werewolf" ||
-        tBudget === "vampire")
+          tBudget === "vampire")
         ? 10
         : 7;
       var spent = 0;
@@ -225,8 +233,14 @@
         key: "changeling",
         name: "Changeling: The Lost",
         customFields: [
-          "seeming", "kith", "court", "favored",
-          "needle", "thread", "mask", "mien",
+          "seeming",
+          "kith",
+          "court",
+          "favored",
+          "needle",
+          "thread",
+          "mask",
+          "mien",
         ],
       };
     } else if (state.sheet.template === "vampire") {
@@ -235,8 +249,10 @@
         key: "vampire",
         name: "Vampire: The Requiem",
         customFields: [
-          "clan", "covenant",
-          "touchstonemask", "touchstonedirge",
+          "clan",
+          "covenant",
+          "touchstonemask",
+          "touchstonedirge",
           "bloodline",
         ],
       };
@@ -325,21 +341,31 @@
         sh.template = value.toLowerCase();
       } else if (
         [
-          "seeming", "kith", "court", "favored",
-          "needle", "thread", "mask", "mien",
-          "auspice", "tribe",
-          "clan", "covenant",
-          "touchstonemask", "touchstonedirge",
-          "bloodline", "touchstone",
+          "seeming",
+          "kith",
+          "court",
+          "favored",
+          "needle",
+          "thread",
+          "mask",
+          "mien",
+          "auspice",
+          "tribe",
+          "clan",
+          "covenant",
+          "touchstonemask",
+          "touchstonedirge",
+          "bloodline",
+          "touchstone",
         ].indexOf(trait) >= 0
       ) {
         sh.customFields = sh.customFields || {};
-        var cfKey = trait === "touchstone"
-          ? "touchstonemask"
-          : trait;
+        var cfKey = trait === "touchstone" ? "touchstonemask" : trait;
         sh.customFields[cfKey] = value;
-        if (cfKey === "touchstonemask" ||
-          cfKey === "touchstonedirge") {
+        if (
+          cfKey === "touchstonemask" ||
+          cfKey === "touchstonedirge"
+        ) {
           sh.touchstones = sh.touchstones || {};
           if (cfKey === "touchstonemask") {
             sh.touchstones.mask = value;
@@ -451,7 +477,8 @@
               "Already pending staff review" +
                 (state.submittedJob
                   ? " (CGEN #" + state.submittedJob + ")"
-                  : "") + ".",
+                  : "") +
+                ".",
             ),
             { status: 409, data: state },
           ),
@@ -474,22 +501,37 @@
 
   async function loadOptions() {
     var topics = [
-      "virtues", "vices", "templates", "seemings", "kiths",
-      "courts", "regalia", "attributes", "skills", "merits",
-      "clans", "covenants", "disciplines", "masks",
+      "virtues",
+      "vices",
+      "templates",
+      "seemings",
+      "kiths",
+      "courts",
+      "regalia",
+      "attributes",
+      "skills",
+      "merits",
+      "clans",
+      "covenants",
+      "disciplines",
+      "masks",
     ];
     if (demo) {
       opts = {
         virtues: {
           items: [
-            { name: "Just" }, { name: "Loyal" },
-            { name: "Courageous" }, { name: "Honest" },
+            { name: "Just" },
+            { name: "Loyal" },
+            { name: "Courageous" },
+            { name: "Honest" },
           ],
         },
         vices: {
           items: [
-            { name: "Greedy" }, { name: "Ambitious" },
-            { name: "Wrathful" }, { name: "Prideful" },
+            { name: "Greedy" },
+            { name: "Ambitious" },
+            { name: "Wrathful" },
+            { name: "Prideful" },
           ],
         },
         templates: {
@@ -521,11 +563,13 @@
         covenants: {
           items: [
             {
-              name: "Invictus", mechanic: "Oaths",
+              name: "Invictus",
+              mechanic: "Oaths",
               description: "First Estate.",
             },
             {
-              name: "Unaligned", mechanic: "None",
+              name: "Unaligned",
+              mechanic: "None",
               description: "No covenant.",
             },
           ],
@@ -533,22 +577,26 @@
         disciplines: {
           items: [
             {
-              name: "Majesty", key: "majesty",
+              name: "Majesty",
+              key: "majesty",
               summary: "Awe and presence.",
               inClanFor: ["Daeva"],
             },
             {
-              name: "Celerity", key: "celerity",
+              name: "Celerity",
+              key: "celerity",
               summary: "Supernatural speed.",
               inClanFor: ["Daeva", "Mekhet"],
             },
             {
-              name: "Vigor", key: "vigor",
+              name: "Vigor",
+              key: "vigor",
               summary: "Supernatural strength.",
               inClanFor: ["Daeva", "Nosferatu"],
             },
             {
-              name: "Dominate", key: "dominate",
+              name: "Dominate",
+              key: "dominate",
               summary: "Mental commands.",
               inClanFor: ["Ventrue"],
             },
@@ -577,18 +625,24 @@
         seemings: {
           items: [
             {
-              name: "Beast", favoredRegalia: "Steed",
-              blessing: "Animal ken", curse: "Bestial",
+              name: "Beast",
+              favoredRegalia: "Steed",
+              blessing: "Animal ken",
+              curse: "Bestial",
               description: "Half-beast Lost of the Hedge.",
             },
             {
-              name: "Fairest", favoredRegalia: "Crown",
-              blessing: "Social grace", curse: "Fragile ego",
+              name: "Fairest",
+              favoredRegalia: "Crown",
+              blessing: "Social grace",
+              curse: "Fragile ego",
               description: "Beautiful and terrible.",
             },
             {
-              name: "Wizened", favoredRegalia: "Jewels",
-              blessing: "Craft", curse: "Brittleness",
+              name: "Wizened",
+              favoredRegalia: "Jewels",
+              blessing: "Craft",
+              curse: "Brittleness",
               description: "Artisans of Arcadia.",
             },
           ],
@@ -596,19 +650,23 @@
         courts: {
           items: [
             {
-              name: "Spring", emotion: "Desire",
+              name: "Spring",
+              emotion: "Desire",
               description: "Court of desire and renewal.",
             },
             {
-              name: "Summer", emotion: "Wrath",
+              name: "Summer",
+              emotion: "Wrath",
               description: "Court of wrath and war.",
             },
             {
-              name: "Autumn", emotion: "Fear",
+              name: "Autumn",
+              emotion: "Fear",
               description: "Court of fear and magic.",
             },
             {
-              name: "Winter", emotion: "Sorrow",
+              name: "Winter",
+              emotion: "Sorrow",
               description: "Court of sorrow and secrets.",
             },
           ],
@@ -616,27 +674,33 @@
         regalia: {
           items: [
             {
-              name: "Crown", favoredBy: "Fairest",
+              name: "Crown",
+              favoredBy: "Fairest",
               description: "Authority and rule.",
             },
             {
-              name: "Jewel", favoredBy: "Wizened",
+              name: "Jewel",
+              favoredBy: "Wizened",
               description: "Treasure and craft.",
             },
             {
-              name: "Mirror", favoredBy: "Darkling",
+              name: "Mirror",
+              favoredBy: "Darkling",
               description: "Reflection and lies.",
             },
             {
-              name: "Shield", favoredBy: "Ogre",
+              name: "Shield",
+              favoredBy: "Ogre",
               description: "Protection and endurance.",
             },
             {
-              name: "Steed", favoredBy: "Beast",
+              name: "Steed",
+              favoredBy: "Beast",
               description: "Motion and chase.",
             },
             {
-              name: "Sword", favoredBy: "Elemental",
+              name: "Sword",
+              favoredBy: "Elemental",
               description: "Conflict and force.",
             },
           ],
@@ -648,35 +712,61 @@
         },
         skills: {
           mental: [
-            "academics", "computer", "crafts", "investigation",
-            "medicine", "occult", "politics", "science",
+            "academics",
+            "computer",
+            "crafts",
+            "investigation",
+            "medicine",
+            "occult",
+            "politics",
+            "science",
           ],
           physical: [
-            "athletics", "brawl", "drive", "firearms",
-            "larceny", "stealth", "survival", "weaponry",
+            "athletics",
+            "brawl",
+            "drive",
+            "firearms",
+            "larceny",
+            "stealth",
+            "survival",
+            "weaponry",
           ],
           social: [
-            "animal ken", "empathy", "expression", "intimidation",
-            "persuasion", "socialize", "streetwise", "subterfuge",
+            "animal ken",
+            "empathy",
+            "expression",
+            "intimidation",
+            "persuasion",
+            "socialize",
+            "streetwise",
+            "subterfuge",
           ],
         },
         kiths: {
           items: [
             {
-              name: "Dancer", seeming: "Fairest",
-              blessing: "Grace", description: "Movement as art.",
+              name: "Dancer",
+              seeming: "Fairest",
+              blessing: "Grace",
+              description: "Movement as art.",
             },
             {
-              name: "Playmate", seeming: "Fairest",
-              blessing: "Charm", description: "Beloved companion.",
+              name: "Playmate",
+              seeming: "Fairest",
+              blessing: "Charm",
+              description: "Beloved companion.",
             },
             {
-              name: "Hunterheart", seeming: "Beast",
-              blessing: "Hunt", description: "Predator's edge.",
+              name: "Hunterheart",
+              seeming: "Beast",
+              blessing: "Hunt",
+              description: "Predator's edge.",
             },
             {
-              name: "Smith", seeming: "Wizened",
-              blessing: "Forge", description: "Makes wonders.",
+              name: "Smith",
+              seeming: "Wizened",
+              blessing: "Forge",
+              description: "Makes wonders.",
             },
           ],
         },
@@ -684,49 +774,76 @@
           budget: 7,
           items: [
             {
-              key: "allies", name: "Allies", category: "Social",
-              allowedDots: [1, 2, 3, 4, 5], minCost: 1,
-              instanced: true, prereqs: [],
-            },
-            {
-              key: "contacts", name: "Contacts", category: "Social",
-              allowedDots: [1, 2, 3, 4, 5], minCost: 1,
-              instanced: true, prereqs: [],
-            },
-            {
-              key: "resources", name: "Resources",
+              key: "allies",
+              name: "Allies",
               category: "Social",
-              allowedDots: [1, 2, 3, 4, 5], minCost: 1,
-              instanced: false, prereqs: [],
+              allowedDots: [1, 2, 3, 4, 5],
+              minCost: 1,
+              instanced: true,
+              prereqs: [],
             },
             {
-              key: "language", name: "Language",
+              key: "contacts",
+              name: "Contacts",
+              category: "Social",
+              allowedDots: [1, 2, 3, 4, 5],
+              minCost: 1,
+              instanced: true,
+              prereqs: [],
+            },
+            {
+              key: "resources",
+              name: "Resources",
+              category: "Social",
+              allowedDots: [1, 2, 3, 4, 5],
+              minCost: 1,
+              instanced: false,
+              prereqs: [],
+            },
+            {
+              key: "language",
+              name: "Language",
               category: "Mental",
-              allowedDots: [1], minCost: 1,
-              instanced: true, prereqs: [],
+              allowedDots: [1],
+              minCost: 1,
+              instanced: true,
+              prereqs: [],
             },
             {
-              key: "striking looks", name: "Striking Looks",
+              key: "striking looks",
+              name: "Striking Looks",
               category: "Social",
-              allowedDots: [1, 2], minCost: 1,
-              instanced: false, prereqs: [],
+              allowedDots: [1, 2],
+              minCost: 1,
+              instanced: false,
+              prereqs: [],
             },
             {
-              key: "giant", name: "Giant", category: "Physical",
-              allowedDots: [3], minCost: 3,
-              instanced: false, prereqs: [],
+              key: "giant",
+              name: "Giant",
+              category: "Physical",
+              allowedDots: [3],
+              minCost: 3,
+              instanced: false,
+              prereqs: [],
             },
             {
-              key: "fame", name: "Fame", category: "Social",
-              allowedDots: [1, 2, 3], minCost: 1,
-              instanced: false, prereqs: [],
+              key: "fame",
+              name: "Fame",
+              category: "Social",
+              allowedDots: [1, 2, 3],
+              minCost: 1,
+              instanced: false,
+              prereqs: [],
             },
             {
               key: "a shot rings out",
               name: "A Shot Rings Out",
               category: "Fighting Style",
-              allowedDots: [3], minCost: 3,
-              instanced: false, prereqs: [],
+              allowedDots: [3],
+              minCost: 3,
+              instanced: false,
+              prereqs: [],
             },
           ],
         },
@@ -756,8 +873,10 @@
     if (!q) return null;
     var items = meritCatalog();
     for (var i = 0; i < items.length; i++) {
-      if (items[i].key === q ||
-        String(items[i].name).toLowerCase() === q) {
+      if (
+        items[i].key === q ||
+        String(items[i].name).toLowerCase() === q
+      ) {
         return items[i];
       }
     }
@@ -864,7 +983,7 @@
       var v = typeof it === "string" ? it : it[valueKey];
       var lbl = typeof it === "string" ? it : (it[labelKey] || v);
       var sel = String(selected || "").toLowerCase() ===
-        String(v).toLowerCase()
+          String(v).toLowerCase()
         ? " selected"
         : "";
       html += '<option value="' + esc(v) + '"' + sel + ">" +
@@ -909,7 +1028,7 @@
       '<p class="cg-merit-detail__name" data-cg-cat-name>' +
       esc(has ? selected : "") + "</p>" +
       '<p class="cg-merit-detail__meta muted" ' +
-      'data-cg-cat-meta></p>' +
+      "data-cg-cat-meta></p>" +
       '<p class="cg-catalog-blurb" data-cg-cat-blurb></p>' +
       '<button type="button" class="cg-btn cg-btn--tiny" ' +
       'data-cg-cat-clear="' + esc(field) +
@@ -1041,9 +1160,7 @@
       return "Seeming: " + (item.seeming || "—");
     }
     if (field === "court") {
-      return item.emotion
-        ? "Emotion: " + item.emotion
-        : "";
+      return item.emotion ? "Emotion: " + item.emotion : "";
     }
     if (field === "favored") {
       return item.favoredBy
@@ -1064,9 +1181,7 @@
       item.inClanFor
     ) {
       return "In-clan for: " +
-        (item.inClanFor.join
-          ? item.inClanFor.join(", ")
-          : item.inClanFor);
+        (item.inClanFor.join ? item.inClanFor.join(", ") : item.inClanFor);
     }
     return "";
   }
@@ -1092,16 +1207,16 @@
 
   function fieldText(id, label, value, multiline) {
     var tag = multiline ? "textarea" : "input";
-    var extra = multiline
-      ? ""
-      : ' type="text"';
+    var extra = multiline ? "" : ' type="text"';
     return '<div class="cg-field">' +
       '<label class="cg-field__label" for="' + id + '">' +
       esc(label) + "</label>" +
       "<" + tag + ' class="cg-' +
       (multiline ? "textarea" : "input") +
       '" id="' + id + '" data-cg-field="' + id + '"' +
-      extra + (multiline ? ">" + esc(value || "") + "</textarea>"
+      extra +
+      (multiline
+        ? ">" + esc(value || "") + "</textarea>"
         : ' value="' + esc(value || "") + '">') +
       "</div>";
   }
@@ -1174,8 +1289,7 @@
     var html = "";
 
     if (stage === 1) {
-      var isVamp1 =
-        String(sh.template || "").toLowerCase() === "vampire";
+      var isVamp1 = String(sh.template || "").toLowerCase() === "vampire";
       html += '<p class="cg-stage__hint">Define your core identity — ' +
         (isVamp1
           ? "concept, Mask (public face), and Dirge (true self)."
@@ -1218,7 +1332,7 @@
         var t = items[i];
         var key = t.key || t.name;
         var sel = String(sh.template || "").toLowerCase() ===
-          String(key).toLowerCase()
+            String(key).toLowerCase()
           ? " is-selected"
           : "";
         html += '<button type="button" class="cg-card' + sel +
@@ -1415,11 +1529,11 @@
         'hidden role="listbox"></ul></div>';
 
       html += '<div class="cg-merit-detail" data-cg-merit-detail ' +
-        'hidden>' +
+        "hidden>" +
         '<p class="cg-merit-detail__name" data-cg-merit-sel-name>' +
         "</p>" +
         '<p class="cg-merit-detail__meta muted" ' +
-        'data-cg-merit-sel-meta></p>' +
+        "data-cg-merit-sel-meta></p>" +
         '<div class="cg-field" data-cg-merit-qual-wrap hidden>' +
         '<label class="cg-field__label" for="merit-qual">' +
         "Qualifier (required)</label>" +
@@ -1432,7 +1546,7 @@
         '<p class="cg-merit-cost muted" data-cg-merit-cost></p>' +
         "</div>" +
         '<button type="button" class="cg-btn cg-btn--primary" ' +
-        'data-cg-add-merit disabled>Add merit</button>' +
+        "data-cg-add-merit disabled>Add merit</button>" +
         "</div></div>";
 
       var merits = sh.merits || {};
@@ -1445,7 +1559,7 @@
           var mk = mKeys2[mi];
           var md = merits[mk];
           html += '<li class="cg-merit-list__item">' +
-            '<span>' + esc(formatMeritStorageKey(mk)) +
+            "<span>" + esc(formatMeritStorageKey(mk)) +
             ' <strong class="cg-merit-list__cost">' + md +
             " dot" + (md === 1 ? "" : "s") + "</strong></span>" +
             '<button type="button" class="cg-btn cg-btn--tiny" ' +
@@ -1457,8 +1571,7 @@
     } else if (stage >= 7) {
       var t7 = String(sh.template || "").toLowerCase();
       if (t7 === "vampire") {
-        var discItems =
-          (opts.disciplines && opts.disciplines.items) || [];
+        var discItems = (opts.disciplines && opts.disciplines.items) || [];
         var clanName = String(
           (sh.customFields && sh.customFields.clan) || "",
         );
@@ -1488,13 +1601,17 @@
         // Show in-clan first
         var ordered = discItems.slice().sort(function (a, b) {
           var ai = (a.inClanFor || []).some(function (c) {
-            return String(c).toLowerCase() ===
-              clanName.toLowerCase();
-          }) ? 0 : 1;
+              return String(c).toLowerCase() ===
+                clanName.toLowerCase();
+            })
+            ? 0
+            : 1;
           var bi = (b.inClanFor || []).some(function (c) {
-            return String(c).toLowerCase() ===
-              clanName.toLowerCase();
-          }) ? 0 : 1;
+              return String(c).toLowerCase() ===
+                clanName.toLowerCase();
+            })
+            ? 0
+            : 1;
           return ai - bi ||
             String(a.name).localeCompare(String(b.name));
         });
@@ -1584,16 +1701,34 @@
   };
   var LIVE_SKILLS = {
     mental: [
-      "academics", "computer", "crafts", "investigation",
-      "medicine", "occult", "politics", "science",
+      "academics",
+      "computer",
+      "crafts",
+      "investigation",
+      "medicine",
+      "occult",
+      "politics",
+      "science",
     ],
     physical: [
-      "athletics", "brawl", "drive", "firearms",
-      "larceny", "stealth", "survival", "weaponry",
+      "athletics",
+      "brawl",
+      "drive",
+      "firearms",
+      "larceny",
+      "stealth",
+      "survival",
+      "weaponry",
     ],
     social: [
-      "animal ken", "empathy", "expression", "intimidation",
-      "persuasion", "socialize", "streetwise", "subterfuge",
+      "animal ken",
+      "empathy",
+      "expression",
+      "intimidation",
+      "persuasion",
+      "socialize",
+      "streetwise",
+      "subterfuge",
     ],
   };
 
@@ -1730,9 +1865,8 @@
       return Number(adv.healthMax) || 0;
     }
     var attrs = sh.attributes || {};
-    var stam = Number(attrs.stamina != null
-      ? attrs.stamina
-      : attrs.Stamina) || 1;
+    var stam = Number(attrs.stamina != null ? attrs.stamina : attrs.Stamina) ||
+      1;
     var size = adv.size != null ? Number(adv.size) : 5;
     if (!size) size = 5;
     return stam + size;
@@ -1746,15 +1880,15 @@
     var meta = st.templateMeta || {};
     var size = adv.size != null ? Number(adv.size) : 5;
     if (!size) size = 5;
-    var wpMax = adv.willpowerMax != null
-      ? Number(adv.willpowerMax)
-      : 0;
+    var wpMax = adv.willpowerMax != null ? Number(adv.willpowerMax) : 0;
     var wpCur = adv.willpowerCurrent != null
       ? Number(adv.willpowerCurrent)
       : wpMax;
     var hMax = liveHealthMax(sh, adv);
     var track = sh.health || {
-      bashing: 0, lethal: 0, aggravated: 0,
+      bashing: 0,
+      lethal: 0,
+      aggravated: 0,
     };
     // Prefer stored advantages; else derive CoFD defaults
     var dex = Number(attrs.dexterity) || 1;
@@ -1762,13 +1896,9 @@
     var com = Number(attrs.composure) || 1;
     var str = Number(attrs.strength) || 1;
     var ath = Number(
-      skills.athletics != null
-        ? skills.athletics
-        : skills["Athletics"],
+      skills.athletics != null ? skills.athletics : skills["Athletics"],
     ) || 0;
-    var speed = adv.speed != null
-      ? adv.speed
-      : (str + dex + 5);
+    var speed = adv.speed != null ? adv.speed : (str + dex + 5);
     var defense = adv.defense != null
       ? adv.defense
       : (Math.min(dex, wit) + ath);
@@ -1806,8 +1936,7 @@
 
     // Numeric advantages grid
     html += '<div class="cg-live__adv-grid">';
-    html +=
-      "<span>Size <strong>" + esc(size) + "</strong></span>" +
+    html += "<span>Size <strong>" + esc(size) + "</strong></span>" +
       "<span>Speed <strong>" + esc(speed) + "</strong></span>" +
       "<span>Defense <strong>" + esc(defense) +
       "</strong></span>" +
@@ -1817,9 +1946,11 @@
       html += "<span>" + esc(morName) + " <strong>" +
         esc(sh.moralityValue) + "</strong></span>";
     }
-    if (sh.powerStatValue != null &&
+    if (
+      sh.powerStatValue != null &&
       Number(sh.powerStatValue) > 0 &&
-      String(powName).toLowerCase() !== "none") {
+      String(powName).toLowerCase() !== "none"
+    ) {
       html += "<span>" + esc(powName) + " <strong>" +
         esc(sh.powerStatValue) + "</strong></span>";
     }
@@ -1857,8 +1988,10 @@
       esc(titleCase(sh.template || "mortal"));
     if (cf.seeming || cf.kith || cf.court) {
       html += " · " +
-        esc([cf.seeming, cf.kith, cf.court]
-          .filter(Boolean).join(" / "));
+        esc(
+          [cf.seeming, cf.kith, cf.court]
+            .filter(Boolean).join(" / "),
+        );
     }
     if (cf.auspice || cf.tribe) {
       html += " · " +
@@ -1883,13 +2016,25 @@
     html += '<h3 class="cg-live__section">Traits</h3>';
     html += '<div class="cg-live__cols">';
     html += renderCategoryCol(
-      "Mental", mKeys, sm, attrs, skills,
+      "Mental",
+      mKeys,
+      sm,
+      attrs,
+      skills,
     );
     html += renderCategoryCol(
-      "Physical", pKeys, sp, attrs, skills,
+      "Physical",
+      pKeys,
+      sp,
+      attrs,
+      skills,
     );
     html += renderCategoryCol(
-      "Social", sKeys, ss, attrs, skills,
+      "Social",
+      sKeys,
+      ss,
+      attrs,
+      skills,
     );
     html += "</div></section>";
 
@@ -2013,8 +2158,7 @@
     var base = charBasePath();
     var sheetCur = !refMode ? " is-current" : "";
     var refCur = refMode ? " is-current" : "";
-    left.innerHTML =
-      '<section class="site-menu menu">' +
+    left.innerHTML = '<section class="site-menu menu">' +
       '<h2 class="site-menu__title">Character</h2>' +
       '<ul class="site-menu__list">' +
       '<li class="' + sheetCur.trim() + '">' +
@@ -2025,10 +2169,10 @@
       '<a href="' + esc(base) + '#reference" data-cg-nav-ref' +
       (refMode ? ' aria-current="page"' : "") +
       ">Reference</a></li>" +
-      "<li><a href=\"" + esc(wikiPath("rules/chargen")) +
-      "\">Rules</a></li>" +
-      "<li><a href=\"" + esc(helpPath("chargen")) +
-      "\">+cg help</a></li>" +
+      '<li><a href="' + esc(wikiPath("rules/chargen")) +
+      '">Rules</a></li>' +
+      '<li><a href="' + esc(helpPath("chargen")) +
+      '">+cg help</a></li>' +
       "</ul></section>";
     wireCharNav();
   }
@@ -2073,9 +2217,7 @@
       return {
         ok: true,
         query: q,
-        hits: q
-          ? [{ name: "Giant", category: "Merit/Physical" }]
-          : [],
+        hits: q ? [{ name: "Giant", category: "Merit/Physical" }] : [],
         detail: q && String(q).toLowerCase() === "giant"
           ? {
             name: "Giant",
@@ -2155,8 +2297,7 @@
     var topics = refTopics || [];
     var items = refTopicItems || [];
     var res = refResult;
-    var html =
-      '<section class="site-section cg-root cg-ref" data-cg-root>' +
+    var html = '<section class="site-section cg-root cg-ref" data-cg-root>' +
       '<header class="cg-header">' +
       '<h2 class="cg-header__title">Reference</h2>' +
       '<p class="cg-header__sub">Same catalogs as ' +
@@ -2172,14 +2313,12 @@
       "</form>";
 
     html += '<div class="cg-ref__topics" data-cg-ref-topics>';
-    html +=
-      '<button type="button" class="cg-ref__chip' +
+    html += '<button type="button" class="cg-ref__chip' +
       (!refTopic ? " is-active" : "") +
       '" data-cg-ref-topic="">All topics</button>';
     for (var ti = 0; ti < topics.length; ti++) {
       var tk = topics[ti].key || topics[ti].name;
-      html +=
-        '<button type="button" class="cg-ref__chip' +
+      html += '<button type="button" class="cg-ref__chip' +
         (refTopic === tk ? " is-active" : "") +
         '" data-cg-ref-topic="' + esc(tk) + '">' +
         esc(tk) + "</button>";
@@ -2188,22 +2327,19 @@
 
     html += '<div class="cg-ref__body">';
     if (res && res.detail) {
-      html +=
-        '<article class="cg-ref__detail">' +
+      html += '<article class="cg-ref__detail">' +
         "<h3>" + esc(res.detail.name) + "</h3>" +
         '<p class="cg-ref__cat muted">' +
         esc(res.detail.category) + "</p>" +
         '<pre class="cg-ref__text">' +
         esc(res.detail.text) + "</pre></article>";
     } else if (res && res.hits && res.hits.length) {
-      html +=
-        '<p class="cg-ref__msg muted">' +
+      html += '<p class="cg-ref__msg muted">' +
         esc(res.message || "Matches — click one:") +
         '</p><ul class="cg-ref__hits">';
       for (var hi = 0; hi < res.hits.length; hi++) {
         var h = res.hits[hi];
-        html +=
-          '<li><button type="button" class="cg-ref__hit" ' +
+        html += '<li><button type="button" class="cg-ref__hit" ' +
           'data-cg-ref-name="' + esc(h.name) + '">' +
           "<strong>" + esc(h.name) + "</strong> " +
           '<span class="muted">[' + esc(h.category) +
@@ -2211,37 +2347,30 @@
       }
       html += "</ul>";
     } else if (res && res.message) {
-      html +=
-        '<p class="cg-ref__msg muted">' +
+      html += '<p class="cg-ref__msg muted">' +
         esc(res.message) + "</p>";
     }
 
     if (refTopic && items.length) {
-      html +=
-        '<h3 class="cg-ref__list-title">' +
+      html += '<h3 class="cg-ref__list-title">' +
         esc(refTopic) + "</h3>" +
         '<ul class="cg-ref__list">';
       for (var ii = 0; ii < items.length; ii++) {
         var it = items[ii];
         var lab = itemLabel(it);
         var bl = itemBlurb(it);
-        html +=
-          '<li><button type="button" class="cg-ref__hit" ' +
+        html += '<li><button type="button" class="cg-ref__hit" ' +
           'data-cg-ref-name="' + esc(lab) + '">' +
           "<strong>" + esc(lab) + "</strong>" +
-          (bl
-            ? ' <span class="muted">' + esc(bl) + "</span>"
-            : "") +
+          (bl ? ' <span class="muted">' + esc(bl) + "</span>" : "") +
           "</button></li>";
       }
       html += "</ul>";
     } else if (refTopic && !items.length) {
-      html +=
-        '<p class="muted">No items in this topic, or browse ' +
+      html += '<p class="muted">No items in this topic, or browse ' +
         "is not wired for it yet. Use Look up by name.</p>";
     } else if (!refTopic && !res) {
-      html +=
-        '<p class="muted">Pick a topic or search by name ' +
+      html += '<p class="muted">Pick a topic or search by name ' +
         "(merits, clans, Disciplines, conditions, …).</p>";
     }
     html += "</div>" +
@@ -2360,10 +2489,9 @@
       wireRef();
       var rightR = qs("[data-site-right-panels]");
       if (rightR) {
-        rightR.innerHTML =
-          '<section class="site-menu menu">' +
+        rightR.innerHTML = '<section class="site-menu menu">' +
           '<h2 class="site-menu__title">Catalogs</h2>' +
-          "<p class=\"muted\">Same data as " +
+          '<p class="muted">Same data as ' +
           "<code>+info</code> / <code>+cg/list</code>. " +
           "Use <strong>Sheet</strong> in the left menu " +
           "to return.</p></section>";
@@ -2372,8 +2500,7 @@
     }
 
     if (!st) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         '<div class="cg-gate">' +
         '<h2 class="cg-header__title">Character Generation</h2>' +
         "<p>Loading…</p></div></section>";
@@ -2385,8 +2512,7 @@
       (st.closed && st.sheet && !st.stage) ||
       (st.sheet && st.sheetText && !st.stage));
     if (showLive && st.sheet) {
-      main.innerHTML =
-        '<section class="site-section cg-root" data-cg-root>' +
+      main.innerHTML = '<section class="site-section cg-root" data-cg-root>' +
         '<header class="cg-header">' +
         '<h2 class="cg-header__title">Character</h2>' +
         '<p class="cg-header__sub">Live sheet' +
@@ -2397,8 +2523,7 @@
         "</section>";
       var rightLive = qs("[data-site-right-panels]");
       if (rightLive) {
-        rightLive.innerHTML =
-          '<section class="site-menu menu">' +
+        rightLive.innerHTML = '<section class="site-menu menu">' +
           '<h2 class="site-menu__title">Sheet</h2>' +
           renderSheetSummary(st) + "</section>";
       }
@@ -2406,8 +2531,7 @@
     }
 
     if (st.closed && !st.sheet && !st.sheetText) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         '<div class="cg-gate">' +
         '<h2 class="cg-header__title">Character</h2>' +
         "<p>" + esc(st.reason || "No live sheet yet.") +
@@ -2415,7 +2539,7 @@
         '<p class="muted">If you were just approved, refresh. ' +
         "Otherwise finish chargen and wait for staff.</p>" +
         '<button type="button" class="cg-btn cg-btn--primary" ' +
-        'data-cg-reload-sheet>Refresh sheet</button> ' +
+        "data-cg-reload-sheet>Refresh sheet</button> " +
         '<a class="cg-btn" href="/">Home</a>' +
         "</div></section>";
       var reload = qs("[data-cg-reload-sheet]");
@@ -2429,17 +2553,18 @@
 
     if (st.isSubmitted && !st.needAuth) {
       var jobN = st.jobNumber || st.submittedJob;
-      main.innerHTML =
-        '<section class="site-section cg-root" data-cg-root>' +
+      main.innerHTML = '<section class="site-section cg-root" data-cg-root>' +
         '<div class="cg-gate cg-gate--ok">' +
         '<h2 class="cg-header__title">Submitted for review</h2>' +
         "<p>Your character <strong>" +
         esc((st.sheet && st.sheet.concept) || "draft") +
         "</strong> is with staff" +
-        (jobN ? " as CGEN job <strong>#" + esc(jobN) +
-          "</strong>" : "") +
+        (jobN
+          ? " as CGEN job <strong>#" + esc(jobN) +
+            "</strong>"
+          : "") +
         ".</p>" +
-        "<p class=\"muted\">They will review the sheet, then " +
+        '<p class="muted">They will review the sheet, then ' +
         "approve or return it with notes. You can still check " +
         "status in-game with <code>+cg</code>.</p>" +
         '<div class="cg-actions">' +
@@ -2449,8 +2574,7 @@
         "</div></section>";
       var rightSub = qs("[data-site-right-panels]");
       if (rightSub) {
-        rightSub.innerHTML =
-          '<section class="site-menu menu">' +
+        rightSub.innerHTML = '<section class="site-menu menu">' +
           '<h2 class="site-menu__title">Draft sheet</h2>' +
           renderSheetSummary(st) + "</section>";
       }
@@ -2458,8 +2582,7 @@
     }
 
     if (st.needAuth) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         '<div class="cg-gate">' +
         '<h2 class="cg-header__title">Character Generation</h2>' +
         "<p>Sign in to build your character with the same " +
@@ -2476,15 +2599,14 @@
     var active = st.started === true ||
       !!(st.sheet && st.stage != null);
     if (!active) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         '<div class="cg-gate">' +
         '<h2 class="cg-header__title">Character Generation</h2>' +
         "<p>Guided creation matching in-game stages — " +
         "Concept, Template, Details, Attributes, Skills, " +
         "Merits, and Powers.</p>" +
         '<button type="button" class="cg-btn cg-btn--primary" ' +
-        'data-cg-start>Begin chargen</button>' +
+        "data-cg-start>Begin chargen</button>" +
         "</div></section>";
       return;
     }
@@ -2510,7 +2632,7 @@
       '<button type="button" class="cg-btn" data-cg-back' +
       (st.stage <= 1 ? " disabled" : "") + ">Back</button>" +
       '<button type="button" class="cg-btn cg-btn--primary" ' +
-      'data-cg-next>' +
+      "data-cg-next>" +
       (st.stage >= st.maxStage ? "Finish" : "Next stage") +
       "</button>" +
       "</div></section>";
@@ -2523,8 +2645,7 @@
 
     var right = qs("[data-site-right-panels]");
     if (right) {
-      right.innerHTML =
-        '<section class="site-menu menu">' +
+      right.innerHTML = '<section class="site-menu menu">' +
         '<h2 class="site-menu__title">Draft sheet</h2>' +
         renderSheetSummary(st) + "</section>";
     }
@@ -2569,8 +2690,7 @@
         setMsg(qs("[data-cg-ok]"), "", false);
         var right = qs("[data-site-right-panels]");
         if (right) {
-          right.innerHTML =
-            '<section class="site-menu menu">' +
+          right.innerHTML = '<section class="site-menu menu">' +
             '<h2 class="site-menu__title">Draft sheet</h2>' +
             renderSheetSummary(state) + "</section>";
         }
@@ -2679,7 +2799,8 @@
               (it.mechanic || "") + " " +
               ((it.inClanFor && it.inClanFor.join)
                 ? it.inClanFor.join(" ")
-                : "") + " " +
+                : "") +
+              " " +
               (it.summary || "") + " " +
               (it.description || "") + " " +
               (it.bane || "")
@@ -2689,12 +2810,11 @@
           items = hits;
         }
         if (!items.length) {
-          suggest.innerHTML =
-            '<li class="cg-merit-suggest__empty">No matches' +
+          suggest.innerHTML = '<li class="cg-merit-suggest__empty">No matches' +
             (field === "kith" &&
-              !(state && state.sheet &&
-                state.sheet.customFields &&
-                state.sheet.customFields.seeming)
+                !(state && state.sheet &&
+                  state.sheet.customFields &&
+                  state.sheet.customFields.seeming)
               ? " — try a seeming first, or type a kith name"
               : "") +
             "</li>";
@@ -3164,7 +3284,7 @@
     if (banner) banner.hidden = true;
 
     // Load catalog CSS if not present
-    if (!qs('link[data-cg-css]')) {
+    if (!qs("link[data-cg-css]")) {
       var link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = "/site/css/chargen.css?v=20260809courtcss";

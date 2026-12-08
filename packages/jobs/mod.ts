@@ -20,26 +20,28 @@
 
 // Domain types
 export { VALID_BUCKETS } from "./src/types.ts";
-export type { IJob, IJobComment, IJobAccess, JobBucket } from "./src/types.ts";
+export type { IJob, IJobAccess, IJobComment, JobBucket } from "./src/types.ts";
 
 // Database layer
-export { jobs, jobArchive, jobAccess, getNextJobNumber, registerJobBuckets, isValidBucket, getAllBuckets, getBucketStaffIds } from "./src/db.ts";
+export {
+  getAllBuckets,
+  getBucketStaffIds,
+  getNextJobNumber,
+  isValidBucket,
+  jobAccess,
+  jobArchive,
+  jobs,
+  registerJobBuckets,
+} from "./src/db.ts";
 export type { IJobBucketOptions } from "./src/db.ts";
 
 // Event hooks
-export {
-  jobHooks,
-  registerJobActionHook,
-} from "./src/hooks.ts";
+export { jobHooks, registerJobActionHook } from "./src/hooks.ts";
 export type { IJobHooks, JobHookMap } from "./src/hooks.ts";
 
 // Select DSL + jgroups
 export { runSelect } from "./src/select.ts";
-export {
-  expandJobGroup,
-  jobGroups,
-  type IJobGroup,
-} from "./src/jgroups.ts";
+export { expandJobGroup, type IJobGroup, jobGroups } from "./src/jgroups.ts";
 
 // REST auth helpers (stable for tests / consumers)
 export {
@@ -51,7 +53,22 @@ export {
 } from "./src/rest-auth.ts";
 
 // Format helpers (used by other plugins that render job data)
-export { isStaffFlags, header, jobHeader, jobFooter, divider, jobDivider, footer, formatTimeFull, formatTimeShort, formatDate, getEscalation, isNew, formatJobList, WIDTH } from "./src/format.ts";
+export {
+  divider,
+  footer,
+  formatDate,
+  formatJobList,
+  formatTimeFull,
+  formatTimeShort,
+  getEscalation,
+  header,
+  isNew,
+  isStaffFlags,
+  jobDivider,
+  jobFooter,
+  jobHeader,
+  WIDTH,
+} from "./src/format.ts";
 
 // Plugin entry point
 export { default } from "./src/index.ts";

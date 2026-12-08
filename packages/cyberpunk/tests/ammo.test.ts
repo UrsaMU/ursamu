@@ -4,9 +4,16 @@
 import { assert, assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
-  AMMO, getAmmo, ammoForWeaponType, defaultAmmoForWeaponType,
-  effectiveSpForAmmo, finalDamageForAmmo, canHarmTarget,
-  isNonLethal, onHitEffects, requiresSmartgunLink,
+  AMMO,
+  ammoForWeaponType,
+  canHarmTarget,
+  defaultAmmoForWeaponType,
+  effectiveSpForAmmo,
+  finalDamageForAmmo,
+  getAmmo,
+  isNonLethal,
+  onHitEffects,
+  requiresSmartgunLink,
 } from "../data/ammo.ts";
 import { getWeapon } from "../data/weapons.ts";
 

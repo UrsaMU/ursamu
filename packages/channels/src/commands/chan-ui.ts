@@ -68,9 +68,7 @@ function joinedAlias(
   chanName: string,
 ): IChanEntry | undefined {
   const n = chanName.toLowerCase();
-  return aliases.find((e) =>
-    String(e.channel || "").toLowerCase() === n
-  );
+  return aliases.find((e) => String(e.channel || "").toLowerCase() === n);
 }
 
 function defaultAlias(chan: IChannel): string {
@@ -83,11 +81,9 @@ function defaultAlias(chan: IChannel): string {
 }
 
 function flagsOf(chan: IChannel): string {
-  return `${chan.hidden ? "H" : "-"}${
-    chan.masking ? "M" : "-"
-  }${chan.logHistory ? "L" : "-"}${
-    chan.announce ? "A" : "-"
-  }`;
+  return `${chan.hidden ? "H" : "-"}${chan.masking ? "M" : "-"}${
+    chan.logHistory ? "L" : "-"
+  }${chan.announce ? "A" : "-"}`;
 }
 
 function onlineOf(
@@ -95,9 +91,7 @@ function onlineOf(
   chanName: string,
 ): number | undefined {
   const n = chanName.toLowerCase();
-  const row = channels.find((c) =>
-    String(c.name || "").toLowerCase() === n
-  );
+  const row = channels.find((c) => String(c.name || "").toLowerCase() === n);
   return row?.online;
 }
 
@@ -194,9 +188,7 @@ export function sendChannelsHub(
       return {
         id: c.id || c.name,
         label: c.name,
-        role: c.online != null
-          ? `${c.online}`
-          : "—",
+        role: c.online != null ? `${c.online}` : "—",
         meta: fl !== "----" ? fl : "join",
         sublabel: `as ${alias}` +
           (c.header ? ` · ${c.header}` : ""),
@@ -214,18 +206,12 @@ export function sendChannelsHub(
       return {
         id: c.id || c.name,
         label: c.name,
-        role: c.online != null
-          ? `${c.online}`
-          : "—",
+        role: c.online != null ? `${c.online}` : "—",
         meta: fl,
-        sublabel: joined
-          ? `joined · ${joined.alias}`
-          : `as ${defaultAlias(c)}`,
-        action: joined
-          ? fill(`${joined.alias} `)
-          : act(
-            `@channel/join ${c.name}=${defaultAlias(c)}`,
-          ),
+        sublabel: joined ? `joined · ${joined.alias}` : `as ${defaultAlias(c)}`,
+        action: joined ? fill(`${joined.alias} `) : act(
+          `@channel/join ${c.name}=${defaultAlias(c)}`,
+        ),
       };
     })
     : [];
@@ -301,29 +287,27 @@ export function sendChannelsHub(
       items: listItems,
     });
   } else {
-    if (mode !== "list") {
+    // mode here is "hub" | "mine" ("list" was handled above) — both
+    // render the player's alias list plus alias tools.
+    components.push({
+      type: "entity-list",
+      title: aliases.length
+        ? `Your aliases (${aliases.length})`
+        : "No aliases yet",
+      items: mineItems.length ? mineItems : [{
+        id: "none",
+        label: "(join below)",
+        role: "—",
+        meta: "—",
+        sublabel: "click a channel to join",
+      }],
+    });
+    if (mineActs.length) {
       components.push({
-        type: "entity-list",
-        title: aliases.length
-          ? `Your aliases (${aliases.length})`
-          : "No aliases yet",
-        items: mineItems.length
-          ? mineItems
-          : [{
-            id: "none",
-            label: "(join below)",
-            role: "—",
-            meta: "—",
-            sublabel: "click a channel to join",
-          }],
+        type: "actions",
+        title: "Alias tools",
+        items: mineActs.slice(0, 36),
       });
-      if (mineActs.length) {
-        components.push({
-          type: "actions",
-          title: "Alias tools",
-          items: mineActs.slice(0, 36),
-        });
-      }
     }
 
     if (mode !== "mine") {
@@ -332,15 +316,13 @@ export function sendChannelsHub(
         title: availItems.length
           ? `Available (${availItems.length})`
           : "No open channels",
-        items: availItems.length
-          ? availItems
-          : [{
-            id: "none-a",
-            label: "(all joined or none)",
-            role: "—",
-            meta: "—",
-            sublabel: "—",
-          }],
+        items: availItems.length ? availItems : [{
+          id: "none-a",
+          label: "(all joined or none)",
+          role: "—",
+          meta: "—",
+          sublabel: "—",
+        }],
       });
     }
   }
@@ -354,9 +336,9 @@ export function sendChannelsHub(
     "--- Available ---",
     ...channels.map((c) =>
       `  ${c.name}` +
-        (joinedAlias(aliases, c.name)
-          ? " (joined)"
-          : ` (join as ${defaultAlias(c)})`)
+      (joinedAlias(aliases, c.name)
+        ? " (joined)"
+        : ` (join as ${defaultAlias(c)})`)
     ),
     "  @channel/join Name=alias  ·  comlist  ·  alias text",
   ];
@@ -420,9 +402,7 @@ export function buildWhoLayout(
     {
       label: "Refresh",
       action: act(
-        opts.alias
-          ? `${opts.alias} who`
-          : `@cwho ${ch}`,
+        opts.alias ? `${opts.alias} who` : `@cwho ${ch}`,
       ),
     },
   ];
@@ -433,9 +413,7 @@ export function buildWhoLayout(
     });
   }
 
-  const count = items.length
-    ? `${items.length} on ${ch}`
-    : `Nobody on ${ch}`;
+  const count = items.length ? `${items.length} on ${ch}` : `Nobody on ${ch}`;
 
   return {
     metaType: "channels-who",
@@ -452,15 +430,13 @@ export function buildWhoLayout(
       {
         type: "entity-list",
         title: "Present",
-        items: items.length
-          ? items
-          : [{
-            id: "empty",
-            label: "(empty)",
-            role: "—",
-            meta: "—",
-            sublabel: ch,
-          }],
+        items: items.length ? items : [{
+          id: "empty",
+          label: "(empty)",
+          role: "—",
+          meta: "—",
+          sublabel: ch,
+        }],
       },
       {
         type: "actions",
@@ -537,9 +513,7 @@ export function sendChannelHistoryUi(
     const when = Number.isFinite(line.timestamp)
       ? new Date(line.timestamp).toUTCString()
       : "";
-    const who = line.playerName
-      ? String(line.playerName).slice(0, 24)
-      : "";
+    const who = line.playerName ? String(line.playerName).slice(0, 24) : "";
     const title = [
       `#${i + 1}`,
       who,

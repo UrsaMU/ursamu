@@ -11,12 +11,7 @@
  *   4. .theme-studio/ cache (auto-download from GitHub)
  */
 
-import {
-  dirname,
-  fromFileUrl,
-  join,
-  resolve,
-} from "jsr:@std/path@^1.0.0";
+import { dirname, fromFileUrl, join, resolve } from "jsr:@std/path@^1.0.0";
 import { ensureDir, existsSync } from "jsr:@std/fs@^1.0.0";
 import { unzipSync } from "npm:fflate@0.8.2";
 

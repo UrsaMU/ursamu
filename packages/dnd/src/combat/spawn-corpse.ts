@@ -27,8 +27,7 @@ export async function spawnCorpse(
   const corpseName = `${prefix} ${tName}`;
   const cap = corpseName.charAt(0).toUpperCase() +
     corpseName.slice(1);
-  const dbName =
-    `${cap};corpse;corpse of ${tName};remains of ${tName};` +
+  const dbName = `${cap};corpse;corpse of ${tName};remains of ${tName};` +
     `body of ${tName};${tName} corpse`;
   const descs = [
     `The blood-spattered remains of ${tName}. Flies circle.`,
@@ -56,8 +55,8 @@ export async function spawnCorpse(
     },
   });
 
-  const drops: DropConfig[] =
-    ((targetSheet as Any).drops as DropConfig[]) || [];
+  const drops: DropConfig[] = ((targetSheet as Any).drops as DropConfig[]) ||
+    [];
   for (const drop of drops) {
     if (Math.random() > drop.chance) continue;
     await spawnDrop(u, corpse.id, drop, u.me.id);
@@ -110,9 +109,7 @@ async function spawnDrop(
     dndData.type = "weapon";
     dndData.damage = parts[1] || "1d6";
     dndData.damageType = parts[2] || "slashing";
-    dndData.properties = parts.slice(3).map((p) =>
-      p.toLowerCase()
-    );
+    dndData.properties = parts.slice(3).map((p) => p.toLowerCase());
     dndData.weaponType = dndData.properties.includes("ranged")
       ? "ranged"
       : "melee";

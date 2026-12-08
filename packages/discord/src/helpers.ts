@@ -1,14 +1,14 @@
 // Shared utilities for the discord plugin
 
 export const COLORS = {
-  green:   5763719,
-  blue:    3447003,
-  orange:  15105570,
-  teal:    1752220,
-  gray:    9807270,
-  red:     15548997,
+  green: 5763719,
+  blue: 3447003,
+  orange: 15105570,
+  teal: 1752220,
+  gray: 9807270,
+  red: 15548997,
   blurple: 5793266,
-  yellow:  16776960,
+  yellow: 16776960,
 } as const;
 
 /**

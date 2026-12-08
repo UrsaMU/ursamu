@@ -2,8 +2,7 @@
  * D&D inventory commands: list, wield, wear, remove, item/create.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import { getAbilityMod, migrateSheet } from
-  "../stats/dnd_sheet.ts";
+import { getAbilityMod, migrateSheet } from "../stats/dnd_sheet.ts";
 import {
   carried,
   dndOf,
@@ -13,11 +12,7 @@ import {
   showDndInventory,
 } from "./inventory-show.ts";
 
-export {
-  initInventoryHook,
-  removeInventoryHook,
-  showDndInventory,
-};
+export { initInventoryHook, removeInventoryHook, showDndInventory };
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -65,8 +60,7 @@ addCmd({
   pattern: /^\+inventory$/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+inventory  — List gear; tap to wield/wear on web.\n` +
+  help: `+inventory  — List gear; tap to wield/wear on web.\n` +
     `Also: inventory, inv, i\n\n` +
     `  +wield <weapon|#id>   +unwield <…>\n` +
     `  +wear <armor|#id>     +remove <…>`,
@@ -256,13 +250,10 @@ addCmd({
     if (type === "weapon") {
       dndData.damage = parts[1] || "1d6";
       dndData.damageType = parts[2] || "slashing";
-      dndData.properties = parts.slice(3).map((p) =>
-        p.toLowerCase()
-      );
-      dndData.weaponType =
-        dndData.properties.includes("ranged")
-          ? "ranged"
-          : "melee";
+      dndData.properties = parts.slice(3).map((p) => p.toLowerCase());
+      dndData.weaponType = dndData.properties.includes("ranged")
+        ? "ranged"
+        : "melee";
     } else if (type === "armor") {
       dndData.ac = parseInt(parts[1] || "11", 10);
       dndData.armorType = (parts[2] || "light").toLowerCase();
@@ -282,4 +273,3 @@ addCmd({
     u.send(`Created ${name} (#${thing.id}).`);
   },
 });
-

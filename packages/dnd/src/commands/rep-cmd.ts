@@ -25,8 +25,7 @@ addCmd({
   pattern: /^\+rep(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+rep — Standing, titles, unlocks.\n` +
+  help: `+rep — Standing, titles, unlocks.\n` +
     `+rep/unlocks — Title track per faction.\n` +
     `Shop: +5/10/25 → 5/10/20% off. Hire discounts too.\n` +
     `Earn: +bounty/turnin, +caravan/deliver.\n` +

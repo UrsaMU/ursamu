@@ -3,19 +3,44 @@
  */
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import type { ICPRCharacter, IGearItem, GearSlot } from "../db/schemas.ts";
-import { bar, div, hdr, val, acc, dim, bad, ARR, ERR, OK, tbl, row } from "./chargen.ts";
+import type { GearSlot, ICPRCharacter, IGearItem } from "../db/schemas.ts";
+import {
+  acc,
+  ARR,
+  bad,
+  bar,
+  dim,
+  div,
+  ERR,
+  hdr,
+  OK,
+  row,
+  tbl,
+  val,
+} from "./chargen.ts";
 
-const VALID_TYPES = new Set(["weapon", "armor", "gear", "ammo", "drug", "other"]);
+const VALID_TYPES = new Set([
+  "weapon",
+  "armor",
+  "gear",
+  "ammo",
+  "drug",
+  "other",
+]);
 const VALID_SLOTS = new Set<GearSlot>(["wielded", "worn", "carried"]);
-const SLOT_ORDER: Record<GearSlot, number> = { wielded: 0, worn: 1, carried: 2 };
+const SLOT_ORDER: Record<GearSlot, number> = {
+  wielded: 0,
+  worn: 1,
+  carried: 2,
+};
 
 function getCpr(u: IUrsamuSDK): ICPRCharacter | null {
   return (u.me.state?.cpr as ICPRCharacter) ?? null;
 }
 
 function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
+  return u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+    u.me.flags.has("superuser");
 }
 
 function nameCell(item: IGearItem, staff: boolean): string {
@@ -27,7 +52,7 @@ function nameCell(item: IGearItem, staff: boolean): string {
 
 function slotColor(slot: GearSlot, name: string): string {
   if (slot === "wielded") return acc(name);
-  if (slot === "worn")    return val(name);
+  if (slot === "worn") return val(name);
   return dim(name);
 }
 
@@ -58,10 +83,10 @@ function gearRows(gear: IGearItem[], staff: boolean): string[][] {
 function renderGearList(u: IUrsamuSDK, cpr: ICPRCharacter): void {
   const staff = isStaff(u);
   const cols = [
-    { label: "SLOT",  width: 8  },
-    { label: "NAME",  width: 24 },
-    { label: "TYPE",  width: 8  },
-    { label: "FLAGS", width: 6  },
+    { label: "SLOT", width: 8 },
+    { label: "NAME", width: 24 },
+    { label: "TYPE", width: 8 },
+    { label: "FLAGS", width: 6 },
   ];
   const rows = [...armorRows(cpr), ...gearRows(cpr.gear ?? [], staff)];
 
@@ -101,28 +126,56 @@ Examples:
   +gear/remove abc12345        Remove that item.`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     const cpr = getCpr(u);
-    if (!cpr) { u.send(`${ERR}No character data found. Complete chargen first.`); return; }
+    if (!cpr) {
+      u.send(`${ERR}No character data found. Complete chargen first.`);
+      return;
+    }
 
-    if (!sw || sw === "list") { renderGearList(u, cpr); return; }
-    if (sw === "add")    { await gearAdd(u, cpr, arg);     return; }
-    if (sw === "equip")  { await gearEquip(u, cpr, arg);   return; }
-    if (sw === "conceal"){ await gearConceal(u, cpr, arg); return; }
-    if (sw === "remove") { await gearRemove(u, cpr, arg);  return; }
+    if (!sw || sw === "list") {
+      renderGearList(u, cpr);
+      return;
+    }
+    if (sw === "add") {
+      await gearAdd(u, cpr, arg);
+      return;
+    }
+    if (sw === "equip") {
+      await gearEquip(u, cpr, arg);
+      return;
+    }
+    if (sw === "conceal") {
+      await gearConceal(u, cpr, arg);
+      return;
+    }
+    if (sw === "remove") {
+      await gearRemove(u, cpr, arg);
+      return;
+    }
 
     u.send(`${ERR}Unknown switch. See ${val("+help gear")}.`);
   },
 });
 
-async function gearAdd(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+async function gearAdd(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx < 1) { u.send(`${ERR}Usage: +gear/add <name>=<type>`); return; }
+  if (eqIdx < 1) {
+    u.send(`${ERR}Usage: +gear/add <name>=<type>`);
+    return;
+  }
   const name = arg.slice(0, eqIdx).trim();
   const type = arg.slice(eqIdx + 1).trim().toLowerCase();
-  if (!name) { u.send(`${ERR}Item name cannot be empty.`); return; }
+  if (!name) {
+    u.send(`${ERR}Item name cannot be empty.`);
+    return;
+  }
   if (!VALID_TYPES.has(type)) {
     u.send(`${ERR}Invalid type. Use: weapon, armor, gear, ammo, drug, other.`);
     return;
@@ -139,29 +192,46 @@ async function gearAdd(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<
   u.send(`${OK}${val(name)} added to inventory as ${dim(type)}.`);
 }
 
-async function gearEquip(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+async function gearEquip(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx < 1) { u.send(`${ERR}Usage: +gear/equip <id>=<slot>`); return; }
+  if (eqIdx < 1) {
+    u.send(`${ERR}Usage: +gear/equip <id>=<slot>`);
+    return;
+  }
   const partial = arg.slice(0, eqIdx).trim().toLowerCase();
-  const slot    = arg.slice(eqIdx + 1).trim().toLowerCase() as GearSlot;
+  const slot = arg.slice(eqIdx + 1).trim().toLowerCase() as GearSlot;
   if (!VALID_SLOTS.has(slot)) {
     u.send(`${ERR}Invalid slot. Use: wielded, worn, carried.`);
     return;
   }
   const gear = cpr.gear ?? [];
-  const idx  = gear.findIndex((i) => i.id.startsWith(partial));
-  if (idx < 0) { u.send(`${ERR}No item found matching that id.`); return; }
+  const idx = gear.findIndex((i) => i.id.startsWith(partial));
+  if (idx < 0) {
+    u.send(`${ERR}No item found matching that id.`);
+    return;
+  }
   const updated = gear.map((item, i) => i === idx ? { ...item, slot } : item);
   await u.db.modify(u.me.id, "$set", { "state.cpr.gear": updated });
   u.send(`${OK}${val(gear[idx].name)} moved to ${val(slot)}.`);
 }
 
-async function gearConceal(u: IUrsamuSDK, cpr: ICPRCharacter, partial: string): Promise<void> {
+async function gearConceal(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  partial: string,
+): Promise<void> {
   const lower = partial.toLowerCase();
-  const gear  = cpr.gear ?? [];
-  const idx   = gear.findIndex((i) => i.id.startsWith(lower));
-  if (idx < 0) { u.send(`${ERR}No item found matching that id.`); return; }
-  const item    = gear[idx];
+  const gear = cpr.gear ?? [];
+  const idx = gear.findIndex((i) => i.id.startsWith(lower));
+  if (idx < 0) {
+    u.send(`${ERR}No item found matching that id.`);
+    return;
+  }
+  const item = gear[idx];
   const updated = gear.map((g, i) =>
     i === idx ? { ...g, concealed: !g.concealed } : g
   );
@@ -170,12 +240,19 @@ async function gearConceal(u: IUrsamuSDK, cpr: ICPRCharacter, partial: string): 
   u.send(`${OK}${val(item.name)} is now ${state}.`);
 }
 
-async function gearRemove(u: IUrsamuSDK, cpr: ICPRCharacter, partial: string): Promise<void> {
+async function gearRemove(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  partial: string,
+): Promise<void> {
   const lower = partial.toLowerCase();
-  const gear  = cpr.gear ?? [];
-  const idx   = gear.findIndex((i) => i.id.startsWith(lower));
-  if (idx < 0) { u.send(`${ERR}No item found matching that id.`); return; }
-  const item    = gear[idx];
+  const gear = cpr.gear ?? [];
+  const idx = gear.findIndex((i) => i.id.startsWith(lower));
+  if (idx < 0) {
+    u.send(`${ERR}No item found matching that id.`);
+    return;
+  }
+  const item = gear[idx];
   const updated = gear.filter((_, i) => i !== idx);
   await u.db.modify(u.me.id, "$set", { "state.cpr.gear": updated });
   u.send(`${OK}${val(item.name)} removed from inventory.`);

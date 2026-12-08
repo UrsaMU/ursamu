@@ -5,8 +5,8 @@ import type { PriceCategory } from "../db/schemas.ts";
 
 export interface IArmorDef {
   name: string;
-  sp: number;          // Stopping Power
-  penalty: number;     // REF/DEX/MOVE penalty (negative number or 0)
+  sp: number; // Stopping Power
+  penalty: number; // REF/DEX/MOVE penalty (negative number or 0)
   locations: ("body" | "head")[];
   concealable: boolean;
   priceCategory: PriceCategory;
@@ -89,7 +89,8 @@ export const ARMOR_CATALOG: IArmorDef[] = [
     concealable: false,
     priceCategory: "very_expensive",
     costEb: 5000,
-    description: "Full-body subdermal-weave suit. SP 11 at each covered location, no movement penalty.",
+    description:
+      "Full-body subdermal-weave suit. SP 11 at each covered location, no movement penalty.",
   },
   {
     name: "metalgear",
@@ -100,7 +101,8 @@ export const ARMOR_CATALOG: IArmorDef[] = [
     concealable: false,
     priceCategory: "very_expensive",
     costEb: 10000,
-    description: "Full combat exosuit shell. Near-military grade. -4 REF/DEX/MOVE.",
+    description:
+      "Full combat exosuit shell. Near-military grade. -4 REF/DEX/MOVE.",
   },
 
   // ── Head Armor ──────────────────────────────────────────────────────────
@@ -139,7 +141,9 @@ export const ARMOR_CATALOG: IArmorDef[] = [
 ];
 
 export const getArmor = (name: string): IArmorDef | undefined =>
-  ARMOR_CATALOG.find((a) => a.name === name.toLowerCase().replace(/[\s\-]/g, "_"));
+  ARMOR_CATALOG.find((a) =>
+    a.name === name.toLowerCase().replace(/[\s\-]/g, "_")
+  );
 
 /**
  * Armor does NOT stack — use the highest SP for each location.

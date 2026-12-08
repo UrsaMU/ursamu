@@ -5,9 +5,7 @@ import { addCmd, DBO } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter } from "../db/schemas.ts";
 import type { IIncomeRecord } from "../db/schemas.ts";
-import {
-  bar, hdr, val, acc, dim, ylw, ARR, ERR, row,
-} from "./chargen.ts";
+import { acc, ARR, bar, dim, ERR, hdr, row, val, ylw } from "./chargen.ts";
 
 // ─── Income config ────────────────────────────────────────────────────────────
 
@@ -17,16 +15,24 @@ type IncomeCfg = {
   basePerRank: number;
 };
 
-const WEEK_MS  = 7 * 24 * 60 * 60 * 1000;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 
 const INCOME_TABLE: Record<string, IncomeCfg> = {
-  exec:      { source: "Corporate Salary",         period: "weekly",  basePerRank: 500 },
-  rockerboy: { source: "Recording Royalties",      period: "monthly", basePerRank: 300 },
-  media:     { source: "Data Broker / Publishing", period: "weekly",  basePerRank: 200 },
-  fixer:     { source: "Passive Deal Cut",         period: "weekly",  basePerRank: 150 },
-  lawman:    { source: "Government Stipend",        period: "weekly",  basePerRank: 100 },
-  nomad:     { source: "Pack Income Share",         period: "weekly",  basePerRank: 100 },
+  exec: { source: "Corporate Salary", period: "weekly", basePerRank: 500 },
+  rockerboy: {
+    source: "Recording Royalties",
+    period: "monthly",
+    basePerRank: 300,
+  },
+  media: {
+    source: "Data Broker / Publishing",
+    period: "weekly",
+    basePerRank: 200,
+  },
+  fixer: { source: "Passive Deal Cut", period: "weekly", basePerRank: 150 },
+  lawman: { source: "Government Stipend", period: "weekly", basePerRank: 100 },
+  nomad: { source: "Pack Income Share", period: "weekly", basePerRank: 100 },
 };
 
 const incomeDB = new DBO<IIncomeRecord>("cpr.income_records");
@@ -48,7 +54,7 @@ function timeAgo(ts: number): string {
 function timeUntil(ts: number): string {
   const diff = ts - Date.now();
   if (diff <= 0) return "available now!";
-  const days  = Math.floor(diff / (24 * 60 * 60 * 1000));
+  const days = Math.floor(diff / (24 * 60 * 60 * 1000));
   const hours = Math.floor((diff % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
   if (days > 0) return `${days}d ${hours}h`;
   return `${hours}h`;
@@ -56,9 +62,9 @@ function timeUntil(ts: number): string {
 
 /** Calculate payout, capped at 2× normal to prevent infinite stacking. */
 function calcPayout(cfg: IncomeCfg, rank: number, dueAt: number): number {
-  const normal    = cfg.basePerRank * rank;
-  const elapsed   = Date.now() - dueAt + periodMs(cfg.period);
-  const periods   = Math.floor(elapsed / periodMs(cfg.period));
+  const normal = cfg.basePerRank * rank;
+  const elapsed = Date.now() - dueAt + periodMs(cfg.period);
+  const periods = Math.floor(elapsed / periodMs(cfg.period));
   return Math.min(normal * Math.max(1, periods), normal * 2);
 }
 
@@ -71,46 +77,55 @@ async function showStatus(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
       bar(),
       hdr("PASSIVE INCOME"),
       bar(),
-      row("ROLE",   val(cpr.role)),
+      row("ROLE", val(cpr.role)),
       row("STATUS", dim("No passive income for this role.")),
       bar(),
     ].join("\r\n"));
     return;
   }
 
-  const dueAt    = (cpr.roleData.incomeDueAt as number | undefined) ?? 0;
-  const ready    = Date.now() >= dueAt;
-  const amount   = cfg.basePerRank * cpr.roleRank;
-  const history  = await incomeDB.find({ playerId: u.me.id });
-  const recent   = history
+  const dueAt = (cpr.roleData.incomeDueAt as number | undefined) ?? 0;
+  const ready = Date.now() >= dueAt;
+  const amount = cfg.basePerRank * cpr.roleRank;
+  const history = await incomeDB.find({ playerId: u.me.id });
+  const recent = history
     .sort((a, b) => b.paidAt - a.paidAt)
     .slice(0, 3);
 
-  const nextLine = ready
-    ? acc("available now!")
-    : val(timeUntil(dueAt));
+  const nextLine = ready ? acc("available now!") : val(timeUntil(dueAt));
 
   const lines = [
     bar(),
-    hdr(`${cpr.role.toUpperCase()} INCOME — ${u.util.displayName(u.me, u.me).toUpperCase()}`),
+    hdr(
+      `${cpr.role.toUpperCase()} INCOME — ${
+        u.util.displayName(u.me, u.me).toUpperCase()
+      }`,
+    ),
     bar(),
-    row("ROLE",       val(cpr.role)),
-    row("SOURCE",     val(cfg.source)),
-    row("RANK",       val(String(cpr.roleRank))),
-    row(`PER ${cfg.period.toUpperCase()}`, val(`${amount.toLocaleString()} eb`)),
+    row("ROLE", val(cpr.role)),
+    row("SOURCE", val(cfg.source)),
+    row("RANK", val(String(cpr.roleRank))),
+    row(
+      `PER ${cfg.period.toUpperCase()}`,
+      val(`${amount.toLocaleString()} eb`),
+    ),
     row("NEXT PAYOUT", nextLine),
   ];
 
   if (recent.length > 0) {
     lines.push(bar());
     for (const rec of recent) {
-      lines.push(row(timeAgo(rec.paidAt), val(`+${rec.amount.toLocaleString()} eb`)));
+      lines.push(
+        row(timeAgo(rec.paidAt), val(`+${rec.amount.toLocaleString()} eb`)),
+      );
     }
   }
 
   lines.push(bar());
   if (ready) {
-    lines.push(`  ${ARR}${val("+income/collect")}  ${dim("-- collect your payout")}`);
+    lines.push(
+      `  ${ARR}${val("+income/collect")}  ${dim("-- collect your payout")}`,
+    );
   }
 
   u.send(lines.join("\r\n"));
@@ -131,31 +146,33 @@ async function doCollect(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
     return;
   }
 
-  const amount  = calcPayout(cfg, cpr.roleRank, dueAt);
+  const amount = calcPayout(cfg, cpr.roleRank, dueAt);
   const nextDue = Date.now() + periodMs(cfg.period);
 
   await u.db.modify(u.me.id, "$inc", { "state.cpr.eurodollars": amount });
-  await u.db.modify(u.me.id, "$set", { "state.cpr.roleData.incomeDueAt": nextDue });
+  await u.db.modify(u.me.id, "$set", {
+    "state.cpr.roleData.incomeDueAt": nextDue,
+  });
 
   await incomeDB.create({
-    id:         crypto.randomUUID(),
-    playerId:   u.me.id,
+    id: crypto.randomUUID(),
+    playerId: u.me.id,
     playerName: u.util.displayName(u.me, u.me),
-    role:       cpr.role,
-    roleRank:   cpr.roleRank,
+    role: cpr.role,
+    roleRank: cpr.roleRank,
     amount,
-    period:     cfg.period,
-    paidAt:     Date.now(),
-    nextDueAt:  nextDue,
+    period: cfg.period,
+    paidAt: Date.now(),
+    nextDueAt: nextDue,
   });
 
   u.send([
     bar(),
     hdr("INCOME COLLECTED"),
     bar(),
-    row("SOURCE",  val(cfg.source)),
-    row("AMOUNT",  acc(`+${amount.toLocaleString()} eb`)),
-    row("NEXT",    dim(timeUntil(nextDue))),
+    row("SOURCE", val(cfg.source)),
+    row("AMOUNT", acc(`+${amount.toLocaleString()} eb`)),
+    row("NEXT", dim(timeUntil(nextDue))),
     bar(),
   ].join("\r\n"));
 }
@@ -179,9 +196,12 @@ Examples:
   +income/collect   Collect your payout when available.`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     if (sw === "collect") {
       await doCollect(u, cpr);

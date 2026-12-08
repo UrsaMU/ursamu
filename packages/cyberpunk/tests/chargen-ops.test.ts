@@ -8,11 +8,11 @@ import {
   applyLifestyle,
   applyMethod,
   applyRole,
-  applyStat,
   applySkill,
-  finalizeDraft,
+  applyStat,
   approveDraft,
   CONCEPT_NOTES_MIN,
+  finalizeDraft,
   installChrome,
   listGearCatalog,
   removeChrome,
@@ -116,10 +116,20 @@ Deno.test("edgerunner role rolls stats in 3–8", OPTS, () => {
   const r = applyRole(m.draft, "netrunner");
   assertEquals(r.ok, true);
   if (!r.ok) return;
-  for (const k of [
-    "int", "ref", "dex", "tech", "cool",
-    "will", "luck", "move", "body", "emp",
-  ] as const) {
+  for (
+    const k of [
+      "int",
+      "ref",
+      "dex",
+      "tech",
+      "cool",
+      "will",
+      "luck",
+      "move",
+      "body",
+      "emp",
+    ] as const
+  ) {
     const v = r.draft.stats[k];
     assertEquals(v >= 3 && v <= 8, true, `${k}=${v}`);
   }
@@ -221,8 +231,17 @@ Deno.test("lifestyle then chrome then gear path", OPTS, () => {
     stats: {
       ...d.stats,
       ...{
-        int: 5, ref: 8, dex: 7, tech: 5, cool: 6,
-        will: 6, luck: 5, move: 7, body: 7, emp: 4, empBase: 4,
+        int: 5,
+        ref: 8,
+        dex: 7,
+        tech: 5,
+        cool: 6,
+        will: 6,
+        luck: 5,
+        move: 7,
+        body: 7,
+        emp: 4,
+        empBase: 4,
       },
     },
   };
@@ -357,7 +376,14 @@ Deno.test(
       ...fresh(),
       chargenStage: "cyberware" as const,
       humanityLoss: 0,
-      cyberware: [] as { id: string; name: string; category: string; hl: number; installType: string; installedAt: number }[],
+      cyberware: [] as {
+        id: string;
+        name: string;
+        category: string;
+        hl: number;
+        installType: string;
+        installedAt: number;
+      }[],
       stats: {
         ...fresh().stats,
         emp: 6,
@@ -413,9 +439,7 @@ Deno.test("gear catalog includes suggested + spent", OPTS, () => {
   assertEquals(cat0.spent, 0);
   assertEquals(cat0.weapons.some((w) => w.suggested), true);
   assertEquals(
-    cat0.weapons.every((w) =>
-      typeof w.damage === "string" && w.costEb > 0
-    ),
+    cat0.weapons.every((w) => typeof w.damage === "string" && w.costEb > 0),
     true,
   );
   assertEquals(cat0.armor.length > 0, true);
@@ -456,9 +480,7 @@ Deno.test(
     assertEquals(sock.ok, true);
     if (!sock.ok) return;
     d = sock.draft;
-    const socket = d.cyberware.find((c) =>
-      c.name === "chipware_socket"
-    );
+    const socket = d.cyberware.find((c) => c.name === "chipware_socket");
     assertExists(socket);
     assertEquals(socket!.slots, 1);
     assertEquals(socket!.installedIn != null, true);
@@ -486,9 +508,7 @@ Deno.test(
       c.name === "chipware_socket"
     );
     assertEquals(sockets.length, 2);
-    const memPiece = mem.draft.cyberware.find((c) =>
-      c.name === "memory_chip"
-    );
+    const memPiece = mem.draft.cyberware.find((c) => c.name === "memory_chip");
     assertExists(memPiece);
     assertEquals(
       sockets.some((s) => s.id === memPiece!.installedIn),

@@ -1,15 +1,15 @@
 // tests/help_index.test.ts -- Liberation-style +help index layout.
 import { assert, assertEquals } from "@std/assert";
 import {
-  HELP_WIDTH,
+  allTopics,
   columnHeader,
   formatHalf,
   formatTopicRows,
+  HELP_CATALOG,
+  HELP_WIDTH,
   renderHelpIndex,
   resolveTopicSlug,
   sectionBanner,
-  allTopics,
-  HELP_CATALOG,
 } from "../core/helpIndex.ts";
 
 Deno.test("sectionBanner centers label at 78 cols", () => {
@@ -73,14 +73,16 @@ Deno.test("resolveTopicSlug accepts +blood and prefixes", () => {
 
 Deno.test("catalog covers help files for major topics", () => {
   const topics = new Set(allTopics().map((t) => t.topic));
-  for (const need of [
-    "vtm",
-    "blood",
-    "pack",
-    "chargen",
-    "attack",
-    "gift",
-  ]) {
+  for (
+    const need of [
+      "vtm",
+      "blood",
+      "pack",
+      "chargen",
+      "attack",
+      "gift",
+    ]
+  ) {
     assert(topics.has(need), `missing ${need}`);
   }
   assert(HELP_CATALOG.length >= 5);

@@ -27,25 +27,44 @@ const BOON_SRC = await Deno.readTextFile(
 
 function mkChar(over: Partial<IWoDChar> = {}): IWoDChar {
   return {
-    id: "c", playerId: "p", splat: "wta", status: "approved", chargenStep: 6,
+    id: "c",
+    playerId: "p",
+    splat: "wta",
+    status: "approved",
+    chargenStep: 6,
     concept: "",
     attributePriority: ["", "", ""] as [string, string, string],
     attributes: {
-      Strength: 3, Dexterity: 3, Stamina: 3,
-      Charisma: 3, Manipulation: 3, Appearance: 3,
-      Perception: 3, Intelligence: 3, Wits: 3,
+      Strength: 3,
+      Dexterity: 3,
+      Stamina: 3,
+      Charisma: 3,
+      Manipulation: 3,
+      Appearance: 3,
+      Perception: 3,
+      Intelligence: 3,
+      Wits: 3,
     },
     attributeSpecialties: {},
     abilityPriority: ["", "", ""] as [string, string, string],
     abilities: { Empathy: 3, Subterfuge: 3 },
     abilitySpecialties: {},
     backgrounds: {},
-    willpower: 6, willpowerCurrent: 6,
-    rage: 5, rageCurrent: 5,
-    gnosis: 6, gnosisCurrent: 6,
-    freebiesRemaining: 0, freebiesLog: [],
-    xpTotal: 100, xpSpent: 0, notes: [], staffNotes: "",
-    statLog: [], createdAt: 0, updatedAt: 0,
+    willpower: 6,
+    willpowerCurrent: 6,
+    rage: 5,
+    rageCurrent: 5,
+    gnosis: 6,
+    gnosisCurrent: 6,
+    freebiesRemaining: 0,
+    freebiesLog: [],
+    xpTotal: 100,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     breed: "homid",
     auspice: "philodox",
     tribe: "bone-gnawers",
@@ -77,12 +96,16 @@ describe("/tdd-audit +combo", () => {
       "command must consult frenzyBlockMessage with the right label",
     );
     const frenIdx = COMBO_SRC.indexOf("frenzyBlockMessage(char");
-    const actIdx  = COMBO_SRC.indexOf("activateCombo(char");
-    assert(frenIdx > 0 && actIdx > frenIdx,
-      "frenzy gate must run before activateCombo()");
+    const actIdx = COMBO_SRC.indexOf("activateCombo(char");
+    assert(
+      frenIdx > 0 && actIdx > frenIdx,
+      "frenzy gate must run before activateCombo()",
+    );
     // Mechanic-level: frenzy returns block message.
     const berserk = mkChar({ frenzyState: "berserk" });
-    assert(frenzyBlockMessage(berserk, "activate a combo gift")?.includes("berserk"));
+    assert(
+      frenzyBlockMessage(berserk, "activate a combo gift")?.includes("berserk"),
+    );
     const fox = mkChar({ frenzyState: "fox" });
     assert(frenzyBlockMessage(fox, "activate a combo gift")?.includes("fox"));
   });
@@ -91,7 +114,8 @@ describe("/tdd-audit +combo", () => {
   it("C-4: cost fail-closed -- insufficient Gnosis short-circuits", () => {
     const char = mkChar({
       comboGifts: ["cooking-the-books"],
-      gnosis: 0, gnosisCurrent: 0,
+      gnosis: 0,
+      gnosisCurrent: 0,
     });
     const r = activateCombo(char, "cooking-the-books");
     assertFalse(r.ok);
@@ -117,14 +141,21 @@ describe("/tdd-audit +combo", () => {
     assertFalse(r.ok);
   });
 
-  // C-7: WtA gate present.
-  it("C-7: command refuses non-WtA characters", () => {
+  // C-7: splat gate present. +combo is now routed by splat (WtA combo gifts
+  // for Garou, VtM combination disciplines for Kindred); the fail-closed
+  // rejection is for any OTHER splat.
+  it("C-7: command refuses non-Garou, non-Kindred characters", () => {
     assert(
       /char\.splat\s*!==\s*"wta"/.test(COMBO_SRC),
       "command must gate splat !== 'wta'",
     );
     assert(
-      /Only Garou \(WtA\) characters can use combo gifts\./.test(COMBO_SRC),
+      /char\.splat\s*!==\s*"vtm"/.test(COMBO_SRC),
+      "command must gate splat !== 'vtm'",
+    );
+    assert(
+      /Only Garou \(WtA\) or Kindred \(VtM\) characters can use combo gifts\./
+        .test(COMBO_SRC),
     );
   });
 
@@ -137,25 +168,33 @@ describe("/tdd-audit +combo", () => {
       'gameHooks.emit("wod20th:gift-used"',
       useIdx,
     );
-    assert(saveIdx > 0 && hookIdx > saveIdx,
-      "hook emission must follow saveChar in /use");
+    assert(
+      saveIdx > 0 && hookIdx > saveIdx,
+      "hook emission must follow saveChar in /use",
+    );
   });
 
-  // C-9: poseRoom does not fire on failure paths in /use.
+  // C-9: poseRoom does not fire on failure paths in /use. (The /use flow
+  // now lives in exec helpers whose branches `return true;` for handled
+  // outcomes; the early-return-before-poseRoom invariant is unchanged.)
   it("C-9: failure branches return before poseRoom in /use", () => {
     const useIdx = COMBO_SRC.indexOf('if (sw === "use")');
     const slice = COMBO_SRC.slice(useIdx);
     const poseIdx = slice.indexOf("poseRoom(");
     assert(poseIdx > 0, "must locate poseRoom");
     const failActIdx = slice.indexOf("if (!result.ok)");
-    assert(failActIdx > 0 && failActIdx < poseIdx,
-      "activateCombo failure must return before poseRoom");
     assert(
-      /if \(!result\.ok\)\s*\{\s*u\.send\(result\.message\);\s*return;\s*\}/.test(slice),
+      failActIdx > 0 && failActIdx < poseIdx,
+      "activateCombo failure must return before poseRoom",
+    );
+    assert(
+      /if \(!result\.ok\)\s*\{\s*u\.send\(result\.message\);\s*return(?: true)?;\s*\}/
+        .test(slice),
       "activateCombo failure must return early",
     );
     assert(
-      /if \(!spend\.ok\)\s*\{\s*u\.send\(spend\.message\);\s*return;\s*\}/.test(slice),
+      /if \(!spend\.ok\)\s*\{\s*u\.send\(spend\.message\);\s*return(?: true)?;\s*\}/
+        .test(slice),
       "spendPool failure must return early",
     );
   });
@@ -167,8 +206,10 @@ describe("/tdd-audit +gift/use totem-boon path", () => {
   it("B-1: gift.ts intercepts boon attempts before activateGift", () => {
     const tryIdx = GIFT_SRC.indexOf("tryUseTotemBoon(");
     const actIdx = GIFT_SRC.indexOf("activateGift(char");
-    assert(tryIdx > 0 && actIdx > tryIdx,
-      "tryUseTotemBoon must be called before activateGift");
+    assert(
+      tryIdx > 0 && actIdx > tryIdx,
+      "tryUseTotemBoon must be called before activateGift",
+    );
   });
 
   // B-2: boon helper spends 1 Gnosis flat (via applyTotemBoonSpend, whose
@@ -177,10 +218,14 @@ describe("/tdd-audit +gift/use totem-boon path", () => {
     const TOTEM_BOON_SRC = Deno.readTextFileSync(
       new URL("../core/totemBoon.ts", import.meta.url),
     );
-    assert(/spendPool\(char, "gnosis", 1\)/.test(TOTEM_BOON_SRC),
-      "applyTotemBoonSpend must spend 1 Gnosis");
-    assert(/applyTotemBoonSpend\(char\)/.test(BOON_SRC),
-      "boon helper must invoke applyTotemBoonSpend");
+    assert(
+      /spendPool\(char, "gnosis", 1\)/.test(TOTEM_BOON_SRC),
+      "applyTotemBoonSpend must spend 1 Gnosis",
+    );
+    assert(
+      /applyTotemBoonSpend\(char\)/.test(BOON_SRC),
+      "boon helper must invoke applyTotemBoonSpend",
+    );
   });
 
   // B-2b (M-2): boon spend path does NOT triple-call spendPool. The pure
@@ -213,8 +258,10 @@ describe("/tdd-audit +gift/use totem-boon path", () => {
   it("B-4: saveChar precedes hook emission in boon helper", () => {
     const saveIdx = BOON_SRC.indexOf("await saveChar(char)");
     const hookIdx = BOON_SRC.indexOf('gameHooks.emit("wod20th:gift-used"');
-    assert(saveIdx > 0 && hookIdx > saveIdx,
-      "boon helper: hook must emit AFTER saveChar");
+    assert(
+      saveIdx > 0 && hookIdx > saveIdx,
+      "boon helper: hook must emit AFTER saveChar",
+    );
   });
 
   // C-10 (H-1): +combo/learn gates on char.status === "approved" so that
@@ -232,11 +279,14 @@ describe("/tdd-audit +gift/use totem-boon path", () => {
       /char\.status\s*!==\s*"approved"/.test(learnBlock),
       "/learn must reject non-approved chars before XP spend",
     );
-    // Status check must precede the XP spend.
+    // Status check must precede the XP-spend commit (the spend mutation and
+    // ledger write now live in the shared commitXpCombo() helper).
     const statusIdx = learnBlock.search(/char\.status\s*!==\s*"approved"/);
-    const spendIdx  = learnBlock.indexOf("xpSpent");
-    assert(statusIdx > 0 && spendIdx > statusIdx,
-      "status check must precede char.xpSpent mutation");
+    const commitIdx = learnBlock.indexOf("commitXpCombo(");
+    assert(
+      statusIdx > 0 && commitIdx > statusIdx,
+      "status check must precede the XP spend commit",
+    );
   });
 
   // C-12 (L-2): comboXpCost must reject combos with invalid level (non-positive
@@ -244,8 +294,11 @@ describe("/tdd-audit +gift/use totem-boon path", () => {
   // would return cost=0 (free learn) and level=-1 would give negative XP debt.
   it("C-12: comboXpCost clamps invalid levels to a safe positive cost", () => {
     const mk = (level: number): IComboGiftDef => ({
-      slug: "x", name: "X", level: level as IComboGiftDef["level"],
-      prereqs: [], restrictions: [],
+      slug: "x",
+      name: "X",
+      level: level as IComboGiftDef["level"],
+      prereqs: [],
+      restrictions: [],
       action: { description: "" },
     });
     // Zero and negative must be rejected (throw) or return >= 4 XP.
@@ -256,7 +309,11 @@ describe("/tdd-audit +gift/use totem-boon path", () => {
     const safe = (def: IComboGiftDef) => {
       let threw = false;
       let cost = -1;
-      try { cost = comboXpCost(def); } catch (_e) { threw = true; }
+      try {
+        cost = comboXpCost(def);
+      } catch (_e) {
+        threw = true;
+      }
       assert(
         threw || (Number.isInteger(cost) && cost >= 4),
         `comboXpCost(level=${def.level}) must throw or return >= 4; got ${cost}`,
@@ -272,20 +329,26 @@ describe("/tdd-audit +gift/use totem-boon path", () => {
 
   // C-11 (H-2): +combo/learn writes an audit-trail entry to the wod20th.xp
   // collection (parallel with core/xp.ts spendXp). Without this, staff cannot
-  // trace why a character's xpSpent grew.
+  // trace why a character's xpSpent grew. The burn now lives in the shared
+  // commitXpCombo() helper used by both splat flows.
   it("C-11: /learn persists an IXpEntry via createXpEntry", () => {
     const learnIdx = COMBO_SRC.indexOf('if (sw === "learn")');
     const tail = COMBO_SRC.slice(learnIdx + 20);
     const nextSwIdx = tail.indexOf('if (sw === "');
     const learnBlock = nextSwIdx > 0 ? tail.slice(0, nextSwIdx) : tail;
     assert(
-      /createXpEntry\(/.test(learnBlock),
-      "/learn must call createXpEntry() so the XP audit log captures the spend",
+      /commitXpCombo\(/.test(learnBlock),
+      "/learn must go through commitXpCombo() so the XP audit log captures the spend",
+    );
+    const commitBody = COMBO_SRC.slice(
+      COMBO_SRC.indexOf("async function commitXpCombo"),
     );
     // Ledger write should land after the in-char spend (xpSpent mutation).
-    const spendIdx = learnBlock.indexOf("xpSpent +=");
-    const ledgerIdx = learnBlock.indexOf("createXpEntry(");
-    assert(spendIdx > 0 && ledgerIdx > spendIdx,
-      "createXpEntry must follow the xpSpent mutation");
+    const spendIdx = commitBody.indexOf("xpSpent +=");
+    const ledgerIdx = commitBody.indexOf("createXpEntry(");
+    assert(
+      spendIdx > 0 && ledgerIdx > spendIdx,
+      "createXpEntry must follow the xpSpent mutation",
+    );
   });
 });

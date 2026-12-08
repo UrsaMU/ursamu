@@ -56,11 +56,15 @@ Deno.test("DESCFORMAT: penumbra prefers plane desc", OPTS, async () => {
   assertEquals(out, "Silver portal.");
 });
 
-Deno.test("DESCFORMAT: penumbra with no plane desc falls through", OPTS, async () => {
-  const out = await wodDescFormat(
-    mockU("penumbra"),
-    room({ description: "Still water." }),
-    "Still water.",
-  );
-  assertEquals(out, null);
-});
+Deno.test(
+  "DESCFORMAT: penumbra with no plane desc falls through",
+  OPTS,
+  async () => {
+    const out = await wodDescFormat(
+      mockU("penumbra"),
+      room({ description: "Still water." }),
+      "Still water.",
+    );
+    assertEquals(out, null);
+  },
+);

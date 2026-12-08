@@ -15,8 +15,7 @@ export function genSyllable(
       out += pick(def.nuclei!, rng);
       sawVowel = true;
     } else {
-      const useCoda =
-        sawVowel &&
+      const useCoda = sawVowel &&
         i === pat.length - 1 &&
         isLast &&
         (def.codas?.length ?? 0) > 0;
@@ -31,8 +30,7 @@ export function genWord(
   rng: () => number,
   approxLen?: number,
 ): string {
-  const syllables =
-    approxLen ?? (weightedPick(def.wordLenWeights!, rng) + 1);
+  const syllables = approxLen ?? (weightedPick(def.wordLenWeights!, rng) + 1);
   let w = "";
   for (let i = 0; i < syllables; i++) {
     w += genSyllable(def, rng, i === syllables - 1);

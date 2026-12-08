@@ -1,7 +1,7 @@
-// commands/pool.ts -- +rage and +gnosis pool spend/regain/set commands.
+// commands/pool.ts -- +rage, +gnosis, and +willpower pool spend/regain/set commands.
 //
-// Pattern: ^\+(rage|gnosis)(?:\/(\S+))?\s*(.*)
-//   args[0] = pool name ("rage" | "gnosis")
+// Pattern: ^\+(rage|gnosis|willpower)(?:\/(\S+))?\s*(.*)
+//   args[0] = pool name ("rage" | "gnosis" | "willpower")
 //   args[1] = switch    (undefined | "spend" | "regain" | "set")
 //   args[2] = rest      (amount, or "<amount> <target>" for /set)
 //
@@ -14,35 +14,73 @@
 import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
-import { POOL_CAP, type Pool, regainPool, spendPool } from "../core/pools.ts";
+import { type Pool, POOL_CAP, regainPool, spendPool } from "../core/pools.ts";
 import { frenzyBlockMessage } from "../core/frenzyGate.ts";
 import { emitPoolRegained, emitPoolSpent, emitStatChanged } from "../hooks.ts";
 import { caernBonus, caernIdForRoom } from "../core/caern.ts";
 import { findCaernById } from "../db/caernDb.ts";
-
-/** True when the actor holds an admin-class flag. */
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 /** Capitalize a pool name for player-facing messages. */
 function label(pool: Pool): string {
   return pool[0].toUpperCase() + pool.slice(1);
 }
 
+type PoolChar = {
+  rage?: number;
+  gnosis?: number;
+  willpower?: number;
+  rageCurrent?: number;
+  gnosisCurrent?: number;
+  willpowerCurrent?: number;
+};
+
 /** Read the (permanent, current) pair for `pool` from a character record. */
 function readCurrent(
-  char: { rage?: number; gnosis?: number; rageCurrent?: number; gnosisCurrent?: number },
+  char: PoolChar,
   pool: Pool,
 ): { permanent: number | undefined; current: number } {
   if (pool === "rage") {
     const permanent = char.rage;
     return { permanent, current: char.rageCurrent ?? permanent ?? 0 };
   }
-  const permanent = char.gnosis;
-  return { permanent, current: char.gnosisCurrent ?? permanent ?? 0 };
+  if (pool === "gnosis") {
+    const permanent = char.gnosis;
+    return { permanent, current: char.gnosisCurrent ?? permanent ?? 0 };
+  }
+  // willpower (blood is NOT handled by makePoolCmd)
+  const permanent = char.willpower;
+  return { permanent, current: char.willpowerCurrent ?? permanent ?? 0 };
+}
+
+/** Write permanent rating for a makePoolCmd pool. */
+function setPermanent(char: PoolChar, pool: Pool, n: number): void {
+  if (pool === "rage") char.rage = n;
+  else if (pool === "gnosis") char.gnosis = n;
+  else if (pool === "willpower") char.willpower = n;
+}
+
+/** Write current rating for a makePoolCmd pool. */
+function setCurrent(char: PoolChar, pool: Pool, n: number): void {
+  if (pool === "rage") char.rageCurrent = n;
+  else if (pool === "gnosis") char.gnosisCurrent = n;
+  else if (pool === "willpower") char.willpowerCurrent = n;
+}
+
+/** Read permanent rating for emit payloads / oldValue. */
+function readPermanent(char: PoolChar, pool: Pool): number | undefined {
+  if (pool === "rage") return char.rage;
+  if (pool === "gnosis") return char.gnosis;
+  if (pool === "willpower") return char.willpower;
+  return undefined;
+}
+
+/** Read current rating (may be undefined if never spent). */
+function readCurrentRaw(char: PoolChar, pool: Pool): number | undefined {
+  if (pool === "rage") return char.rageCurrent;
+  if (pool === "gnosis") return char.gnosisCurrent;
+  if (pool === "willpower") return char.willpowerCurrent;
+  return undefined;
 }
 
 /** Parse a positive integer; returns null on any failure. */
@@ -53,19 +91,23 @@ function parsePositiveInt(s: string): number | null {
 }
 
 /**
- * Build and register the +rage / +gnosis command pair. Both commands share
- * a single executor branching on `args[0]` to keep the switch handling and
- * help formatting in one place.
+ * Build and register a pool command. Rage/gnosis/willpower share one executor
+ * branching on `args[0]` to keep the switch handling and help formatting in
+ * one place. Blood is NOT registered here.
  */
-function makePoolCmd(pool: Pool): void {
+function makePoolCmd(pool: "rage" | "gnosis" | "willpower"): void {
   const upper = label(pool);
-  const example = pool === "rage" ? "frenzy" : "step sideways";
+  const example = pool === "rage"
+    ? "frenzy"
+    : pool === "gnosis"
+    ? "step sideways"
+    : "resist or power a gift";
 
   addCmd({
     name: `+${pool}`,
     pattern: new RegExp(`^\\+(${pool})(?:\\/(\\S+))?\\s*(.*)`, "i"),
     lock: "connected",
-    category: "Werewolf",
+    category: pool === "willpower" ? "Character" : "Werewolf",
     help: `+${pool}[/switch] [<args>]  -- View or change your ${upper} pool.
 
 SYNTAX
@@ -87,7 +129,10 @@ SEE ALSO: +help ${pool}`,
 
       // -- /set (staff only) -------------------------------------------------
       if (sw === "set") {
-        if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+        if (!isStaff(u)) {
+          u.send("%crPermission denied.%cn");
+          return;
+        }
         const parts = rest.split(/\s+/);
         if (parts.length < 2) {
           u.send(`Usage: +${pool}/set <n> <target>`);
@@ -100,25 +145,29 @@ SEE ALSO: +help ${pool}`,
         }
         const targetName = parts.slice(1).join(" ");
         const target = await u.util.target(u.me, targetName, true);
-        if (!target) { u.send("Target not found."); return; }
+        if (!target) {
+          u.send("Target not found.");
+          return;
+        }
         if (!(await u.canEdit(u.me, target))) {
           u.send("%crPermission denied.%cn");
           return;
         }
         const char = await findByPlayer(target.id);
         if (!char) {
-          u.send(`${u.util.displayName(target, u.me)} has no character on file.`);
+          u.send(
+            `${u.util.displayName(target, u.me)} has no character on file.`,
+          );
           return;
         }
 
-        const oldValue = pool === "rage" ? char.rage : char.gnosis;
-        if (pool === "rage") char.rage = n; else char.gnosis = n;
+        const oldValue = readPermanent(char, pool);
+        setPermanent(char, pool, n);
 
         // Clamp current down to new permanent if we lowered the cap.
-        const cur = pool === "rage" ? char.rageCurrent : char.gnosisCurrent;
+        const cur = readCurrentRaw(char, pool);
         if (cur !== undefined && cur > n) {
-          if (pool === "rage") char.rageCurrent = n;
-          else char.gnosisCurrent = n;
+          setCurrent(char, pool, n);
         }
 
         (char.statLog ??= []).push({
@@ -141,7 +190,9 @@ SEE ALSO: +help ${pool}`,
         });
 
         u.send(
-          `%chStat set:%cn ${u.util.displayName(target, u.me)} / ${pool} = ${n} ` +
+          `%chStat set:%cn ${
+            u.util.displayName(target, u.me)
+          } / ${pool} = ${n} ` +
             `(was: ${oldValue ?? "unset"})`,
         );
         return;
@@ -149,7 +200,10 @@ SEE ALSO: +help ${pool}`,
 
       // -- All remaining switches act on the actor's own sheet ---------------
       const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("No character on file."); return; }
+      if (!char) {
+        u.send("No character on file.");
+        return;
+      }
 
       // -- (no switch) -- show --------------------------------------------
       if (!sw || sw === "show") {
@@ -172,15 +226,17 @@ SEE ALSO: +help ${pool}`,
         // Frenzy locks gift fuel (gnosis). Rage is the fuel of frenzy itself.
         if (pool === "gnosis") {
           const block = frenzyBlockMessage(char, "spend Gnosis");
-          if (block) { u.send(block); return; }
+          if (block) {
+            u.send(block);
+            return;
+          }
         }
         const result = spendPool(char, pool, amount);
         if (!result.ok || result.remaining === undefined) {
           u.send(`%cr${result.message}%cn`);
           return;
         }
-        if (pool === "rage") char.rageCurrent = result.remaining;
-        else char.gnosisCurrent = result.remaining;
+        setCurrent(char, pool, result.remaining);
         await saveChar(char);
 
         u.send(result.message);
@@ -190,7 +246,7 @@ SEE ALSO: +help ${pool}`,
           pool,
           amount,
           remaining: result.remaining,
-          permanent: (pool === "rage" ? char.rage : char.gnosis) ?? 0,
+          permanent: readPermanent(char, pool) ?? 0,
         });
         return;
       }
@@ -226,8 +282,7 @@ SEE ALSO: +help ${pool}`,
           u.send(`%cr${result.message}%cn`);
           return;
         }
-        if (pool === "rage") char.rageCurrent = result.current;
-        else char.gnosisCurrent = result.current;
+        setCurrent(char, pool, result.current);
         await saveChar(char);
 
         u.send(result.message + caernNote);
@@ -237,7 +292,7 @@ SEE ALSO: +help ${pool}`,
           pool,
           amount,
           remaining: result.current,
-          permanent: (pool === "rage" ? char.rage : char.gnosis) ?? 0,
+          permanent: readPermanent(char, pool) ?? 0,
         });
         return;
       }
@@ -249,3 +304,4 @@ SEE ALSO: +help ${pool}`,
 
 makePoolCmd("rage");
 makePoolCmd("gnosis");
+makePoolCmd("willpower");

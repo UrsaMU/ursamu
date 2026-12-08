@@ -1,23 +1,23 @@
-import { dbojs, DBO, evaluateLock, hydrate, getConfig } from "@ursamu/mush";
-import { send, rooms, sessions } from "@ursamu/core";
+import { DBO, dbojs, evaluateLock, getConfig, hydrate } from "@ursamu/mush";
+import { rooms, send, sessions } from "@ursamu/core";
 import type { ICoreContext } from "@ursamu/core";
-import type { IChannel, IChanEntry, IChanMessage } from "../types.ts";
+import type { IChanEntry, IChanMessage, IChannel } from "../types.ts";
 import { channelEvents } from "../channel-events.ts";
-import { channelAnnounces, broadcastAnnounce } from "../announce.ts";
+import { broadcastAnnounce, channelAnnounces } from "../announce.ts";
 import {
   channelTagFromHeader,
-  deliverChannelSpeech,
   type ChanSpeechKind,
+  deliverChannelSpeech,
 } from "../chan-deliver.ts";
 
 const chans = new DBO<IChannel>(() =>
-  getConfig<string>("plugins.channels.db", "server.chans"),
+  getConfig<string>("plugins.channels.db", "server.chans")
 );
 const chanHistory = new DBO<IChanMessage>(() =>
   getConfig<string>(
     "plugins.channels.historyDb",
     "server.chan_history",
-  ),
+  )
 );
 
 function moniker(obj: {
@@ -263,8 +263,7 @@ export async function matchChannel(
   if (match[1] === ":") {
     kind = "pose";
     speechText = String(match[2] ?? "").trim();
-    telnetBody =
-      `${titlePrefix}${displayName} ${speechText}`.trim();
+    telnetBody = `${titlePrefix}${displayName} ${speechText}`.trim();
   } else if (match[1] === ";") {
     kind = "semi";
     speechText = String(match[2] ?? "").trim();
@@ -272,14 +271,11 @@ export async function matchChannel(
   } else {
     kind = "say";
     speechText = msg;
-    telnetBody =
-      `${titlePrefix}${displayName} says, "${msg}"`;
+    telnetBody = `${titlePrefix}${displayName} says, "${msg}"`;
   }
 
   const header = String(chan.header || "").trim();
-  const telnetLine = header
-    ? `${header} ${telnetBody}`
-    : telnetBody;
+  const telnetLine = header ? `${header} ${telnetBody}` : telnetBody;
   const tag = channelTagFromHeader(header, chan.name);
   const bag = (en.data ?? {}) as Record<string, unknown>;
 
@@ -305,9 +301,7 @@ export async function matchChannel(
       message: telnetBody,
       source: "game",
     })
-    .catch((e: unknown) =>
-      console.error("[channels] channel:message:", e)
-    );
+    .catch((e: unknown) => console.error("[channels] channel:message:", e));
 
   await persistMessage(chan, en.id, moniker(en), telnetBody);
   return true;

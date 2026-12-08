@@ -3,16 +3,16 @@
  * Used by job-bridge event handlers.
  */
 
-import { boards, posts, getNextPostNum } from "./db.ts";
+import { boards, getNextPostNum, posts } from "./db.ts";
 import type { IBoard, IPost, IReply } from "./db.ts";
 import { getBoardPosts } from "./query.ts";
-import { send, sessions, dbojs } from "@ursamu/mush";
+import { dbojs, send, sessions } from "@ursamu/mush";
 import {
   bucketLabel,
   formatCreatedBody,
   formatCreatedSubject,
-  jobTag,
   type IBridgeJob,
+  jobTag,
 } from "./job-format.ts";
 
 const JOBS_TITLE = "Jobs";
@@ -47,7 +47,8 @@ async function notifyBoardReaders(board: IBoard, message: string) {
       );
 
       // Check staff or read lock
-      let canRead = flags.has("superuser") || flags.has("admin") || flags.has("wizard");
+      let canRead = flags.has("superuser") || flags.has("admin") ||
+        flags.has("wizard");
       if (!canRead) {
         if (!board.readLock || board.readLock === "all()") {
           canRead = true;
@@ -114,14 +115,11 @@ export async function appendJobReply(
 
   const board = await getJobsBoard();
   if (board) {
-    const msg =
-      `%ch>BBS:%cn New reply on %cc${board.title}%cn/` +
+    const msg = `%ch>BBS:%cn New reply on %cc${board.title}%cn/` +
       `${post.num} (${post.subject}) by %cc${SYS_NAME}%cn.`;
     await notifyBoardReaders(board, msg);
   }
-  void import("./staff-badge-bridge.ts").then((m) =>
-    m.bumpBbsActivityBadge()
-  );
+  void import("./staff-badge-bridge.ts").then((m) => m.bumpBbsActivityBadge());
 }
 
 /** Create the root BBS post for a new job (no-op if already posted). */
@@ -150,13 +148,10 @@ export async function createJobPost(job: IBridgeJob): Promise<void> {
   };
   await posts.create(post);
 
-  const msg =
-    `%ch>BBS:%cn New message on board ${board.num}: ` +
+  const msg = `%ch>BBS:%cn New message on board ${board.num}: ` +
     `%cc${post.subject}%cn.`;
   await notifyBoardReaders(board, msg);
-  void import("./staff-badge-bridge.ts").then((m) =>
-    m.bumpBbsActivityBadge()
-  );
+  void import("./staff-badge-bridge.ts").then((m) => m.bumpBbsActivityBadge());
 }
 
 /** Reply to a job post; synthesizes the root post if missing. */

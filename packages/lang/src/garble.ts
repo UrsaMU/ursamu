@@ -1,10 +1,6 @@
 import type { LangDef } from "./schema.ts";
 import { mulberry32, seedFor } from "./rng.ts";
-import {
-  applyCapitalization,
-  genWord,
-  syllableCountFor,
-} from "./phonemes.ts";
+import { applyCapitalization, genWord, syllableCountFor } from "./phonemes.ts";
 import { genWordMarkov } from "./markov.ts";
 
 export interface SkillTier {

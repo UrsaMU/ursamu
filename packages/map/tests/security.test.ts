@@ -43,28 +43,42 @@ const ring = (centre: Coord): NeighborhoodSample => ({
   },
 });
 
-Deno.test("H1: overlay name with [...] is escaped, not passed raw", OPTS, () => {
-  const centre: Coord = { x: 0, y: 0, z: 0 };
-  const input: RenderInput = {
-    sectorTitle: "Test",
-    centre,
-    tiles: [[{ coord: centre, glyph: ".", authored: false }]],
-    neighborhood: ring(centre),
-    overlays: [{
-      key: "0,0,0",
-      x: 0, y: 0, z: 0,
-      kind: "infrastructure",
-      name: "[shutdown()]",
-      faction: "[hack()]",
-      glyph: "#",
-    }],
-    entities: [],
-    adjacency: { N: "Plains", S: "Plains", E: "Plains", W: "Plains" },
-  };
-  const out = renderMap(input);
-  assertEquals(out.match(/\[shutdown\(\)\]/), null, "overlay.name must be escaped");
-  assertEquals(out.match(/\[hack\(\)\]/), null, "overlay.faction must be escaped");
-});
+Deno.test(
+  "H1: overlay name with [...] is escaped, not passed raw",
+  OPTS,
+  () => {
+    const centre: Coord = { x: 0, y: 0, z: 0 };
+    const input: RenderInput = {
+      sectorTitle: "Test",
+      centre,
+      tiles: [[{ coord: centre, glyph: ".", authored: false }]],
+      neighborhood: ring(centre),
+      overlays: [{
+        key: "0,0,0",
+        x: 0,
+        y: 0,
+        z: 0,
+        kind: "infrastructure",
+        name: "[shutdown()]",
+        faction: "[hack()]",
+        glyph: "#",
+      }],
+      entities: [],
+      adjacency: { N: "Plains", S: "Plains", E: "Plains", W: "Plains" },
+    };
+    const out = renderMap(input);
+    assertEquals(
+      out.match(/\[shutdown\(\)\]/),
+      null,
+      "overlay.name must be escaped",
+    );
+    assertEquals(
+      out.match(/\[hack\(\)\]/),
+      null,
+      "overlay.faction must be escaped",
+    );
+  },
+);
 
 Deno.test("H1: renderer section labels do not emit raw [ X ]", OPTS, () => {
   const centre: Coord = { x: 0, y: 0, z: 0 };
@@ -87,13 +101,17 @@ Deno.test("L1: getPlayerCoord reads state.coord directly", OPTS, () => {
   assertEquals(result, { x: 5, y: 7, z: 0 });
 });
 
-Deno.test("L1: getPlayerCoord returns null for missing/invalid coord", OPTS, () => {
-  assertEquals(getPlayerCoord({}), null);
-  assertEquals(getPlayerCoord({ coord: null }), null);
-  assertEquals(getPlayerCoord({ coord: { x: 1, y: 2 } }), null);
-  assertEquals(getPlayerCoord({ coord: { x: 1, y: 2, z: NaN } }), null);
-  assertEquals(getPlayerCoord({ coord: { x: "1", y: 2, z: 0 } }), null);
-});
+Deno.test(
+  "L1: getPlayerCoord returns null for missing/invalid coord",
+  OPTS,
+  () => {
+    assertEquals(getPlayerCoord({}), null);
+    assertEquals(getPlayerCoord({ coord: null }), null);
+    assertEquals(getPlayerCoord({ coord: { x: 1, y: 2 } }), null);
+    assertEquals(getPlayerCoord({ coord: { x: 1, y: 2, z: NaN } }), null);
+    assertEquals(getPlayerCoord({ coord: { x: "1", y: 2, z: 0 } }), null);
+  },
+);
 
 Deno.test("M2: parseCoord rejects non-integers and out-of-range", OPTS, () => {
   assertEquals(parseCoord("1.5 2 3"), null);
@@ -160,8 +178,8 @@ Deno.test("H2: validateEntity rejects multi-char glyph", OPTS, () => {
 // ─── H1: pilot authorization on launch / move / land ─────────────────────────
 
 import {
-  canPilot,
   canClaimEntity,
+  canPilot,
   canViewSubject,
   isInBounds,
   validateCoord,
@@ -216,11 +234,15 @@ Deno.test("H2: existing controller can re-claim their own entity", OPTS, () => {
   assertEquals(canClaimEntity(owner, entity), true);
 });
 
-Deno.test("H2: non-admin builder cannot steal entity from another controller", OPTS, () => {
-  const thief = mockActor("#101", ["builder"]);
-  const entity = { controllerId: "#100" };
-  assertEquals(canClaimEntity(thief, entity), false);
-});
+Deno.test(
+  "H2: non-admin builder cannot steal entity from another controller",
+  OPTS,
+  () => {
+    const thief = mockActor("#101", ["builder"]);
+    const entity = { controllerId: "#100" };
+    assertEquals(canClaimEntity(thief, entity), false);
+  },
+);
 
 // ─── M2: bounds enforcement on movement + launch ──────────────────────────────
 
@@ -237,55 +259,79 @@ Deno.test("M2: isInBounds rejects out-of-bounds coord", OPTS, () => {
 
 // ─── M3: launch coord validation ──────────────────────────────────────────────
 
-Deno.test("M3: validateCoord rejects non-integer + out-of-range + bounds", OPTS, () => {
-  assertEquals(validateCoord({ x: 1.5, y: 0, z: 0 }), null);
-  assertEquals(validateCoord({ x: 1e20, y: 0, z: 0 }), null);
-  assertEquals(validateCoord({ x: "10", y: 0, z: 0 }), null);
-  assertEquals(validateCoord(null), null);
-  assertEquals(validateCoord({ x: 5, y: 5, z: 0 }), { x: 5, y: 5, z: 0 });
+Deno.test(
+  "M3: validateCoord rejects non-integer + out-of-range + bounds",
+  OPTS,
+  () => {
+    assertEquals(validateCoord({ x: 1.5, y: 0, z: 0 }), null);
+    assertEquals(validateCoord({ x: 1e20, y: 0, z: 0 }), null);
+    assertEquals(validateCoord({ x: "10", y: 0, z: 0 }), null);
+    assertEquals(validateCoord(null), null);
+    assertEquals(validateCoord({ x: 5, y: 5, z: 0 }), { x: 5, y: 5, z: 0 });
 
-  const bounds = { min: { x: 0, y: 0, z: 0 }, max: { x: 10, y: 10, z: 0 } };
-  assertEquals(validateCoord({ x: 11, y: 0, z: 0 }, bounds), null);
-  assertEquals(validateCoord({ x: 5, y: 5, z: 0 }, bounds), { x: 5, y: 5, z: 0 });
-});
+    const bounds = { min: { x: 0, y: 0, z: 0 }, max: { x: 10, y: 10, z: 0 } };
+    assertEquals(validateCoord({ x: 11, y: 0, z: 0 }, bounds), null);
+    assertEquals(validateCoord({ x: 5, y: 5, z: 0 }, bounds), {
+      x: 5,
+      y: 5,
+      z: 0,
+    });
+  },
+);
 
 // ─── H3: subject visibility authorization (DESCFORMAT) ───────────────────────
 
-Deno.test("H3: link-mode viewer cannot look at out-of-faction subject", OPTS, () => {
-  const active = {
-    entity: { id: "scout-1", factionId: "A" },
-    mode: "link" as const,
-  };
-  const subject = { id: "tank-imp", factionId: "B" };
-  assertEquals(canViewSubject(active, subject), false);
-});
+Deno.test(
+  "H3: link-mode viewer cannot look at out-of-faction subject",
+  OPTS,
+  () => {
+    const active = {
+      entity: { id: "scout-1", factionId: "A" },
+      mode: "link" as const,
+    };
+    const subject = { id: "tank-imp", factionId: "B" };
+    assertEquals(canViewSubject(active, subject), false);
+  },
+);
 
-Deno.test("H3: container-mode viewer can look at their own subject (self)", OPTS, () => {
-  const active = {
-    entity: { id: "ent-1", factionId: "A" },
-    mode: "container" as const,
-  };
-  const subject = { id: "ent-1", factionId: "A" };
-  assertEquals(canViewSubject(active, subject), true);
-});
+Deno.test(
+  "H3: container-mode viewer can look at their own subject (self)",
+  OPTS,
+  () => {
+    const active = {
+      entity: { id: "ent-1", factionId: "A" },
+      mode: "container" as const,
+    };
+    const subject = { id: "ent-1", factionId: "A" };
+    assertEquals(canViewSubject(active, subject), true);
+  },
+);
 
-Deno.test("H3: container-mode viewer cannot look at a different subject", OPTS, () => {
-  const active = {
-    entity: { id: "ent-1", factionId: "A" },
-    mode: "container" as const,
-  };
-  const subject = { id: "ent-2", factionId: "B" };
-  assertEquals(canViewSubject(active, subject), false);
-});
+Deno.test(
+  "H3: container-mode viewer cannot look at a different subject",
+  OPTS,
+  () => {
+    const active = {
+      entity: { id: "ent-1", factionId: "A" },
+      mode: "container" as const,
+    };
+    const subject = { id: "ent-2", factionId: "B" };
+    assertEquals(canViewSubject(active, subject), false);
+  },
+);
 
-Deno.test("H3: faction-mate viewer can look at faction-mate subject", OPTS, () => {
-  const active = {
-    entity: { id: "scout-1", factionId: "Republic" },
-    mode: "link" as const,
-  };
-  const subject = { id: "scout-2", factionId: "Republic" };
-  assertEquals(canViewSubject(active, subject), true);
-});
+Deno.test(
+  "H3: faction-mate viewer can look at faction-mate subject",
+  OPTS,
+  () => {
+    const active = {
+      entity: { id: "scout-1", factionId: "Republic" },
+      mode: "link" as const,
+    };
+    const subject = { id: "scout-2", factionId: "Republic" };
+    assertEquals(canViewSubject(active, subject), true);
+  },
+);
 
 Deno.test("H3: admin spectate always passes", OPTS, () => {
   const active = {
@@ -296,11 +342,15 @@ Deno.test("H3: admin spectate always passes", OPTS, () => {
   assertEquals(canViewSubject(active, subject), true);
 });
 
-Deno.test("H3: factionless viewer and factionless subject (distinct ids) → false", OPTS, () => {
-  const active = {
-    entity: { id: "ent-1", factionId: undefined },
-    mode: "link" as const,
-  };
-  const subject = { id: "ent-2", factionId: undefined };
-  assertEquals(canViewSubject(active, subject), false);
-});
+Deno.test(
+  "H3: factionless viewer and factionless subject (distinct ids) → false",
+  OPTS,
+  () => {
+    const active = {
+      entity: { id: "ent-1", factionId: undefined },
+      mode: "link" as const,
+    };
+    const subject = { id: "ent-2", factionId: undefined };
+    assertEquals(canViewSubject(active, subject), false);
+  },
+);

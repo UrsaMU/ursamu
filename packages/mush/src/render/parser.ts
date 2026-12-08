@@ -19,7 +19,9 @@ const quickJs: QuickJSWASMModule = await getQuickJS();
 let _jsCallCount = 0;
 const JS_CALL_LIMIT = 20;
 
-export function resetJsCallCount() { _jsCallCount = 0; }
+export function resetJsCallCount() {
+  _jsCallCount = 0;
+}
 
 const evalSafe = (code: string) => {
   if (++_jsCallCount > JS_CALL_LIMIT) return "[JS Error: too many js() calls]";
@@ -68,8 +70,9 @@ parser.addSubs(
   ...structuralPlain,
   {
     before: /%mxp\[([^\|]+)\|([^\]]+)\]/g,
-    after: ((_m: string, cmd: string, text: string) =>
-      `\x03MXP[${cmd}|${text}]\x03`) as any,
+    after:
+      ((_m: string, cmd: string, text: string) =>
+        `\x03MXP[${cmd}|${text}]\x03`) as any,
     strip: "$2",
   },
   { before: /%[cx]n/g, after: "\x1b[0m", strip: "" },

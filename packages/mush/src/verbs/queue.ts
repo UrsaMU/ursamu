@@ -62,7 +62,10 @@ Examples:
     if (count === 0) {
       send([u.socketId || ""], "No queued actions to halt.");
     } else {
-      send([u.socketId || ""], `Halted ${count} queued action${count === 1 ? "" : "s"}.`);
+      send(
+        [u.socketId || ""],
+        `Halted ${count} queued action${count === 1 ? "" : "s"}.`,
+      );
     }
   },
 });
@@ -94,13 +97,12 @@ Examples:
     if (!ref) return u.send("Usage: @notify[/all] <object>[=<count>]");
 
     const staff = isStaff(u.me.flags);
-    const found =
-      (await dbojs.query({ id: ref }))[0] ??
+    const found = (await dbojs.query({ id: ref }))[0] ??
       (await dbojs.query({ "data.name": ref }))[0];
     if (!found) return send([u.socketId ?? ""], `I can't find '${ref}'.`);
 
-    const isOwner =
-      (found.data?.owner as string | undefined) === u.me.id || found.id === u.me.id;
+    const isOwner = (found.data?.owner as string | undefined) === u.me.id ||
+      found.id === u.me.id;
     if (!isOwner && !staff) return u.send("Permission denied.");
 
     const wantAll = sw === "all";
@@ -115,10 +117,14 @@ Examples:
 
     const released = await queue.notifySemaphore(found.id, count);
     if (released === 0) {
-      u.send(`No blocked commands on #${found.id}. Pre-notify stored (${count}).`);
+      u.send(
+        `No blocked commands on #${found.id}. Pre-notify stored (${count}).`,
+      );
     } else {
       u.send(
-        `Released ${released} command${released === 1 ? "" : "s"} waiting on #${found.id}.`,
+        `Released ${released} command${
+          released === 1 ? "" : "s"
+        } waiting on #${found.id}.`,
       );
     }
   },
@@ -153,8 +159,7 @@ Examples:
     let targetId = u.me.id;
     if (ref) {
       if (!staff) return send([u.socketId ?? ""], "Permission denied.");
-      const found =
-        (await dbojs.query({ id: ref }))[0] ??
+      const found = (await dbojs.query({ id: ref }))[0] ??
         (await dbojs.query({ "data.name": ref }))[0];
       if (!found) return send([u.socketId ?? ""], `I can't find '${ref}'.`);
       targetId = found.id;

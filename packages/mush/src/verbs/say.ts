@@ -49,7 +49,10 @@ function matchListen(pattern: string, text: string): boolean {
 export async function execSay(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const raw = (u.cmd.args[0] || "").trim();
-  if (!raw) { u.send("What do you want to say?"); return; }
+  if (!raw) {
+    u.send("What do you want to say?");
+    return;
+  }
 
   const message = await u.evalString(raw);
   const name = u.util.displayName
@@ -82,7 +85,9 @@ export async function execSay(u: IUrsamuSDK): Promise<void> {
       : message;
     for (const obj of roomContents) {
       if (obj.id === actor.id) continue;
-      const listenAttr = (obj.state.attributes as Array<{ name: string; value: string }> | undefined)
+      const listenAttr = (obj.state.attributes as
+        | Array<{ name: string; value: string }>
+        | undefined)
         ?.find((a) => a.name.toUpperCase() === "LISTEN");
       if (!listenAttr) continue;
       if (listenAttr.value.length > MAX_LISTEN_PATTERN_LEN) continue;
@@ -97,7 +102,10 @@ export async function execSay(u: IUrsamuSDK): Promise<void> {
 export async function execPose(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const raw = (u.cmd.args[0] || "").trim();
-  if (!raw) { u.send("Pose what?"); return; }
+  if (!raw) {
+    u.send("Pose what?");
+    return;
+  }
 
   const input = await u.evalString(raw);
   const name = u.util.displayName
@@ -129,7 +137,10 @@ export async function execPose(u: IUrsamuSDK): Promise<void> {
 
 export async function execThink(u: IUrsamuSDK): Promise<void> {
   const raw = (u.cmd.args[0] || "").trim();
-  if (!raw) { u.send("What do you want to think?"); return; }
+  if (!raw) {
+    u.send("What do you want to think?");
+    return;
+  }
   const message = await u.evalString(raw);
   u.send(message);
 }
@@ -138,30 +149,47 @@ export async function execPage(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const input = (u.cmd.args[0] || "").trim();
   const match = input.match(/^(.+?)=(.*)$/);
-  if (!match) { u.send("Usage: page <target>=<message>"); return; }
+  if (!match) {
+    u.send("Usage: page <target>=<message>");
+    return;
+  }
 
   const targetName = match[1].trim();
   const rawMessage = await u.evalString(match[2].trim());
-  if (!rawMessage) { u.send("What do you want to say?"); return; }
+  if (!rawMessage) {
+    u.send("What do you want to say?");
+    return;
+  }
 
-  const target = (await u.db.search(targetName)).find((obj) => obj.flags.has("player"));
+  const target = (await u.db.search(targetName)).find((obj) =>
+    obj.flags.has("player")
+  );
   if (!target || target.flags.has("dark") || !target.flags.has("connected")) {
     u.send(`I can't find player "${targetName}" online.`);
     return;
   }
 
   const actorAlias = actor.state?.alias as string;
-  const actorBaseName = (actor.state?.moniker as string) || (actor.state?.name as string) || actor.name || "Someone";
-  const actorDisplay = actorAlias ? `${actorBaseName}(${actorAlias})` : actorBaseName;
+  const actorBaseName = (actor.state?.moniker as string) ||
+    (actor.state?.name as string) || actor.name || "Someone";
+  const actorDisplay = actorAlias
+    ? `${actorBaseName}(${actorAlias})`
+    : actorBaseName;
 
   const targetAlias = target.state?.alias as string;
-  const targetBaseName = (target.state?.moniker as string) || (target.state?.name as string) || target.name || "Someone";
-  const targetDisplay = targetAlias ? `${targetBaseName}(${targetAlias})` : targetBaseName;
+  const targetBaseName = (target.state?.moniker as string) ||
+    (target.state?.name as string) || target.name || "Someone";
+  const targetDisplay = targetAlias
+    ? `${targetBaseName}(${targetAlias})`
+    : targetBaseName;
 
   const pageLock = ((target.state?.locks ?? {}) as Record<string, string>).page;
   if (pageLock) {
     const allowed = await u.checkLock(target.id, pageLock);
-    if (!allowed) { u.send(`${targetDisplay} is not accepting pages.`); return; }
+    if (!allowed) {
+      u.send(`${targetDisplay} is not accepting pages.`);
+      return;
+    }
   }
 
   const away = target.state?.away as string | undefined;
@@ -180,7 +208,10 @@ export async function execPage(u: IUrsamuSDK): Promise<void> {
 export async function execWhisper(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const arg = (u.cmd.args[0] || "").trim();
-  if (!arg) { u.send("Usage: whisper <target>=<message>"); return; }
+  if (!arg) {
+    u.send("Usage: whisper <target>=<message>");
+    return;
+  }
 
   const isPose = !arg.includes("=") && arg.includes(":");
   let targetRef: string;
@@ -192,35 +223,52 @@ export async function execWhisper(u: IUrsamuSDK): Promise<void> {
     rawMsg = await u.evalString(arg.slice(colon + 1).trim());
   } else {
     const eq = arg.indexOf("=");
-    if (eq === -1) { u.send("Usage: whisper <target>=<message>"); return; }
+    if (eq === -1) {
+      u.send("Usage: whisper <target>=<message>");
+      return;
+    }
     targetRef = arg.slice(0, eq).trim();
     rawMsg = await u.evalString(arg.slice(eq + 1).trim());
   }
 
-  if (!rawMsg) { u.send("What do you want to whisper?"); return; }
+  if (!rawMsg) {
+    u.send("What do you want to whisper?");
+    return;
+  }
 
   const roomContents = await u.db.search({ location: u.here.id });
   const target = roomContents.find((o) =>
     o.flags.has("player") &&
     o.flags.has("connected") &&
-    ((o.state.name as string) || o.name || "").toLowerCase().startsWith(targetRef.toLowerCase()) &&
+    ((o.state.name as string) || o.name || "").toLowerCase().startsWith(
+      targetRef.toLowerCase(),
+    ) &&
     o.id !== actor.id
   );
-  if (!target) { u.send(`There is no connected player "${targetRef}" here.`); return; }
+  if (!target) {
+    u.send(`There is no connected player "${targetRef}" here.`);
+    return;
+  }
 
-  const actorName = (actor.state.moniker as string) || (actor.state.name as string) || actor.name || "Someone";
-  const targetName = (target.state.moniker as string) || (target.state.name as string) || target.name || "Someone";
+  const actorName = (actor.state.moniker as string) ||
+    (actor.state.name as string) || actor.name || "Someone";
+  const targetName = (target.state.moniker as string) ||
+    (target.state.name as string) || target.name || "Someone";
 
   if (isPose) {
     u.send(`%chWhisper>%cn ${actorName} ${rawMsg}`, target.id);
     u.send(`%chWhisper>%cn ${actorName} ${rawMsg}`);
-    u.here.broadcast(`%ch${actorName}%cn whispers something to %ch${targetName}%cn.`,
-      { exclude: [actor.id, target.id] } as Record<string, unknown>);
+    u.here.broadcast(
+      `%ch${actorName}%cn whispers something to %ch${targetName}%cn.`,
+      { exclude: [actor.id, target.id] } as Record<string, unknown>,
+    );
   } else {
     u.send(`%ch${actorName}%cn whispers to you, "${rawMsg}"`, target.id);
     u.send(`You whisper to %ch${targetName}%cn, "${rawMsg}"`);
-    u.here.broadcast(`%ch${actorName}%cn whispers something to %ch${targetName}%cn.`,
-      { exclude: [actor.id, target.id] } as Record<string, unknown>);
+    u.here.broadcast(
+      `%ch${actorName}%cn whispers something to %ch${targetName}%cn.`,
+      { exclude: [actor.id, target.id] } as Record<string, unknown>,
+    );
   }
 }
 
@@ -263,7 +311,8 @@ addCmd({
   pattern: /^think\s+(.*)/is,
   lock: "connected",
   category: "Communication",
-  help: `think <expression>  — Evaluate an expression and show the result only to you.
+  help:
+    `think <expression>  — Evaluate an expression and show the result only to you.
 
 Useful for testing softcode without broadcasting to the room.
 
@@ -294,7 +343,8 @@ addCmd({
   pattern: /^(?:whisper|wh)\s+(.*)/i,
   lock: "connected",
   category: "Communication",
-  help: `whisper <target>=<message>  — Whisper privately to a player in the same room.
+  help:
+    `whisper <target>=<message>  — Whisper privately to a player in the same room.
 whisper <target>:<pose>    — Whisper-pose to a player in the same room.
 
 Aliases: wh

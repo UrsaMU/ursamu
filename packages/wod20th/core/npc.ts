@@ -4,8 +4,13 @@
 // of the form "npc-<uuid>". A matching IDBObj is created in the room
 // so +attack and target resolution work unchanged.
 
-import type { IUrsamuSDK, IDBObj } from "@ursamu/ursamu";
-import { createChar, findByPlayer, saveChar, unsetCharFields } from "../db/charDb.ts";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/ursamu";
+import {
+  createChar,
+  findByPlayer,
+  saveChar,
+  unsetCharFields,
+} from "../db/charDb.ts";
 import type { IWoDChar } from "./types.ts";
 import { applyDamage } from "./health.ts";
 import { isIncapacitated } from "./wounds.ts";
@@ -13,14 +18,14 @@ import { awardXp } from "./xp.ts";
 import { createXpEntry } from "../db/xpDb.ts";
 import { resolveAttack } from "./combat.ts";
 import { rollDice } from "./dice.ts";
-import { defensePool, consumePendingDefense } from "./defense.ts";
+import { consumePendingDefense, defensePool } from "./defense.ts";
 import type { DamageType } from "./eq.ts";
 import { poseRoom } from "./poseRoom.ts";
 import {
   getNpcTemplate,
   type IWyrmNpcDef,
 } from "../splats/wta/data/wyrmNpcs.ts";
-import { maybeAwardTitles, type ITitleAward } from "./titles.ts";
+import { type ITitleAward, maybeAwardTitles } from "./titles.ts";
 
 // deno-lint-ignore no-explicit-any
 type AnyObj = any;
@@ -97,7 +102,10 @@ export async function spawnNpc(
  * Despawn an NPC: delete its IDBObj and clean up the char record.
  * Returns true if the NPC was found and removed.
  */
-export async function despawnNpc(u: IUrsamuSDK, npcId: string): Promise<boolean> {
+export async function despawnNpc(
+  u: IUrsamuSDK,
+  npcId: string,
+): Promise<boolean> {
   const char = await findByPlayer(npcId);
   if (!char || !char.isNpc) return false;
   try {
@@ -142,7 +150,10 @@ export async function runNpcTurn(
 ): Promise<{ pose: string; engaged: number }> {
   if (!npcChar.isNpc) return { pose: "(not an NPC)", engaged: 0 };
   if (isIncapacitated(npcChar)) {
-    return { pose: `${npcChar.fullName ?? "The creature"} lies broken.`, engaged: 0 };
+    return {
+      pose: `${npcChar.fullName ?? "The creature"} lies broken.`,
+      engaged: 0,
+    };
   }
   const def = getNpcTemplate(npcChar.npcTemplate ?? "");
   if (!def) return { pose: "(no template)", engaged: 0 };
@@ -150,11 +161,16 @@ export async function runNpcTurn(
   const room = u.here;
   const targets = pcsInRoom(room);
   if (targets.length === 0) {
-    return { pose: `${npcChar.fullName ?? def.name} prowls, finding no quarry.`, engaged: 0 };
+    return {
+      pose: `${npcChar.fullName ?? def.name} prowls, finding no quarry.`,
+      engaged: 0,
+    };
   }
 
   // Decide split: 2+ targets and Rage to burn -> split into 2 actions.
-  const splitCount = targets.length >= 2 && (npcChar.rageCurrent ?? 0) >= 2 ? 2 : 1;
+  const splitCount = targets.length >= 2 && (npcChar.rageCurrent ?? 0) >= 2
+    ? 2
+    : 1;
   const penalty = splitCount - 1;
   if (splitCount > 1) {
     // Reflect the split decision on the npc char so existing audit logic
@@ -173,7 +189,9 @@ export async function runNpcTurn(
   });
 
   // Per-attack record: who got hit, with what verb, for how much.
-  const strikes: Array<{ name: string; verb: string; dmg: number; type: DamageType }> = [];
+  const strikes: Array<
+    { name: string; verb: string; dmg: number; type: DamageType }
+  > = [];
   const isSpirit = (def.combatModel ?? "physical") === "spirit";
 
   for (let i = 0; i < splitCount; i++) {
@@ -188,7 +206,10 @@ export async function runNpcTurn(
       // Net successes = damage; the spirit-bound damage type stands (typically
       // B for psychic banes, A for Wyrm-claw banes). Soak does not apply --
       // spirit-claws bypass physical hide.
-      const pool = Math.max(1, (npcChar.rageCurrent ?? npcChar.rage ?? 1) - penalty);
+      const pool = Math.max(
+        1,
+        (npcChar.rageCurrent ?? npcChar.rage ?? 1) - penalty,
+      );
       const diff = Math.max(2, Math.min(10, defenderChar.willpower ?? 6));
       const atkRoll = rollDice(pool, diff);
       // Honor a declared defense: all three kinds (dodge/block/parry) are
@@ -197,7 +218,10 @@ export async function runNpcTurn(
       // saveChar's conditional-spread can't remove the field on its own.
       let defenseNet = 0;
       if (defenderChar.pendingDefense) {
-        const dPool = defensePool(defenderChar, defenderChar.pendingDefense.kind);
+        const dPool = defensePool(
+          defenderChar,
+          defenderChar.pendingDefense.kind,
+        );
         const dRoll = rollDice(dPool, 6);
         defenseNet = dRoll.netSuccesses;
         consumePendingDefense(defenderChar);
@@ -212,8 +236,11 @@ export async function runNpcTurn(
         attackerPenalty: number;
         defenderHolder: AnyObj;
       } = {
-        abilityName: def.attack.mode === "weapon" ? "Melee" :
-                     def.attack.mode === "psychic" ? "Manipulation" : "Brawl",
+        abilityName: def.attack.mode === "weapon"
+          ? "Melee"
+          : def.attack.mode === "psychic"
+          ? "Manipulation"
+          : "Brawl",
         damageType: def.attack.damageType,
         weaponBonus: def.attack.bonus,
         attackerPenalty: penalty,
@@ -229,11 +256,13 @@ export async function runNpcTurn(
     }
     strikes.push({
       name: (tgtObj.name as string) ?? "the target",
-      verb:
-        def.attack.mode === "bite"    ? "lunges and snaps at"        :
-        def.attack.mode === "claws"   ? "rakes its claws across"     :
-        def.attack.mode === "psychic" ? "claws at the mind of"       :
-                                        "swings at",
+      verb: def.attack.mode === "bite"
+        ? "lunges and snaps at"
+        : def.attack.mode === "claws"
+        ? "rakes its claws across"
+        : def.attack.mode === "psychic"
+        ? "claws at the mind of"
+        : "swings at",
       dmg,
       type: dmgType,
     });
@@ -249,12 +278,14 @@ export async function runNpcTurn(
   const actorName = npcChar.fullName ?? def.name;
   const engaged = strikes.length;
   const fmtStrike = (s: typeof strikes[number]) =>
-    s.dmg > 0 ? `${s.verb} ${s.name} for ${s.dmg} ${s.type}` : `${s.verb} ${s.name}`;
+    s.dmg > 0
+      ? `${s.verb} ${s.name} for ${s.dmg} ${s.type}`
+      : `${s.verb} ${s.name}`;
   const pose = engaged === 0
     ? `${actorName} circles but finds no opening.`
     : engaged === 1
-      ? `${actorName} ${fmtStrike(strikes[0])}.`
-      : `${actorName} ${fmtStrike(strikes[0])}, then ${fmtStrike(strikes[1])}.`;
+    ? `${actorName} ${fmtStrike(strikes[0])}.`
+    : `${actorName} ${fmtStrike(strikes[0])}, then ${fmtStrike(strikes[1])}.`;
   poseRoom(u, `%cr${pose}%cn`);
   return { pose, engaged };
 }

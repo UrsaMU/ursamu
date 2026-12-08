@@ -1,12 +1,12 @@
-import { DBO, getConfig, dbojs } from "@ursamu/mush";
+import { DBO, dbojs, getConfig } from "@ursamu/mush";
 
 // ─── subscriptions ────────────────────────────────────────────────────────────
 
 /** A player's reply-watch subscription on a wiki page. */
 export interface IWikiSubscription {
-  id:        string;
-  playerId:  string;
-  path:      string;
+  id: string;
+  playerId: string;
+  path: string;
   createdAt: number;
 }
 

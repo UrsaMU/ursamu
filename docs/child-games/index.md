@@ -82,11 +82,11 @@ startup by `ensurePlugins`. Each entry:
 ```
 
 `ref` is optional (git ref / tag / branch); `version` is an optional semver
-range checked against the cloned plugin's manifest. As of v2.6.0 plugin
-installs are fail-fast with atomic rollback — any clone, rename, semver, or
+range checked against the cloned plugin's manifest. Plugin installs
+are fail-fast with atomic rollback — any clone, rename, semver, or
 conflict error throws a typed `PluginInstallError` and leaves the
-filesystem and registry untouched. Deps without a `version:` constraint
-remain legacy-compatible.
+filesystem and registry untouched. Deps without a `version:`
+constraint remain legacy-compatible.
 
 Install or update from the CLI:
 

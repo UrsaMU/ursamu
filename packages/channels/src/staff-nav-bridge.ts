@@ -6,8 +6,7 @@
 const NAV = {
   id: "channels",
   label: "Channels",
-  description:
-    "Chat channels — locks, who, history, and admin tools.",
+  description: "Chat channels — locks, who, history, and admin tools.",
   route: "channels",
   order: 42,
 } as const;

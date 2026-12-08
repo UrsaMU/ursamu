@@ -434,4 +434,3 @@ Examples:
     await sendEventList(u);
   },
 });
-

@@ -6,11 +6,7 @@ import {
   type Encounter,
 } from "@ursamu/combat";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import {
-  cprEncounterStore,
-  initCprCombat,
-  makeCprPorts,
-} from "./ports.ts";
+import { cprEncounterStore, initCprCombat, makeCprPorts } from "./ports.ts";
 
 export async function advanceTurnSmart(
   encounterId: string,

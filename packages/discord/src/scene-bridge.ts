@@ -1,4 +1,4 @@
-import { dbojs, hydrate, gameHooks } from "@ursamu/mush";
+import { dbojs, gameHooks, hydrate } from "@ursamu/mush";
 import { getBotCredentials } from "./config.ts";
 import { clean, stripMushMarkup } from "./helpers.ts";
 
@@ -8,7 +8,10 @@ const API = "https://discord.com/api/v10";
 async function getActiveSceneForDiscord(channelId: string) {
   const { DBO } = await import("@ursamu/mush");
   const scenes = new DBO<any>("server.scenes");
-  const active = await scenes.query({ status: "active", discordChannelId: channelId });
+  const active = await scenes.query({
+    status: "active",
+    discordChannelId: channelId,
+  });
   return active[0] || null;
 }
 
@@ -70,15 +73,21 @@ async function onGameScenePose(e: {
         }),
       });
     } catch (err) {
-      console.error(`[discord:scene] Failed to send pose to Discord channel ${scene.discordChannelId}:`, err);
+      console.error(
+        `[discord:scene] Failed to send pose to Discord channel ${scene.discordChannelId}:`,
+        err,
+      );
     }
   }
 
   // 2. DM all bridged players in the scene
   try {
-    const bridged = await dbojs.query({ "state.activeSceneBridgeId": scene.id });
+    const bridged = await dbojs.query({
+      "state.activeSceneBridgeId": scene.id,
+    });
     for (const player of bridged) {
-      const dId = (player.data?.state as any)?.discordId || (player.state as any)?.discordId;
+      const dId = (player.data?.state as any)?.discordId ||
+        (player.state as any)?.discordId;
       // Skip sending DM to the author themselves if they were the one who posed
       const charId = player.id;
       if (dId && charId !== e.actorId) {
@@ -115,7 +124,10 @@ async function onGameScenePose(e: {
  * Returns true if the message was handled as a scene message.
  */
 // deno-lint-ignore no-explicit-any
-export async function handleDiscordSceneMessage(token: string, msg: any): Promise<boolean> {
+export async function handleDiscordSceneMessage(
+  token: string,
+  msg: any,
+): Promise<boolean> {
   const channelId = String(msg.channel_id ?? "");
   let scene = await getActiveSceneForDiscord(channelId);
 
@@ -126,7 +138,8 @@ export async function handleDiscordSceneMessage(token: string, msg: any): Promis
   if (!scene && isDM) {
     // Check if the DM sender has an active private scene bridge
     player = await dbojs.queryOne({ "state.discordId": msg.author.id });
-    const bridgeId = player?.data?.state?.activeSceneBridgeId || player?.state?.activeSceneBridgeId;
+    const bridgeId = player?.data?.state?.activeSceneBridgeId ||
+      player?.state?.activeSceneBridgeId;
     if (bridgeId) {
       const { DBO } = await import("@ursamu/mush");
       const scenes = new DBO<any>("server.scenes");
@@ -154,7 +167,8 @@ export async function handleDiscordSceneMessage(token: string, msg: any): Promis
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          content: `❌ **Access Denied:** Your Discord account is not linked to any character. Use \`+register\` first.`,
+          content:
+            `❌ **Access Denied:** Your Discord account is not linked to any character. Use \`+register\` first.`,
           message_reference: { message_id: msg.id },
         }),
       });
@@ -180,7 +194,8 @@ export async function handleDiscordSceneMessage(token: string, msg: any): Promis
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            content: `🔒 **Disconnected from Scene bridge.** You left Scene #${scene.id}.`,
+            content:
+              `🔒 **Disconnected from Scene bridge.** You left Scene #${scene.id}.`,
           }),
         });
       } catch (err) {
@@ -200,9 +215,14 @@ export async function handleDiscordSceneMessage(token: string, msg: any): Promis
     }
   }
 
-  const displayName = String(msg.member?.nick || msg.author?.global_name || msg.author?.username || "Discord User");
+  const displayName = String(
+    msg.member?.nick || msg.author?.global_name || msg.author?.username ||
+      "Discord User",
+  );
   const charId = player?.id || `discord:${msg.author.id}`;
-  const charName = player ? (player.data?.name || player.name || displayName) : displayName;
+  const charName = player
+    ? (player.data?.name || player.name || displayName)
+    : displayName;
 
   let poseMsg = content;
   let poseType: "pose" | "ooc" | "set" = "pose";

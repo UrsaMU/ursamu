@@ -26,7 +26,7 @@ function rollDice(count: number, sides: number): RollResult {
   return {
     rolls,
     selected: sum,
-    notation: `${count}d${sides}(${rolls.join(", ")})`
+    notation: `${count}d${sides}(${rolls.join(", ")})`,
   };
 }
 
@@ -90,15 +90,16 @@ export async function dndRollExec(u: IUrsamuSDK) {
     const r = rollD20(adv, dis);
     const total = r.selected + dexMod;
     const sign = dexMod >= 0 ? "+" : "";
-    const msg =
-      `${name} rolls %chInitiative%cn: ${r.notation} ` +
+    const msg = `${name} rolls %chInitiative%cn: ${r.notation} ` +
       `${sign}${dexMod} (Dex) = %ch%cy${total}%cn`;
     u.send(msg);
     return;
   }
 
   if (!expr) {
-    u.send("Usage: +roll[/adv|/dis] <ability|skill|save <ability>|attack|damage|formula> (e.g. +roll Strength, +roll/adv Stealth, +roll attack, +roll damage, +roll 2d6+3)");
+    u.send(
+      "Usage: +roll[/adv|/dis] <ability|skill|save <ability>|attack|damage|formula> (e.g. +roll Strength, +roll/adv Stealth, +roll attack, +roll damage, +roll 2d6+3)",
+    );
     return;
   }
 
@@ -108,7 +109,10 @@ export async function dndRollExec(u: IUrsamuSDK) {
   // 0a. Weapon Attack Check
   if (expr === "attack" || expr === "att") {
     const items = await u.db.search({ location: u.me.id });
-    const weapon = items.find(item => item.flags.has("thing") && (item.state as any).dnd?.type === "weapon" && (item.state as any).dnd?.equipped);
+    const weapon = items.find((item) =>
+      item.flags.has("thing") && (item.state as any).dnd?.type === "weapon" &&
+      (item.state as any).dnd?.equipped
+    );
 
     let attackAbilityLabel = "Str";
     let attackMod = strMod;
@@ -117,8 +121,9 @@ export async function dndRollExec(u: IUrsamuSDK) {
     if (weapon) {
       weaponName = weapon.name || "Weapon";
       const props = ((weapon.state as any).dnd.properties as string[]) || [];
-      const weaponType = ((weapon.state as any).dnd.weaponType as string) || "melee";
-      
+      const weaponType = ((weapon.state as any).dnd.weaponType as string) ||
+        "melee";
+
       if (weaponType === "ranged") {
         attackMod = dexMod;
         attackAbilityLabel = "Dex";
@@ -143,10 +148,11 @@ export async function dndRollExec(u: IUrsamuSDK) {
     const total = r.selected + attackMod + profTerm;
     const terms = [
       `${attackMod >= 0 ? "+" : ""}${attackMod} (${attackAbilityLabel})`,
-      profTerm ? `+${profTerm} (Prof)` : ""
+      profTerm ? `+${profTerm} (Prof)` : "",
     ].filter(Boolean).join(" ");
 
-    const msg = `${name} attacks with %ch${weaponName}%cn: ${r.notation} ${terms} = %ch%cy${total}%cn to hit`;
+    const msg =
+      `${name} attacks with %ch${weaponName}%cn: ${r.notation} ${terms} = %ch%cy${total}%cn to hit`;
     u.send(msg);
     return;
   }
@@ -154,7 +160,10 @@ export async function dndRollExec(u: IUrsamuSDK) {
   // 0b. Weapon Damage Check
   if (expr === "damage" || expr === "dmg") {
     const items = await u.db.search({ location: u.me.id });
-    const weapon = items.find(item => item.flags.has("thing") && (item.state as any).dnd?.type === "weapon" && (item.state as any).dnd?.equipped);
+    const weapon = items.find((item) =>
+      item.flags.has("thing") && (item.state as any).dnd?.type === "weapon" &&
+      (item.state as any).dnd?.equipped
+    );
 
     let attackAbilityLabel = "Str";
     let attackMod = strMod;
@@ -165,10 +174,12 @@ export async function dndRollExec(u: IUrsamuSDK) {
     if (weapon) {
       weaponName = weapon.name || "Weapon";
       damageDie = ((weapon.state as any).dnd.damage as string) || "1d6";
-      damageType = ((weapon.state as any).dnd.damageType as string) || "slashing";
+      damageType = ((weapon.state as any).dnd.damageType as string) ||
+        "slashing";
       const props = ((weapon.state as any).dnd.properties as string[]) || [];
-      const weaponType = ((weapon.state as any).dnd.weaponType as string) || "melee";
-      
+      const weaponType = ((weapon.state as any).dnd.weaponType as string) ||
+        "melee";
+
       if (weaponType === "ranged") {
         attackMod = dexMod;
         attackAbilityLabel = "Dex";
@@ -198,7 +209,8 @@ export async function dndRollExec(u: IUrsamuSDK) {
     const total = r.selected + attackMod;
     const sign = attackMod >= 0 ? "+" : "";
 
-    const msg = `${name} rolls %ch${weaponName} Damage%cn: ${r.notation} ${sign}${attackMod} (${attackAbilityLabel}) = %ch%cy${total}%cn ${damageType} damage`;
+    const msg =
+      `${name} rolls %ch${weaponName} Damage%cn: ${r.notation} ${sign}${attackMod} (${attackAbilityLabel}) = %ch%cy${total}%cn ${damageType} damage`;
     u.send(msg);
     return;
   }
@@ -207,7 +219,7 @@ export async function dndRollExec(u: IUrsamuSDK) {
   if (expr.startsWith("save ")) {
     const abName = expr.slice(5).trim();
     const ab = DND_ABILITIES.find(
-      (a) => a === abName || a.slice(0, 3) === abName.slice(0, 3)
+      (a) => a === abName || a.slice(0, 3) === abName.slice(0, 3),
     );
     if (!ab) {
       u.send(`Error: Unknown ability for saving throw: "${abName}"`);
@@ -218,24 +230,27 @@ export async function dndRollExec(u: IUrsamuSDK) {
     const mod = getAbilityMod(score);
     const isProf = sheet.savingThrowProficiency.includes(ab);
     const profTerm = isProf ? profBonus : 0;
-    
+
     const r = rollD20(adv, dis);
     const total = r.selected + mod + profTerm;
-    
+
     const terms = [
       `${mod >= 0 ? "+" : ""}${mod} (${ab.slice(0, 3).toUpperCase()})`,
-      isProf ? `+${profBonus} (Prof)` : ""
+      isProf ? `+${profBonus} (Prof)` : "",
     ].filter(Boolean).join(" ");
 
     const dispName = ab.charAt(0).toUpperCase() + ab.slice(1);
-    const msg = `${name} rolls %ch${dispName} Saving Throw%cn: ${r.notation} ${terms} = %ch%cy${total}%cn`;
+    const msg =
+      `${name} rolls %ch${dispName} Saving Throw%cn: ${r.notation} ${terms} = %ch%cy${total}%cn`;
     u.send(msg);
     return;
   }
 
   // 2. Skills
   const skill = DND_SKILLS.find(
-    (s) => s === expr || s.replace(/_/g, "") === expr.replace(/\s+/g, "") || s.replace(/_/g, " ") === expr
+    (s) =>
+      s === expr || s.replace(/_/g, "") === expr.replace(/\s+/g, "") ||
+      s.replace(/_/g, " ") === expr,
   );
   if (skill) {
     const ab = SKILL_ABILITY_MAP[skill];
@@ -256,28 +271,34 @@ export async function dndRollExec(u: IUrsamuSDK) {
     const total = r.selected + mod + profTerm;
     const terms = [
       `${mod >= 0 ? "+" : ""}${mod} (${ab.slice(0, 3).toUpperCase()})`,
-      profLabel
+      profLabel,
     ].filter(Boolean).join(" ");
 
-    const dispName = skill.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-    const msg = `${name} rolls %ch${dispName}%cn: ${r.notation} ${terms} = %ch%cy${total}%cn`;
+    const dispName = skill.split("_").map((w) =>
+      w.charAt(0).toUpperCase() + w.slice(1)
+    ).join(" ");
+    const msg =
+      `${name} rolls %ch${dispName}%cn: ${r.notation} ${terms} = %ch%cy${total}%cn`;
     u.send(msg);
     return;
   }
 
   // 3. Abilities
   const ab = DND_ABILITIES.find(
-    (a) => a === expr || a.slice(0, 3) === expr.slice(0, 3)
+    (a) => a === expr || a.slice(0, 3) === expr.slice(0, 3),
   );
   if (ab) {
     const score = sheet.abilities[ab];
     const mod = getAbilityMod(score);
     const r = rollD20(adv, dis);
     const total = r.selected + mod;
-    const terms = `${mod >= 0 ? "+" : ""}${mod} (${ab.slice(0, 3).toUpperCase()})`;
+    const terms = `${mod >= 0 ? "+" : ""}${mod} (${
+      ab.slice(0, 3).toUpperCase()
+    })`;
 
     const dispName = ab.charAt(0).toUpperCase() + ab.slice(1);
-    const msg = `${name} rolls %ch${dispName} Check%cn: ${r.notation} ${terms} = %ch%cy${total}%cn`;
+    const msg =
+      `${name} rolls %ch${dispName} Check%cn: ${r.notation} ${terms} = %ch%cy${total}%cn`;
     u.send(msg);
     return;
   }
@@ -299,12 +320,15 @@ export async function dndRollExec(u: IUrsamuSDK) {
       total = op === "+" ? total + modifier : total - modifier;
     }
 
-    const msg = `${name} rolls %ch${expr}%cn: ${r.notation}${modTerm} = %ch%cy${total}%cn`;
+    const msg =
+      `${name} rolls %ch${expr}%cn: ${r.notation}${modTerm} = %ch%cy${total}%cn`;
     u.send(msg);
     return;
   }
 
-  u.send(`Error: Could not parse roll expression "${expr}". Use an ability (e.g. Strength), skill (e.g. Stealth), save (e.g. save Dexterity), or formula (e.g. 1d20+5).`);
+  u.send(
+    `Error: Could not parse roll expression "${expr}". Use an ability (e.g. Strength), skill (e.g. Stealth), save (e.g. save Dexterity), or formula (e.g. 1d20+5).`,
+  );
 }
 
 addCmd({
@@ -325,5 +349,5 @@ Examples:
   +roll save Wisdom
   +roll/init
   +roll 2d6+3`,
-  exec: dndRollExec
+  exec: dndRollExec,
 });

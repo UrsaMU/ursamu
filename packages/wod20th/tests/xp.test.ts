@@ -1,8 +1,12 @@
 // tests/xp.test.ts -- Unit tests for XP cost calculation and spend logic.
-import { assertEquals, assertStrictEquals, assertThrows } from "jsr:@std/assert";
+import {
+  assertEquals,
+  assertStrictEquals,
+  assertThrows,
+} from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
-import { xpCost, spendXp, awardXp } from "../core/xp.ts";
+import { awardXp, spendXp, xpCost } from "../core/xp.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 // Load WtA splat registration (side effect)
@@ -22,7 +26,17 @@ function wtaChar(overrides: Partial<IWoDChar> = {}): IWoDChar {
     auspice: "ahroun",
     tribe: "fianna",
     attributePriority: ["physical", "social", "mental"],
-    attributes: { Strength: 2, Dexterity: 1, Stamina: 2, Charisma: 1, Manipulation: 0, Appearance: 0, Perception: 0, Intelligence: 0, Wits: 0 },
+    attributes: {
+      Strength: 2,
+      Dexterity: 1,
+      Stamina: 2,
+      Charisma: 1,
+      Manipulation: 0,
+      Appearance: 0,
+      Perception: 0,
+      Intelligence: 0,
+      Wits: 0,
+    },
     attributeSpecialties: {},
     abilityPriority: ["talents", "skills", "knowledges"],
     abilities: { Brawl: 3, Athletics: 2, Melee: 1 },
@@ -153,7 +167,19 @@ describe("spendXp", () => {
   });
 
   it("fails when trait is at max", () => {
-    const char = wtaChar({ attributes: { Strength: 4, Dexterity: 0, Stamina: 0, Charisma: 0, Manipulation: 0, Appearance: 0, Perception: 0, Intelligence: 0, Wits: 0 } });
+    const char = wtaChar({
+      attributes: {
+        Strength: 4,
+        Dexterity: 0,
+        Stamina: 0,
+        Charisma: 0,
+        Manipulation: 0,
+        Appearance: 0,
+        Perception: 0,
+        Intelligence: 0,
+        Wits: 0,
+      },
+    });
     const result = spendXp(char, "Strength"); // extras=4 -> total=5 = max
     assertEquals(result.ok, false);
   });
@@ -229,10 +255,33 @@ describe("merit/flaw exploit tests", () => {
       auspice: "ahroun",
       tribe: "fianna",
       attributePriority: ["physical", "social", "mental"],
-      attributes: { Strength: 3, Dexterity: 2, Stamina: 2, Charisma: 1, Manipulation: 1, Appearance: 0, Perception: 1, Intelligence: 0, Wits: 0 },
+      attributes: {
+        Strength: 3,
+        Dexterity: 2,
+        Stamina: 2,
+        Charisma: 1,
+        Manipulation: 1,
+        Appearance: 0,
+        Perception: 1,
+        Intelligence: 0,
+        Wits: 0,
+      },
       attributeSpecialties: {},
       abilityPriority: ["talents", "skills", "knowledges"],
-      abilities: { Brawl: 3, Athletics: 3, Alertness: 3, Subterfuge: 2, Empathy: 2, Melee: 3, Drive: 2, Etiquette: 2, Firearms: 2, Academics: 2, Computer: 2, Enigmas: 1 },
+      abilities: {
+        Brawl: 3,
+        Athletics: 3,
+        Alertness: 3,
+        Subterfuge: 2,
+        Empathy: 2,
+        Melee: 3,
+        Drive: 2,
+        Etiquette: 2,
+        Firearms: 2,
+        Academics: 2,
+        Computer: 2,
+        Enigmas: 1,
+      },
       abilitySpecialties: {},
       backgrounds: { Totem: 3, Resources: 2 },
       gifts: ["Apecraft's Blessings", "Inspiration", "Razor Claws"],

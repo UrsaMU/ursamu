@@ -8,16 +8,11 @@ import {
   deleteDomain,
   findAllDomains,
   findDomainByName,
-  saveDomain,
   type IDomain,
+  saveDomain,
 } from "../db/domainDb.ts";
 import { divider, footer, header } from "../core/format.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 async function renderDomain(d: IDomain): Promise<string> {
   const ruler = d.ruler ? await findById(d.ruler) : null;
@@ -65,6 +60,12 @@ SYNTAX
   +domain/unoffice <dom>/<who> (Staff) Remove office.
   +domain/ruler <name>=<who>   (Staff) Set ruler.
   +domain/delete <name>        (Staff) Delete.
+
+EXAMPLES
+  +domain
+  +domain/list
+  +domain/claim Downtown=Marcus
+  +domain/contest Downtown (Staff)
 
 SEE ALSO: +help coterie, +help boon`,
 

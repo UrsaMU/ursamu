@@ -33,9 +33,7 @@ function req(
 ): Request {
   return new Request(`http://test${path}`, {
     method,
-    headers: body
-      ? { "Content-Type": "application/json" }
-      : undefined,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
 }

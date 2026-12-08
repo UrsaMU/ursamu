@@ -3,9 +3,9 @@
  */
 import type { IUrsamuSDK } from "@ursamu/mush";
 import {
-  type CaravanRun,
   caravanBySlug,
   caravanComplete,
+  type CaravanRun,
   startRun,
 } from "./caravans.ts";
 import { addRep, readRep } from "./reputation.ts";
@@ -62,8 +62,7 @@ export async function takeCaravan(
   await saveCaravan(u, startRun(def.slug));
   return {
     ok: true,
-    message:
-      `Accepted ${def.name}. Walk the ${def.route} corridor ` +
+    message: `Accepted ${def.name}. Walk the ${def.route} corridor ` +
       `and +caravan/leg each stretch (${def.legsRequired} legs). ` +
       `Pay ${def.payGp} gp / ${def.payXp} XP on +caravan/deliver.`,
   };
@@ -79,8 +78,7 @@ export async function deliverCaravan(
   if (!caravanComplete(def, run)) {
     return {
       ok: false,
-      message:
-        `Need ${def.legsRequired} legs ` +
+      message: `Need ${def.legsRequired} legs ` +
         `(have ${run.legsDone}). +caravan/leg on the road.`,
     };
   }
@@ -103,8 +101,7 @@ export async function deliverCaravan(
   await saveCaravan(u, null);
   return {
     ok: true,
-    message:
-      `Delivered ${def.name}: +${def.payXp} XP, +${def.payGp} gp, ` +
+    message: `Delivered ${def.name}: +${def.payXp} XP, +${def.payGp} gp, ` +
       `${def.faction} rep +${def.rep}.`,
   };
 }

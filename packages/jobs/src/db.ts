@@ -75,7 +75,8 @@ export function getBucketStaffIds(bucket: string): string[] {
 /** Returns `true` when `bucket` is a built-in or registered bucket name. */
 export function isValidBucket(bucket: string): boolean {
   const upper = bucket.toUpperCase();
-  return (VALID_BUCKETS as readonly string[]).includes(upper) || _extraBuckets.has(upper);
+  return (VALID_BUCKETS as readonly string[]).includes(upper) ||
+    _extraBuckets.has(upper);
 }
 
 /** Returns all currently valid bucket names (built-in + registered). */

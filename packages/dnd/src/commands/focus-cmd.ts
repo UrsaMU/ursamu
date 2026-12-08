@@ -2,11 +2,7 @@
  * +focus — sticky combat target for +attack / +kill.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  clearFocus,
-  readFocus,
-  setFocus,
-} from "../combat/focus.ts";
+import { clearFocus, readFocus, setFocus } from "../combat/focus.ts";
 import { roomIdOf } from "../combat/session.ts";
 
 addCmd({

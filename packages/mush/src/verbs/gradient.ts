@@ -8,16 +8,16 @@
 import { addCmd } from "../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../commands/types.ts";
 import {
-  parseColor,
   gradientText,
-  splitColors,
+  parseColor,
   type Rgb,
+  splitColors,
 } from "./gradient-colors.ts";
 
 export {
+  gradientText,
   parseColor,
   sampleGradient,
-  gradientText,
   splitColors,
 } from "./gradient-colors.ts";
 export type { Rgb } from "./gradient-colors.ts";
@@ -82,8 +82,7 @@ addCmd({
   pattern: /^\+gradient(?:\/(set|clear|preview))?\s*(.*)/i,
   lock: "connected",
   category: "General",
-  help:
-    `+gradient <c1>, <c2>[, <c3>...]  — Name color gradient preview.
+  help: `+gradient <c1>, <c2>[, <c3>...]  — Name color gradient preview.
 +gradient/set <c1>, <c2>[, ...]    — Save as your moniker.
 +gradient/clear                    — Clear moniker.
 

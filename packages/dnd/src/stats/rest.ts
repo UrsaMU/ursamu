@@ -1,13 +1,9 @@
 /**
  * D&D 5e short / long rest.
  */
-import { getAbilityMod, type DndSheet } from "./dnd_sheet.ts";
+import { type DndSheet, getAbilityMod } from "./dnd_sheet.ts";
 import { classBySlug } from "../data/catalog.ts";
-import {
-  defaultDeath,
-  deathOf,
-  isDying,
-} from "./death.ts";
+import { deathOf, defaultDeath, isDying } from "./death.ts";
 
 export type RestResult = {
   sheet: DndSheet;
@@ -54,7 +50,7 @@ export function shortRest(
       sheet: s,
       lines: [
         `Only ${s.hitDice.current} Hit Dice left ` +
-          `(tried ${n}).`,
+        `(tried ${n}).`,
       ],
       ok: false,
     };
@@ -84,9 +80,9 @@ export function shortRest(
     ok: true,
     lines: [
       `Short rest: spent ${n} HD. ${rollStr}+Con×${n} ` +
-        `(${con * n})=${total}. Healed ${healed} ` +
-        `(${s.hp.current}/${s.hp.max} HP, HD ` +
-        `${s.hitDice.current}/${s.hitDice.max}).`,
+      `(${con * n})=${total}. Healed ${healed} ` +
+      `(${s.hp.current}/${s.hp.max} HP, HD ` +
+      `${s.hitDice.current}/${s.hitDice.max}).`,
     ],
   };
 }
@@ -143,8 +139,8 @@ export function longRest(sheet: DndSheet): RestResult {
     ok: true,
     lines: [
       `Long rest: HP ${hpBefore}→${s.hp.current}, ` +
-        `HD ${hdBefore}→${s.hitDice.current}/${s.hitDice.max}, ` +
-        `slots restored, death state cleared.${exhNote}`,
+      `HD ${hdBefore}→${s.hitDice.current}/${s.hitDice.max}, ` +
+      `slots restored, death state cleared.${exhNote}`,
     ],
   };
 }

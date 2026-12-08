@@ -2,8 +2,7 @@
  * look:ui / look:text — subtle desc cues + action buttons.
  * No banner-style >> lines.
  */
-import { gameHooks, type IDBObj, type IUrsamuSDK } from
-  "@ursamu/mush";
+import { gameHooks, type IDBObj, type IUrsamuSDK } from "@ursamu/mush";
 import { isHostileMob } from "../combat/start-fight.ts";
 import { migrateSheet } from "../stats/dnd_sheet.ts";
 import { roomEncounter, roomIdOf } from "../combat/session.ts";
@@ -145,8 +144,10 @@ async function onLookUi(e: {
       if (hpCue) {
         for (const c of e.components) {
           if (c?.type === "text" && typeof c.content === "string") {
-            if (!c.content.includes("wounded") &&
-              !c.content.includes("down")) {
+            if (
+              !c.content.includes("wounded") &&
+              !c.content.includes("down")
+            ) {
               c.content = `${c.content.trim()} ${hpCue}`;
             }
             break;
@@ -200,8 +201,10 @@ async function onLookText(e: {
     const max = sheet.hp?.max ?? 0;
     if (max > 0 && cur <= 0 && !e.text.includes("down")) {
       e.text += "\n They look %chdown%cn.";
-    } else if (max > 0 && cur < max / 2 && cur > 0 &&
-      !e.text.includes("wounded")) {
+    } else if (
+      max > 0 && cur < max / 2 && cur > 0 &&
+      !e.text.includes("wounded")
+    ) {
       e.text += "\n They look %chwounded%cn.";
     }
   }

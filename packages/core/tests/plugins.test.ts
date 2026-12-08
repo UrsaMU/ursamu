@@ -5,8 +5,13 @@
  *   - Dependency ordering and initialization
  */
 import { assertEquals, assertRejects } from "@std/assert";
-import { describe, it, beforeEach } from "@std/testing/bdd";
-import { registerPlugin, forceLoadPlugins as loadPlugins, listPlugins, _registryRemove } from "../src/plugins/loader.ts";
+import { beforeEach, describe, it } from "@std/testing/bdd";
+import {
+  _registryRemove,
+  forceLoadPlugins as loadPlugins,
+  listPlugins,
+  registerPlugin,
+} from "../src/plugins/loader.ts";
 import type { IPlugin } from "../src/plugins/types.ts";
 
 function makePlugin(
@@ -19,7 +24,9 @@ function makePlugin(
     name,
     version,
     dependencies: deps,
-    init: typeof initResult === "function" ? initResult : () => Promise.resolve(initResult),
+    init: typeof initResult === "function"
+      ? initResult
+      : () => Promise.resolve(initResult),
     remove: () => Promise.resolve(),
   };
 }
@@ -34,8 +41,17 @@ describe("core plugin system", () => {
 
   it("initializes plugins in dependency order", async () => {
     const order: string[] = [];
-    const jobs    = makePlugin("jobs",    "1.1.0", [],                            () => { order.push("jobs");    return true; });
-    const discord = makePlugin("discord", "1.1.0", [{ name: "jobs", version: "^1.0.0" }], () => { order.push("discord"); return true; });
+    const jobs = makePlugin("jobs", "1.1.0", [], () => {
+      order.push("jobs");
+      return true;
+    });
+    const discord = makePlugin("discord", "1.1.0", [{
+      name: "jobs",
+      version: "^1.0.0",
+    }], () => {
+      order.push("discord");
+      return true;
+    });
 
     // Register in reverse order to prove topo sort works
     registerPlugin(discord);
@@ -46,8 +62,11 @@ describe("core plugin system", () => {
   });
 
   it("halts startup when dep version is out of range", async () => {
-    const jobs    = makePlugin("jobs_range", "1.0.0");
-    const discord = makePlugin("discord_range", "1.1.0", [{ name: "jobs_range", version: "^2.0.0" }]);
+    const jobs = makePlugin("jobs_range", "1.0.0");
+    const discord = makePlugin("discord_range", "1.1.0", [{
+      name: "jobs_range",
+      version: "^2.0.0",
+    }]);
 
     registerPlugin(jobs);
     registerPlugin(discord);
@@ -56,13 +75,16 @@ describe("core plugin system", () => {
   });
 
   it("accepts plugin when version satisfies range", async () => {
-    const jobs    = makePlugin("jobs_ok", "1.2.3");
-    const discord = makePlugin("discord_ok", "1.0.0", [{ name: "jobs_ok", version: "^1.0.0" }]);
+    const jobs = makePlugin("jobs_ok", "1.2.3");
+    const discord = makePlugin("discord_ok", "1.0.0", [{
+      name: "jobs_ok",
+      version: "^1.0.0",
+    }]);
 
     registerPlugin(jobs);
     registerPlugin(discord);
     await loadPlugins();
 
-    assertEquals(listPlugins().some(p => p.name === "discord_ok"), true);
+    assertEquals(listPlugins().some((p) => p.name === "discord_ok"), true);
   });
 });

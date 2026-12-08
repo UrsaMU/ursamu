@@ -3,16 +3,18 @@
  */
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter, Role, StatKey } from "../db/schemas.ts";
-import { ROLES, getRole } from "../data/roles.ts";
+import { getRole, ROLES } from "../data/roles.ts";
 import { SKILLS } from "../data/skills.ts";
 import { LIFESTYLES } from "../data/lifestyles.ts";
-import {
-  CYBERWARE_CATALOG,
-  displayCyberName,
-} from "../data/cyberware.ts";
+import { CYBERWARE_CATALOG, displayCyberName } from "../data/cyberware.ts";
 import { WEAPONS } from "../data/weapons.ts";
 import { ARMOR_CATALOG } from "../data/armor.ts";
-import { buildNewCharacter, CHARGEN_STAT_MAX, CHARGEN_STAT_MIN, CHARGEN_POINTS } from "../engine/character.ts";
+import {
+  buildNewCharacter,
+  CHARGEN_POINTS,
+  CHARGEN_STAT_MAX,
+  CHARGEN_STAT_MIN,
+} from "../engine/character.ts";
 import { CAREER_SKILLS } from "../engine/chargen-constants.ts";
 import {
   applyLifestyle,
@@ -24,15 +26,53 @@ import {
 } from "../engine/chargen-ops.ts";
 import { STARTING_EB } from "../engine/chargen-constants.ts";
 import { effectiveHL } from "../engine/cyberware-install.ts";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row, wrap, grid, tbl, stageHeader, stageRollResult, stageDetailLines, W } from "./chargen.ts";
+import {
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  grid,
+  hdr,
+  lbl,
+  OK,
+  row,
+  stageDetailLines,
+  stageHeader,
+  stageRollResult,
+  tbl,
+  val,
+  W,
+  wrap,
+} from "./chargen.ts";
 
-const STAT_KEYS: StatKey[] = ["int", "ref", "dex", "tech", "cool", "will", "luck", "move", "body", "emp"];
+const STAT_KEYS: StatKey[] = [
+  "int",
+  "ref",
+  "dex",
+  "tech",
+  "cool",
+  "will",
+  "luck",
+  "move",
+  "body",
+  "emp",
+];
 
 // --- Handlers ----------------------------------------------------------------
 
-export async function handleMethod(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleMethod(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (cpr.chargenStage !== "method") {
-    u.send(`${ERR}Not currently at the method stage. Type ${val("+chargen")} to check your stage.`);
+    u.send(
+      `${ERR}Not currently at the method stage. Type ${
+        val("+chargen")
+      } to check your stage.`,
+    );
     return;
   }
   const method = arg.toLowerCase();
@@ -43,17 +83,23 @@ export async function handleMethod(u: IUrsamuSDK, cpr: ICPRCharacter, arg: strin
   ) {
     u.send([
       `${ERR}Invalid method. Choose one:`,
-      `    ${val("+chargen/method streetrat")}  ${dim("-- book STAT+skill templates")}`,
-      `    ${val("+chargen/method edgerunner")} ${dim("-- roll STATs; 86 skill pts")}`,
-      `    ${val("+chargen/method complete")}   ${dim("-- full 62/86 point-buy")}`,
+      `    ${val("+chargen/method streetrat")}  ${
+        dim("-- book STAT+skill templates")
+      }`,
+      `    ${val("+chargen/method edgerunner")} ${
+        dim("-- roll STATs; 86 skill pts")
+      }`,
+      `    ${val("+chargen/method complete")}   ${
+        dim("-- full 62/86 point-buy")
+      }`,
     ].join("\r\n"));
     return;
   }
   await u.db.modify(u.me.id, "$set", {
-    "state.cpr.chargenMethod":   method,
+    "state.cpr.chargenMethod": method,
     "state.cpr.chargenStatPool": method === "complete" ? CHARGEN_POINTS : 0,
     "state.cpr.chargenSkillPool": 86,
-    "state.cpr.chargenStage":    "role_select",
+    "state.cpr.chargenStage": "role_select",
   });
   const updated = {
     ...cpr,
@@ -73,13 +119,21 @@ export async function handleMethod(u: IUrsamuSDK, cpr: ICPRCharacter, arg: strin
   ].join("\r\n"));
 }
 
-export async function handleRole(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleRole(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (cpr.chargenStage !== "role_select") {
-    u.send(`${ERR}Not currently at the role stage. Type ${val("+chargen")} to check your stage.`);
+    u.send(
+      `${ERR}Not currently at the role stage. Type ${
+        val("+chargen")
+      } to check your stage.`,
+    );
     return;
   }
   const roleName = arg.toLowerCase() as Role;
-  const roleDef  = ROLES.find((r) => r.name === roleName);
+  const roleDef = ROLES.find((r) => r.name === roleName);
   if (!roleDef) {
     u.send([
       `${ERR}Unknown role. Valid roles:`,
@@ -105,7 +159,9 @@ export async function handleRole(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
     row(
       "SKILLS",
       updatedCpr.chargenMethod === "edgerunner"
-        ? `${val("all Role skills @ 2")}  ${dim(`pool ${updatedCpr.chargenSkillPool ?? 0} left`)}`
+        ? `${val("all Role skills @ 2")}  ${
+          dim(`pool ${updatedCpr.chargenSkillPool ?? 0} left`)
+        }`
         : `${val(String(skillN))} ${dim("seeded")}`,
     ),
     div(),
@@ -117,9 +173,17 @@ export async function handleRole(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
   ].join("\r\n"));
 }
 
-export async function handleStat(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleStat(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (cpr.chargenStage !== "stats") {
-    u.send(`${ERR}Not at the stats stage. Type ${val("+chargen")} to check your stage.`);
+    u.send(
+      `${ERR}Not at the stats stage. Type ${
+        val("+chargen")
+      } to check your stage.`,
+    );
     return;
   }
   if (arg === "confirm" || arg === "next") {
@@ -129,44 +193,68 @@ export async function handleStat(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
       ...stageHeader(updatedCpr),
       `  ${OK}Stats confirmed. Proceeding to skills.`,
       div(),
-      `  ${ARR}Allocate ${val(`${cpr.chargenSkillPool ?? 86}`)} career skill points:`,
+      `  ${ARR}Allocate ${
+        val(`${cpr.chargenSkillPool ?? 86}`)
+      } career skill points:`,
       `    ${val("+chargen/skill <skill>=<value>")}`,
       `    ${val("+chargen/next")}  ${dim("when done")}`,
-      `  ${dim("Type")} ${val("+skills")} ${dim("to browse available skills.")}`,
+      `  ${dim("Type")} ${val("+skills")} ${
+        dim("to browse available skills.")
+      }`,
       bar(),
     ].join("\r\n"));
     return;
   }
   if (cpr.chargenMethod !== "complete") {
-    u.send(`${ERR}Stat allocation is only for the ${acc("Complete Package")} method.`);
+    u.send(
+      `${ERR}Stat allocation is only for the ${
+        acc("Complete Package")
+      } method.`,
+    );
     return;
   }
 
   // Support bulk: +chargen/stat ref=8 dex=6 ...
   const pairs = arg.match(/(\w+)=(\d+)/g) ?? [];
   if (!pairs.length) {
-    u.send(`${ERR}Usage: ${val("+chargen/stat <stat>=<value>")}  or  ${val("+chargen/stat confirm")}`);
+    u.send(
+      `${ERR}Usage: ${val("+chargen/stat <stat>=<value>")}  or  ${
+        val("+chargen/stat confirm")
+      }`,
+    );
     return;
   }
 
-  let pool    = cpr.chargenStatPool ?? 0;
+  let pool = cpr.chargenStatPool ?? 0;
   const lines: string[] = [];
   const updates: Record<string, unknown> = {};
 
   for (const pair of pairs) {
     const [statRaw, valRaw] = pair.split("=");
     const stat = (statRaw ?? "").toLowerCase().trim() as StatKey;
-    const v    = parseInt(valRaw ?? "", 10);
+    const v = parseInt(valRaw ?? "", 10);
 
-    if (!STAT_KEYS.includes(stat)) { lines.push(`  ${ERR}Unknown stat: ${acc(stat)}`); continue; }
-    if (isNaN(v) || v < CHARGEN_STAT_MIN || v > CHARGEN_STAT_MAX) {
-      lines.push(`  ${ERR}${lbl(stat.toUpperCase())} must be ${dim(`${CHARGEN_STAT_MIN}-${CHARGEN_STAT_MAX}`)}`);
+    if (!STAT_KEYS.includes(stat)) {
+      lines.push(`  ${ERR}Unknown stat: ${acc(stat)}`);
       continue;
     }
-    const oldV  = (cpr.stats as unknown as Record<string, number>)[stat] ?? CHARGEN_STAT_MIN;
+    if (isNaN(v) || v < CHARGEN_STAT_MIN || v > CHARGEN_STAT_MAX) {
+      lines.push(
+        `  ${ERR}${lbl(stat.toUpperCase())} must be ${
+          dim(`${CHARGEN_STAT_MIN}-${CHARGEN_STAT_MAX}`)
+        }`,
+      );
+      continue;
+    }
+    const oldV = (cpr.stats as unknown as Record<string, number>)[stat] ??
+      CHARGEN_STAT_MIN;
     const delta = v - oldV;
     if (pool - delta < 0) {
-      lines.push(`  ${ERR}Not enough points for ${lbl(stat.toUpperCase())} ${dim(`(need ${delta}, have ${pool})`)}`);
+      lines.push(
+        `  ${ERR}Not enough points for ${lbl(stat.toUpperCase())} ${
+          dim(`(need ${delta}, have ${pool})`)
+        }`,
+      );
       continue;
     }
     pool -= delta;
@@ -183,9 +271,17 @@ export async function handleStat(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
   u.send(lines.join("\r\n"));
 }
 
-export async function handleSkill(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleSkill(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (cpr.chargenStage !== "skills") {
-    u.send(`${ERR}Not at the skills stage. Type ${val("+chargen")} to check your stage.`);
+    u.send(
+      `${ERR}Not at the skills stage. Type ${
+        val("+chargen")
+      } to check your stage.`,
+    );
     return;
   }
 
@@ -204,11 +300,17 @@ export async function handleSkill(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string
   for (const pair of pairs) {
     const [skillRaw, valRaw] = pair.split("=");
     const skillName = (skillRaw ?? "").toLowerCase().trim().replace(/ /g, "_");
-    const v         = parseInt(valRaw ?? "", 10);
+    const v = parseInt(valRaw ?? "", 10);
 
     const skillDef = SKILLS.find((s) => s.name === skillName);
-    if (!skillDef) { lines.push(`  ${ERR}Unknown skill: ${acc(skillName)}`); continue; }
-    if (isNaN(v) || v < 0 || v > 10) { lines.push(`  ${ERR}Skill value must be ${dim("0-10")}`); continue; }
+    if (!skillDef) {
+      lines.push(`  ${ERR}Unknown skill: ${acc(skillName)}`);
+      continue;
+    }
+    if (isNaN(v) || v < 0 || v > 10) {
+      lines.push(`  ${ERR}Skill value must be ${dim("0-10")}`);
+      continue;
+    }
 
     if (method === "edgerunner" && !career.includes(skillName)) {
       lines.push(`  ${ERR}${acc(skillName)} is not on your Role list.`);
@@ -240,20 +342,35 @@ export async function handleSkill(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string
   u.send(lines.join("\r\n"));
 }
 
-export async function handleLifepathSet(u: IUrsamuSDK, _cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleLifepathSet(
+  u: IUrsamuSDK,
+  _cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   const FIELD_MAP: Record<string, string> = {
-    cultural_origin: "culturalOrigin", language: "language", personality: "personality",
-    clothing_style: "clothingStyle", hairstyle: "hairstyle", affectation: "affectation",
-    life_goal: "lifeGoal", most_valued_person: "mostValuablePerson",
-    most_valued_thing: "mostValuableThing", feeling_about_people: "feelingAboutPeople",
-    family_background: "familyBackground", childhood_environment: "childhoodEnvironment",
-    family_crisis: "familyCrisis", friend_name: "friendName", friend_how: "friendHow",
-    enemies: "enemies", life_events: "lifeEvents", role_events: "roleEvents",
+    cultural_origin: "culturalOrigin",
+    language: "language",
+    personality: "personality",
+    clothing_style: "clothingStyle",
+    hairstyle: "hairstyle",
+    affectation: "affectation",
+    life_goal: "lifeGoal",
+    most_valued_person: "mostValuablePerson",
+    most_valued_thing: "mostValuableThing",
+    feeling_about_people: "feelingAboutPeople",
+    family_background: "familyBackground",
+    childhood_environment: "childhoodEnvironment",
+    family_crisis: "familyCrisis",
+    friend_name: "friendName",
+    friend_how: "friendHow",
+    enemies: "enemies",
+    life_events: "lifeEvents",
+    role_events: "roleEvents",
   };
   const [fieldRaw, ...valueParts] = arg.split("=");
   const fieldKey = (fieldRaw ?? "").toLowerCase().trim().replace(/ /g, "_");
-  const value    = valueParts.join("=").trim();
-  const mapped   = FIELD_MAP[fieldKey];
+  const value = valueParts.join("=").trim();
+  const mapped = FIELD_MAP[fieldKey];
 
   if (!mapped) {
     u.send([
@@ -267,13 +384,27 @@ export async function handleLifepathSet(u: IUrsamuSDK, _cpr: ICPRCharacter, arg:
     u.send(`${ERR}Provide a value: ${val(`+chargen/set ${fieldKey}=<value>`)}`);
     return;
   }
-  await u.db.modify(u.me.id, "$set", { [`state.cpr.lifepath.${mapped}`]: value });
-  u.send(`  ${OK}${lbl(fieldKey.replace(/_/g, " ").toUpperCase())}  ${dim("->")}  ${value}`);
+  await u.db.modify(u.me.id, "$set", {
+    [`state.cpr.lifepath.${mapped}`]: value,
+  });
+  u.send(
+    `  ${OK}${lbl(fieldKey.replace(/_/g, " ").toUpperCase())}  ${
+      dim("->")
+    }  ${value}`,
+  );
 }
 
-export async function handleLifestyleSet(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleLifestyleSet(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (cpr.chargenStage !== "lifestyle") {
-    u.send(`${ERR}Not at the lifestyle stage. Type ${val("+chargen")} to check your stage.`);
+    u.send(
+      `${ERR}Not at the lifestyle stage. Type ${
+        val("+chargen")
+      } to check your stage.`,
+    );
     return;
   }
   const tierName = arg.toLowerCase().trim().replace(/ /g, "_");
@@ -294,8 +425,7 @@ export async function handleLifestyleSet(u: IUrsamuSDK, cpr: ICPRCharacter, arg:
   const nextDue = d.lifestyle?.nextDueDate ??
     (Date.now() + 30 * 24 * 60 * 60 * 1000);
   const pocket = d.eurodollars ?? 0;
-  const method = (d.chargenMethod ?? "streetrat") as
-    keyof typeof STARTING_EB;
+  const method = (d.chargenMethod ?? "streetrat") as keyof typeof STARTING_EB;
   const bookStart = STARTING_EB[method] ?? pocket;
   await u.db.modify(u.me.id, "$set", {
     "state.cpr.lifestyle": d.lifestyle,
@@ -309,11 +439,13 @@ export async function handleLifestyleSet(u: IUrsamuSDK, cpr: ICPRCharacter, arg:
     row("MONTHLY COST", val(`${ls.monthlyCostEb.toLocaleString()} eb`)),
     row(
       "POCKET EB",
-      `${val(pocket.toLocaleString())} ${dim(
-        method === "complete"
-          ? "eb  (shop budget remaining)"
-          : "eb  (kit free + pocket)",
-      )}`,
+      `${val(pocket.toLocaleString())} ${
+        dim(
+          method === "complete"
+            ? "eb  (shop budget remaining)"
+            : "eb  (kit free + pocket)",
+        )
+      }`,
     ),
     row(
       "BOOK START",
@@ -452,9 +584,9 @@ export async function handleDone(
     ...(jobNote ? [jobNote] : []),
     div(),
     `  ${ARR}Staff: close the CGEN job or ` +
-      `${val("+approve <name>")}`,
+    `${val("+approve <name>")}`,
     `  ${ARR}Need changes? Ask staff to ` +
-      `${val("+reject <name>")}`,
+    `${val("+reject <name>")}`,
     bar("="),
   ].join("\r\n"));
 }
@@ -462,20 +594,28 @@ export async function handleDone(
 // Role-to-weapon-skill map for gear suggestions
 const ROLE_WEAPON_SKILLS: Record<Role, string[]> = {
   rockerboy: ["handgun", "melee_weapon"],
-  solo:      ["handgun", "shoulder_arms", "melee_weapon"],
+  solo: ["handgun", "shoulder_arms", "melee_weapon"],
   netrunner: ["handgun"],
-  medtech:   ["handgun"],
-  tech:      ["handgun"],
-  media:     ["handgun"],
-  exec:      ["handgun", "melee_weapon"],
-  lawman:    ["handgun", "shoulder_arms"],
-  fixer:     ["handgun", "melee_weapon"],
-  nomad:     ["handgun", "shoulder_arms"],
+  medtech: ["handgun"],
+  tech: ["handgun"],
+  media: ["handgun"],
+  exec: ["handgun", "melee_weapon"],
+  lawman: ["handgun", "shoulder_arms"],
+  fixer: ["handgun", "melee_weapon"],
+  nomad: ["handgun", "shoulder_arms"],
 };
 
-export async function handleChrome(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleChrome(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (cpr.chargenStage !== "cyberware") {
-    u.send(`${ERR}Not at the chrome stage. Type ${val("+chargen")} to check your stage.`);
+    u.send(
+      `${ERR}Not at the chrome stage. Type ${
+        val("+chargen")
+      } to check your stage.`,
+    );
     return;
   }
 
@@ -494,11 +634,11 @@ export async function handleChrome(u: IUrsamuSDK, cpr: ICPRCharacter, arg: strin
       (byCategory[c.category] ??= []).push(c);
     }
     const installed = (cpr.cyberware ?? []).map((c) => c.name);
-    const totalHL   = (cpr.humanityLoss ?? 0);
+    const totalHL = cpr.humanityLoss ?? 0;
     const CHROME_COLS = [
-      { label: "NAME",     width: 24 },
-      { label: "HL",       width: 4  },
-      { label: "SLOTS",    width: 5  },
+      { label: "NAME", width: 24 },
+      { label: "HL", width: 4 },
+      { label: "SLOTS", width: 5 },
       { label: "REQUIRES", width: 16 },
     ];
     const lines: string[] = [
@@ -506,7 +646,10 @@ export async function handleChrome(u: IUrsamuSDK, cpr: ICPRCharacter, arg: strin
       hdr("CYBERWARE CATALOG"),
       bar(),
       row("INSTALLED", `${val(installed.length)} ${dim("piece(s)")}`),
-      row("HUMANITY",  `${val(totalHL)} ${dim("HL")}  ${val(60 - totalHL)} ${dim("left")}`),
+      row(
+        "HUMANITY",
+        `${val(totalHL)} ${dim("HL")}  ${val(60 - totalHL)} ${dim("left")}`,
+      ),
       row("TIP", dim("+chargen/chrome list <category>  ·  foundations first")),
     ];
     for (const [cat, items] of Object.entries(byCategory)) {
@@ -523,8 +666,10 @@ export async function handleChrome(u: IUrsamuSDK, cpr: ICPRCharacter, arg: strin
           ? dim(`-${item.slotCost}`)
           : dim("--");
         const req = item.requiresFoundation
-          ? dim(displayCyberName(item.requiresFoundation) +
-            (item.paired ? " x2" : ""))
+          ? dim(
+            displayCyberName(item.requiresFoundation) +
+              (item.paired ? " x2" : ""),
+          )
           : dim("--");
         return [name, hl, slots, req];
       });
@@ -571,51 +716,66 @@ export async function handleChrome(u: IUrsamuSDK, cpr: ICPRCharacter, arg: strin
   const defName = displayCyberName(
     String(res.meta?.installed ?? itemName),
   );
-  u.send([
-    div(),
-    `  ${OK}Chrome installed: ${val(defName)}`,
-    row(
-      "HL",
-      `${val(String(res.meta?.hl ?? "?"))}  ` +
-        `${dim(`total ${(res.draft.humanityLoss ?? 0)} / 60`)}`,
-    ),
-    res.meta?.needs
-      ? row(
-        "MOUNTED ON",
-        acc(displayCyberName(String(res.meta.needs))),
-      )
-      : "",
-    div(),
-  ].filter(Boolean).join("\r\n"));
+  u.send(
+    [
+      div(),
+      `  ${OK}Chrome installed: ${val(defName)}`,
+      row(
+        "HL",
+        `${val(String(res.meta?.hl ?? "?"))}  ` +
+          `${dim(`total ${(res.draft.humanityLoss ?? 0)} / 60`)}`,
+      ),
+      res.meta?.needs
+        ? row(
+          "MOUNTED ON",
+          acc(displayCyberName(String(res.meta.needs))),
+        )
+        : "",
+      div(),
+    ].filter(Boolean).join("\r\n"),
+  );
   return;
 }
 
-export async function handleGear(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleGear(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (cpr.chargenStage !== "equipment") {
-    u.send(`${ERR}Not at the gear stage. Type ${val("+chargen")} to check your stage.`);
+    u.send(
+      `${ERR}Not at the gear stage. Type ${
+        val("+chargen")
+      } to check your stage.`,
+    );
     return;
   }
 
   const sub = arg.trim().toLowerCase();
   const roleSkills = ROLE_WEAPON_SKILLS[cpr.role as Role] ?? ["handgun"];
-  const budget     = cpr.eurodollars ?? 0;
+  const budget = cpr.eurodollars ?? 0;
 
   if (!sub || sub === "list") {
-    const suggested = WEAPONS.filter((w) => roleSkills.includes(w.skill) && w.costEb <= budget);
-    const other     = WEAPONS.filter((w) => !roleSkills.includes(w.skill) && w.costEb <= Math.min(budget, 500));
-    const loadout   = ((cpr.roleData as Record<string, unknown>).startingGear ?? []) as string[];
-    const spent     = loadout.reduce((sum, n) => {
+    const suggested = WEAPONS.filter((w) =>
+      roleSkills.includes(w.skill) && w.costEb <= budget
+    );
+    const other = WEAPONS.filter((w) =>
+      !roleSkills.includes(w.skill) && w.costEb <= Math.min(budget, 500)
+    );
+    const loadout = ((cpr.roleData as Record<string, unknown>).startingGear ??
+      []) as string[];
+    const spent = loadout.reduce((sum, n) => {
       const w = WEAPONS.find((x) => x.name === n);
       return sum + (w?.costEb ?? 0);
     }, 0);
 
     const WEAPON_COLS = [
-      { label: "NAME",   width: 22 },
-      { label: "DMG",    width: 5  },
-      { label: "ROF",    width: 3  },
-      { label: "HANDS",  width: 5  },
-      { label: "COST",   width: 7  },
-      { label: "SKILL",  width: 16 },
+      { label: "NAME", width: 22 },
+      { label: "DMG", width: 5 },
+      { label: "ROF", width: 3 },
+      { label: "HANDS", width: 5 },
+      { label: "COST", width: 7 },
+      { label: "SKILL", width: 16 },
     ];
     const weaponRow = (w: typeof WEAPONS[0]) => {
       const tick = loadout.includes(w.name) ? `%cg[+]%cn` : `%cw[ ]%cn`;
@@ -633,14 +793,21 @@ export async function handleGear(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
       bar(),
       hdr("STARTING GEAR"),
       bar(),
-      row("EDDIES",   `${val(budget.toLocaleString())} ${dim("total")}`),
-      row("SPENT",    `${val(spent.toLocaleString())} ${dim("eb")}`),
-      row("LOADOUT",  loadout.length ? loadout.map((n) => acc(n.replace(/_/g, " "))).join("  ") : dim("empty")),
+      row("EDDIES", `${val(budget.toLocaleString())} ${dim("total")}`),
+      row("SPENT", `${val(spent.toLocaleString())} ${dim("eb")}`),
+      row(
+        "LOADOUT",
+        loadout.length
+          ? loadout.map((n) => acc(n.replace(/_/g, " "))).join("  ")
+          : dim("empty"),
+      ),
     ];
 
     if (suggested.length) {
       lines.push(div());
-      lines.push(`  ${lbl("SUGGESTED FOR " + (cpr.role ?? "YOUR ROLE").toUpperCase())}`);
+      lines.push(
+        `  ${lbl("SUGGESTED FOR " + (cpr.role ?? "YOUR ROLE").toUpperCase())}`,
+      );
       lines.push("");
       lines.push(...tbl(WEAPON_COLS, suggested.map(weaponRow)));
       lines.push("");
@@ -657,17 +824,17 @@ export async function handleGear(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
     const affordableArmor = ARMOR_CATALOG.filter((a) => a.costEb <= budget);
     if (affordableArmor.length) {
       const ARMOR_COLS = [
-        { label: "NAME",       width: 22 },
-        { label: "SP",         width: 4  },
-        { label: "PEN",        width: 4  },
-        { label: "LOC",        width: 8  },
-        { label: "COST",       width: 7  },
-        { label: "CONCEAL",    width: 8  },
+        { label: "NAME", width: 22 },
+        { label: "SP", width: 4 },
+        { label: "PEN", width: 4 },
+        { label: "LOC", width: 8 },
+        { label: "COST", width: 7 },
+        { label: "CONCEAL", width: 8 },
       ];
       const armorRow = (a: typeof ARMOR_CATALOG[0]) => {
         const tick = loadout.includes(a.name) ? `%cg[+]%cn` : `%cw[ ]%cn`;
-        const pen  = a.penalty < 0 ? dim(String(a.penalty)) : dim("--");
-        const loc  = dim(a.locations.join("/"));
+        const pen = a.penalty < 0 ? dim(String(a.penalty)) : dim("--");
+        const loc = dim(a.locations.join("/"));
         return [
           `${tick} ${val(a.name.replace(/_/g, " "))}`,
           dim(String(a.sp)),
@@ -685,7 +852,11 @@ export async function handleGear(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
     }
 
     lines.push(div());
-    lines.push(`  ${ARR}${val("+chargen/gear <name>")}  to add  |  ${val("+chargen/next")}  to skip`);
+    lines.push(
+      `  ${ARR}${val("+chargen/gear <name>")}  to add  |  ${
+        val("+chargen/next")
+      }  to skip`,
+    );
     lines.push(bar());
     u.send(lines.join("\r\n"));
     return;
@@ -695,16 +866,23 @@ export async function handleGear(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
   if (sub.startsWith("remove ")) {
     const itemName = sub.slice(7).replace(/ /g, "_");
     const roleData = (cpr.roleData ?? {}) as Record<string, unknown>;
-    const loadout  = (roleData.startingGear ?? []) as string[];
-    if (!loadout.includes(itemName)) { u.send(`${ERR}${val(itemName.replace(/_/g, " "))} not in loadout.`); return; }
-    const wDef   = WEAPONS.find((w) => w.name === itemName);
-    const aDef   = ARMOR_CATALOG.find((a) => a.name === itemName);
+    const loadout = (roleData.startingGear ?? []) as string[];
+    if (!loadout.includes(itemName)) {
+      u.send(`${ERR}${val(itemName.replace(/_/g, " "))} not in loadout.`);
+      return;
+    }
+    const wDef = WEAPONS.find((w) => w.name === itemName);
+    const aDef = ARMOR_CATALOG.find((a) => a.name === itemName);
     const refund = wDef?.costEb ?? aDef?.costEb ?? 0;
     await u.db.modify(u.me.id, "$set", {
       "state.cpr.roleData.startingGear": loadout.filter((n) => n !== itemName),
-      "state.cpr.eurodollars":           budget + refund,
+      "state.cpr.eurodollars": budget + refund,
     });
-    u.send(`  ${OK}Removed ${val(itemName.replace(/_/g, " "))}.  ${dim(`${refund}eb refunded.`)}`);
+    u.send(
+      `  ${OK}Removed ${val(itemName.replace(/_/g, " "))}.  ${
+        dim(`${refund}eb refunded.`)
+      }`,
+    );
     return;
   }
 
@@ -713,52 +891,87 @@ export async function handleGear(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
   const wDef = WEAPONS.find((w) => w.name === itemName);
   const aDef = ARMOR_CATALOG.find((a) => a.name === itemName);
   if (!wDef && !aDef) {
-    u.send(`${ERR}Unknown item: ${val(itemName.replace(/_/g, " "))}. Use ${val("+chargen/gear list")} to browse.`);
+    u.send(
+      `${ERR}Unknown item: ${val(itemName.replace(/_/g, " "))}. Use ${
+        val("+chargen/gear list")
+      } to browse.`,
+    );
     return;
   }
   const itemCost = wDef?.costEb ?? aDef!.costEb;
   const itemDisplayName = (wDef?.name ?? aDef!.name).replace(/_/g, " ");
   if (itemCost > budget) {
-    u.send(`${ERR}Not enough eddies. ${dim(`${itemDisplayName} costs ${itemCost}eb, you have ${budget}eb.`)}`);
+    u.send(
+      `${ERR}Not enough eddies. ${
+        dim(`${itemDisplayName} costs ${itemCost}eb, you have ${budget}eb.`)
+      }`,
+    );
     return;
   }
   const roleData = (cpr.roleData ?? {}) as Record<string, unknown>;
-  const loadout  = (roleData.startingGear ?? []) as string[];
-  if (loadout.includes(itemName)) { u.send(`${ERR}Already in loadout.`); return; }
+  const loadout = (roleData.startingGear ?? []) as string[];
+  if (loadout.includes(itemName)) {
+    u.send(`${ERR}Already in loadout.`);
+    return;
+  }
 
   await u.db.modify(u.me.id, "$set", {
     "state.cpr.roleData.startingGear": [...loadout, itemName],
-    "state.cpr.eurodollars":           budget - itemCost,
+    "state.cpr.eurodollars": budget - itemCost,
   });
   const detailLines = wDef
-    ? [row("DAMAGE", val(wDef.damage)), row("SKILL", acc(wDef.skill.replace(/_/g, " ")))]
-    : [row("SP", val(String(aDef!.sp))), row("LOCATION", acc(aDef!.locations.join("/")))];
+    ? [
+      row("DAMAGE", val(wDef.damage)),
+      row("SKILL", acc(wDef.skill.replace(/_/g, " "))),
+    ]
+    : [
+      row("SP", val(String(aDef!.sp))),
+      row("LOCATION", acc(aDef!.locations.join("/"))),
+    ];
   u.send([
     div(),
     `  ${OK}Added to loadout: ${val(itemDisplayName)}`,
     ...detailLines,
-    row("COST",   dim(`${itemCost}eb`)),
-    row("EDDIES", `${val((budget - itemCost).toLocaleString())} ${dim("remaining")}`),
+    row("COST", dim(`${itemCost}eb`)),
+    row(
+      "EDDIES",
+      `${val((budget - itemCost).toLocaleString())} ${dim("remaining")}`,
+    ),
     div(),
   ].join("\r\n"));
 }
 
 const LIFEPATH_STAGES = new Set([
-  "lifepath_cultural", "lifepath_personality", "lifepath_motivations",
-  "lifepath_family", "lifepath_friends", "lifepath_enemies",
-  "lifepath_events", "lifepath_role",
+  "lifepath_cultural",
+  "lifepath_personality",
+  "lifepath_motivations",
+  "lifepath_family",
+  "lifepath_friends",
+  "lifepath_enemies",
+  "lifepath_events",
+  "lifepath_role",
 ]);
 
 /** Friendly aliases → canonical ChargenStage key */
 const STAGE_ALIAS: Record<string, string> = {
-  cultural: "lifepath_cultural",   origin: "lifepath_cultural",
-  personality: "lifepath_personality", appearance: "lifepath_personality", look: "lifepath_personality",
-  motivations: "lifepath_motivations", goals: "lifepath_motivations", values: "lifepath_motivations",
-  family: "lifepath_family",       background: "lifepath_family",
-  friends: "lifepath_friends",     allies: "lifepath_friends",
-  enemies: "lifepath_enemies",     foes: "lifepath_enemies",
-  events: "lifepath_events",       history: "lifepath_events",
-  role: "lifepath_role",           defining: "lifepath_role",
+  cultural: "lifepath_cultural",
+  origin: "lifepath_cultural",
+  personality: "lifepath_personality",
+  appearance: "lifepath_personality",
+  look: "lifepath_personality",
+  motivations: "lifepath_motivations",
+  goals: "lifepath_motivations",
+  values: "lifepath_motivations",
+  family: "lifepath_family",
+  background: "lifepath_family",
+  friends: "lifepath_friends",
+  allies: "lifepath_friends",
+  enemies: "lifepath_enemies",
+  foes: "lifepath_enemies",
+  events: "lifepath_events",
+  history: "lifepath_events",
+  role: "lifepath_role",
+  defining: "lifepath_role",
 };
 
 /**
@@ -775,13 +988,21 @@ function parseLifepathArg(
 
   if (resolved) {
     const n = parts[1] ? parseInt(parts[1], 10) : 0;
-    if (parts[1] && isNaN(n)) return { stage: resolved, n: 0, error: `Invalid roll number: ${parts[1]}` };
+    if (parts[1] && isNaN(n)) {
+      return {
+        stage: resolved,
+        n: 0,
+        error: `Invalid roll number: ${parts[1]}`,
+      };
+    }
     return { stage: resolved, n };
   }
 
   // No alias — first token is a number (or empty), use current stage
   const n = first ? parseInt(first, 10) : 0;
-  if (first && isNaN(n)) return { stage: currentStage, n: 0, error: `Unknown stage: ${first}` };
+  if (first && isNaN(n)) {
+    return { stage: currentStage, n: 0, error: `Unknown stage: ${first}` };
+  }
   return { stage: currentStage, n };
 }
 
@@ -789,19 +1010,33 @@ function inChargen(cpr: ICPRCharacter): boolean {
   return !!cpr.chargenStage && cpr.chargenStage !== "complete";
 }
 
-export async function handleRoll(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleRoll(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (!inChargen(cpr)) {
-    u.send(`${ERR}${val("/roll")} is only available during character generation.`);
+    u.send(
+      `${ERR}${val("/roll")} is only available during character generation.`,
+    );
     return;
   }
 
   const clean = u.util.stripSubs(arg);
-  const { stage, n: designated, error } = parseLifepathArg(clean, cpr.chargenStage ?? "");
+  const { stage, n: designated, error } = parseLifepathArg(
+    clean,
+    cpr.chargenStage ?? "",
+  );
 
-  if (error) { u.send(`${ERR}${error}`); return; }
+  if (error) {
+    u.send(`${ERR}${error}`);
+    return;
+  }
 
   if (!LIFEPATH_STAGES.has(stage)) {
-    const aliases = Object.keys(STAGE_ALIAS).filter((k) => k.length <= 10).join(", ");
+    const aliases = Object.keys(STAGE_ALIAS).filter((k) => k.length <= 10).join(
+      ", ",
+    );
     u.send([
       `${ERR}Not a lifepath stage. Valid names:`,
       `  ${dim(aliases)}`,
@@ -816,20 +1051,34 @@ export async function handleRoll(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
   }
 
   // Friends + Enemies: always roll the entire bundle at once (no cherry-picking)
-  if (stage === "lifepath_friends") { await handleFriendBundleRoll(u, cpr); return; }
-  if (stage === "lifepath_enemies") { await handleEnemyBundleRoll(u, cpr); return; }
+  if (stage === "lifepath_friends") {
+    await handleFriendBundleRoll(u, cpr);
+    return;
+  }
+  if (stage === "lifepath_enemies") {
+    await handleEnemyBundleRoll(u, cpr);
+    return;
+  }
 
   // Family: second roll is the crisis table if origin already set
-  const rollCrisis = stage === "lifepath_family" && !!cpr.lifepath?.familyBackground;
+  const rollCrisis = stage === "lifepath_family" &&
+    !!cpr.lifepath?.familyBackground;
   const n = designated || Math.ceil(Math.random() * maxRoll);
-  const { lines, patch } = stageRollResult(stage as Parameters<typeof stageRollResult>[0], n, cpr.role, rollCrisis);
+  const { lines, patch } = stageRollResult(
+    stage as Parameters<typeof stageRollResult>[0],
+    n,
+    cpr.role,
+    rollCrisis,
+  );
 
   // Merge array fields (lifeEvents, roleEvents, enemies) rather than overwrite
   const dbPatch: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(patch)) {
     if (Array.isArray(v)) {
       const existing = (cpr.lifepath as Record<string, unknown>)[k];
-      dbPatch[`state.cpr.lifepath.${k}`] = Array.isArray(existing) ? [...existing, ...v] : v;
+      dbPatch[`state.cpr.lifepath.${k}`] = Array.isArray(existing)
+        ? [...existing, ...v]
+        : v;
     } else {
       dbPatch[`state.cpr.lifepath.${k}`] = v;
     }
@@ -847,9 +1096,14 @@ export async function handleRoll(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string)
   ].join("\r\n"));
 }
 
-function d10(): number { return Math.ceil(Math.random() * 10); }
+function d10(): number {
+  return Math.ceil(Math.random() * 10);
+}
 
-async function handleFriendBundleRoll(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
+async function handleFriendBundleRoll(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+): Promise<void> {
   const count = Math.max(0, d10() - 7);
   const friends: string[] = [];
 
@@ -859,13 +1113,24 @@ async function handleFriendBundleRoll(u: IUrsamuSDK, cpr: ICPRCharacter): Promis
   }
 
   await u.db.modify(u.me.id, "$set", {
-    "state.cpr.lifepath.friends":       friends,
-    "state.cpr.lifepath._friendCount":  count,
+    "state.cpr.lifepath.friends": friends,
+    "state.cpr.lifepath._friendCount": count,
   });
 
-  const footer = `  ${dim("+chargen/reroll friends")}  ${dim("·")}  ${val("+chargen/next")} ${dim("to accept")}`;
+  const footer = `  ${dim("+chargen/reroll friends")}  ${dim("·")}  ${
+    val("+chargen/next")
+  } ${dim("to accept")}`;
   if (count === 0) {
-    u.send([div(), `  ${OK}${lbl("FRIENDS")}  ${val("0")}  ${dim("-- no friends in this life.")}`, div(), footer].join("\r\n"));
+    u.send(
+      [
+        div(),
+        `  ${OK}${lbl("FRIENDS")}  ${val("0")}  ${
+          dim("-- no friends in this life.")
+        }`,
+        div(),
+        footer,
+      ].join("\r\n"),
+    );
     return;
   }
   u.send([
@@ -878,9 +1143,17 @@ async function handleFriendBundleRoll(u: IUrsamuSDK, cpr: ICPRCharacter): Promis
   ].join("\r\n"));
 }
 
-async function handleEnemyBundleRoll(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
+async function handleEnemyBundleRoll(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+): Promise<void> {
   const count = Math.max(0, d10() - 7);
-  const enemies: { description: string; causeOfEnmity: string; whatTheyHave: string; numPeople: number }[] = [];
+  const enemies: {
+    description: string;
+    causeOfEnmity: string;
+    whatTheyHave: string;
+    numPeople: number;
+  }[] = [];
 
   for (let i = 0; i < count; i++) {
     const { patch } = stageRollResult("lifepath_enemies", d10(), cpr.role);
@@ -889,70 +1162,122 @@ async function handleEnemyBundleRoll(u: IUrsamuSDK, cpr: ICPRCharacter): Promise
   }
 
   await u.db.modify(u.me.id, "$set", {
-    "state.cpr.lifepath.enemies":      enemies,
-    "state.cpr.lifepath._enemyCount":  count,
+    "state.cpr.lifepath.enemies": enemies,
+    "state.cpr.lifepath._enemyCount": count,
   });
 
-  const footer = `  ${dim("+chargen/reroll enemies")}  ${dim("·")}  ${val("+chargen/next")} ${dim("to accept")}`;
+  const footer = `  ${dim("+chargen/reroll enemies")}  ${dim("·")}  ${
+    val("+chargen/next")
+  } ${dim("to accept")}`;
   if (count === 0) {
-    u.send([div(), `  ${OK}${lbl("ENEMIES")}  ${val("0")}  ${dim("-- no enemies. Yet.")}`, div(), footer].join("\r\n"));
+    u.send(
+      [
+        div(),
+        `  ${OK}${lbl("ENEMIES")}  ${val("0")}  ${dim("-- no enemies. Yet.")}`,
+        div(),
+        footer,
+      ].join("\r\n"),
+    );
     return;
   }
   u.send([
     div(),
     `  ${OK}${lbl("ENEMIES")}  ${val(String(count))} ${dim("total")}`,
     div(),
-    ...enemies.map((e, i) => row(`ENEMY ${i + 1}`, `${val(e.description)}  ${dim("|")}  ${dim(e.causeOfEnmity.slice(0, 26))}`)),
+    ...enemies.map((e, i) =>
+      row(
+        `ENEMY ${i + 1}`,
+        `${val(e.description)}  ${dim("|")}  ${
+          dim(e.causeOfEnmity.slice(0, 26))
+        }`,
+      )
+    ),
     div(),
     footer,
   ].join("\r\n"));
 }
 
-export async function handleReroll(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+export async function handleReroll(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (!inChargen(cpr)) {
-    u.send(`${ERR}${val("/reroll")} is only available during character generation.`);
+    u.send(
+      `${ERR}${val("/reroll")} is only available during character generation.`,
+    );
     return;
   }
   const clean = u.util.stripSubs(arg);
   const { stage, error } = parseLifepathArg(clean, cpr.chargenStage ?? "");
-  if (error) { u.send(`${ERR}${error}`); return; }
-  if (stage !== "lifepath_friends" && stage !== "lifepath_enemies") {
-    u.send(`${ERR}${val("/reroll")} only works for ${val("friends")} and ${val("enemies")} stages.`);
+  if (error) {
+    u.send(`${ERR}${error}`);
     return;
   }
-  if (stage === "lifepath_friends") { await handleFriendBundleRoll(u, cpr); return; }
+  if (stage !== "lifepath_friends" && stage !== "lifepath_enemies") {
+    u.send(
+      `${ERR}${val("/reroll")} only works for ${val("friends")} and ${
+        val("enemies")
+      } stages.`,
+    );
+    return;
+  }
+  if (stage === "lifepath_friends") {
+    await handleFriendBundleRoll(u, cpr);
+    return;
+  }
   await handleEnemyBundleRoll(u, cpr);
 }
 
-export function handleDetail(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): void {
+export function handleDetail(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): void {
   if (!inChargen(cpr)) {
-    u.send(`${ERR}${val("/detail")} is only available during character generation.`);
+    u.send(
+      `${ERR}${val("/detail")} is only available during character generation.`,
+    );
     return;
   }
 
   const clean = u.util.stripSubs(arg);
   const { stage, n, error } = parseLifepathArg(clean, cpr.chargenStage ?? "");
 
-  if (error) { u.send(`${ERR}${error}`); return; }
+  if (error) {
+    u.send(`${ERR}${error}`);
+    return;
+  }
 
   if (!LIFEPATH_STAGES.has(stage)) {
-    u.send(`${ERR}Provide a lifepath stage name and roll. Example: ${val("+chargen/detail enemies 7")}`);
+    u.send(
+      `${ERR}Provide a lifepath stage name and roll. Example: ${
+        val("+chargen/detail enemies 7")
+      }`,
+    );
     return;
   }
 
   const maxRoll = stage === "lifepath_role" ? 6 : 10;
   if (!n || n < 1 || n > maxRoll) {
-    u.send(`${ERR}Provide a roll number 1–${maxRoll}. Example: ${val(`+chargen/detail ${stage.replace("lifepath_", "")} 7`)}`);
+    u.send(
+      `${ERR}Provide a roll number 1–${maxRoll}. Example: ${
+        val(`+chargen/detail ${stage.replace("lifepath_", "")} 7`)
+      }`,
+    );
     return;
   }
 
-  const lines = stageDetailLines(stage as Parameters<typeof stageDetailLines>[0], n, cpr.role);
+  const lines = stageDetailLines(
+    stage as Parameters<typeof stageDetailLines>[0],
+    n,
+    cpr.role,
+  );
   u.send(lines.join("\r\n"));
 }
 
 export async function handleReset(u: IUrsamuSDK, arg: string): Promise<void> {
-  const isStaff =
-    u.me.flags.has("wizard") ||
+  const isStaff = u.me.flags.has("wizard") ||
     u.me.flags.has("superuser") ||
     u.me.flags.has("admin");
   if (!isStaff) {

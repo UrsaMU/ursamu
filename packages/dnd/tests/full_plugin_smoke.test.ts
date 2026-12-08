@@ -8,77 +8,55 @@ import { basename, join } from "@std/path";
 import { cmds } from "@ursamu/mush";
 import { plugin } from "../index.ts";
 import {
-  initDndCombat,
-  removeDndCombat,
-  makeDndPorts,
   dndEncounterStore,
+  initDndCombat,
+  makeDndPorts,
+  removeDndCombat,
 } from "../src/combat/ports.ts";
 import {
   beginEncounter,
+  currentActor,
   joinEncounter,
   startEncounter,
-  currentActor,
 } from "@ursamu/combat";
-import { defaultSheet, migrateSheet } from
-  "../src/stats/dnd_sheet.ts";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
+import { addCondition, attackRollAdv } from "../src/stats/conditions.ts";
 import {
-  addCondition,
-  attackRollAdv,
-} from "../src/stats/conditions.ts";
-import {
-  startConcentration,
   checkConcentration,
+  startConcentration,
 } from "../src/stats/concentration.ts";
+import { addCoins, formatPurse, spendCoins } from "../src/stats/currency.ts";
 import {
-  addCoins,
-  spendCoins,
-  formatPurse,
-} from "../src/stats/currency.ts";
-import {
-  setInspiration,
-  maybeSpendInspiration,
-  getXpRequired,
   addXp,
+  getXpRequired,
+  maybeSpendInspiration,
   setExhaustion,
+  setInspiration,
 } from "../src/stats/rules.ts";
 import { longRest, shortRest } from "../src/stats/vitality.ts";
 import {
-  planLevelUp,
   applyLevelCore,
   formatLevelReady,
+  planLevelUp,
 } from "../src/stats/levelup.ts";
 import {
   classBySlug,
+  conditionBySlug,
   npcBySlug,
   spellBySlug,
-  conditionBySlug,
 } from "../src/data/catalog.ts";
-import { listSkins, skinBySlug } from
-  "../src/adventure/skins.ts";
-import { generateFromSkin } from
-  "../src/adventure/generate.ts";
-import { rollTreasureSlug } from
-  "../src/adventure/treasure.ts";
-import {
-  applyAttune,
-  listMagic,
-  magicBySlug,
-} from "../src/adventure/magic.ts";
+import { listSkins, skinBySlug } from "../src/adventure/skins.ts";
+import { generateFromSkin } from "../src/adventure/generate.ts";
+import { rollTreasureSlug } from "../src/adventure/treasure.ts";
+import { applyAttune, listMagic, magicBySlug } from "../src/adventure/magic.ts";
 import {
   ENCOUNTERS,
   rollTravel,
   tableForWorldKey,
 } from "../src/adventure/travel.ts";
-import {
-  validateWorldGraph,
-  WORLD,
-} from "../src/world/seed.ts";
-import {
-  EXTRA_TOWNS,
-  listCampaignTowns,
-} from "../src/world/campaign.ts";
-import { listRoutes, routeBySlug } from
-  "../src/world/routes.ts";
+import { validateWorldGraph, WORLD } from "../src/world/seed.ts";
+import { EXTRA_TOWNS, listCampaignTowns } from "../src/world/campaign.ts";
+import { listRoutes, routeBySlug } from "../src/world/routes.ts";
 import {
   bountyBySlug,
   bountyComplete,
@@ -100,8 +78,7 @@ import {
   listCaravans,
   startRun,
 } from "../src/world/caravans.ts";
-import { rollEvent, EVENT_TABLES } from
-  "../src/world/events.ts";
+import { EVENT_TABLES, rollEvent } from "../src/world/events.ts";
 import {
   applyHireDiscount,
   hireDiscountFromRep,
@@ -117,15 +94,47 @@ const HELP = join(import.meta.dirname!, "../help");
 
 /** Every player-facing command root the plugin must register. */
 const REQUIRED_CMDS = [
-  "+roll", "+sheet", "+hp", "+rest", "+deathsave",
-  "+cast", "+combat", "+attack", "+kill", "+loot",
-  "+condition", "+inspiration", "+money", "+xp",
-  "+level", "+cg", "+inventory", "+wield", "+wear",
-  "+spells", "+npc", "+approve", "+deny", "+staffkit",
-  "+travel", "+camp", "+party", "+magic", "+attune",
-  "+unattune", "+adv", "+adventure", "+chest", "+altar",
-  "+hire", "+road", "+bounty", "+rep", "+caravan",
-  "+event", "+dnd/world",
+  "+roll",
+  "+sheet",
+  "+hp",
+  "+rest",
+  "+deathsave",
+  "+cast",
+  "+combat",
+  "+attack",
+  "+kill",
+  "+loot",
+  "+condition",
+  "+inspiration",
+  "+money",
+  "+xp",
+  "+level",
+  "+cg",
+  "+inventory",
+  "+wield",
+  "+wear",
+  "+spells",
+  "+npc",
+  "+approve",
+  "+deny",
+  "+staffkit",
+  "+travel",
+  "+camp",
+  "+party",
+  "+magic",
+  "+attune",
+  "+unattune",
+  "+adv",
+  "+adventure",
+  "+chest",
+  "+altar",
+  "+hire",
+  "+road",
+  "+bounty",
+  "+rep",
+  "+caravan",
+  "+event",
+  "+dnd/world",
 ];
 
 type Obj = IDBObj & { state: Record<string, unknown> };
@@ -214,8 +223,7 @@ function mockU(
     util: {
       stripSubs: (s: string) =>
         s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
-      displayName: (o: { name?: string }) =>
-        (o.name ?? "?").split(";")[0],
+      displayName: (o: { name?: string }) => (o.name ?? "?").split(";")[0],
       ljust: (s: string, n: number) => s.padEnd(n),
       rjust: (s: string, n: number) => s.padStart(n),
       center: (s: string) => s,
@@ -462,9 +470,21 @@ Deno.test("FULL PLUGIN SMOKE P0–P3", OPTS, async () => {
   }
   for (
     const t of [
-      "dnd", "adventure", "combat", "travel", "road",
-      "bounty", "caravan", "event", "rep", "magic",
-      "camp", "party", "world", "staffkit", "hire",
+      "dnd",
+      "adventure",
+      "combat",
+      "travel",
+      "road",
+      "bounty",
+      "caravan",
+      "event",
+      "rep",
+      "magic",
+      "camp",
+      "party",
+      "world",
+      "staffkit",
+      "hire",
     ]
   ) {
     assert(topics.has(t), `missing help/${t}.md`);

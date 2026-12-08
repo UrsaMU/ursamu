@@ -13,11 +13,7 @@ import type { IPlugin } from "@ursamu/mush";
 import { gameHooks } from "@ursamu/mush";
 import { helpRegistry } from "./registry.ts";
 import { CommandProvider } from "./providers/command.ts";
-import {
-  FileProvider,
-  registerHelpDir,
-  bustCache,
-} from "./providers/file.ts";
+import { bustCache, FileProvider, registerHelpDir } from "./providers/file.ts";
 import { DbProvider } from "./providers/database.ts";
 import {
   HELP_DESCRIPTION,

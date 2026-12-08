@@ -112,10 +112,12 @@ function flagsText(flags: unknown): string {
   return String(flags ?? "");
 }
 
-function cprFromPlayer(raw: Record<string, unknown>): Record<
-  string,
-  unknown
-> | null {
+function cprFromPlayer(raw: Record<string, unknown>):
+  | Record<
+    string,
+    unknown
+  >
+  | null {
   const data = raw.data as Record<string, unknown> | undefined;
   const state = raw.state as Record<string, unknown> | undefined;
   const cpr = (data?.cpr ?? state?.cpr) as
@@ -156,8 +158,10 @@ function sheetFromCprPlayer(
       cyberware: Array.isArray(cpr.cyberware)
         ? cpr.cyberware.map((x: unknown) => {
           if (typeof x === "string") return x;
-          if (x && typeof x === "object" &&
-            "name" in (x as object)) {
+          if (
+            x && typeof x === "object" &&
+            "name" in (x as object)
+          ) {
             return String((x as { name?: string }).name ?? "?");
           }
           return "?";
@@ -251,9 +255,7 @@ export async function loadSessionSnapshot(
     fronts: allFronts.filter((f) => f.status === "active"),
     memories: allMemories,
     reveals: allReveals.filter((r) => !r.fired),
-    openJobs: allJobs.filter((j) =>
-      j.status === "new" || j.status === "open"
-    ),
+    openJobs: allJobs.filter((j) => j.status === "new" || j.status === "open"),
     openDowntime: allDowntime.filter((a) => !a.resolved),
     loadedAt: Date.now(),
   };
@@ -267,11 +269,13 @@ export interface IRoomContext {
   recentExchangeTexts: string[];
 }
 
-async function loadRoomObject(roomId: string): Promise<{
-  id: string;
-  name: string;
-  desc: string;
-} | null> {
+async function loadRoomObject(roomId: string): Promise<
+  {
+    id: string;
+    name: string;
+    desc: string;
+  } | null
+> {
   const want = bareId(roomId);
   let row = await dbojs.queryOne({ id: want });
   if (!row) row = await dbojs.queryOne({ id: `#${want}` });
@@ -299,8 +303,7 @@ export async function loadRoomContext(
   recentExchangeTexts: string[],
 ): Promise<IRoomContext> {
   const wantRoom = bareId(roomId);
-  let scene =
-    await (scenes.queryOne({ id: roomId }) as Promise<IScene | null>);
+  let scene = await (scenes.queryOne({ id: roomId }) as Promise<IScene | null>);
   if (!scene) {
     scene = await (scenes.queryOne({ id: wantRoom }) as Promise<
       IScene | null
@@ -344,8 +347,7 @@ export async function loadRoomContext(
         id: wantRoom,
         roomId: wantRoom,
         title: `Room ${wantRoom}`,
-        description:
-          `Night City street (room ${wantRoom}). Neon haze, ` +
+        description: `Night City street (room ${wantRoom}). Neon haze, ` +
           `wet pavement, traffic growl. Time of the Red, 2045. ` +
           `Fill in detail from the fiction as players act.`,
         status: "active",

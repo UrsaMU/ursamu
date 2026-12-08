@@ -2,8 +2,13 @@
  * Cyberpunk RED -- Character Calculation Utilities
  * Pure functions for deriving stats, HP, wound states, and character construction.
  */
-import type { ICPRCharacter, ICPRStats, WoundState, Role } from "../db/schemas.ts";
-import { SKILLS, BASIC_SKILLS } from "../data/skills.ts";
+import type {
+  ICPRCharacter,
+  ICPRStats,
+  Role,
+  WoundState,
+} from "../db/schemas.ts";
+import { BASIC_SKILLS, SKILLS } from "../data/skills.ts";
 
 // -- HP Calculation ------------------------------------------------------------
 
@@ -17,8 +22,7 @@ export const calcMaxHP = (body: number, will: number): number =>
 /**
  * Seriously Wounded Threshold = ceil(maxHP / 2)
  */
-export const calcSWThreshold = (maxHp: number): number =>
-  Math.ceil(maxHp / 2);
+export const calcSWThreshold = (maxHp: number): number => Math.ceil(maxHp / 2);
 
 // -- EMP / Humanity Loss -------------------------------------------------------
 
@@ -41,7 +45,7 @@ export const isCyberpsychosisRisk = (empBase: number, hl: number): boolean =>
 export const deriveWoundState = (
   currentHp: number,
   maxHp: number,
-  swThreshold: number
+  swThreshold: number,
 ): WoundState => {
   if (currentHp >= maxHp) return "healthy";
   if (currentHp >= swThreshold) return "lightly";
@@ -59,7 +63,8 @@ export const woundActionPenalty = (
   cyberware?: Array<{ name: string }>,
 ): number => {
   if (state === "seriously") {
-    const hasPainEditor = cyberware?.some((cw) => cw.name === "pain_editor") ?? false;
+    const hasPainEditor = cyberware?.some((cw) => cw.name === "pain_editor") ??
+      false;
     return hasPainEditor ? 0 : -2;
   }
   if (state === "mortally") return -4;
@@ -109,7 +114,9 @@ export const getCyberwareSkillBonus = (
         if (skillName === "perception") bonus += 2;
         break;
       case "voice_stress_analyzer":
-        if (skillName === "human_perception" || skillName === "interrogation") bonus += 2;
+        if (skillName === "human_perception" || skillName === "interrogation") {
+          bonus += 2;
+        }
         break;
     }
   }
@@ -125,7 +132,7 @@ export const getCyberwareSkillBonus = (
 export const resolveSkillTotal = (
   char: ICPRCharacter,
   statKey: keyof ICPRStats,
-  skillName: string
+  skillName: string,
 ): { stat: number; skill: number; penalty: number } => {
   const rawStat = char.stats[statKey] as number;
   const skillLevel = char.skills[skillName] ?? 0;
@@ -136,8 +143,10 @@ export const resolveSkillTotal = (
 /**
  * Effective stat value (includes cyberware modifiers, wound penalties, etc.)
  */
-export const effectiveStat = (char: ICPRCharacter, statKey: keyof ICPRStats): number =>
-  char.stats[statKey] as number;
+export const effectiveStat = (
+  char: ICPRCharacter,
+  statKey: keyof ICPRStats,
+): number => char.stats[statKey] as number;
 
 /**
  * Effective MOVE (after wound and armor penalties, minimum 1).
@@ -145,7 +154,8 @@ export const effectiveStat = (char: ICPRCharacter, statKey: keyof ICPRStats): nu
 export const effectiveMove = (char: ICPRCharacter): number => {
   const base = char.stats.move;
   const woundPen = woundMovePenalty(char.woundState);
-  const armorPen = (char.armorBody?.penalty ?? 0) + (char.armorHead?.penalty ?? 0);
+  const armorPen = (char.armorBody?.penalty ?? 0) +
+    (char.armorHead?.penalty ?? 0);
   return Math.max(1, base + woundPen + armorPen);
 };
 
@@ -157,7 +167,7 @@ export const effectiveMove = (char: ICPRCharacter): number => {
  */
 export const applyDamageToChar = (
   char: ICPRCharacter,
-  netDamage: number
+  netDamage: number,
 ): { char: ICPRCharacter; newHp: number; newWoundState: WoundState } => {
   const newHp = Math.max(-1, char.hp.current - netDamage); // -1 = mortally wounded floor
   const clampedHp = Math.max(0, newHp); // stored value never < 0
@@ -179,7 +189,7 @@ export const applyDamageToChar = (
  */
 export const applyHealingToChar = (
   char: ICPRCharacter,
-  amount: number
+  amount: number,
 ): { newHp: number; newWoundState: WoundState } => {
   const newHp = Math.min(char.hp.max, char.hp.current + amount);
   const newWoundState = deriveWoundState(newHp, char.hp.max, char.swThreshold);
@@ -200,9 +210,17 @@ export const defaultSkills = (): Record<string, number> => {
 /** Build a minimal new ICPRCharacter with defaults. */
 export const buildNewCharacter = (role: Role): ICPRCharacter => {
   const stats: ICPRStats = {
-    int: 5, ref: 5, dex: 5, tech: 5, cool: 5,
-    will: 5, luck: 5, move: 5, body: 5,
-    emp: 5, empBase: 5,
+    int: 5,
+    ref: 5,
+    dex: 5,
+    tech: 5,
+    cool: 5,
+    will: 5,
+    luck: 5,
+    move: 5,
+    body: 5,
+    emp: 5,
+    empBase: 5,
   };
   const maxHp = calcMaxHP(stats.body, stats.will);
   const swThreshold = calcSWThreshold(maxHp);

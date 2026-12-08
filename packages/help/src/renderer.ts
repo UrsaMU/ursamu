@@ -14,9 +14,9 @@
 
 import type { HelpEntry } from "./registry.ts";
 import {
-  header as engHeader,
   footer as engFooter,
   hasLayoutTemplate,
+  header as engHeader,
   markdownToAnsi,
 } from "@ursamu/mush";
 

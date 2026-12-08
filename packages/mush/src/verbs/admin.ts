@@ -2,23 +2,42 @@ import { addCmd } from "../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../commands/types.ts";
 import { log } from "@ursamu/core";
 
-const hasFlag = (flags: Set<string> | string | unknown, flag: string): boolean => {
+const hasFlag = (
+  flags: Set<string> | string | unknown,
+  flag: string,
+): boolean => {
   if (flags instanceof Set) return flags.has(flag);
   if (typeof flags === "string") return flags.includes(flag);
   return false;
 };
 
 const isAdmin = (u: IUrsamuSDK): boolean =>
-  u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
+  u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+  u.me.flags.has("superuser");
 
 export async function execBoot(u: IUrsamuSDK): Promise<void> {
-  if (!isAdmin(u)) { u.send("Permission denied."); return; }
+  if (!isAdmin(u)) {
+    u.send("Permission denied.");
+    return;
+  }
   const arg = (u.cmd.args[0] || "").trim();
-  if (!arg) { u.send("Usage: @boot <player>"); return; }
+  if (!arg) {
+    u.send("Usage: @boot <player>");
+    return;
+  }
   const tar = await u.util.target(u.me, arg, true);
-  if (!tar) { u.send("Player not found."); return; }
-  if (!hasFlag(tar.flags, "player")) { u.send("You can only boot players."); return; }
-  if (hasFlag(tar.flags, "superuser")) { u.send("You cannot boot a superuser."); return; }
+  if (!tar) {
+    u.send("Player not found.");
+    return;
+  }
+  if (!hasFlag(tar.flags, "player")) {
+    u.send("You can only boot players.");
+    return;
+  }
+  if (hasFlag(tar.flags, "superuser")) {
+    u.send("You cannot boot a superuser.");
+    return;
+  }
   await log("warn", "ADMIN_BOOT", { actor: u.me.id, target: tar.id });
   u.send("You are being booted from the server.", tar.id);
   await u.sys.disconnect(tar.id);
@@ -26,10 +45,19 @@ export async function execBoot(u: IUrsamuSDK): Promise<void> {
 }
 
 export async function execToad(u: IUrsamuSDK): Promise<void> {
-  if (!isAdmin(u)) { u.send("Permission denied."); return; }
+  if (!isAdmin(u)) {
+    u.send("Permission denied.");
+    return;
+  }
   const tar = await u.util.target(u.me, u.cmd.args[0], true);
-  if (!tar || !hasFlag(tar.flags, "player")) { u.send("Player not found."); return; }
-  if (hasFlag(tar.flags, "superuser")) { u.send("You cannot toad a superuser."); return; }
+  if (!tar || !hasFlag(tar.flags, "player")) {
+    u.send("Player not found.");
+    return;
+  }
+  if (hasFlag(tar.flags, "superuser")) {
+    u.send("You cannot toad a superuser.");
+    return;
+  }
   await log("warn", "ADMIN_TOAD", { actor: u.me.id, target: tar.id });
   u.send("You have been toaded.", tar.id);
   await u.sys.disconnect(tar.id);
@@ -38,56 +66,116 @@ export async function execToad(u: IUrsamuSDK): Promise<void> {
 }
 
 export async function execNewpassword(u: IUrsamuSDK): Promise<void> {
-  if (!isAdmin(u)) { u.send("Permission denied."); return; }
+  if (!isAdmin(u)) {
+    u.send("Permission denied.");
+    return;
+  }
   const name = (u.cmd.args[0] || "").trim();
   const pass = (u.cmd.args[1] || "").trim();
-  if (!name || !pass) { u.send("Usage: @newpassword <player>=<password>"); return; }
+  if (!name || !pass) {
+    u.send("Usage: @newpassword <player>=<password>");
+    return;
+  }
   const tar = await u.util.target(u.me, name, true);
-  if (!tar || !hasFlag(tar.flags, "player")) { u.send("Player not found."); return; }
+  if (!tar || !hasFlag(tar.flags, "player")) {
+    u.send("Player not found.");
+    return;
+  }
   await log("warn", "ADMIN_NEWPASSWORD", { actor: u.me.id, target: tar.id });
   await u.auth.setPassword(tar.id, pass);
   u.send(`Password for ${u.util.displayName(tar, u.me)} changed.`);
-  u.send(`Your password has been changed by ${u.util.displayName(u.me, u.me)}.`, tar.id);
+  u.send(
+    `Your password has been changed by ${u.util.displayName(u.me, u.me)}.`,
+    tar.id,
+  );
 }
 
 export async function execChown(u: IUrsamuSDK): Promise<void> {
-  if (!isAdmin(u)) { u.send("Permission denied."); return; }
+  if (!isAdmin(u)) {
+    u.send("Permission denied.");
+    return;
+  }
   const thingName = (u.cmd.args[0] || "").trim();
   const newOwnerName = (u.cmd.args[1] || "").trim();
-  if (!thingName || !newOwnerName) { u.send("Usage: @chown <object>=<player>"); return; }
+  if (!thingName || !newOwnerName) {
+    u.send("Usage: @chown <object>=<player>");
+    return;
+  }
   const thing = await u.util.target(u.me, thingName, true);
   const newOwner = await u.util.target(u.me, newOwnerName, true);
-  if (!thing) { u.send("Object not found."); return; }
-  if (!newOwner || !hasFlag(newOwner.flags, "player")) { u.send("New owner not found."); return; }
+  if (!thing) {
+    u.send("Object not found.");
+    return;
+  }
+  if (!newOwner || !hasFlag(newOwner.flags, "player")) {
+    u.send("New owner not found.");
+    return;
+  }
   await u.db.modify(thing.id, "$set", { "data.owner": newOwner.id });
-  u.send(`Owner of ${u.util.displayName(thing, u.me)} changed to ${u.util.displayName(newOwner, u.me)}.`);
+  u.send(
+    `Owner of ${u.util.displayName(thing, u.me)} changed to ${
+      u.util.displayName(newOwner, u.me)
+    }.`,
+  );
 }
 
 export async function execResetToken(u: IUrsamuSDK): Promise<void> {
-  if (!isAdmin(u)) { u.send("Permission denied."); return; }
+  if (!isAdmin(u)) {
+    u.send("Permission denied.");
+    return;
+  }
   const tar = await u.util.target(u.me, u.cmd.args[0], true);
-  if (!tar || !hasFlag(tar.flags, "player")) { u.send("Player not found."); return; }
+  if (!tar || !hasFlag(tar.flags, "player")) {
+    u.send("Player not found.");
+    return;
+  }
   const token = crypto.randomUUID();
   const expiry = Date.now() + 60 * 60 * 1000;
-  await u.db.modify(tar.id, "$set", { "data.resetToken": token, "data.resetTokenExpiry": expiry });
+  await u.db.modify(tar.id, "$set", {
+    "data.resetToken": token,
+    "data.resetTokenExpiry": expiry,
+  });
   await log("warn", "ADMIN_RESETTOKEN", { actor: u.me.id, target: tar.id });
-  u.send(`Reset token for ${u.util.displayName(tar, u.me)}: ${token} (expires in 1 hour)`);
+  u.send(
+    `Reset token for ${
+      u.util.displayName(tar, u.me)
+    }: ${token} (expires in 1 hour)`,
+  );
 }
 
 const ALLOWED_SITE_CONFIGS = new Set([
-  "server.name", "server.motd", "server.description", "server.banner",
-  "server.corsOrigins", "server.maxConnections",
-  "game.maxPlayers", "game.description", "game.loginMessage", "game.welcomeMessage",
+  "server.name",
+  "server.motd",
+  "server.description",
+  "server.banner",
+  "server.corsOrigins",
+  "server.maxConnections",
+  "server.apiRateLimit",
+  "server.apiRateWindowMs",
+  "game.maxPlayers",
+  "game.description",
+  "game.loginMessage",
+  "game.welcomeMessage",
 ]);
 
 export async function execSite(u: IUrsamuSDK): Promise<void> {
-  if (!isAdmin(u)) { u.send("Permission denied."); return; }
+  if (!isAdmin(u)) {
+    u.send("Permission denied.");
+    return;
+  }
   const setting = (u.cmd.args[0] || "").trim();
   const value = (u.cmd.args[1] ?? "").trim();
-  if (!setting) { u.send("Usage: @site <key>=<value>"); return; }
+  if (!setting) {
+    u.send("Usage: @site <key>=<value>");
+    return;
+  }
   if (!ALLOWED_SITE_CONFIGS.has(setting)) {
     await log("warn", "ADMIN_SITE_BLOCKED", { actor: u.me.id, setting, value });
-    u.send(`Unknown or protected config key: ${setting}. Allowed: ${[...ALLOWED_SITE_CONFIGS].join(", ")}`);
+    u.send(
+      `Unknown or protected config key: ${setting}. Allowed: ${
+        [...ALLOWED_SITE_CONFIGS].join(", ")
+      }`,
+    );
     return;
   }
   await log("warn", "ADMIN_SITE_SET", { actor: u.me.id, setting, value });
@@ -96,8 +184,13 @@ export async function execSite(u: IUrsamuSDK): Promise<void> {
 }
 
 export async function execShutdown(u: IUrsamuSDK): Promise<void> {
-  if (!isAdmin(u)) { u.send("Permission denied."); return; }
-  u.here.broadcast(`%chGame>%cn Server @shutdown initiated by %ch${u.me.name || u.me.id}%cn.`);
+  if (!isAdmin(u)) {
+    u.send("Permission denied.");
+    return;
+  }
+  u.here.broadcast(
+    `%chGame>%cn Server @shutdown initiated by %ch${u.me.name || u.me.id}%cn.`,
+  );
   await u.sys.shutdown();
 }
 

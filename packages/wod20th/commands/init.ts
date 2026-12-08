@@ -9,20 +9,15 @@ import { findById, findByPlayer } from "../db/charDb.ts";
 import { runNpcTurn } from "../core/npc.ts";
 import { shiftedDisplayName } from "../core/displayName.ts";
 import { poseRoom } from "../core/poseRoom.ts";
-import { header, footer } from "../core/format.ts";
+import { footer, header } from "../core/format.ts";
 import {
-  rollInitiative,
+  type IInitState,
   insertEntry,
   nextTurn,
   removeEntry,
-  type IInitState,
+  rollInitiative,
 } from "../core/initiative.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 // deno-lint-ignore no-explicit-any
 function readState(here: any): IInitState | undefined {
@@ -32,7 +27,10 @@ function readState(here: any): IInitState | undefined {
   return s as IInitState;
 }
 
-async function writeState(u: IUrsamuSDK, state: IInitState | null): Promise<void> {
+async function writeState(
+  u: IUrsamuSDK,
+  state: IInitState | null,
+): Promise<void> {
   // deno-lint-ignore no-explicit-any
   const here = (u as any).here;
   if (!here?.id) return;
@@ -84,12 +82,15 @@ EXAMPLES
 SEE ALSO: +help attack, +help wod20th`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // deno-lint-ignore no-explicit-any
     const here = (u as any).here;
-    if (!here?.id) { u.send("You are nowhere -- no initiative here."); return; }
+    if (!here?.id) {
+      u.send("You are nowhere -- no initiative here.");
+      return;
+    }
 
     // -- /show -------------------------------------------------------------
     if (sw === "show") {
@@ -109,9 +110,15 @@ SEE ALSO: +help attack, +help wod20th`,
 
     // -- /clear (staff) ----------------------------------------------------
     if (sw === "clear") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const state = readState(here);
-      if (!state) { u.send("No initiative in progress here."); return; }
+      if (!state) {
+        u.send("No initiative in progress here.");
+        return;
+      }
       await writeState(u, null);
       u.send("%cgInitiative cleared.%cn");
       poseRoom(u, "%cyCombat ends; initiative cleared.%cn");
@@ -154,8 +161,14 @@ SEE ALSO: +help attack, +help wod20th`,
 
     // -- /addnpc (staff) ---------------------------------------------------
     if (sw === "addnpc") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
-      if (!arg) { u.send("Usage: +init/addnpc <npc>"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +init/addnpc <npc>");
+        return;
+      }
       const tgt = await u.util.target(u.me, arg, true);
       // deno-lint-ignore no-explicit-any
       if (!tgt || !(tgt as any)?.flags?.has?.("npc")) {
@@ -163,17 +176,25 @@ SEE ALSO: +help attack, +help wod20th`,
         return;
       }
       const npcChar = await findByPlayer(tgt.id);
-      if (!npcChar?.isNpc) { u.send("Target is not an NPC."); return; }
+      if (!npcChar?.isNpc) {
+        u.send("Target is not an NPC.");
+        return;
+      }
       let state = readState(here) ?? {
-        round: 1, startedAt: Date.now(), current: 0, order: [],
+        round: 1,
+        startedAt: Date.now(),
+        current: 0,
+        order: [],
       } as IInitState;
-      const dex  = Math.max(1, Number(npcChar.attributes?.Dexterity ?? 0) + 1);
+      const dex = Math.max(1, Number(npcChar.attributes?.Dexterity ?? 0) + 1);
       const wits = Math.max(1, Number(npcChar.attributes?.Wits ?? 0) + 1);
       const entry = rollInitiative({
-        charId:   npcChar.id,
+        charId: npcChar.id,
         playerId: tgt.id,
-        name:     npcChar.fullName ?? (tgt.name as string),
-        dex, wits, modifier: 0,
+        name: npcChar.fullName ?? (tgt.name as string),
+        dex,
+        wits,
+        modifier: 0,
       });
       state = insertEntry(state, entry);
       await writeState(u, state);
@@ -186,9 +207,15 @@ SEE ALSO: +help attack, +help wod20th`,
     if (sw === "drop") {
       const state = readState(here);
       const char = await findByPlayer(u.me.id);
-      if (!state || !char) { u.send("You are not in the order."); return; }
+      if (!state || !char) {
+        u.send("You are not in the order.");
+        return;
+      }
       const mine = state.order.find((e) => e.charId === char.id);
-      if (!mine) { u.send("You are not in the order."); return; }
+      if (!mine) {
+        u.send("You are not in the order.");
+        return;
+      }
       const updated = removeEntry(state, char.id);
       await writeState(u, updated);
       u.send("%cyYou drop out of combat.%cn");
@@ -203,7 +230,10 @@ SEE ALSO: +help attack, +help wod20th`,
     }
 
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
 
     let modifier = 0;
     if (arg) {
@@ -222,7 +252,7 @@ SEE ALSO: +help attack, +help wod20th`,
       return;
     }
 
-    const dex  = Math.max(1, Number(char.attributes?.Dexterity ?? 0) + 1);
+    const dex = Math.max(1, Number(char.attributes?.Dexterity ?? 0) + 1);
     const wits = Math.max(1, Number(char.attributes?.Wits ?? 0) + 1);
     // attributes record stores extra dots above base 1; +1 baseline.
     // Use the same convention used by dice.ts resolvePoolExpr for attributes.
@@ -231,9 +261,9 @@ SEE ALSO: +help attack, +help wod20th`,
     const displayName = shiftedDisplayName(char, loginName);
 
     const entry = rollInitiative({
-      charId:   char.id,
+      charId: char.id,
       playerId: u.me.id,
-      name:     displayName,
+      name: displayName,
       dex,
       wits,
       modifier,
@@ -251,9 +281,9 @@ SEE ALSO: +help attack, +help wod20th`,
     poseRoom(u, `${displayName} rolls initiative: ${entry.total}`);
 
     gameHooks.emit("wod20th:init-rolled", {
-      charId:   char.id,
+      charId: char.id,
       playerId: u.me.id,
-      total:    entry.total,
+      total: entry.total,
     });
   },
 });

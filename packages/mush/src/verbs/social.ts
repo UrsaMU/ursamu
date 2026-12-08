@@ -1,5 +1,5 @@
 import { addCmd } from "../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../commands/types.ts";
+import type { IDBObj, IUrsamuSDK } from "../commands/types.ts";
 import {
   divider,
   footer,
@@ -80,9 +80,7 @@ function buildDefaultWhoBlock(
 
 export async function execWho(u: IUrsamuSDK): Promise<void> {
   const players = (await u.db.search({ flags: /connected/i }))
-    .filter((p) =>
-      p.flags.has("player") && !p.flags.has("dark")
-    )
+    .filter((p) => p.flags.has("player") && !p.flags.has("dark"))
     .sort((a, b) =>
       plainName(a).localeCompare(plainName(b), undefined, {
         sensitivity: "base",
@@ -106,9 +104,7 @@ export async function execWho(u: IUrsamuSDK): Promise<void> {
     "WHOFORMAT",
     defaultBlock,
   );
-  const text = blockOverride != null
-    ? blockOverride
-    : defaultBlock;
+  const text = blockOverride != null ? blockOverride : defaultBlock;
 
   // Custom WHOFORMAT → plain text for all clients
   const customWho = blockOverride != null &&
@@ -131,8 +127,7 @@ export async function execWho(u: IUrsamuSDK): Promise<void> {
         };
       }),
       emptyText: "No one is connected.",
-      footerText:
-        `${n} player${n === 1 ? "" : "s"} online.`,
+      footerText: `${n} player${n === 1 ? "" : "s"} online.`,
       textLines: rows,
     });
     return;
@@ -145,15 +140,9 @@ function scoreText(u: IUrsamuSDK): string {
   const name = (me.state.moniker as string) ||
     (me.state.name as string) || me.name;
   let output = `%chPlayer Scorecard: ${name}%cn\n`;
-  output += `DBRef: #${me.id}  Flags: ${
-    Array.from(me.flags).join(" ")
-  }\n`;
-  output += `Doing: ${
-    (me.state.doing as string) || "Nothing."
-  }\n`;
-  output += `Money: ${
-    (me.state.money as number) || 0
-  } credits\n`;
+  output += `DBRef: #${me.id}  Flags: ${Array.from(me.flags).join(" ")}\n`;
+  output += `Doing: ${(me.state.doing as string) || "Nothing."}\n`;
+  output += `Money: ${(me.state.money as number) || 0} credits\n`;
   return output;
 }
 
@@ -164,8 +153,7 @@ export function execScore(u: IUrsamuSDK): void {
   const flags = Array.from(me.flags).join(" ");
   const doing = (me.state.doing as string) || "Nothing.";
   const money = (me.state.money as number) || 0;
-  const body =
-    `DBRef: #${me.id}\nFlags: ${flags}\n` +
+  const body = `DBRef: #${me.id}\nFlags: ${flags}\n` +
     `Doing: ${doing}\nMoney: ${money} credits`;
 
   sendCmdLayout(u, {
@@ -330,7 +318,8 @@ addCmd({
   pattern: /^@poll(?:\s+(.*))?$/i,
   lock: "connected",
   category: "Information",
-  help: `@poll [<message>]  — Set or clear your WHO-list doing blurb (no room announcement).
+  help:
+    `@poll [<message>]  — Set or clear your WHO-list doing blurb (no room announcement).
 
 Examples:
   @poll Exploring the northern ruins

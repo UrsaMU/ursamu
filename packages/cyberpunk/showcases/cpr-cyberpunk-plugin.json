@@ -4,7 +4,19 @@
   "vars": {},
   "setup": {
     "character": {
-      "stats": { "int": 6, "ref": 8, "dex": 7, "tech": 5, "cool": 7, "will": 6, "luck": 6, "move": 6, "body": 7, "emp": 6, "empBase": 7 },
+      "stats": {
+        "int": 6,
+        "ref": 8,
+        "dex": 7,
+        "tech": 5,
+        "cool": 7,
+        "will": 6,
+        "luck": 6,
+        "move": 6,
+        "body": 7,
+        "emp": 6,
+        "empBase": 7
+      },
       "hp": { "max": 45, "current": 45 },
       "swThreshold": 23,
       "deathSave": 7,
@@ -12,15 +24,52 @@
       "role": "solo",
       "roleRank": 4,
       "roleData": {},
-      "skills": { "athletics": 6, "brawling": 4, "concentration": 3, "conversation": 2, "education": 2, "evasion": 6, "handgun": 6, "human_perception": 3, "interrogation": 4, "local_expert": 2, "perception": 6, "persuasion": 2, "shoulder_arms": 6, "stealth": 4, "streetwise": 4, "tactics": 4, "tracking": 2 },
+      "skills": {
+        "athletics": 6,
+        "brawling": 4,
+        "concentration": 3,
+        "conversation": 2,
+        "education": 2,
+        "evasion": 6,
+        "handgun": 6,
+        "human_perception": 3,
+        "interrogation": 4,
+        "local_expert": 2,
+        "perception": 6,
+        "persuasion": 2,
+        "shoulder_arms": 6,
+        "stealth": 4,
+        "streetwise": 4,
+        "tactics": 4,
+        "tracking": 2
+      },
       "luckRemaining": 6,
       "woundState": "healthy",
       "criticalInjuries": [],
-      "armorBody": { "name": "Light Armorjack", "sp": 11, "currentSp": 11, "penalty": 0 },
+      "armorBody": {
+        "name": "Light Armorjack",
+        "sp": 11,
+        "currentSp": 11,
+        "penalty": 0
+      },
       "armorHead": null,
       "cyberware": [
-        { "id": "cw1", "name": "neural_link", "category": "neuralware", "hl": 7, "installType": "clinic", "installedAt": 0 },
-        { "id": "cw2", "name": "interface_plugs", "category": "neuralware", "hl": 3, "installType": "clinic", "installedAt": 0 }
+        {
+          "id": "cw1",
+          "name": "neural_link",
+          "category": "neuralware",
+          "hl": 7,
+          "installType": "clinic",
+          "installedAt": 0
+        },
+        {
+          "id": "cw2",
+          "name": "interface_plugs",
+          "category": "neuralware",
+          "hl": 3,
+          "installType": "clinic",
+          "installedAt": 0
+        }
       ],
       "humanityLoss": 10,
       "bodysculpt": [],

@@ -256,7 +256,10 @@ Deno.test("injectSiteHtml: telnet under title", OPTS, () => {
     telnet: "court.example.com:4201",
   });
   assertEquals(withBoth.includes("court.example.com:4201"), true);
-  assertEquals(withBoth.includes('href="telnet://court.example.com:4201"'), true);
+  assertEquals(
+    withBoth.includes('href="telnet://court.example.com:4201"'),
+    true,
+  );
   assertEquals(withBoth.includes("data-site-banner-connect hidden"), false);
 
   const noTitle = injectSiteHtml(src, {

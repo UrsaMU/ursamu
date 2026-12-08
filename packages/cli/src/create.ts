@@ -1,7 +1,7 @@
 #!/usr/bin/env -S deno run -A
 
 import { parse } from "@std/flags";
-import { join, dirname, fromFileUrl, relative } from "@std/path";
+import { dirname, fromFileUrl, join, relative } from "@std/path";
 import { existsSync } from "@std/fs";
 import { scaffoldPlugin } from "./create-plugin.ts";
 import { scaffoldProject } from "./create-project.ts";
@@ -99,13 +99,13 @@ const projectName = args._[0].toString();
 if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(projectName)) {
   console.error(
     `Error: Invalid project name "${projectName}". ` +
-    `Use only letters, numbers, hyphens, underscores, and dots.`
+      `Use only letters, numbers, hyphens, underscores, and dots.`,
   );
   Deno.exit(1);
 }
 
-const targetDir   = join(currentDir, projectName);
-const isLocal     = Boolean(args["local"]);
+const targetDir = join(currentDir, projectName);
+const isLocal = Boolean(args["local"]);
 
 if (existsSync(targetDir)) {
   console.error(`Error: Directory already exists at ${targetDir}`);
@@ -125,7 +125,7 @@ let selectedPackages: string[] | undefined = undefined;
 
 if (!args["non-interactive"]) {
   const ask = prompt(
-    "Would you like to select optional packages? (y/N)"
+    "Would you like to select optional packages? (y/N)",
   );
   if (ask?.toLowerCase() === "y") {
     const selections = new Set<string>();
@@ -146,7 +146,7 @@ if (!args["non-interactive"]) {
       }
       console.log("");
       console.log(
-        "Enter a number to toggle, or press Enter to confirm."
+        "Enter a number to toggle, or press Enter to confirm.",
       );
       const input = prompt("Selection:")?.trim();
       if (!input) {

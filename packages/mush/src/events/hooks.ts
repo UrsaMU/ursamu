@@ -4,7 +4,7 @@ import { fireCaretPatterns } from "../world/caret-patterns.ts";
 import { gameHooks, getConfig } from "@ursamu/core";
 import { SDKService } from "../softcode/sdk-service.ts";
 import type { IDBOBJ } from "../world/types.ts";
-import type { ObjectDestroyedEvent, SayEvent, PoseEvent } from "./types.ts";
+import type { ObjectDestroyedEvent, PoseEvent, SayEvent } from "./types.ts";
 import { notifyRoomDisconnect } from "./disconnect-notice.ts";
 export { getAttribute } from "../world/get-attribute.ts";
 import { getAttribute } from "../world/get-attribute.ts";
@@ -12,7 +12,8 @@ import { getAttribute } from "../world/get-attribute.ts";
 // Helper to check if attribute is softcode (starts with $ or is otherwise a softcode attribute)
 function isAttrSoftcode(attr: { value?: string } | null): boolean {
   if (!attr?.value) return false;
-  return attr.value.startsWith("[") || attr.value.includes("[") || attr.value.includes("%");
+  return attr.value.startsWith("[") || attr.value.includes("[") ||
+    attr.value.includes("%");
 }
 
 // ── Tag cleanup on object destroy ─────────────────────────────────────────
@@ -48,8 +49,7 @@ const _onSay = async (e: SayEvent) => {
     dbojs,
     masterRoomId,
   ).catch(
-    (err) =>
-      console.error("[Hooks] ^-pattern error on player:say:", err),
+    (err) => console.error("[Hooks] ^-pattern error on player:say:", err),
   );
 };
 
@@ -65,12 +65,11 @@ const _onPose = async (e: PoseEvent) => {
     dbojs,
     masterRoomId,
   ).catch(
-    (err) =>
-      console.error("[Hooks] ^-pattern error on player:pose:", err),
+    (err) => console.error("[Hooks] ^-pattern error on player:pose:", err),
   );
 };
 
-gameHooks.on("player:say",  _onSay);
+gameHooks.on("player:say", _onSay);
 gameHooks.on("player:pose", _onPose);
 
 export const hooks = {
@@ -85,9 +84,9 @@ export const hooks = {
    * @param socketId  The enactor's socket id — needed for softcode output routing.
    */
   executeAttribute: async (
-    obj:      IDBOBJ,
+    obj: IDBOBJ,
     attrName: string,
-    args:     string[] = [],
+    args: string[] = [],
     enactor?: IDBOBJ,
     socketId?: string,
   ): Promise<void> => {
@@ -99,7 +98,7 @@ export const hooks = {
     if (isAttrSoftcode(attr)) {
       const { runSoftcodeSimple } = await import("../softcode/engine.ts");
       await runSoftcodeSimple(attr.value, {
-        actorId:    actor.id,
+        actorId: actor.id,
         executorId: obj.id,
         args,
         socketId,
@@ -109,16 +108,20 @@ export const hooks = {
 
     // SDKService and Obj are already imported at the top level
 
-    const meObj   = await Obj.get(actor.id);
+    const meObj = await Obj.get(actor.id);
     const hereObj = actor.location ? await Obj.get(actor.location) : null;
 
     await sandboxService.runScript(attr.value, {
-      id:       actor.id,
-      me:       meObj ? await SDKService.hydrate(meObj.dbobj) : { id: actor.id, flags: new Set(actor.flags.split(" ")), state: actor.data || {} },
-      here:     hereObj ? await SDKService.hydrate(hereObj.dbobj, true) : undefined,
+      id: actor.id,
+      me: meObj ? await SDKService.hydrate(meObj.dbobj) : {
+        id: actor.id,
+        flags: new Set(actor.flags.split(" ")),
+        state: actor.data || {},
+      },
+      here: hereObj ? await SDKService.hydrate(hereObj.dbobj, true) : undefined,
       location: actor.location || "limbo",
-      state:    actor.data?.state as Record<string, unknown> || {},
-      cmd:      { name: attrName.toLowerCase(), args },
+      state: actor.data?.state as Record<string, unknown> || {},
+      cmd: { name: attrName.toLowerCase(), args },
       socketId,
     });
   },

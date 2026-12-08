@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { migrateSheet, defaultSheet } from "../src/stats/dnd_sheet.ts";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 
 describe("D&D Vendor Economy Math", () => {
   it("defaults character sheet gold to 100 gp", () => {
@@ -11,7 +11,7 @@ describe("D&D Vendor Economy Math", () => {
   it("handles purchase gold deduction", () => {
     const s = migrateSheet(defaultSheet());
     s.gold = 100;
-    
+
     const cost = 15; // e.g. Longsword
     s.gold -= cost;
 

@@ -10,8 +10,8 @@ import type {
 } from "../db/schemas.ts";
 import {
   getMissionPack,
-  MISSION_PACKS,
   type IMissionPack,
+  MISSION_PACKS,
 } from "../data/mission-packs.ts";
 
 export type MissionOpResult =
@@ -42,7 +42,7 @@ export function formatMissionBlock(run: IMissionRun): string {
   const lines = [
     `MISSION: ${run.title}  [${run.status}]`,
     `PHASE ${run.phaseIndex + 1}/${run.phases.length}` +
-      (phase ? ` — ${phase.title} (${phase.kind})` : ""),
+    (phase ? ` — ${phase.title} (${phase.kind})` : ""),
     `HEAT: ${run.heat.ticks}/${run.heat.max}`,
     `PAYOUT: ${run.payoutEb} eb (crew ${run.crewIds.length})`,
     "OBJECTIVES:",
@@ -136,8 +136,10 @@ export function completeObjective(
   run: IMissionRun,
   objectiveId: string,
 ): MissionOpResult {
-  if (run.status === "complete" || run.status === "failed" ||
-    run.status === "aborted") {
+  if (
+    run.status === "complete" || run.status === "failed" ||
+    run.status === "aborted"
+  ) {
     return fail("Run already finished");
   }
   const id = objectiveId.toLowerCase().trim();
@@ -176,8 +178,10 @@ function maybeAutoPhase(run: IMissionRun): IMissionRun {
 }
 
 export function advancePhase(run: IMissionRun): MissionOpResult {
-  if (run.status === "complete" || run.status === "failed" ||
-    run.status === "aborted") {
+  if (
+    run.status === "complete" || run.status === "failed" ||
+    run.status === "aborted"
+  ) {
     return fail("Run already finished");
   }
   if (run.phaseIndex >= run.phases.length - 1) {

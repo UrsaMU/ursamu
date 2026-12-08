@@ -3,9 +3,9 @@
  */
 import {
   DND_ABILITIES,
-  getAbilityMod,
   type DndAbility,
   type DndSheet,
+  getAbilityMod,
 } from "./dnd_sheet.ts";
 import { classBySlug } from "../data/catalog.ts";
 import { ORIGIN_FEATS } from "../data/catalog.ts";
@@ -125,9 +125,7 @@ export function applyLevelCore(
   const parts = Object.entries(s.classes).map(
     ([c, l]) => `${c} ${l}`,
   );
-  s.class = parts.length === 1
-    ? Object.keys(s.classes)[0]!
-    : parts.join(" / ");
+  s.class = parts.length === 1 ? Object.keys(s.classes)[0]! : parts.join(" / ");
 
   // Spell slots — reuse simple table from cg if available via import cycle
   // Inline minimal full-caster bump
@@ -184,9 +182,7 @@ export function applyAsiChoice(
     const slug = choice.feat.toLowerCase().replace(/\s+/g, "_");
     if (
       !ORIGIN_FEATS.includes(slug) &&
-      !ORIGIN_FEATS.some((f) =>
-        f.replace(/_/g, "") === slug.replace(/_/g, "")
-      )
+      !ORIGIN_FEATS.some((f) => f.replace(/_/g, "") === slug.replace(/_/g, ""))
     ) {
       // Allow any short feat name as freeform for staff tables
       if (choice.feat.length < 2) {

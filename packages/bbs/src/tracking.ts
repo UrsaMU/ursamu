@@ -24,16 +24,19 @@ export async function markRead(
   await u.db.modify(u.me.id, "$set", { "state.bb_read": bbRead });
 }
 
-export async function markAllRead(u: IUrsamuSDK, boardNum: number): Promise<void> {
+export async function markAllRead(
+  u: IUrsamuSDK,
+  boardNum: number,
+): Promise<void> {
   const allKeys = await getAllMessageKeys(boardNum);
-  const bbRead  = (u.me.state.bb_read as Record<string, string[]>) ?? {};
+  const bbRead = (u.me.state.bb_read as Record<string, string[]>) ?? {};
   bbRead[String(boardNum)] = allKeys;
   await u.db.modify(u.me.id, "$set", { "state.bb_read": bbRead });
 }
 
 export async function markAllBoardsRead(u: IUrsamuSDK): Promise<void> {
   const allBoards = await boards.query({});
-  const bbRead    = (u.me.state.bb_read as Record<string, string[]>) ?? {};
+  const bbRead = (u.me.state.bb_read as Record<string, string[]>) ?? {};
   for (const board of allBoards.filter((b) => b.id !== "bbconfig")) {
     bbRead[String(board.num)] = await getAllMessageKeys(board.num);
   }
@@ -52,13 +55,19 @@ export async function getAllMessageKeys(boardNum: number): Promise<string[]> {
   return keys;
 }
 
-export async function getUnreadKeys(u: IUrsamuSDK, boardNum: number): Promise<string[]> {
+export async function getUnreadKeys(
+  u: IUrsamuSDK,
+  boardNum: number,
+): Promise<string[]> {
   const allKeys = await getAllMessageKeys(boardNum);
   const readSet = getReadSet(u, boardNum);
   return allKeys.filter((k) => !readSet.has(k));
 }
 
-export async function getUnreadCount(u: IUrsamuSDK, boardNum: number): Promise<number> {
+export async function getUnreadCount(
+  u: IUrsamuSDK,
+  boardNum: number,
+): Promise<number> {
   return (await getUnreadKeys(u, boardNum)).length;
 }
 
@@ -87,7 +96,7 @@ export async function setMembership(
 // ---------------------------------------------------------------------------
 
 export function getNotify(u: IUrsamuSDK, boardNum: number): boolean {
-  const n   = (u.me.state.bb_notify as Record<string, boolean>) ?? {};
+  const n = (u.me.state.bb_notify as Record<string, boolean>) ?? {};
   const val = n[String(boardNum)];
   return val === undefined ? true : val;
 }
@@ -151,10 +160,17 @@ export async function setConfig(cfg: Partial<IBBConfig>): Promise<void> {
     await boards.modify({ id: "bbconfig" }, "$set", cfg);
   } else {
     await boards.create({
-      id: "bbconfig", num: -1, title: "__config__",
-      timeout: cfg.timeout ?? 0, anonymous: false,
-      readLock: "", writeLock: "", pendingDelete: false,
-      category: "", type: "normal", moderators: [],
+      id: "bbconfig",
+      num: -1,
+      title: "__config__",
+      timeout: cfg.timeout ?? 0,
+      anonymous: false,
+      readLock: "",
+      writeLock: "",
+      pendingDelete: false,
+      category: "",
+      type: "normal",
+      moderators: [],
     });
   }
 }

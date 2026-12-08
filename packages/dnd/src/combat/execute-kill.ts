@@ -2,8 +2,7 @@
  * Shared monster execute — +kill and auto-death on 0 HP.
  */
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
-import { migrateSheet, type DndSheet } from
-  "../stats/dnd_sheet.ts";
+import { type DndSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import {
   endRoomFight,
   monstersRemain,
@@ -124,8 +123,17 @@ export async function executeMonsterKill(
 
 function guessTemplate(raw: string, name: string): string {
   const known = [
-    "goblin", "wolf", "bandit", "orc", "ogre", "skeleton",
-    "zombie", "spider", "troll", "wight", "giant_wolf_spider",
+    "goblin",
+    "wolf",
+    "bandit",
+    "orc",
+    "ogre",
+    "skeleton",
+    "zombie",
+    "spider",
+    "troll",
+    "wight",
+    "giant_wolf_spider",
   ];
   const n = `${raw} ${name}`.toLowerCase();
   for (const k of known) {
@@ -135,4 +143,3 @@ function guessTemplate(raw: string, name: string): string {
   }
   return raw || "unknown";
 }
-

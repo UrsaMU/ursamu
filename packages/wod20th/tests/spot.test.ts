@@ -6,10 +6,18 @@ import { CONCEAL_DIFFICULTY } from "../core/eq.ts";
 import { concealDifficulty } from "../core/spot.ts";
 
 describe("CONCEAL_DIFFICULTY", () => {
-  it("P (Pocket) = 8", () => { assertEquals(CONCEAL_DIFFICULTY.P, 8); });
-  it("J (Jacket) = 7", () => { assertEquals(CONCEAL_DIFFICULTY.J, 7); });
-  it("T (Trenchcoat) = 6", () => { assertEquals(CONCEAL_DIFFICULTY.T, 6); });
-  it("N (Not concealable) = auto", () => { assertEquals(CONCEAL_DIFFICULTY.N, "auto"); });
+  it("P (Pocket) = 8", () => {
+    assertEquals(CONCEAL_DIFFICULTY.P, 8);
+  });
+  it("J (Jacket) = 7", () => {
+    assertEquals(CONCEAL_DIFFICULTY.J, 7);
+  });
+  it("T (Trenchcoat) = 6", () => {
+    assertEquals(CONCEAL_DIFFICULTY.T, 6);
+  });
+  it("N (Not concealable) = auto", () => {
+    assertEquals(CONCEAL_DIFFICULTY.N, "auto");
+  });
 });
 
 describe("concealDifficulty()", () => {

@@ -5,12 +5,35 @@
   "vars": { "player": "Cass" },
   "setup": {},
   "steps": [
-    { "sub": "+help  --  full index" },
-    { "note": "Bare +help renders the whole catalog in Liberation's two-column layout." },
-    { "cmd": "+help", "label": "full index", "as": "player" },
+    { "sub": "+help  --  full index with live commands" },
+    {
+      "note": "Bare +help renders the whole catalog in Liberation's two-column layout, then appends a 'Commands' section listing all registered commands by category."
+    },
+    {
+      "cmd": "+help",
+      "label": "full index with live commands",
+      "as": "player"
+    },
 
-    { "sub": "+help vtm  --  one topic" },
-    { "note": "+help <topic> frames a single help section." },
+    { "sub": "+help +finger  --  per-command help fallback" },
+    {
+      "note": "When no help file exists for a topic, +help falls back to registered commands. +help +finger shows +finger's help text (Latin-1 sanitized)."
+    },
+    {
+      "cmd": "+help +finger",
+      "label": "per-command help for +finger",
+      "as": "player"
+    },
+
+    { "sub": "+help finger  --  prefix without + works too" },
+    {
+      "cmd": "+help finger",
+      "label": "per-command help without leading +",
+      "as": "player"
+    },
+
+    { "sub": "+help vtm  --  one topic (help file)" },
+    { "note": "+help <topic> frames a single help section from help/vtm.md." },
     { "cmd": "+help vtm", "label": "Vampire overview", "as": "player" },
 
     { "sub": "+help blood  --  another topic" },
@@ -18,7 +41,11 @@
 
     { "sub": "+help/section Vampire  --  one category" },
     { "note": "Only the requested category (two-column) is shown." },
-    { "cmd": "+help/section Vampire (VtM)", "label": "Vampire section only", "as": "player" },
+    {
+      "cmd": "+help/section Vampire (VtM)",
+      "label": "Vampire section only",
+      "as": "player"
+    },
 
     { "sub": "unknown topic suggestion" },
     { "cmd": "+help fangly", "label": "suggests close topics", "as": "player" }

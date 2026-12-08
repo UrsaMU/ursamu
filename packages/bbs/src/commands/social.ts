@@ -1,12 +1,17 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { getAllBoards, findBoard, getBoardPosts } from "../query.ts";
+import { findBoard, getAllBoards, getBoardPosts } from "../query.ts";
 import { canRead } from "../permissions.ts";
 import {
-  isMember, setMembership, getNotify, setNotify,
-  setSig, clearSig, getUnreadCount,
+  clearSig,
+  getNotify,
+  getUnreadCount,
+  isMember,
+  setMembership,
+  setNotify,
+  setSig,
 } from "../tracking.ts";
-import { bbDate, header, divider, footer } from "../display.ts";
+import { bbDate, divider, footer, header } from "../display.ts";
 import { posts } from "../db.ts";
 import { getPost } from "../query.ts";
 
@@ -29,7 +34,10 @@ Examples:
     for (const b of allBoards) {
       if (await canRead(u, b)) visible.push(b);
     }
-    if (!visible.length) { u.send("%ch>BBS:%cn No accessible boards."); return; }
+    if (!visible.length) {
+      u.send("%ch>BBS:%cn No accessible boards.");
+      return;
+    }
 
     const cats = new Map<string, typeof visible>();
     for (const b of visible) {
@@ -42,13 +50,21 @@ Examples:
     for (const [cat, catBoards] of cats) {
       lines.push(divider(cat));
       for (const board of catBoards) {
-        const member  = isMember(u, board.num);
-        const notify  = getNotify(u, board.num);
-        const unread  = await getUnreadCount(u, board.num);
-        const total   = (await getBoardPosts(board.num)).length;
+        const member = isMember(u, board.num);
+        const notify = getNotify(u, board.num);
+        const unread = await getUnreadCount(u, board.num);
+        const total = (await getBoardPosts(board.num)).length;
         const unreadLabel = unread > 0 ? `%ch%cy${unread}%cn` : " 0";
-        const flags   = `${member ? "J" : " "}${notify ? "N" : " "}${(board.moderators ?? []).includes(u.me.id) ? "M" : " "}`;
-        lines.push(`  ${String(board.num).padStart(3)} [${flags}] %cc${board.title.padEnd(30)}%cn  ${bbDate(Date.now()).padEnd(9)} ${String(total).padStart(4)} posts  (${unreadLabel} new)`);
+        const flags = `${member ? "J" : " "}${notify ? "N" : " "}${
+          (board.moderators ?? []).includes(u.me.id) ? "M" : " "
+        }`;
+        lines.push(
+          `  ${String(board.num).padStart(3)} [${flags}] %cc${
+            board.title.padEnd(30)
+          }%cn  ${bbDate(Date.now()).padEnd(9)} ${
+            String(total).padStart(4)
+          } posts  (${unreadLabel} new)`,
+        );
       }
     }
     lines.push(divider());
@@ -71,9 +87,18 @@ Examples:
   +bbjoin 2    Subscribe to board 2.`,
   exec: async (u: IUrsamuSDK) => {
     const { board, error } = await findBoard((u.cmd.args[0] ?? "").trim());
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-    if (!(await canRead(u, board))) { u.send("%ch>BBS:%cn Access denied."); return; }
-    if (isMember(u, board.num)) { u.send(`%ch>BBS:%cn You are already subscribed to ${board.title}.`); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
+    if (!(await canRead(u, board))) {
+      u.send("%ch>BBS:%cn Access denied.");
+      return;
+    }
+    if (isMember(u, board.num)) {
+      u.send(`%ch>BBS:%cn You are already subscribed to ${board.title}.`);
+      return;
+    }
     await setMembership(u, board.num, true);
     u.send(`%ch>BBS:%cn Subscribed to %cc${board.title}%cn.`);
   },
@@ -92,7 +117,10 @@ Examples:
   +bbleave 2    Unsubscribe from board 2.`,
   exec: async (u: IUrsamuSDK) => {
     const { board, error } = await findBoard((u.cmd.args[0] ?? "").trim());
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
     await setMembership(u, board.num, false);
     u.send(`%ch>BBS:%cn Unsubscribed from %cc${board.title}%cn.`);
   },
@@ -112,10 +140,17 @@ Examples:
   +bbnotify 2=off    Disable notifications for board 2.`,
   exec: async (u: IUrsamuSDK) => {
     const { board, error } = await findBoard((u.cmd.args[0] ?? "").trim());
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
     const on = (u.cmd.args[1] ?? "").toLowerCase() === "on";
     await setNotify(u, board.num, on);
-    u.send(`%ch>BBS:%cn Notifications for %cc${board.title}%cn %ch${on ? "enabled" : "disabled"}%cn.`);
+    u.send(
+      `%ch>BBS:%cn Notifications for %cc${board.title}%cn %ch${
+        on ? "enabled" : "disabled"
+      }%cn.`,
+    );
   },
 });
 
@@ -136,27 +171,50 @@ Examples:
   exec: async (u: IUrsamuSDK) => {
     const arg = (u.cmd.args[0] ?? "").trim();
     const idx = arg.indexOf("/");
-    if (idx === -1) { u.send("%ch>BBS:%cn Usage: +bbwatch <#>/<post>"); return; }
+    if (idx === -1) {
+      u.send("%ch>BBS:%cn Usage: +bbwatch <#>/<post>");
+      return;
+    }
 
     const { board, error } = await findBoard(arg.slice(0, idx));
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-    if (!(await canRead(u, board))) { u.send("%ch>BBS:%cn Access denied."); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
+    if (!(await canRead(u, board))) {
+      u.send("%ch>BBS:%cn Access denied.");
+      return;
+    }
 
     const postNum = parseInt(arg.slice(idx + 1), 10);
-    const post    = await getPost(board.num, postNum);
-    if (!post) { u.send("%ch>BBS:%cn Post not found."); return; }
+    const post = await getPost(board.num, postNum);
+    if (!post) {
+      u.send("%ch>BBS:%cn Post not found.");
+      return;
+    }
 
     const watchers = post.watchers ?? [];
     if (watchers.includes(u.me.id)) {
       // Unsubscribe
-      await posts.modify({ id: post.id }, "$set", { watchers: watchers.filter((w) => w !== u.me.id) });
-      u.send(`%ch>BBS:%cn You are no longer watching ${board.num}/${post.num}.`);
+      await posts.modify({ id: post.id }, "$set", {
+        watchers: watchers.filter((w) => w !== u.me.id),
+      });
+      u.send(
+        `%ch>BBS:%cn You are no longer watching ${board.num}/${post.num}.`,
+      );
     } else {
       // Enforce cap at write time with slice — prevents TOCTOU from exceeding 50
       const updated = [...watchers, u.me.id].slice(0, WATCHER_CAP);
-      if (!updated.includes(u.me.id)) { u.send(`%ch>BBS:%cn That post has reached the watcher limit (${WATCHER_CAP}).`); return; }
+      if (!updated.includes(u.me.id)) {
+        u.send(
+          `%ch>BBS:%cn That post has reached the watcher limit (${WATCHER_CAP}).`,
+        );
+        return;
+      }
       await posts.modify({ id: post.id }, "$set", { watchers: updated });
-      u.send(`%ch>BBS:%cn You are now watching ${board.num}/${post.num} for replies.`);
+      u.send(
+        `%ch>BBS:%cn You are now watching ${board.num}/${post.num} for replies.`,
+      );
     }
   },
 });
@@ -202,30 +260,53 @@ Examples:
   +bbsearch 2/Alice          Find posts by Alice on board 2.
   +bbsearch 2/tag:lore       Find posts tagged "lore" on board 2.`,
   exec: async (u: IUrsamuSDK) => {
-    const arg    = (u.cmd.args[0] ?? "").trim();
-    const idx    = arg.indexOf("/");
-    if (idx === -1) { u.send("%ch>BBS:%cn Usage: +bbsearch <#>/<query>"); return; }
+    const arg = (u.cmd.args[0] ?? "").trim();
+    const idx = arg.indexOf("/");
+    if (idx === -1) {
+      u.send("%ch>BBS:%cn Usage: +bbsearch <#>/<query>");
+      return;
+    }
 
     const { board, error } = await findBoard(arg.slice(0, idx));
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-    if (!(await canRead(u, board))) { u.send("%ch>BBS:%cn Access denied."); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
+    if (!(await canRead(u, board))) {
+      u.send("%ch>BBS:%cn Access denied.");
+      return;
+    }
 
-    const query  = u.util.stripSubs(arg.slice(idx + 1).trim()).toLowerCase();
+    const query = u.util.stripSubs(arg.slice(idx + 1).trim()).toLowerCase();
     const bPosts = await getBoardPosts(board.num);
-    let   found: typeof bPosts;
+    let found: typeof bPosts;
 
     if (query.startsWith("tag:")) {
       const tag = query.slice(4).trim();
       found = bPosts.filter((p) => (p.tags ?? []).includes(tag));
     } else {
-      found = bPosts.filter((p) => (board.anonymous ? false : p.authorName.toLowerCase().includes(query)));
+      found = bPosts.filter((
+        p,
+      ) => (board.anonymous
+        ? false
+        : p.authorName.toLowerCase().includes(query))
+      );
     }
 
-    if (!found.length) { u.send(`%ch>BBS:%cn No posts matching "${query}" on ${board.title}.`); return; }
+    if (!found.length) {
+      u.send(`%ch>BBS:%cn No posts matching "${query}" on ${board.title}.`);
+      return;
+    }
 
-    const lines = [`%ch>BBS:%cn Results on %cc${board.title}%cn for "${query}":`];
+    const lines = [
+      `%ch>BBS:%cn Results on %cc${board.title}%cn for "${query}":`,
+    ];
     for (const p of found) {
-      lines.push(`  ${board.num}/${p.num}  ${p.subject}  (${p.authorName}, ${bbDate(p.createdAt)})`);
+      lines.push(
+        `  ${board.num}/${p.num}  ${p.subject}  (${p.authorName}, ${
+          bbDate(p.createdAt)
+        })`,
+      );
     }
     u.send(lines.join("\n"));
   },

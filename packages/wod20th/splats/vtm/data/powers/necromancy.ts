@@ -5,7 +5,7 @@
 // always equals the character's Necromancy rating. The Sepulchre Path
 // itself lives in clan.ts (it was implemented earlier).
 
-import { p, type IPowerDef } from "./types.ts";
+import { type IPowerDef, p } from "./types.ts";
 
 const WPQ = "Willpower";
 
@@ -47,7 +47,8 @@ export const NECROMANCY_POWERS: readonly IPowerDef[] = [
     pool: "Wits+Occult",
     difficulty: 7,
     effect: "roll_pose",
-    blurb: "Reach across the Shroud; interact with ghostly objects (1 WP/scene).",
+    blurb:
+      "Reach across the Shroud; interact with ghostly objects (1 WP/scene).",
     book: "V20 p.163",
   }),
   p({
@@ -256,7 +257,8 @@ export const NECROMANCY_POWERS: readonly IPowerDef[] = [
     effect: "opposed",
     needsTarget: true,
     resist: "willpower",
-    blurb: "Inflict the weaknesses of the living on a Kindred (1 WP; until sunset).",
+    blurb:
+      "Inflict the weaknesses of the living on a Kindred (1 WP; until sunset).",
     book: "V20 p.169",
   }),
   p({
@@ -271,7 +273,8 @@ export const NECROMANCY_POWERS: readonly IPowerDef[] = [
     effect: "flag",
     flagKey: "giftOfTheCorpse",
     flagValue: true,
-    blurb: "Ignore frenzy, staking, sunlight (bashing), fire (lethal) for turns.",
+    blurb:
+      "Ignore frenzy, staking, sunlight (bashing), fire (lethal) for turns.",
     book: "V20 p.169",
   }),
   p({
@@ -286,7 +289,8 @@ export const NECROMANCY_POWERS: readonly IPowerDef[] = [
     effect: "flag",
     flagKey: "giftOfLife",
     flagValue: true,
-    blurb: "Live until midnight: eat, enjoy the sun; 12 BP and the Beast retaliates.",
+    blurb:
+      "Live until midnight: eat, enjoy the sun; 12 BP and the Beast retaliates.",
     book: "V20 p.170",
   }),
 
@@ -425,7 +429,8 @@ export const NECROMANCY_POWERS: readonly IPowerDef[] = [
     effect: "flag",
     flagKey: "clutchingTheShroud",
     flagValue: true,
-    blurb: "Drink from a cold corpse: +2 soak all, sense death, speak with ghosts.",
+    blurb:
+      "Drink from a cold corpse: +2 soak all, sense death, speak with ghosts.",
     book: "V20 p.173",
   }),
   p({
@@ -440,7 +445,8 @@ export const NECROMANCY_POWERS: readonly IPowerDef[] = [
     effect: "opposed",
     needsTarget: true,
     resist: "willpower",
-    blurb: "Exhale a despairing miasma; failed WP drives mortals to suicide (1 WP).",
+    blurb:
+      "Exhale a despairing miasma; failed WP drives mortals to suicide (1 WP).",
     book: "V20 p.174",
   }),
 
@@ -500,7 +506,8 @@ export const NECROMANCY_POWERS: readonly IPowerDef[] = [
     needsTarget: true,
     damageType: "A",
     damageBoxes: 1,
-    blurb: "Exhale entropy onto a target: 1 agg + taint of decay (lure Spectres).",
+    blurb:
+      "Exhale entropy onto a target: 1 agg + taint of decay (lure Spectres).",
     book: "V20 p.176",
   }),
   p({

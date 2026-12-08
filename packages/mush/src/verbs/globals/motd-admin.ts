@@ -2,7 +2,7 @@
  * +motd admin switches: set / del / reset.
  */
 import type { IUrsamuSDK } from "../../commands/types.ts";
-import { motdDb, type IMotdEntry } from "./motd-db.ts";
+import { type IMotdEntry, motdDb } from "./motd-db.ts";
 
 export type MotdScope = "general" | "wizard";
 

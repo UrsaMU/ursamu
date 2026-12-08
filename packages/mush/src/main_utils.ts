@@ -14,7 +14,10 @@ export const loadTxtDir = async (dir: string) => {
     const fullPath = dpath.join(dir, entry.name);
     if (entry.isDirectory) {
       await loadTxtDir(fullPath);
-    } else if (entry.isFile && (entry.name.endsWith(".txt") || entry.name.endsWith(".md"))) {
+    } else if (
+      entry.isFile &&
+      (entry.name.endsWith(".txt") || entry.name.endsWith(".md"))
+    ) {
       const content = await Deno.readTextFile(fullPath);
       txtFiles.set(entry.name, content);
     }
@@ -22,13 +25,18 @@ export const loadTxtDir = async (dir: string) => {
 };
 
 // ─── Flag Setter ─────────────────────────────────────────────────────────────
-export const setFlags = async (obj: IDBOBJ, flagStr: string, _actor?: IDBOBJ): Promise<void> => {
+export const setFlags = async (
+  obj: IDBOBJ,
+  flagStr: string,
+  _actor?: IDBOBJ,
+): Promise<void> => {
   const tokens = flagStr.trim().split(/\s+/);
   let fl = obj.flags || "";
   for (const token of tokens) {
     if (token.startsWith("!")) {
       const f = token.slice(1);
-      fl = fl.replace(new RegExp(`\\b${f}\\b`, "gi"), "").replace(/\s+/g, " ").trim();
+      fl = fl.replace(new RegExp(`\\b${f}\\b`, "gi"), "").replace(/\s+/g, " ")
+        .trim();
     } else if (!new RegExp(`\\b${token}\\b`, "i").test(fl)) {
       fl = `${fl} ${token}`.trim();
     }
@@ -68,16 +76,16 @@ export async function loadPlugins(dir: string): Promise<IPlugin[]> {
       console.error(`${dir} is not a directory`);
       return loadedPlugins;
     }
-    
+
     const entries = dfs.walk(dir, { maxDepth: 2, followSymlinks: true });
-    
+
     for await (const entry of entries) {
       if (entry.isFile && entry.name === "index.ts") {
         try {
           const pluginDir = dpath.dirname(entry.path);
           const pluginName = dpath.basename(pluginDir);
           const module = await import(dpath.toFileUrl(entry.path).href);
-          
+
           const candidate = module.default ?? module.plugin;
           if (candidate && typeof candidate === "object") {
             const plugin = candidate as IPlugin;
@@ -88,7 +96,9 @@ export async function loadPlugins(dir: string): Promise<IPlugin[]> {
             registerPlugin(plugin);
             loadedPlugins.push(plugin);
           } else {
-            console.warn(`Module at ${entry.path} does not export a default plugin object`);
+            console.warn(
+              `Module at ${entry.path} does not export a default plugin object`,
+            );
           }
         } catch (error) {
           console.error(`Error loading plugin from ${entry.path}:`, error);
@@ -98,11 +108,14 @@ export async function loadPlugins(dir: string): Promise<IPlugin[]> {
   } catch (error) {
     console.error(`Error loading plugins from ${dir}:`, error);
   }
-  
+
   return loadedPlugins;
 }
 
-export async function reloadPlugins(dir: string, existingPlugins: IPlugin[]): Promise<IPlugin[]> {
+export async function reloadPlugins(
+  dir: string,
+  existingPlugins: IPlugin[],
+): Promise<IPlugin[]> {
   for (const plugin of existingPlugins) {
     try {
       if (plugin.remove) {
@@ -128,7 +141,9 @@ export async function reloadPlugins(dir: string, existingPlugins: IPlugin[]): Pr
           const pluginDir = dpath.dirname(entry.path);
           const pluginName = dpath.basename(pluginDir);
 
-          const module = await import(dpath.toFileUrl(entry.path).href + cacheBuster);
+          const module = await import(
+            dpath.toFileUrl(entry.path).href + cacheBuster
+          );
 
           const candidate = module.default ?? module.plugin;
           if (candidate && typeof candidate === "object") {
@@ -144,7 +159,10 @@ export async function reloadPlugins(dir: string, existingPlugins: IPlugin[]): Pr
             }
           }
         } catch (error) {
-          console.error(`[reload] Error reloading plugin from ${entry.path}:`, error);
+          console.error(
+            `[reload] Error reloading plugin from ${entry.path}:`,
+            error,
+          );
         }
       }
     }
@@ -162,8 +180,8 @@ export async function reloadPlugins(dir: string, existingPlugins: IPlugin[]): Pr
  * Pass `global = true` to skip the location-proximity filter.
  */
 export const target = async (
-  en:     IDBOBJ,
-  tar:    string,
+  en: IDBOBJ,
+  tar: string,
   global?: boolean,
 ): Promise<IDBOBJ | undefined | false> => {
   let name = (tar ?? "").trim();
@@ -201,8 +219,7 @@ export function primaryName(name: string): string {
   return String(name ?? "").split(";")[0].trim();
 }
 
-const escapeRx = (s: string) =>
-  s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Returns the matching object if the name or alias is already taken. */
 export const isNameTaken = async (
@@ -258,5 +275,3 @@ export const isPlayerNameTaken = async (
   }
   return undefined;
 };
-
-

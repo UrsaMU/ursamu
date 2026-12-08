@@ -97,8 +97,11 @@ async function doEsc(u: IUrsamuSDK, arg: string): Promise<void> {
   }
   const old = job.priority ?? "normal";
   job.esc = col;
-  job.priority =
-    col === "red" ? "critical" : col === "yellow" ? "high" : "normal";
+  job.priority = col === "red"
+    ? "critical"
+    : col === "yellow"
+    ? "high"
+    : "normal";
   job.updatedAt = Date.now();
   await jobs.update({ id: job.id }, job);
   await jobHooks.emit("job:priority-changed", job, old);
@@ -201,17 +204,34 @@ export async function handleStaffMeta(
   sw: string,
   arg: string,
 ): Promise<boolean> {
-  if (sw === "due") { await doDue(u, arg); return true; }
+  if (sw === "due") {
+    await doDue(u, arg);
+    return true;
+  }
   if (sw === "status" || sw === "progress") {
-    await doStatus(u, arg); return true;
+    await doStatus(u, arg);
+    return true;
   }
   if (sw === "esc" || sw === "pri") {
-    await doEsc(u, arg); return true;
+    await doEsc(u, arg);
+    return true;
   }
-  if (sw === "hold") { await doHold(u, arg); return true; }
-  if (sw === "tag") { await doTag(u, arg); return true; }
-  if (sw === "access") { await doAccess(u, arg); return true; }
-  if (sw === "delete") { await doDelete(u, arg); return true; }
+  if (sw === "hold") {
+    await doHold(u, arg);
+    return true;
+  }
+  if (sw === "tag") {
+    await doTag(u, arg);
+    return true;
+  }
+  if (sw === "access") {
+    await doAccess(u, arg);
+    return true;
+  }
+  if (sw === "delete") {
+    await doDelete(u, arg);
+    return true;
+  }
   if (sw === "publish") {
     await doPublish(u, arg);
     return true;

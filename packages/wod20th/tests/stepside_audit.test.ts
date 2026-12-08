@@ -73,7 +73,9 @@ describe("/tdd-audit +stepside / stepSideways", () => {
   it("E-2: failed/botched outcomes correspond to a single -1 Gnosis cost (command path)", () => {
     // The mechanic itself spends nothing; the command spends 1 via spendPool.
     // Assert command source uses spendPool(char, 'gnosis', 1) exactly.
-    const m = STEPSIDE_SRC.match(/spendPool\(\s*char\s*,\s*"gnosis"\s*,\s*(\d+)\s*\)/);
+    const m = STEPSIDE_SRC.match(
+      /spendPool\(\s*char\s*,\s*"gnosis"\s*,\s*(\d+)\s*\)/,
+    );
     assert(m, "command must call spendPool(char, 'gnosis', N)");
     assertEquals(m![1], "1", "Gnosis cost on failure/botch must be exactly 1");
   });
@@ -147,10 +149,18 @@ describe("/tdd-audit +stepside / stepSideways", () => {
       "command must only persist inUmbra on entered/exited",
     );
     // Mechanic-level: outcome shape never returns entered/exited with !ok.
-    const r1 = stepSideways(mkChar({ inUmbra: false }), DEFAULT_GAUNTLET, fixed([1, 1, 2]));
+    const r1 = stepSideways(
+      mkChar({ inUmbra: false }),
+      DEFAULT_GAUNTLET,
+      fixed([1, 1, 2]),
+    );
     assertEquals(r1.outcome, "botched");
     assertFalse(r1.ok);
-    const r2 = stepSideways(mkChar({ inUmbra: false }), DEFAULT_GAUNTLET, fixed([2, 3, 4]));
+    const r2 = stepSideways(
+      mkChar({ inUmbra: false }),
+      DEFAULT_GAUNTLET,
+      fixed([2, 3, 4]),
+    );
     assertEquals(r2.outcome, "failed");
     assertFalse(r2.ok);
   });

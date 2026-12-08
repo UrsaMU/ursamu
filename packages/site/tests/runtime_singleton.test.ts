@@ -3,11 +3,7 @@
  * @ursamu/web and the site plugin resolve different module URLs.
  */
 import { assertEquals } from "jsr:@std/assert@^1.0.0";
-import {
-  getSiteRuntime,
-  liveSkinHref,
-  setSiteRuntime,
-} from "../src/static.ts";
+import { getSiteRuntime, liveSkinHref, setSiteRuntime } from "../src/static.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

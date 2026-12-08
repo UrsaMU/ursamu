@@ -1,4 +1,10 @@
-export type DndAbility = "strength" | "dexterity" | "constitution" | "intelligence" | "wisdom" | "charisma";
+export type DndAbility =
+  | "strength"
+  | "dexterity"
+  | "constitution"
+  | "intelligence"
+  | "wisdom"
+  | "charisma";
 
 export const DND_ABILITIES: DndAbility[] = [
   "strength",
@@ -6,7 +12,7 @@ export const DND_ABILITIES: DndAbility[] = [
   "constitution",
   "intelligence",
   "wisdom",
-  "charisma"
+  "charisma",
 ];
 
 export type DndSkill =
@@ -47,7 +53,7 @@ export const DND_SKILLS: DndSkill[] = [
   "deception",
   "intimidation",
   "performance",
-  "persuasion"
+  "persuasion",
 ];
 
 export const SKILL_ABILITY_MAP: Record<DndSkill, DndAbility> = {
@@ -68,7 +74,7 @@ export const SKILL_ABILITY_MAP: Record<DndSkill, DndAbility> = {
   deception: "charisma",
   intimidation: "charisma",
   performance: "charisma",
-  persuasion: "charisma"
+  persuasion: "charisma",
 };
 
 export interface DndSheet {
@@ -142,10 +148,13 @@ export function defaultSheet(): DndSheet {
     constitution: 10,
     intelligence: 10,
     wisdom: 10,
-    charisma: 10
+    charisma: 10,
   };
 
-  const skillProficiency = {} as Record<DndSkill, "none" | "proficient" | "expert">;
+  const skillProficiency = {} as Record<
+    DndSkill,
+    "none" | "proficient" | "expert"
+  >;
   for (const skill of DND_SKILLS) {
     skillProficiency[skill] = "none";
   }
@@ -170,11 +179,11 @@ export function defaultSheet(): DndSheet {
     hp: {
       max: 10,
       current: 10,
-      temp: 0
+      temp: 0,
     },
     hitDice: {
       max: 1,
-      current: 1
+      current: 1,
     },
     ac: 10,
     speed: 30,
@@ -185,24 +194,21 @@ export function defaultSheet(): DndSheet {
     spells: [],
     gold: 100,
     money: { cp: 0, sp: 0, ep: 0, gp: 100, pp: 0 },
-    xp: 0
+    xp: 0,
   };
 }
 
 // deno-lint-ignore no-explicit-any
 export function migrateSheet(sheet: any): DndSheet {
   const defaults = defaultSheet();
-  const classes = sheet?.classes || (sheet?.class
-    ? { [sheet.class]: sheet.level || 1 }
-    : defaults.classes);
+  const classes = sheet?.classes ||
+    (sheet?.class ? { [sheet.class]: sheet.level || 1 } : defaults.classes);
   const defaultHitDice = {
     max: sheet?.level || defaults.level || 1,
-    current: sheet?.level || defaults.level || 1
+    current: sheet?.level || defaults.level || 1,
   };
   const hitDice = sheet?.hitDice || defaultHitDice;
-  const gold = typeof sheet?.gold === "number"
-    ? sheet.gold
-    : defaults.gold;
+  const gold = typeof sheet?.gold === "number" ? sheet.gold : defaults.gold;
   const moneyIn = sheet?.money;
   const moneyEmpty = !moneyIn ||
     (

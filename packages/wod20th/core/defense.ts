@@ -18,7 +18,7 @@
 // Pure: no I/O, no persistence. Caller clears pendingDefense if consumed.
 
 import type { IWoDChar } from "./types.ts";
-import { rollDice, DEFAULT_DIFFICULTY, type IDiceRoll } from "./dice.ts";
+import { DEFAULT_DIFFICULTY, type IDiceRoll, rollDice } from "./dice.ts";
 import { woundPenalty } from "./wounds.ts";
 // deno-lint-ignore no-explicit-any
 type AnyObj = any;
@@ -65,9 +65,12 @@ function hasWieldedMelee(holder: AnyObj | undefined): boolean {
   if (!holder?.contents || !Array.isArray(holder.contents)) return false;
   return holder.contents.some((it: AnyObj) => {
     const s = it?.state ?? {};
-    const attrs: Array<{ name?: string; value?: unknown }> = Array.isArray(s.attributes) ? s.attributes : [];
-    const kind = s.kind ?? attrs.find((a) => (a.name ?? "").toUpperCase() === "KIND")?.value;
-    const wt   = s.weaponType ?? attrs.find((a) => (a.name ?? "").toUpperCase() === "WEAPONTYPE")?.value;
+    const attrs: Array<{ name?: string; value?: unknown }> =
+      Array.isArray(s.attributes) ? s.attributes : [];
+    const kind = s.kind ??
+      attrs.find((a) => (a.name ?? "").toUpperCase() === "KIND")?.value;
+    const wt = s.weaponType ??
+      attrs.find((a) => (a.name ?? "").toUpperCase() === "WEAPONTYPE")?.value;
     return kind === "weapon" && wt === "melee" && s.wielded === true;
   });
 }
@@ -95,9 +98,12 @@ function basePoolFor(defender: IWoDChar, kind: DefenseKind): number {
   const dex = attr(defender, "Dexterity");
   switch (kind) {
     // W20 p.288: dodge = Dex + Athletics.
-    case "dodge": return dex + ability(defender, "Athletics");
-    case "block": return dex + ability(defender, "Brawl");
-    case "parry": return dex + ability(defender, "Melee");
+    case "dodge":
+      return dex + ability(defender, "Athletics");
+    case "block":
+      return dex + ability(defender, "Brawl");
+    case "parry":
+      return dex + ability(defender, "Melee");
   }
 }
 

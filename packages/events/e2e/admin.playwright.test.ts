@@ -4,11 +4,7 @@
  * Requires games/events-local (auto-started via harness) and
  * Playwright Chromium browsers.
  */
-import {
-  assert,
-  assertEquals,
-  assertStringIncludes,
-} from "jsr:@std/assert@1";
+import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import {
   ADMIN,
   BASE,

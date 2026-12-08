@@ -1,4 +1,4 @@
-import type { IDatabase, Query, DottedSetData } from "./types.ts";
+import type { DottedSetData, IDatabase, Query } from "./types.ts";
 import {
   applyInc,
   applyPush,
@@ -105,7 +105,11 @@ export class DenoKvAdapter<T extends WithId> implements IDatabase<T> {
     return results;
   }
 
-  async modify(query: Query<T>, operator: string, data: DottedSetData<T>): Promise<T[]> {
+  async modify(
+    query: Query<T>,
+    operator: string,
+    data: DottedSetData<T>,
+  ): Promise<T[]> {
     const items = await this.query(query);
     const kv = await this.getKv();
     for (const item of items) {
@@ -140,12 +144,18 @@ export class DenoKvAdapter<T extends WithId> implements IDatabase<T> {
     this.clearCache();
   }
 
-  async atomicModify(id: string, transform: (current: T) => T, retries = 3): Promise<T> {
+  async atomicModify(
+    id: string,
+    transform: (current: T) => T,
+    retries = 3,
+  ): Promise<T> {
     const kv = await this.getKv();
     const k = this.key(id);
     for (let attempt = 0; attempt <= retries; attempt++) {
       const entry = await kv.get<T>(k);
-      if (entry.value === null) throw new Error(`[DenoKvAdapter] Record not found: ${id}`);
+      if (entry.value === null) {
+        throw new Error(`[DenoKvAdapter] Record not found: ${id}`);
+      }
       const updated = transform({ ...entry.value });
       const result = await kv.atomic().check(entry).set(k, updated).commit();
       if (result.ok) {
@@ -153,7 +163,11 @@ export class DenoKvAdapter<T extends WithId> implements IDatabase<T> {
         return updated;
       }
     }
-    throw new Error(`[DenoKvAdapter] atomicModify failed after ${retries + 1} attempts on "${id}"`);
+    throw new Error(
+      `[DenoKvAdapter] atomicModify failed after ${
+        retries + 1
+      } attempts on "${id}"`,
+    );
   }
 
   async atomicIncrement(id: string): Promise<number> {

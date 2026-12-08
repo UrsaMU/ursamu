@@ -16,7 +16,7 @@ import typography from "@tailwindcss/typography";
 const site = lume({
   src: "./",
   dest: "_site",
-  location: new URL("https://ursamu.github.io/ursamu/"),
+  location: new URL("https://ursamu.github.io/"),
 });
 
 site

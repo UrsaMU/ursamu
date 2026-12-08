@@ -5,16 +5,13 @@ import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
 import { applyDamage, healDamage, parseDamageType } from "../core/health.ts";
-import { formatHurt, formatHeal } from "../core/renderer.ts";
+import { formatHeal, formatHurt } from "../core/renderer.ts";
 import { SplatRegistry } from "../core/registry.ts";
 import { emitHealthChanged } from "../hooks.ts";
 import type { DamageMark } from "../core/types.ts";
+import { isStaff } from "../core/isStaff.ts";
 
 // -- Shared helpers ---------------------------------------------------------
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-}
 
 /**
  * Parse the right-hand side of the `=`.
@@ -42,7 +39,10 @@ async function resolveTarget(
     return null;
   }
   const obj = await u.util.target(u.me, targetStr, true);
-  if (!obj) { u.send("Target not found."); return null; }
+  if (!obj) {
+    u.send("Target not found.");
+    return null;
+  }
   return obj.id;
 }
 
@@ -69,40 +69,68 @@ EXAMPLES
 
   exec: async (u: IUrsamuSDK) => {
     const targetStr = u.util.stripSubs(u.cmd.args[0]).trim();
-    const rhsRaw    = u.util.stripSubs(u.cmd.args[1]).trim();
+    const rhsRaw = u.util.stripSubs(u.cmd.args[1]).trim();
 
     const targetId = await resolveTarget(u, targetStr);
     if (targetId === null) return;
 
     const parsed = parseRhs(rhsRaw);
-    if (!parsed) { u.send("Usage: +hurt <target>=<amount><type>  e.g.  +hurt me=3b"); return; }
+    if (!parsed) {
+      u.send("Usage: +hurt <target>=<amount><type>  e.g.  +hurt me=3b");
+      return;
+    }
     const [amount, typeStr] = parsed;
 
     const dtype = parseDamageType(typeStr);
-    if (!dtype) { u.send("Type must be: bashing (b), lethal (l), or aggravated (agg/a)."); return; }
+    if (!dtype) {
+      u.send("Type must be: bashing (b), lethal (l), or aggravated (agg/a).");
+      return;
+    }
 
     const char = await findByPlayer(targetId);
-    if (!char) { u.send("No character on file."); return; }
+    if (!char) {
+      u.send("No character on file.");
+      return;
+    }
 
     const overflow = applyDamage(char, dtype, amount);
     await saveChar(char);
 
-    if (!char.healthTrack) { u.send("No health track found. Contact staff."); return; }
-    const track      = char.healthTrack;
-    const actorName  = u.util.displayName(u.me, u.me);
-    const tgt        = targetId === u.me.id ? u.me : await u.util.target(u.me, targetId, false);
+    if (!char.healthTrack) {
+      u.send("No health track found. Contact staff.");
+      return;
+    }
+    const track = char.healthTrack;
+    const actorName = u.util.displayName(u.me, u.me);
+    const tgt = targetId === u.me.id
+      ? u.me
+      : await u.util.target(u.me, targetId, false);
     const targetName = tgt ? u.util.displayName(tgt, u.me) : targetStr;
 
-    const splatDef      = SplatRegistry.get(char.splat);
+    const splatDef = SplatRegistry.get(char.splat);
     const overflowLabel = splatDef?.overflowLabel ?? "Incapacitated";
-    const incapLabel    = splatDef?.incapLabel    ?? "Incapacitated";
-    const msg = formatHurt(actorName, targetName, amount, dtype, track, overflow, overflowLabel, incapLabel);
+    const incapLabel = splatDef?.incapLabel ?? "Incapacitated";
+    const msg = formatHurt(
+      actorName,
+      targetName,
+      amount,
+      dtype,
+      track,
+      overflow,
+      overflowLabel,
+      incapLabel,
+    );
     u.send(msg);
     if (targetId !== u.me.id) u.send(msg, targetId);
 
     emitHealthChanged({
-      actorId: u.me.id, targetId, charId: char.id,
-      action: "hurt", damageType: dtype, amount, track,
+      actorId: u.me.id,
+      targetId,
+      charId: char.id,
+      action: "hurt",
+      damageType: dtype,
+      amount,
+      track,
     });
   },
 });
@@ -130,13 +158,16 @@ EXAMPLES
 
   exec: async (u: IUrsamuSDK) => {
     const targetStr = u.util.stripSubs(u.cmd.args[0]).trim();
-    const rhsRaw    = u.util.stripSubs(u.cmd.args[1]).trim();
+    const rhsRaw = u.util.stripSubs(u.cmd.args[1]).trim();
 
     const targetId = await resolveTarget(u, targetStr);
     if (targetId === null) return;
 
     const parsed = parseRhs(rhsRaw);
-    if (!parsed) { u.send("Usage: +heal <target>=<amount><type>  e.g.  +heal me=2b"); return; }
+    if (!parsed) {
+      u.send("Usage: +heal <target>=<amount><type>  e.g.  +heal me=2b");
+      return;
+    }
     const [amount, typeStr] = parsed;
 
     let dtype: DamageMark | "all";
@@ -144,22 +175,38 @@ EXAMPLES
       dtype = "all";
     } else {
       const p = parseDamageType(typeStr);
-      if (!p) { u.send("Type must be: bashing (b), lethal (l), aggravated (agg/a), or all."); return; }
+      if (!p) {
+        u.send(
+          "Type must be: bashing (b), lethal (l), aggravated (agg/a), or all.",
+        );
+        return;
+      }
       dtype = p;
     }
 
     const char = await findByPlayer(targetId);
-    if (!char) { u.send("No character on file."); return; }
+    if (!char) {
+      u.send("No character on file.");
+      return;
+    }
 
     const healed = healDamage(char, dtype, amount);
-    if (healed === 0) { u.send(`No ${dtype === "all" ? "" : typeStr + " "}damage to heal.`); return; }
+    if (healed === 0) {
+      u.send(`No ${dtype === "all" ? "" : typeStr + " "}damage to heal.`);
+      return;
+    }
 
     await saveChar(char);
 
-    if (!char.healthTrack) { u.send("No health track found. Contact staff."); return; }
-    const track      = char.healthTrack;
-    const actorName  = u.util.displayName(u.me, u.me);
-    const tgt        = targetId === u.me.id ? u.me : await u.util.target(u.me, targetId, false);
+    if (!char.healthTrack) {
+      u.send("No health track found. Contact staff.");
+      return;
+    }
+    const track = char.healthTrack;
+    const actorName = u.util.displayName(u.me, u.me);
+    const tgt = targetId === u.me.id
+      ? u.me
+      : await u.util.target(u.me, targetId, false);
     const targetName = tgt ? u.util.displayName(tgt, u.me) : targetStr;
 
     const msg = formatHeal(actorName, targetName, healed, dtype, track);
@@ -167,8 +214,13 @@ EXAMPLES
     if (targetId !== u.me.id) u.send(msg, targetId);
 
     emitHealthChanged({
-      actorId: u.me.id, targetId, charId: char.id,
-      action: "heal", damageType: dtype, amount: healed, track,
+      actorId: u.me.id,
+      targetId,
+      charId: char.id,
+      action: "heal",
+      damageType: dtype,
+      amount: healed,
+      track,
     });
   },
 });

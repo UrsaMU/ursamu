@@ -12,5 +12,4 @@ section: general
 
 ## Description
 
-Display the character sheet for yourself or another player
-(when permitted).
+Display the character sheet for yourself or another player (when permitted).

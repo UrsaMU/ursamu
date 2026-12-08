@@ -4,7 +4,7 @@
 // description. When the viewer is on a non-material plane (state.reality),
 // prefer state.<plane>Description if set via @desc/<plane>.
 
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 
 /**
  * Return plane desc when the looker is off the material plane, else null

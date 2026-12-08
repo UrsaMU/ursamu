@@ -1,17 +1,17 @@
 /**
  * Starter world graph + seed smoke (in-memory DBO).
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
+  getSeedRecord,
+  seedStarterWorld,
   validateWorldGraph,
   WORLD,
-  seedStarterWorld,
-  getSeedRecord,
 } from "../src/world/seed.ts";
 import {
+  formatMapSummary,
   resolveMapTiles,
   validateTownMap,
-  formatMapSummary,
 } from "../src/world/map-seed.ts";
 import { DBO } from "@ursamu/mush";
 

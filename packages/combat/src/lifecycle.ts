@@ -4,14 +4,8 @@
  */
 import type { Encounter, Participant } from "./types.ts";
 import type { CombatPorts } from "./ports.ts";
-import {
-  getEncounterStore,
-  type EncounterStore,
-} from "./store.ts";
-import {
-  activateEncounter,
-  joinActiveEncounter,
-} from "./initiative.ts";
+import { type EncounterStore, getEncounterStore } from "./store.ts";
+import { activateEncounter, joinActiveEncounter } from "./initiative.ts";
 
 export interface LifecycleOptions {
   store?: EncounterStore;
@@ -67,11 +61,12 @@ export async function findRoomEncounter(
   return null;
 }
 
-export type JoinParticipant = Omit<
-  Participant,
-  "initiative" | "appliedDefense" | "isDodging" | "isOut"
-> &
-  Partial<Participant>;
+export type JoinParticipant =
+  & Omit<
+    Participant,
+    "initiative" | "appliedDefense" | "isDodging" | "isOut"
+  >
+  & Partial<Participant>;
 
 /**
  * Add participant. If encounter is already active and ports provided,
@@ -85,9 +80,7 @@ export async function joinEncounter(
   const store = storeOf(opts);
   const enc = await store.get(encounterId);
   if (!enc) return null;
-  if (enc.participants.some((p) =>
-    p.actorId === participant.actorId
-  )) {
+  if (enc.participants.some((p) => p.actorId === participant.actorId)) {
     return enc;
   }
 

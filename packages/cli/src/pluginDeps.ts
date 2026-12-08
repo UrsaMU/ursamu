@@ -9,15 +9,15 @@ import { join } from "@std/path";
 import { exists } from "@std/fs";
 
 import {
-  type PluginDep,
-  type PluginManifest,
-  PluginConflictError,
-  PluginDepNameError,
-  PluginDepUrlError,
-  PluginVersionError,
-  PluginSemverError,
   isSafePluginName,
   isSafePluginUrl,
+  PluginConflictError,
+  type PluginDep,
+  PluginDepNameError,
+  PluginDepUrlError,
+  type PluginManifest,
+  PluginSemverError,
+  PluginVersionError,
   runGitStep,
 } from "./plugin-security.ts";
 import type { Registry } from "./types.ts";
@@ -27,12 +27,15 @@ import { cloneAndMove } from "./pluginDepsInstall.ts";
 
 export interface ResolveDepsCtx {
   pluginsDir: string;
-  reg:        Registry;
-  txn:        InstallTxn;
-  resolving:  Set<string>;
-  requests:   Map<string, Array<{ range?: string; requester: string }>>;
-  installed:  string[];
-  runStep:    (args: string[], env: Record<string, string>) => Promise<{ success: boolean; stderr: string }>;
+  reg: Registry;
+  txn: InstallTxn;
+  resolving: Set<string>;
+  requests: Map<string, Array<{ range?: string; requester: string }>>;
+  installed: string[];
+  runStep: (
+    args: string[],
+    env: Record<string, string>,
+  ) => Promise<{ success: boolean; stderr: string }>;
 }
 
 export async function readPluginMeta(dir: string): Promise<PluginManifest> {
@@ -50,14 +53,16 @@ export async function readPluginVersion(dir: string): Promise<string> {
 
 /** Build a ResolveDepsCtx with `runStep` defaulted to `runGitStep`. */
 export function makeDefaultCtx(
-  base: Omit<ResolveDepsCtx, "runStep"> & Partial<Pick<ResolveDepsCtx, "runStep">>,
+  base:
+    & Omit<ResolveDepsCtx, "runStep">
+    & Partial<Pick<ResolveDepsCtx, "runStep">>,
 ): ResolveDepsCtx {
   return { ...base, runStep: base.runStep ?? runGitStep };
 }
 
 export async function resolveDeps(
-  ctx:           ResolveDepsCtx,
-  pluginDir:     string,
+  ctx: ResolveDepsCtx,
+  pluginDir: string,
   requesterName: string,
 ): Promise<void> {
   const meta = await readPluginMeta(pluginDir);
@@ -68,8 +73,8 @@ export async function resolveDeps(
 }
 
 async function processDep(
-  ctx:           ResolveDepsCtx,
-  dep:           PluginDep,
+  ctx: ResolveDepsCtx,
+  dep: PluginDep,
   requesterName: string,
 ): Promise<void> {
   if (!isSafePluginName(dep.name)) {
@@ -100,11 +105,11 @@ async function processDep(
 }
 
 async function installDep(
-  ctx:           ResolveDepsCtx,
-  dep:           PluginDep,
+  ctx: ResolveDepsCtx,
+  dep: PluginDep,
   requesterName: string,
-  depDir:        string,
-  reqList:       Array<{ range?: string; requester: string }>,
+  depDir: string,
+  reqList: Array<{ range?: string; requester: string }>,
 ): Promise<void> {
   await cloneAndMove({ runStep: ctx.runStep }, dep, requesterName, depDir);
   ctx.txn.recordDir(depDir);
@@ -115,14 +120,14 @@ async function installDep(
   ctx.txn.recordRegistry(dep.name, ctx.reg[dep.name]);
   const now = new Date().toISOString();
   ctx.reg[dep.name] = {
-    name:        dep.name,
+    name: dep.name,
     version,
     description: "",
-    source:      dep.url,
-    author:      "unknown",
-    ref:         dep.ref,
+    source: dep.url,
+    author: "unknown",
+    ref: dep.ref,
     installedAt: now,
-    updatedAt:   now,
+    updatedAt: now,
   };
   ctx.installed.push(`${dep.name}@${version}`);
 
@@ -130,11 +135,13 @@ async function installDep(
 }
 
 export function verifyDepRanges(
-  depName:          string,
+  depName: string,
   installedVersion: string,
-  requests:         Array<{ range?: string; requester: string }>,
+  requests: Array<{ range?: string; requester: string }>,
 ): void {
-  const ranged = requests.filter((r): r is { range: string; requester: string } =>
+  const ranged = requests.filter((
+    r,
+  ): r is { range: string; requester: string } =>
     typeof r.range === "string" && r.range.length > 0
   );
   for (const req of ranged) {
@@ -146,29 +153,37 @@ export function verifyDepRanges(
     try {
       checkSatisfies(depName, installedVersion, req.range);
     } catch (e: unknown) {
-      throw rewrapSemverFailure(depName, installedVersion, ranged, req.range, e);
+      throw rewrapSemverFailure(
+        depName,
+        installedVersion,
+        ranged,
+        req.range,
+        e,
+      );
     }
   }
 }
 
 function rewrapSemverFailure(
-  depName:           string,
-  installedVersion:  string,
-  ranged:            Array<{ range: string; requester: string }>,
-  failingRange:      string,
-  cause:             unknown,
+  depName: string,
+  installedVersion: string,
+  ranged: Array<{ range: string; requester: string }>,
+  failingRange: string,
+  cause: unknown,
 ): Error {
   if (ranged.length < 2) {
-    if (cause instanceof PluginSemverError || cause instanceof PluginVersionError) return cause;
+    if (
+      cause instanceof PluginSemverError || cause instanceof PluginVersionError
+    ) return cause;
     return new PluginSemverError(
       `Plugin "${depName}" version ${installedVersion} does not satisfy "${failingRange}"`,
       cause,
     );
   }
-  const pairs = ranged.map(r => `${r.requester} wants ${r.range}`).join(", ");
+  const pairs = ranged.map((r) => `${r.requester} wants ${r.range}`).join(", ");
   return new PluginConflictError(
     `Plugin "${depName}" version ${installedVersion} conflict: ${pairs}, ` +
-    `version does not satisfy ${failingRange}`,
+      `version does not satisfy ${failingRange}`,
     cause,
   );
 }

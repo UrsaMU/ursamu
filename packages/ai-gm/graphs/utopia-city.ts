@@ -1,11 +1,12 @@
-import type { BaseChatModel } from
-  "@langchain/core/language_models/chat_models";
+import type {
+  BaseChatModel,
+} from "@langchain/core/language_models/chat_models";
 import { buildGraph, invokeGraph } from "./base.ts";
 import type { IInjectOptions } from "../context/injector.ts";
 import { buildInjectedPrompt } from "../context/injector.ts";
 import {
-  type CityNarrationKind,
   cityHumanPrompt,
+  type CityNarrationKind,
   UTOPIA_CITY_SUFFIX,
 } from "../prompts/templates.ts";
 

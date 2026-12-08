@@ -7,34 +7,42 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
+import { awardRenown, loseRenown, maybeAdvanceRank } from "../core/renown.ts";
 import {
-  awardRenown,
-  loseRenown,
-  maybeAdvanceRank,
-} from "../core/renown.ts";
-import {
+  type Auspice,
   RENOWN_THRESHOLDS,
   thresholdFor,
-  type Auspice,
 } from "../core/renownThresholds.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 function wtaChar(overrides: Partial<IWoDChar> = {}): IWoDChar {
   return {
-    id: "audit-r-1", playerId: "p-1", splat: "wta", status: "approved", chargenStep: 6,
+    id: "audit-r-1",
+    playerId: "p-1",
+    splat: "wta",
+    status: "approved",
+    chargenStep: 6,
     concept: "Warrior",
     auspice: "ahroun",
     attributePriority: ["physical", "social", "mental"],
-    attributes: {}, attributeSpecialties: {},
+    attributes: {},
+    attributeSpecialties: {},
     abilityPriority: ["talents", "skills", "knowledges"],
-    abilities: {}, abilitySpecialties: {},
+    abilities: {},
+    abilitySpecialties: {},
     backgrounds: {},
     willpower: 4,
     rank: 1,
     renown: { glory: 0, honor: 0, wisdom: 0 },
-    freebiesRemaining: 0, freebiesLog: [],
-    xpTotal: 0, xpSpent: 0, notes: [],
-    staffNotes: "", statLog: [], createdAt: 0, updatedAt: 0,
+    freebiesRemaining: 0,
+    freebiesLog: [],
+    xpTotal: 0,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     ...overrides,
   };
 }
@@ -95,7 +103,10 @@ describe("+renown security audit", () => {
 
   // E-5: Rank 5 cannot advance.
   it("E-5 rank 5 cannot advance with huge temp", () => {
-    const c = wtaChar({ rank: 5, renownTemp: { glory: 999, honor: 999, wisdom: 999 } });
+    const c = wtaChar({
+      rank: 5,
+      renownTemp: { glory: 999, honor: 999, wisdom: 999 },
+    });
     const r = maybeAdvanceRank(c);
     assertEquals(r.advanced, false);
     assertEquals(c.rank, 5);
@@ -122,23 +133,41 @@ describe("+renown security audit", () => {
 
   // E-8: maybeAdvanceRank rejects negative / fractional / out-of-range rank.
   it("E-8 maybeAdvanceRank rejects invalid rank values", () => {
-    const negative = wtaChar({ rank: -1 as unknown as 1, renownTemp: { glory: 100, honor: 100, wisdom: 100 } });
+    const negative = wtaChar({
+      rank: -1 as unknown as 1,
+      renownTemp: { glory: 100, honor: 100, wisdom: 100 },
+    });
     assertEquals(maybeAdvanceRank(negative).advanced, false);
     assertEquals(negative.rank, -1);
 
-    const frac = wtaChar({ rank: 1.5 as unknown as 1, renownTemp: { glory: 100, honor: 100, wisdom: 100 } });
+    const frac = wtaChar({
+      rank: 1.5 as unknown as 1,
+      renownTemp: { glory: 100, honor: 100, wisdom: 100 },
+    });
     assertEquals(maybeAdvanceRank(frac).advanced, false);
 
-    const zero = wtaChar({ rank: 0 as unknown as 1, renownTemp: { glory: 100, honor: 100, wisdom: 100 } });
+    const zero = wtaChar({
+      rank: 0 as unknown as 1,
+      renownTemp: { glory: 100, honor: 100, wisdom: 100 },
+    });
     assertEquals(maybeAdvanceRank(zero).advanced, false);
 
-    const huge = wtaChar({ rank: 99 as unknown as 1, renownTemp: { glory: 999, honor: 0, wisdom: 0 } });
+    const huge = wtaChar({
+      rank: 99 as unknown as 1,
+      renownTemp: { glory: 999, honor: 0, wisdom: 0 },
+    });
     assertEquals(maybeAdvanceRank(huge).advanced, false);
   });
 
   // E-9 (rewritten): per-auspice thresholds are monotonically non-decreasing.
   it("E-9 RENOWN_THRESHOLDS are monotonically non-decreasing per track per auspice", () => {
-    const auspices: Auspice[] = ["ragabash", "theurge", "philodox", "galliard", "ahroun"];
+    const auspices: Auspice[] = [
+      "ragabash",
+      "theurge",
+      "philodox",
+      "galliard",
+      "ahroun",
+    ];
     for (const a of auspices) {
       for (const t of ["glory", "honor", "wisdom"] as const) {
         let last = 0;
@@ -153,16 +182,28 @@ describe("+renown security audit", () => {
 
   // E-10: missing/unknown auspice blocks advancement.
   it("E-10 missing or unknown auspice blocks rank advancement", () => {
-    const noAusp = wtaChar({ auspice: undefined, renownTemp: { glory: 999, honor: 999, wisdom: 999 } });
+    const noAusp = wtaChar({
+      auspice: undefined,
+      renownTemp: { glory: 999, honor: 999, wisdom: 999 },
+    });
     assertEquals(maybeAdvanceRank(noAusp).advanced, false);
 
-    const badAusp = wtaChar({ auspice: "junkmoon", renownTemp: { glory: 999, honor: 999, wisdom: 999 } });
+    const badAusp = wtaChar({
+      auspice: "junkmoon",
+      renownTemp: { glory: 999, honor: 999, wisdom: 999 },
+    });
     assertEquals(maybeAdvanceRank(badAusp).advanced, false);
   });
 
   // E-11: chart has all 5 auspices defined with all 4 advanceable ranks.
   it("E-11 RENOWN_THRESHOLDS chart is complete", () => {
-    const auspices: Auspice[] = ["ragabash", "theurge", "philodox", "galliard", "ahroun"];
+    const auspices: Auspice[] = [
+      "ragabash",
+      "theurge",
+      "philodox",
+      "galliard",
+      "ahroun",
+    ];
     for (const a of auspices) {
       for (const r of [2, 3, 4, 5] as const) {
         const req = RENOWN_THRESHOLDS[a][r];

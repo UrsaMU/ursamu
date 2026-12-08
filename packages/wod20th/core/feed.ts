@@ -3,16 +3,9 @@
 import type { IWoDChar } from "./types.ts";
 import { applyDamage } from "./health.ts";
 import { isIncapacitated } from "./wounds.ts";
-import {
-  isKindred,
-  kindredBlockMessage,
-  bloodFeed,
-} from "./kindred.ts";
+import { bloodFeed, isKindred, kindredBlockMessage } from "./kindred.ts";
 import { maybeEnterTorpor } from "./kindred.ts";
-import {
-  feedPerTurnMax,
-  ventrueFeedBlock,
-} from "./clanWeakness.ts";
+import { feedPerTurnMax, ventrueFeedBlock } from "./clanWeakness.ts";
 import { preyExclusionBlock } from "./meritsHooks.ts";
 
 export interface IFeedResult {
@@ -80,8 +73,7 @@ export function feedFromVessel(
       : "";
     return {
       ok: true,
-      message:
-        `Drank ${take} from Kindred veins${giovanniNote}. ` +
+      message: `Drank ${take} from Kindred veins${giovanniNote}. ` +
         `${gain.message} Vessel BP ${vessel.bloodPool}/${vessel.bloodMax}.`,
       gained: take,
       vesselDamage: 0,
@@ -101,8 +93,7 @@ export function feedFromVessel(
     : "";
   return {
     ok: true,
-    message:
-      `Fed ${want} BP. ${gain.message} ` +
+    message: `Fed ${want} BP. ${gain.message} ` +
       `Vessel takes ${dmg} lethal` +
       (down ? " and collapses" : "") +
       `.${giovanniNote}`,

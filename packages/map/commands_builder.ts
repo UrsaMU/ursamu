@@ -2,10 +2,7 @@
 
 import { DBO } from "ursamu";
 import type { IUrsamuSDK } from "ursamu";
-import {
-  OVERLAY_COLLECTION,
-  type TileOverlay,
-} from "./schemas.ts";
+import { OVERLAY_COLLECTION, type TileOverlay } from "./schemas.ts";
 import {
   clearOverlay,
   countOverlays,
@@ -149,9 +146,7 @@ export async function handleStats(u: IUrsamuSDK): Promise<void> {
     return `    ${e.id} @(${c.x},${c.y},${c.z}) ` +
       `${e.name} c=${e.containerId ?? "-"}`;
   }).join("\n");
-  const more = ents.length > 20
-    ? `\n    … +${ents.length - 20} more`
-    : "";
+  const more = ents.length > 20 ? `\n    … +${ents.length - 20} more` : "";
   const oCount = await countOverlays();
   const eCount = await countEntities();
   u.send(

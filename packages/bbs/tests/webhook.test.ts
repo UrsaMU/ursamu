@@ -29,9 +29,16 @@ function buildWebhookPayload(board: IBoard, post: IPost) {
 
 function makeBoard(overrides: Partial<IBoard> = {}): IBoard {
   return {
-    id: "board-1", num: 1, title: "General", timeout: 0,
-    anonymous: false, readLock: "all()", writeLock: "all()",
-    pendingDelete: false, category: "General", type: "normal",
+    id: "board-1",
+    num: 1,
+    title: "General",
+    timeout: 0,
+    anonymous: false,
+    readLock: "all()",
+    writeLock: "all()",
+    pendingDelete: false,
+    category: "General",
+    type: "normal",
     moderators: [],
     ...overrides,
   };
@@ -39,10 +46,21 @@ function makeBoard(overrides: Partial<IBoard> = {}): IBoard {
 
 function makePost(overrides: Partial<IPost> = {}): IPost {
   return {
-    id: "p1", boardId: 1, num: 1, subject: "Test Subject",
-    body: "Test body content", authorId: "p1", authorName: "Alice",
-    createdAt: Date.now(), timeout: 0, editCount: 0, replies: [],
-    sticky: false, tags: [], flags: [], watchers: [],
+    id: "p1",
+    boardId: 1,
+    num: 1,
+    subject: "Test Subject",
+    body: "Test body content",
+    authorId: "p1",
+    authorName: "Alice",
+    createdAt: Date.now(),
+    timeout: 0,
+    editCount: 0,
+    replies: [],
+    sticky: false,
+    tags: [],
+    flags: [],
+    watchers: [],
     ...overrides,
   };
 }
@@ -53,34 +71,52 @@ function makePost(overrides: Partial<IPost> = {}): IPost {
 
 describe("webhook payload", () => {
   it("includes board title in footer", () => {
-    const payload = buildWebhookPayload(makeBoard({ title: "Lore" }), makePost());
+    const payload = buildWebhookPayload(
+      makeBoard({ title: "Lore" }),
+      makePost(),
+    );
     assertStringIncludes(payload.embeds[0].footer.text, "Lore");
   });
 
   it("uses Anonymous as author name on anonymous boards", () => {
-    const payload = buildWebhookPayload(makeBoard({ anonymous: true }), makePost());
+    const payload = buildWebhookPayload(
+      makeBoard({ anonymous: true }),
+      makePost(),
+    );
     assertEquals(payload.embeds[0].author.name, "Anonymous");
   });
 
   it("uses real author name on non-anonymous boards", () => {
-    const payload = buildWebhookPayload(makeBoard(), makePost({ authorName: "Bob" }));
+    const payload = buildWebhookPayload(
+      makeBoard(),
+      makePost({ authorName: "Bob" }),
+    );
     assertEquals(payload.embeds[0].author.name, "Bob");
   });
 
   it("truncates subject to 256 chars", () => {
     const longSubject = "x".repeat(300);
-    const payload = buildWebhookPayload(makeBoard(), makePost({ subject: longSubject }));
+    const payload = buildWebhookPayload(
+      makeBoard(),
+      makePost({ subject: longSubject }),
+    );
     assertEquals(payload.embeds[0].title.length, 256);
   });
 
   it("truncates body to 2000 chars", () => {
     const longBody = "y".repeat(3000);
-    const payload = buildWebhookPayload(makeBoard(), makePost({ body: longBody }));
+    const payload = buildWebhookPayload(
+      makeBoard(),
+      makePost({ body: longBody }),
+    );
     assertEquals(payload.embeds[0].description.length, 2000);
   });
 
   it("includes tags field when tags present", () => {
-    const payload = buildWebhookPayload(makeBoard(), makePost({ tags: ["lore", "ic"] }));
+    const payload = buildWebhookPayload(
+      makeBoard(),
+      makePost({ tags: ["lore", "ic"] }),
+    );
     assertEquals(payload.embeds[0].fields.length, 1);
     assertStringIncludes(payload.embeds[0].fields[0].value, "lore");
   });

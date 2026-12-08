@@ -11,7 +11,7 @@ import type { IUrsamuSDK } from "@ursamu/mush";
  *   @unlink North;N
  */
 export default async (u: IUrsamuSDK) => {
-  const actor      = u.me;
+  const actor = u.me;
   const targetName = (u.cmd.args[0] || "").trim();
 
   if (!targetName) {
@@ -20,9 +20,15 @@ export default async (u: IUrsamuSDK) => {
   }
 
   const results = await u.db.search(targetName);
-  const target  = results[0];
-  if (!target) { u.send(`Could not find target: ${targetName}`); return; }
-  if (!(await u.canEdit(actor, target))) { u.send("Permission denied."); return; }
+  const target = results[0];
+  if (!target) {
+    u.send(`Could not find target: ${targetName}`);
+    return;
+  }
+  if (!(await u.canEdit(actor, target))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   if (target.flags.has("room")) {
     await u.db.modify(target.id, "$unset", { "data.dropto": 1 });

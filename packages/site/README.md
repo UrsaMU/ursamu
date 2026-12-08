@@ -2,7 +2,8 @@
 
 Public front-end shell for UrsaMU games.
 
-- **Layout** from the Court template (nav · banner · left / main / right · footer)
+- **Layout** from the Court template (nav · banner · left / main / right ·
+  footer)
 - **Tokens** from [`design.md`](./design.md) (same family as staff `design.md`)
 - **Skins** as one CSS file — ship Court look or your own
 
@@ -12,15 +13,12 @@ Full walkthrough:
 
 - **[docs/fe-theme-guide.md](./docs/fe-theme-guide.md)** — package format,
   tokens, install, troubleshooting
-- **Wireframe skeleton** — `examples/themes/skeleton/`
-  (greys + system sans; placement/sizing only —
-  `skeleton.zip`)
-- **Colored starter** — `examples/themes/starter/`
-  (`starter.zip`)
-- **CYBER d6** — `examples/themes/cyber-d6/`
-  (phosphor terminal; tokens from the React app)
-- **Full brand example** — `examples/themes/court/`
-  (`court.zip`)
+- **Wireframe skeleton** — `examples/themes/skeleton/` (greys + system sans;
+  placement/sizing only — `skeleton.zip`)
+- **Colored starter** — `examples/themes/starter/` (`starter.zip`)
+- **CYBER d6** — `examples/themes/cyber-d6/` (phosphor terminal; tokens from the
+  React app)
+- **Full brand example** — `examples/themes/court/` (`court.zip`)
 
 ```bash
 cd packages/site
@@ -38,8 +36,8 @@ deno task pack-theme examples/themes/skeleton
 deno task pack-theme examples/themes/starter
 ```
 
-Both templates ship **`preview.html`** — markdown, wiki/help,
-auth, play samples, token swatches. After install:
+Both templates ship **`preview.html`** — markdown, wiki/help, auth, play
+samples, token swatches. After install:
 `/site/theme/installed/<id>/preview.html`.
 
 Upload the zip in **Admin → Settings → Public site**, or:
@@ -80,20 +78,18 @@ Open **`/site/`** after start.
 
 ## Skins
 
-| Value | Look |
-|-------|------|
-| `default` | design.md violet night (no art) — only builtin |
-| `skinCss` URL | Installed or custom theme CSS |
+| Value         | Look                                           |
+| ------------- | ---------------------------------------------- |
+| `default`     | design.md violet night (no art) — only builtin |
+| `skinCss` URL | Installed or custom theme CSS                  |
 
-Brand looks (Court of Miracles, Utopia RetroWave, CYBER d6)
-are **installable themes**, not builtins — so a fresh game
-stays neutral. Utopia: `examples/themes/utopia/`.
-CYBER d6: `examples/themes/cyber-d6/`.
+Brand looks (Court of Miracles, Utopia RetroWave, CYBER d6) are **installable
+themes**, not builtins — so a fresh game stays neutral. Utopia:
+`examples/themes/utopia/`. CYBER d6: `examples/themes/cyber-d6/`.
 
 ### Install a theme zip (admin)
 
-Staff can upload a theme package in
-**Admin → Settings → Public site**.
+Staff can upload a theme package in **Admin → Settings → Public site**.
 
 **Easiest start:** use the starter zip (minimal tokens + SVG art):
 
@@ -118,12 +114,12 @@ deno task pack-theme examples/themes/court
 # → examples/themes/court/court.zip
 ```
 
-Upload the zip in the admin UI (or
-`POST /api/v1/admin/site/theme` multipart `file=`).
+Upload the zip in the admin UI (or `POST /api/v1/admin/site/theme` multipart
+`file=`).
 
 Install writes `theme/installed/<id>/` under the game root, sets
-`plugins.site.themeDir` / `skinCss` / banner, and hot-reloads
-`/site/` when activated.
+`plugins.site.themeDir` / `skinCss` / banner, and hot-reloads `/site/` when
+activated.
 
 **theme.json** (required):
 
@@ -138,13 +134,13 @@ Install writes `theme/installed/<id>/` under the game root, sets
 }
 ```
 
-| Package | Path |
-|---------|------|
-| Guide | [`docs/fe-theme-guide.md`](./docs/fe-theme-guide.md) |
-| Starter source | `examples/themes/starter/` |
-| Starter zip | `examples/themes/starter/starter.zip` |
-| Court source | `examples/themes/court/` |
-| Court zip | `examples/themes/court/court.zip` |
+| Package        | Path                                                 |
+| -------------- | ---------------------------------------------------- |
+| Guide          | [`docs/fe-theme-guide.md`](./docs/fe-theme-guide.md) |
+| Starter source | `examples/themes/starter/`                           |
+| Starter zip    | `examples/themes/starter/starter.zip`                |
+| Court source   | `examples/themes/court/`                             |
+| Court zip      | `examples/themes/court/court.zip`                    |
 
 ### Court of Miracles (after install)
 
@@ -198,8 +194,8 @@ cp node_modules…/css/skins/custom.example.css theme/site.css
 }
 ```
 
-`themeDir` is resolved from the game root and served under
-`/site/theme/…`. Put CSS, fonts, and images there.
+`themeDir` is resolved from the game root and served under `/site/theme/…`. Put
+CSS, fonts, and images there.
 
 You can also host CSS on a CDN:
 
@@ -217,29 +213,28 @@ You can also host CSS on a CDN:
 /site/css/skins/*.css      ← brand (last wins)
 ```
 
-Stable classes: `.site-shell`, `.site-nav`, `.site-banner`,
-`.site-body`, `.site-aside--start|end`, `.site-main`, `.site-footer`.
+Stable classes: `.site-shell`, `.site-nav`, `.site-banner`, `.site-body`,
+`.site-aside--start|end`, `.site-main`, `.site-footer`.
 
 See [design.md](./design.md) for the full contract.
 
 ## Config reference
 
-| Field | Type | Default | Notes |
-|-------|------|---------|--------|
-| `skin` | string | `"default"` | builtin id or installed theme id |
-| `skinCss` | string | — | Wins over `skin` |
-| `title` | string | game name | Brand + document title |
-| `bannerImage` | string | — | Hero image URL |
-| `plainBg` | boolean | `false` | Drop top background art (home only) |
+| Field         | Type    | Default     | Notes                               |
+| ------------- | ------- | ----------- | ----------------------------------- |
+| `skin`        | string  | `"default"` | builtin id or installed theme id    |
+| `skinCss`     | string  | —           | Wins over `skin`                    |
+| `title`       | string  | game name   | Brand + document title              |
+| `bannerImage` | string  | —           | Hero image URL                      |
+| `plainBg`     | boolean | `false`     | Drop top background art (home only) |
 
-Wiki pages use the same home-height hero + top background as
-the homepage (Figma wiki layout). Help stays compact under the nav.
-| `mount` | string | `"/site"` | URL prefix |
-| `serveRoot` | boolean | `false` | Also serve index at `/` |
-| `themeDir` | string | — | Game dir → `/site/theme/` |
-| `nav` | array | demo | `{ id?, label, href, order? }` |
-| `leftMenu` | string | featured+section | Markdown-ish left rail template |
-| `telnet` | string | — | Connect panel address |
+Wiki pages use the same home-height hero + top background as the homepage (Figma
+wiki layout). Help stays compact under the nav. | `mount` | string | `"/site"` |
+URL prefix | | `serveRoot` | boolean | `false` | Also serve index at `/` | |
+`themeDir` | string | — | Game dir → `/site/theme/` | | `nav` | array | demo |
+`{ id?, label, href, order? }` | | `leftMenu` | string | featured+section |
+Markdown-ish left rail template | | `telnet` | string | — | Connect panel
+address |
 
 ### Left menu template
 
@@ -255,14 +250,14 @@ the homepage (Figma wiki layout). Help stays compact under the nav.
 ```
 
 - `## Heading` then a block or bullet list.
-- `[[name]]` / `[[name:arg]]` — built-ins `featured`, `section`;
-  plugins add more via `registerSiteMenuBlock`.
+- `[[name]]` / `[[name:arg]]` — built-ins `featured`, `section`; plugins add
+  more via `registerSiteMenuBlock`.
 - Empty blocks drop their heading (no blank sections).
 
 ## Plugin contributions
 
-Other plugins can extend the public FE **without forking site**.
-Soft-import so the game still runs if `@ursamu/site` is absent.
+Other plugins can extend the public FE **without forking site**. Soft-import so
+the game still runs if `@ursamu/site` is absent.
 
 ```ts
 // in your plugin init / engine:ready
@@ -292,11 +287,11 @@ try {
 }
 ```
 
-| API | Effect |
-|-----|--------|
-| `registerSiteNav` | Top nav link (config `nav` wins on same `id`) |
-| `registerSiteMenuBlock` | `[[name]]` macro for `leftMenu` |
-| `registerSiteStatic` | Static tree at `/site/p/<id>/` |
+| API                     | Effect                                        |
+| ----------------------- | --------------------------------------------- |
+| `registerSiteNav`       | Top nav link (config `nav` wins on same `id`) |
+| `registerSiteMenuBlock` | `[[name]]` macro for `leftMenu`               |
+| `registerSiteStatic`    | Static tree at `/site/p/<id>/`                |
 
 Unregister mirrors: `unregisterSiteNav`, `unregisterSiteMenuBlock`,
 `unregisterSiteStatic`. Call them from `plugin.remove()`.

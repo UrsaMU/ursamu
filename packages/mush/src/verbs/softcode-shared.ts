@@ -11,10 +11,16 @@ export function splitSoftcodeList(s: string, delim = ","): string[] {
   let depth = 0;
   let cur = "";
   for (const ch of s) {
-    if (ch === "[" || ch === "{") { depth++; cur += ch; }
-    else if (ch === "]" || ch === "}") { depth--; cur += ch; }
-    else if (ch === delim && depth === 0) { parts.push(cur); cur = ""; }
-    else { cur += ch; }
+    if (ch === "[" || ch === "{") {
+      depth++;
+      cur += ch;
+    } else if (ch === "]" || ch === "}") {
+      depth--;
+      cur += ch;
+    } else if (ch === delim && depth === 0) {
+      parts.push(cur);
+      cur = "";
+    } else cur += ch;
   }
   parts.push(cur);
   return parts;
@@ -26,7 +32,7 @@ export function splitSoftcodeList(s: string, delim = ","): string[] {
  * like `{say hi;@tel me=here}` in @switch and @dolist.
  */
 export function splitActionCommands(s: string): string[] {
-  return splitSoftcodeList(s.trim(), ";").map(c => c.trim()).filter(Boolean);
+  return splitSoftcodeList(s.trim(), ";").map((c) => c.trim()).filter(Boolean);
 }
 
 /**
@@ -34,9 +40,17 @@ export function splitActionCommands(s: string): string[] {
  *   * → any sequence,  ? → single char,  < → less-than,  > → greater-than
  */
 export function switchWildcard(str: string, pattern: string): boolean {
-  if (pattern.startsWith("<")) return parseFloat(str) < parseFloat(pattern.slice(1));
-  if (pattern.startsWith(">")) return parseFloat(str) > parseFloat(pattern.slice(1));
-  const re = "^" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$";
+  if (pattern.startsWith("<")) {
+    return parseFloat(str) < parseFloat(pattern.slice(1));
+  }
+  if (pattern.startsWith(">")) {
+    return parseFloat(str) > parseFloat(pattern.slice(1));
+  }
+  const re = "^" +
+    pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(
+      /\?/g,
+      ".",
+    ) + "$";
   return new RegExp(re, "i").test(str);
 }
 
@@ -45,5 +59,8 @@ export function switchWildcard(str: string, pattern: string): boolean {
  * Caught by the loop command; propagates naturally through await chains.
  */
 export class BreakSignal extends Error {
-  constructor() { super("@break"); this.name = "BreakSignal"; }
+  constructor() {
+    super("@break");
+    this.name = "BreakSignal";
+  }
 }

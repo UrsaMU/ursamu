@@ -1,11 +1,5 @@
 import { reactive } from "vue";
-import {
-  api,
-  getToken,
-  isStaffFlags,
-  setToken,
-  type Me,
-} from "./api";
+import { api, getToken, isStaffFlags, type Me, setToken } from "./api";
 
 export const session = reactive({
   me: null as Me | null,

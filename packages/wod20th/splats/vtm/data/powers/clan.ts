@@ -1,6 +1,6 @@
 // Clan-unique disciplines L1-5 (mechanical where possible).
 
-import { p, type IPowerDef } from "./types.ts";
+import { type IPowerDef, p } from "./types.ts";
 
 export const CLAN_POWERS: readonly IPowerDef[] = [
   // ---- Quietus (Assamite) -------------------------------------------------

@@ -125,11 +125,21 @@ Deno.test("formatCapacity", OPTS, () => {
 
 Deno.test("rsvpBlockReason cancelled/completed/capacity", OPTS, () => {
   assertEquals(
-    rsvpBlockReason(sampleEvent({ status: "cancelled" }), "attending", 0, false),
+    rsvpBlockReason(
+      sampleEvent({ status: "cancelled" }),
+      "attending",
+      0,
+      false,
+    ),
     "cancelled",
   );
   assertEquals(
-    rsvpBlockReason(sampleEvent({ status: "completed" }), "attending", 0, false),
+    rsvpBlockReason(
+      sampleEvent({ status: "completed" }),
+      "attending",
+      0,
+      false,
+    ),
     "completed",
   );
   assertEquals(

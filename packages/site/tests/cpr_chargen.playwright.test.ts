@@ -7,11 +7,7 @@
  * Defaults BASE_URL to http://127.0.0.1:4303. Skips if game down
  * or Playwright browsers missing.
  */
-import {
-  assert,
-  assertEquals,
-  assertStringIncludes,
-} from "jsr:@std/assert@1";
+import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -22,10 +18,12 @@ const AUTH_KEY = "ursamu.webAdmin.token";
 
 function hasPlaywright(): boolean {
   const home = Deno.env.get("HOME") || "";
-  for (const p of [
-    home + "/Library/Caches/ms-playwright",
-    home + "/.cache/ms-playwright",
-  ]) {
+  for (
+    const p of [
+      home + "/Library/Caches/ms-playwright",
+      home + "/.cache/ms-playwright",
+    ]
+  ) {
     try {
       Deno.statSync(p);
       return true;
@@ -146,9 +144,12 @@ Deno.test("CPR chargen API: streetrat full path", OPTS, async () => {
 
   // stats → skills → lifestyle
   let cg = await apiJson(token, "GET", "/api/v1/cpr/chargen");
-  let draft = cg.draft as { chargenStage?: string; stats?: {
-    ref?: number;
-  } };
+  let draft = cg.draft as {
+    chargenStage?: string;
+    stats?: {
+      ref?: number;
+    };
+  };
   assertEquals(draft.chargenStage, "stats");
   assertEquals(draft.stats?.ref, 8); // solo streetrat preset
 

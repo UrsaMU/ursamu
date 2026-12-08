@@ -3,18 +3,12 @@
  */
 
 import { fromFileUrl, join, normalize } from "@std/path";
-import type { SitePluginConfig, SiteNavItem } from "./config.ts";
+import type { SiteNavItem, SitePluginConfig } from "./config.ts";
 import { normalizeMount, resolveSkinHref } from "./config.ts";
 import { injectSiteHtml } from "./html.ts";
-import {
-  DEFAULT_LEFT_MENU,
-  resolvePluginMenuBlocks,
-} from "./menu.ts";
+import { DEFAULT_LEFT_MENU, resolvePluginMenuBlocks } from "./menu.ts";
 import { listSiteNav, mergeSiteNav } from "./site-nav.ts";
-import {
-  getSiteStaticRoot,
-  safeJoinSiteStatic,
-} from "./site-static.ts";
+import { getSiteStaticRoot, safeJoinSiteStatic } from "./site-static.ts";
 
 /**
  * Base URL for shipped public/ assets.
@@ -310,9 +304,7 @@ function fileResponse(
   return new Response(bytes.buffer as ArrayBuffer, {
     headers: {
       "content-type": type,
-      "cache-control": immutable
-        ? "public, max-age=86400"
-        : "no-cache",
+      "cache-control": immutable ? "public, max-age=86400" : "no-cache",
     },
   });
 }

@@ -15,17 +15,12 @@ import {
   findAllCoteries,
   findCoterieById,
   findCoterieByName,
-  saveCoterie,
   type ICoterie,
+  saveCoterie,
 } from "../db/coterieDb.ts";
 import { divider, footer, header } from "../core/format.ts";
 import type { IWoDChar } from "../core/types.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function validName(name: string): string | null {
   const n = name.trim();
@@ -92,6 +87,12 @@ SYNTAX
   +coterie/leave               Leave.
   +coterie/disband             (Leader) Disband.
   +coterie/purpose <text>      (Leader) Set purpose.
+
+EXAMPLES
+  +coterie
+  +coterie/list
+  +coterie/invite Marcus
+  +coterie/kick Marcus (Staff)
 
 SEE ALSO: +help domain, +help boon, +help pack`,
 
@@ -192,8 +193,7 @@ SEE ALSO: +help domain, +help boon, +help pack`,
         from: `#${u.me.id}`,
         to: [`#${target.id}`],
         subject: `Coterie invite: ${cot.name}`,
-        message:
-          `${u.util.displayName(u.me, u.me)} invites you to coterie ` +
+        message: `${u.util.displayName(u.me, u.me)} invites you to coterie ` +
           `"${cot.name}". +coterie/accept or /decline.`,
       });
       u.send(`Invite sent to ${u.util.displayName(target, u.me)}.`);

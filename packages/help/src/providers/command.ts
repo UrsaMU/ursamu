@@ -9,10 +9,7 @@
 
 import type { HelpEntry, HelpProvider } from "../registry.ts";
 import { slugify } from "../registry.ts";
-import {
-  lockImpliesStaff,
-  sectionImpliesStaff,
-} from "../visibility.ts";
+import { lockImpliesStaff, sectionImpliesStaff } from "../visibility.ts";
 
 /**
  * Minimal shape of a registered command that we care about.

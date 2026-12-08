@@ -20,8 +20,8 @@ Deno.test(
   OPTS,
   async () => {
     const prevSecret = Deno.env.get("GM_API_SECRET");
-    const prevOpen   = Deno.env.get("GM_API_OPEN");
-    const prevEnv    = Deno.env.get("DENO_ENV");
+    const prevOpen = Deno.env.get("GM_API_OPEN");
+    const prevEnv = Deno.env.get("DENO_ENV");
     try {
       Deno.env.delete("GM_API_SECRET");
       Deno.env.delete("GM_API_OPEN");
@@ -52,7 +52,7 @@ Deno.test(
   OPTS,
   async () => {
     const prevSecret = Deno.env.get("GM_API_SECRET");
-    const prevOpen   = Deno.env.get("GM_API_OPEN");
+    const prevOpen = Deno.env.get("GM_API_OPEN");
     try {
       Deno.env.delete("GM_API_SECRET");
       Deno.env.set("GM_API_OPEN", "1");
@@ -80,7 +80,7 @@ Deno.test(
   OPTS,
   async () => {
     const prevSecret = Deno.env.get("GM_API_SECRET");
-    const prevOpen   = Deno.env.get("GM_API_OPEN");
+    const prevOpen = Deno.env.get("GM_API_OPEN");
     try {
       Deno.env.set("GM_API_SECRET", "test-secret-value-xyz");
       Deno.env.delete("GM_API_OPEN");

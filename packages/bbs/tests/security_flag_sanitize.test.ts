@@ -8,20 +8,43 @@
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 
-interface IFlag { playerId: string; playerName: string; reason: string; createdAt: number; }
+interface IFlag {
+  playerId: string;
+  playerName: string;
+  reason: string;
+  createdAt: number;
+}
 
 function stripSubs(s: string): string {
   return s.replace(/%c[a-zA-Z]/g, "").replace(/%[rntbR]/g, "");
 }
 
 // Vulnerable: stores name as-is
-function buildFlagVulnerable(playerId: string, rawName: string, reason: string): IFlag {
-  return { playerId, playerName: rawName, reason: stripSubs(reason), createdAt: 0 };
+function buildFlagVulnerable(
+  playerId: string,
+  rawName: string,
+  reason: string,
+): IFlag {
+  return {
+    playerId,
+    playerName: rawName,
+    reason: stripSubs(reason),
+    createdAt: 0,
+  };
 }
 
 // Patched: strips name before storing
-function buildFlagPatched(playerId: string, rawName: string, reason: string): IFlag {
-  return { playerId, playerName: stripSubs(rawName), reason: stripSubs(reason), createdAt: 0 };
+function buildFlagPatched(
+  playerId: string,
+  rawName: string,
+  reason: string,
+): IFlag {
+  return {
+    playerId,
+    playerName: stripSubs(rawName),
+    reason: stripSubs(reason),
+    createdAt: 0,
+  };
 }
 
 // ---------------------------------------------------------------------------

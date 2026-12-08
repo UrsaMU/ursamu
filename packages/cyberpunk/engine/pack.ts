@@ -6,7 +6,10 @@
 export type PackRequestType = "supplies" | "backup" | "medical" | "haven";
 
 export const PACK_REQUEST_TYPES: readonly PackRequestType[] = [
-  "supplies", "backup", "medical", "haven",
+  "supplies",
+  "backup",
+  "medical",
+  "haven",
 ];
 
 /** 24-hour cooldown between pack requests of the same type. */
@@ -15,9 +18,9 @@ export const PACK_COOLDOWN_MS = 24 * 60 * 60 * 1_000;
 /** Minimum role rank required for each request type. */
 export const PACK_MIN_RANK: Record<PackRequestType, number> = {
   supplies: 1,
-  backup:   4,
-  medical:  4,
-  haven:    7,
+  backup: 4,
+  medical: 4,
+  haven: 7,
 };
 
 /** True if the given pack request type is currently on cooldown. */

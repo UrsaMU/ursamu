@@ -8,7 +8,7 @@
 //     v1 always skips the defender's Dodge -- a future patch adds it).
 //   - Wound penalty: imported from ../core/wounds.ts if present, else stubbed
 //     to 0 (the helper is landing in a parallel agent's work).
-//   - Soak: defender's Stamina only. Garou form bonuses are deferred.
+//   - Soak: defender Stamina - woundPenalty + worn armor (skipped for A).
 //   - Aggravated damage is never soakable; Lethal is soakable by anyone in v1
 //     (a future patch restricts to Garou + supernaturals).
 //   - Damage type fixed by caller (default Bashing).
@@ -16,15 +16,16 @@
 // Pure logic -- no DB writes. Caller persists via saveChar.
 
 import type { IWoDChar } from "./types.ts";
-import { rollDice, type IDiceRoll, DEFAULT_DIFFICULTY } from "./dice.ts";
+import { DEFAULT_DIFFICULTY, type IDiceRoll, rollDice } from "./dice.ts";
 import { woundPenalty } from "./wounds.ts";
 import {
-  consumePendingDefense,
-  resolveDefense,
   type AttackAbility,
+  consumePendingDefense,
   type IDefenseRoll,
+  resolveDefense,
 } from "./defense.ts";
 import { splitPenalty } from "./actions.ts";
+import { totalArmorSoak } from "./eq.ts";
 
 export interface IAttackOptions {
   /** Attack ability: "Brawl" | "Melee" | "Firearms". Default "Brawl". */
@@ -58,15 +59,15 @@ export interface IAttackOptions {
 }
 
 export interface IAttackResult {
-  attackRoll:       IDiceRoll;
-  defense?:         IDefenseRoll;
-  damageRoll?:      IDiceRoll;
-  soakRoll?:        IDiceRoll;
-  netSuccesses:     number;
-  soakedSuccesses:  number;
-  finalDamage:      number;
-  damageType:       "B" | "L" | "A";
-  message:          string;
+  attackRoll: IDiceRoll;
+  defense?: IDefenseRoll;
+  damageRoll?: IDiceRoll;
+  soakRoll?: IDiceRoll;
+  netSuccesses: number;
+  soakedSuccesses: number;
+  finalDamage: number;
+  damageType: "B" | "L" | "A";
+  message: string;
 }
 
 /** Look up an attribute dot count (base 1 + extra dots stored in attributes map). */
@@ -88,26 +89,30 @@ export function resolveAttack(
   defender: IWoDChar,
   opts: IAttackOptions = {},
 ): IAttackResult {
-  const roll        = opts.roller ?? rollDice;
+  const roll = opts.roller ?? rollDice;
   const abilityName = opts.abilityName ?? "Brawl";
   // VtM Feral Claws (Protean 2): unarmed Brawl deals aggravated (+1).
-  const claws       = abilityName === "Brawl" && attacker.feralWeapons === true;
-  const damageType  = opts.damageType  ?? (claws ? "A" : "B");
+  const claws = abilityName === "Brawl" && attacker.feralWeapons === true;
+  const damageType = opts.damageType ?? (claws ? "A" : "B");
   const weaponBonus = Math.max(0, (opts.weaponBonus ?? 0) + (claws ? 1 : 0));
 
   // Attack roll: Dex + <ability>, less wound penalty AND split penalty.
-  const wpAtt        = woundPenalty(attacker);
-  const splitPenAtt  = Math.max(0, opts.attackerPenalty ?? 0);
-  const attackPool   = Math.max(1, attr(attacker, "Dexterity") + ability(attacker, abilityName) - wpAtt - splitPenAtt);
-  const attackRoll   = roll(attackPool, DEFAULT_DIFFICULTY, false);
+  const wpAtt = woundPenalty(attacker);
+  const splitPenAtt = Math.max(0, opts.attackerPenalty ?? 0);
+  const attackPool = Math.max(
+    1,
+    attr(attacker, "Dexterity") + ability(attacker, abilityName) - wpAtt -
+      splitPenAtt,
+  );
+  const attackRoll = roll(attackPool, DEFAULT_DIFFICULTY, false);
 
   // Botch -> miss outright (no damage, no soak).
   if (attackRoll.botch) {
     return {
       attackRoll,
-      netSuccesses:    0,
+      netSuccesses: 0,
       soakedSuccesses: 0,
-      finalDamage:     0,
+      finalDamage: 0,
       damageType,
       message: "Botched attack -- the strike goes wild.",
     };
@@ -132,29 +137,40 @@ export function resolveAttack(
     return {
       attackRoll,
       defense,
-      netSuccesses:    0,
+      netSuccesses: 0,
       soakedSuccesses: 0,
-      finalDamage:     0,
+      finalDamage: 0,
       damageType,
       message: defense
-        ? `Attack turned aside (${defense.kind}: ${defNet} success${defNet === 1 ? "" : "es"}).`
+        ? `Attack turned aside (${defense.kind}: ${defNet} success${
+          defNet === 1 ? "" : "es"
+        }).`
         : "Attack fails to connect.",
     };
   }
 
   // Damage roll: Strength + weaponBonus + netSuccesses dice, difficulty 6.
-  const damagePool  = Math.max(1, attr(attacker, "Strength") + weaponBonus + netSuccesses);
-  const damageRoll  = roll(damagePool, DEFAULT_DIFFICULTY, false);
-  const damageHits  = damageRoll.netSuccesses;
+  const damagePool = Math.max(
+    1,
+    attr(attacker, "Strength") + weaponBonus + netSuccesses,
+  );
+  const damageRoll = roll(damagePool, DEFAULT_DIFFICULTY, false);
+  const damageHits = damageRoll.netSuccesses;
 
   // Soak roll (skipped for Aggravated -- never soakable).
   let soakRoll: IDiceRoll | undefined;
   let soaked = 0;
   if (damageType !== "A") {
-    const wpDef    = woundPenalty(defender);
-    const soakPool = Math.max(1, attr(defender, "Stamina") - wpDef);
+    const wpDef = woundPenalty(defender);
+    const armorSoak = opts.defenderHolder
+      ? totalArmorSoak(opts.defenderHolder)
+      : 0;
+    const soakPool = Math.max(
+      1,
+      attr(defender, "Stamina") - wpDef + armorSoak,
+    );
     soakRoll = roll(soakPool, DEFAULT_DIFFICULTY, false);
-    soaked   = soakRoll.netSuccesses;
+    soaked = soakRoll.netSuccesses;
   }
 
   const finalDamage = Math.max(0, damageHits - soaked);

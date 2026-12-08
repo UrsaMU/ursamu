@@ -25,7 +25,8 @@ export const WTA_BREEDS: IBreedDef[] = [
       "Sense Wyrm",
       "Stench",
     ],
-    notes: "Metis characters must choose a deformity during character creation.",
+    notes:
+      "Metis characters must choose a deformity during character creation.",
   },
   {
     id: "lupus",

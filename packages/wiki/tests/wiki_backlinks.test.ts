@@ -3,7 +3,11 @@
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { normWikilinkTarget, extractWikilinks, resolveWikilinks } from "../src/backlinks.ts";
+import {
+  extractWikilinks,
+  normWikilinkTarget,
+  resolveWikilinks,
+} from "../src/backlinks.ts";
 
 describe("normWikilinkTarget", () => {
   it("lowercases", () => {

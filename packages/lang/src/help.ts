@@ -14,7 +14,7 @@
 import { registerHelpDir } from "@ursamu/help/register";
 
 const HELP_DIR = new URL("../help", import.meta.url);
-const SECTION  = "language";
+const SECTION = "language";
 
 export function registerHelp(): void {
   registerHelpDir(HELP_DIR, SECTION);

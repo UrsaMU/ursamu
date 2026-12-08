@@ -1,7 +1,7 @@
 /**
  * Engine initiative: ports supply rolls; combat sorts and activates.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
   activateEncounter,
   joinActiveEncounter,
@@ -168,7 +168,7 @@ Deno.test(
     });
     assert(out);
     assertEquals(out.participants[0].actorId, "c");
-    // Was on b (idx 1); insert at 0 → turnIdx becomes 2? 
+    // Was on b (idx 1); insert at 0 → turnIdx becomes 2?
     // insertAt=0 <= turnIdx=1 → turnIdx = 2
     // participants: c, a, b — current should still be b
     assertEquals(out.turnIdx, 2);

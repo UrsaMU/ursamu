@@ -1,11 +1,7 @@
 /**
  * Chargen draft state stored at state.dnd_cg.
  */
-import type {
-  DndAbility,
-  DndSheet,
-  DndSkill,
-} from "../stats/dnd_sheet.ts";
+import type { DndAbility, DndSheet, DndSkill } from "../stats/dnd_sheet.ts";
 
 export interface DndCgState {
   stage: number;
@@ -81,9 +77,7 @@ export function isApprovedFlag(
   const f = obj?.flags;
   if (f instanceof Set) return f.has("approved");
   if (Array.isArray(f)) {
-    return f.map(String).some((x) =>
-      x.toLowerCase() === "approved"
-    );
+    return f.map(String).some((x) => x.toLowerCase() === "approved");
   }
   return String(f ?? "").toLowerCase().split(/[\s,]+/)
     .includes("approved");

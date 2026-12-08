@@ -2,11 +2,7 @@
  * Optional @ursamu/map-plugin integration: seed town tiles
  * as infrastructure overlays. Soft-import — no hard dep.
  */
-import type {
-  MapTileRecord,
-  TownDef,
-  TownMapDef,
-} from "./types.ts";
+import type { MapTileRecord, TownDef, TownMapDef } from "./types.ts";
 
 export type MapApi = {
   setOverlay: (o: {

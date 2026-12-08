@@ -1,13 +1,6 @@
-import {
-  assertEquals,
-  assertExists,
-} from "jsr:@std/assert@1";
-import {
-  getDraft,
-  getMailState,
-  setDraft,
-} from "../src/draft.ts";
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
+import { assertEquals, assertExists } from "jsr:@std/assert@1";
+import { getDraft, getMailState, setDraft } from "../src/draft.ts";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

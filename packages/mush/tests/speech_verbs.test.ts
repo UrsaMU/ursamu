@@ -1,16 +1,8 @@
 /**
  * Core speech verbs: say, pose, think, page (usage guards + format).
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "@std/assert";
-import {
-  execPage,
-  execPose,
-  execSay,
-  execThink,
-} from "../src/verbs/say.ts";
+import { assertEquals, assertStringIncludes } from "@std/assert";
+import { execPage, execPose, execSay, execThink } from "../src/verbs/say.ts";
 import type { IDBObj, IUrsamuSDK } from "../src/commands/types.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

@@ -19,11 +19,11 @@ import type { IUrsamuSDK } from "@ursamu/mush";
  *   @destroy/instant hall
  */
 export default async (u: IUrsamuSDK) => {
-  const actor      = u.me;
-  const switches   = u.cmd.switches || [];
+  const actor = u.me;
+  const switches = u.cmd.switches || [];
   const targetName = (u.cmd.args[0] || "").trim();
-  const instant    = switches.includes("instant");
-  const override   = switches.includes("override");
+  const instant = switches.includes("instant");
+  const override = switches.includes("override");
 
   if (!targetName) {
     u.send("Usage: @destroy[/override][/instant] <target>");
@@ -31,24 +31,38 @@ export default async (u: IUrsamuSDK) => {
   }
 
   const results = await u.db.search(targetName);
-  const target  = results[0];
-  if (!target) { u.send(`Could not find target: ${targetName}`); return; }
+  const target = results[0];
+  if (!target) {
+    u.send(`Could not find target: ${targetName}`);
+    return;
+  }
 
-  if (target.flags.has("void"))   { u.send("You can't destroy the void."); return; }
-  if (target.flags.has("player")) { u.send("Use %ch@toad%cn to destroy players."); return; }
+  if (target.flags.has("void")) {
+    u.send("You can't destroy the void.");
+    return;
+  }
+  if (target.flags.has("player")) {
+    u.send("Use %ch@toad%cn to destroy players.");
+    return;
+  }
 
   // ── DESTROY_OK ────────────────────────────────────────────────────────────
   // If the target (or its owner) has DESTROY_OK, anyone holding the object
   // may destroy it regardless of ownership, and SAFE is bypassed.
   const destroyOk = target.flags.has("destroy_ok");
   const isHolding = target.location === actor.id;
-  const isThingLike = !target.flags.has("room") && !target.flags.has("exit") && !target.flags.has("player");
+  const isThingLike = !target.flags.has("room") && !target.flags.has("exit") &&
+    !target.flags.has("player");
 
   const effectiveDestroyOk = destroyOk;
   if (effectiveDestroyOk && isThingLike && !isHolding) {
     // DESTROY_OK but actor isn't holding it — fall back to canEdit
     if (!(await u.canEdit(actor, target))) {
-      u.send(`You must be holding ${u.util.displayName(target, actor)} to destroy it.`);
+      u.send(
+        `You must be holding ${
+          u.util.displayName(target, actor)
+        } to destroy it.`,
+      );
       return;
     }
     // canEdit passed — still counts as effectiveDestroyOk
@@ -62,7 +76,11 @@ export default async (u: IUrsamuSDK) => {
 
   // ── SAFE check ────────────────────────────────────────────────────────────
   if (target.flags.has("safe") && !override && !effectiveDestroyOk) {
-    u.send(`${u.util.displayName(target, actor)} has the SAFE flag. Use %ch@destroy/override%cn to destroy it.`);
+    u.send(
+      `${
+        u.util.displayName(target, actor)
+      } has the SAFE flag. Use %ch@destroy/override%cn to destroy it.`,
+    );
     return;
   }
 
@@ -72,11 +90,15 @@ export default async (u: IUrsamuSDK) => {
   if (target.flags.has("room") && !instant && !effectiveDestroyOk) {
     if (!target.flags.has("going")) {
       await u.db.modify(target.id, "$set", {
-        "data.going":   true,
+        "data.going": true,
         "data.goingAt": Date.now() + 10 * 60 * 1000,
       });
       await u.setFlags(target.id, "going");
-      u.send(`${u.util.displayName(target, actor)} is going.  It will be destroyed in ten minutes.`);
+      u.send(
+        `${
+          u.util.displayName(target, actor)
+        } is going.  It will be destroyed in ten minutes.`,
+      );
       return;
     }
     // Already GOING — destroy now
@@ -102,8 +124,9 @@ export default async (u: IUrsamuSDK) => {
   const ownerId = target.state.owner as string | undefined;
   if (ownerId) {
     const ownerResults = await u.db.search({ id: ownerId });
-    const owner        = ownerResults[0];
-    const isStaff      = owner?.flags.has("wizard") || owner?.flags.has("admin") || owner?.flags.has("superuser");
+    const owner = ownerResults[0];
+    const isStaff = owner?.flags.has("wizard") || owner?.flags.has("admin") ||
+      owner?.flags.has("superuser");
     if (owner && !isStaff) {
       await u.db.modify(owner.id, "$inc", { "data.quota": 1 });
     }
@@ -120,6 +143,10 @@ export default async (u: IUrsamuSDK) => {
     await u.db.destroy(exit.id);
   }
   if (orphans.length > 0) {
-    u.send(`${orphans.length} orphaned exit${orphans.length === 1 ? "" : "s"} also destroyed.`);
+    u.send(
+      `${orphans.length} orphaned exit${
+        orphans.length === 1 ? "" : "s"
+      } also destroyed.`,
+    );
   }
 };

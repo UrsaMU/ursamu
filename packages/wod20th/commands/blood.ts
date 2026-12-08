@@ -14,10 +14,10 @@ import {
   spendPool,
 } from "../core/pools.ts";
 import {
+  emitFrenzyEntered,
   emitPoolRegained,
   emitPoolSpent,
   emitStatChanged,
-  emitFrenzyEntered,
 } from "../hooks.ts";
 import { frame } from "../core/format.ts";
 import type { IWoDChar } from "../core/types.ts";
@@ -35,12 +35,7 @@ import {
 } from "../core/bloodBuff.ts";
 import { resolveBeastCheck } from "../core/beastApply.ts";
 import { poseRoom } from "../core/poseRoom.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function parsePositiveInt(s: string): number | null {
   if (!/^\d+$/.test(s.trim())) return null;
@@ -246,8 +241,7 @@ Examples:
 
     // -- /heal and /heal/agg ----------------------------------------------
     if (sw === "heal" || sw === "heal/agg") {
-      const agg =
-        sw === "heal/agg" ||
+      const agg = sw === "heal/agg" ||
         /^agg(?:ravated)?$/i.test(rest.split(/\s+/)[0] ?? "");
       const restAmt = agg && sw === "heal"
         ? rest.replace(/^agg(?:ravated)?\s*/i, "").trim()
@@ -261,9 +255,7 @@ Examples:
         );
         return;
       }
-      const result = agg
-        ? bloodHealAgg(char, amount)
-        : bloodHeal(char, amount);
+      const result = agg ? bloodHealAgg(char, amount) : bloodHeal(char, amount);
       if (!result.ok) {
         u.send(`%cr${result.message}%cn`);
         return;

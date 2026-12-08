@@ -3,22 +3,13 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
-import {
-  applyHazard,
-  parseHazardKind,
-  HAZARDS,
-} from "../core/hazard.ts";
+import { applyHazard, HAZARDS, parseHazardKind } from "../core/hazard.ts";
 import { hazardFearCheck } from "../core/kindred.ts";
 import { resolveBeastCheck } from "../core/beastApply.ts";
-import { emitHealthChanged, emitFrenzyEntered } from "../hooks.ts";
+import { emitFrenzyEntered, emitHealthChanged } from "../hooks.ts";
 import { frame } from "../core/format.ts";
 import { poseRoom } from "../core/poseRoom.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function parsePositiveInt(s: string): number | null {
   if (!/^\d+$/.test(s.trim())) return null;
@@ -88,8 +79,7 @@ SEE ALSO: +help beast, +help blood, +help hurt`,
       }
     }
 
-    const selfish =
-      targetStr.toLowerCase() === "me" ||
+    const selfish = targetStr.toLowerCase() === "me" ||
       targetStr.toLowerCase() === "self";
     if (!selfish && !isStaff(u)) {
       u.send("%crPermission denied.%cn Only staff may target others.");

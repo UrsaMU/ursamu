@@ -59,8 +59,11 @@ export async function callLockFunc(
   }
 }
 
-registerBuiltin("flag", (enactor, _target, args) =>
-  enactor.flags.has((args[0] ?? "").trim().toLowerCase()));
+registerBuiltin(
+  "flag",
+  (enactor, _target, args) =>
+    enactor.flags.has((args[0] ?? "").trim().toLowerCase()),
+);
 
 /** Case-insensitive own-property lookup on enactor.state. */
 function stateAttr(
@@ -118,8 +121,11 @@ registerBuiltin("attr", (enactor, _target, args) => {
   return compareLockAttrValue(String(actual), args[1] ?? "");
 });
 
-registerBuiltin("type", (enactor, _target, args) =>
-  enactor.flags.has((args[0] ?? "").trim().toLowerCase()));
+registerBuiltin(
+  "type",
+  (enactor, _target, args) =>
+    enactor.flags.has((args[0] ?? "").trim().toLowerCase()),
+);
 
 registerBuiltin("is", (enactor, _target, args) => {
   const dbref = (args[0] ?? "").trim();
@@ -197,7 +203,9 @@ const parseLock = async (
 
   const parseOr = async (): Promise<boolean> => {
     let left = await parseAnd();
-    while (pos < tokens.length && (tokens[pos] === "|" || tokens[pos] === "||")) {
+    while (
+      pos < tokens.length && (tokens[pos] === "|" || tokens[pos] === "||")
+    ) {
       pos++;
       const right = await parseAnd();
       if (validationMode) left = true;
@@ -208,7 +216,9 @@ const parseLock = async (
 
   const parseAnd = async (): Promise<boolean> => {
     let left = await parseNot();
-    while (pos < tokens.length && (tokens[pos] === "&" || tokens[pos] === "&&")) {
+    while (
+      pos < tokens.length && (tokens[pos] === "&" || tokens[pos] === "&&")
+    ) {
       pos++;
       const right = await parseNot();
       if (validationMode) left = true;
@@ -318,7 +328,8 @@ const tokenize = (str: string): string[] => {
 
   // Insert implicit AND between adjacent atoms.
   const isOp = (t: string) =>
-    t === "&" || t === "&&" || t === "|" || t === "||" || t === "!" || t === "(";
+    t === "&" || t === "&&" || t === "|" || t === "||" || t === "!" ||
+    t === "(";
   const out: string[] = [];
   for (let i = 0; i < tokens.length; i++) {
     if (i > 0) {

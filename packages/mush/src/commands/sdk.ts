@@ -14,22 +14,33 @@ import { evaluateLock } from "../world/locks.ts";
 import { flags as flagsUtil } from "../world/flags.ts";
 import { pickNameMatch } from "../world/name-match.ts";
 import {
+  attrFlagsOf,
   canEditObject,
   canSeeAttr,
   canSetAttr,
-  attrFlagsOf,
 } from "../world/permissions.ts";
 import {
+  closeSocket,
+  DBO,
+  gameHooks,
   send,
   sendPayload,
   sessions,
-  gameHooks,
   setConfig,
-  closeSocket,
-  DBO,
 } from "@ursamu/core";
 import "../events/types.ts";
-import { resolveFormat, resolveFormatOr, resolveGlobalFormat, resolveGlobalFormatOr, header, divider, footer, center, ljust, rjust } from "../format/handlers.ts";
+import {
+  center,
+  divider,
+  footer,
+  header,
+  ljust,
+  resolveFormat,
+  resolveFormatOr,
+  resolveGlobalFormat,
+  resolveGlobalFormatOr,
+  rjust,
+} from "../format/handlers.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -76,7 +87,9 @@ async function resolveActor(actorId: string): Promise<IDBObj> {
     return { id: "#-1", flags: new Set<string>(), state: {}, contents: [] };
   }
   const raw = await dbojs.queryOne({ id: actorId });
-  if (!raw) return { id: actorId, flags: new Set<string>(), state: {}, contents: [] };
+  if (!raw) {
+    return { id: actorId, flags: new Set<string>(), state: {}, contents: [] };
+  }
 
   const actor = hydrate(raw);
   const contents = await dbojs.query({ location: actorId });
@@ -84,7 +97,11 @@ async function resolveActor(actorId: string): Promise<IDBObj> {
   return actor;
 }
 
-async function resolveRoom(roomId: string | undefined): Promise<IDBObj & { broadcast(msg: string, opts?: Record<string, unknown>): void }> {
+async function resolveRoom(
+  roomId: string | undefined,
+): Promise<
+  IDBObj & { broadcast(msg: string, opts?: Record<string, unknown>): void }
+> {
   const fallback = {
     id: "limbo",
     flags: new Set<string>(["room"]),
@@ -117,8 +134,7 @@ async function resolveRoom(roomId: string | undefined): Promise<IDBObj & { broad
             return false;
           }
           if (reality === undefined) return true;
-          const plane =
-            (o.state.reality as string | undefined) ?? "material";
+          const plane = (o.state.reality as string | undefined) ?? "material";
           return plane === reality;
         })
         .forEach((o) => {
@@ -194,11 +210,13 @@ async function targetFn(
   if (inRoom) return hydrate(inRoom);
 
   // Self by moniker / name / alias
-  if (pickNameMatch([{
-    id: actor.id,
-    name: actor.name,
-    state: actor.state,
-  }], q)) {
+  if (
+    pickNameMatch([{
+      id: actor.id,
+      name: actor.name,
+      state: actor.state,
+    }], q)
+  ) {
     return actor;
   }
 
@@ -230,8 +248,7 @@ export async function createNativeSDK(
   const here = await resolveRoom(me.location);
   const state: Record<string, unknown> = {};
   const sess = sessions.get(socketId);
-  const clientType =
-    (sess?.meta?.clientType as string | undefined) || "telnet";
+  const clientType = (sess?.meta?.clientType as string | undefined) || "telnet";
   // Live NAWS overrides DB until persist lands (same session).
   const tw = sess?.meta?.termWidth;
   const th = sess?.meta?.termHeight;
@@ -310,13 +327,10 @@ export async function createNativeSDK(
         const rawName = String(
           bag.name ?? obj.name ?? "Unknown",
         );
-        const name =
-          rawName.split(";")[0]?.trim() || rawName || "Unknown";
+        const name = rawName.split(";")[0]?.trim() || rawName || "Unknown";
         const nameColor = String(bag.name_color ?? "").trim();
         if (nameColor && name.length > 0) {
-          return `${nameColor}${name[0]}%cn%ch%cw${
-            name.slice(1)
-          }%cn`;
+          return `${nameColor}${name[0]}%cn%ch%cw${name.slice(1)}%cn`;
         }
         return name;
       },
@@ -333,7 +347,9 @@ export async function createNativeSDK(
           const v = data[k.trim()];
           if (typeof v === "string") return v;
           if (Array.isArray(v)) return v.join(", ");
-          if (v && typeof v === "object" && "value" in v) return String((v as { value: unknown }).value);
+          if (v && typeof v === "object" && "value" in v) {
+            return String((v as { value: unknown }).value);
+          }
           return String(v ?? "");
         });
       },
@@ -350,7 +366,8 @@ export async function createNativeSDK(
 
           if (width) {
             const w = parseInt(width, 10);
-            const pad = w - val.replace(/%c[a-zA-Z]/g, "").replace(/%[nrtbR]/g, "").length;
+            const pad = w -
+              val.replace(/%c[a-zA-Z]/g, "").replace(/%[nrtbR]/g, "").length;
             if (pad > 0) {
               if (left) val = val + " ".repeat(pad);
               else val = " ".repeat(pad) + val;
@@ -362,12 +379,19 @@ export async function createNativeSDK(
       stripSubs,
       resolveFormat: async (target: IDBObj, slot: string, defaultArg: string) =>
         resolveFormat(u, target, slot, defaultArg),
-      resolveFormatOr: async (target: IDBObj, slot: string, defaultArg: string, fallback: string) =>
-        resolveFormatOr(u, target, slot, defaultArg, fallback),
+      resolveFormatOr: async (
+        target: IDBObj,
+        slot: string,
+        defaultArg: string,
+        fallback: string,
+      ) => resolveFormatOr(u, target, slot, defaultArg, fallback),
       resolveGlobalFormat: async (slot: string, defaultArg: string) =>
         resolveGlobalFormat(u, slot, defaultArg),
-      resolveGlobalFormatOr: async (slot: string, defaultArg: string, fallback: string) =>
-        resolveGlobalFormatOr(u, slot, defaultArg, fallback),
+      resolveGlobalFormatOr: async (
+        slot: string,
+        defaultArg: string,
+        fallback: string,
+      ) => resolveGlobalFormatOr(u, slot, defaultArg, fallback),
     },
 
     db: {
@@ -379,7 +403,10 @@ export async function createNativeSDK(
           if (/^#?\d+$/.test(t)) {
             q = { id: t.replace(/^#/, "") };
           } else {
-            const rx = new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+            const rx = new RegExp(
+              `^${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+              "i",
+            );
             q = { $or: [{ "data.name": rx }, { "data.alias": rx }] };
           }
         } else {
@@ -390,8 +417,12 @@ export async function createNativeSDK(
       },
       create: async (template: Partial<IDBObj>) => {
         const counter = await import("../world/dbobjs.ts");
-        const rawFlags = Array.from(template.flags || new Set<string>()).join(" ");
-        const id = await counter.counters.atomicIncrement("objid").then((n) => String(n));
+        const rawFlags = Array.from(template.flags || new Set<string>()).join(
+          " ",
+        );
+        const id = await counter.counters.atomicIncrement("objid").then((n) =>
+          String(n)
+        );
         await dbojs.create({
           id,
           flags: rawFlags,
@@ -400,7 +431,9 @@ export async function createNativeSDK(
         } as IDBOBJ);
         const created = await dbojs.queryOne({ id });
         if (template.location) {
-          await (gameHooks as unknown as { emit(e: string, p: unknown): Promise<void> }).emit("object:moved", {
+          await (gameHooks as unknown as {
+            emit(e: string, p: unknown): Promise<void>;
+          }).emit("object:moved", {
             objectId: id,
             from: null,
             to: template.location,
@@ -408,13 +441,17 @@ export async function createNativeSDK(
             actorId: me.id,
           });
         }
-        return created ? hydrate(created) : { id, flags: new Set<string>(), state: {}, contents: [] };
+        return created
+          ? hydrate(created)
+          : { id, flags: new Set<string>(), state: {}, contents: [] };
       },
       destroy: async (id: string) => {
         const prev = await dbojs.queryOne({ id });
         const prevLocation = prev ? (prev.location ?? null) : null;
         await dbojs.delete({ id });
-        await (gameHooks as unknown as { emit(e: string, p: unknown): Promise<void> }).emit("object:moved", {
+        await (gameHooks as unknown as {
+          emit(e: string, p: unknown): Promise<void>;
+        }).emit("object:moved", {
           objectId: id,
           from: prevLocation,
           to: null,
@@ -437,11 +474,19 @@ export async function createNativeSDK(
 
     canEdit,
 
-    send: (message: string, targetId?: string, options?: Record<string, unknown>) => {
+    send: (
+      message: string,
+      targetId?: string,
+      options?: Record<string, unknown>,
+    ) => {
       if (targetId && targetId !== socketId) {
         // targetId is a player DB ID — resolve to socket IDs via session store
         const socketIds = sessions.list()
-          .filter((s) => ((s as unknown as Record<string, unknown>).actorId as string | undefined) === targetId)
+          .filter((s) =>
+            ((s as unknown as Record<string, unknown>).actorId as
+              | string
+              | undefined) === targetId
+          )
           .map((s) => s.socketId);
         const dests = socketIds.length ? socketIds : [targetId];
         if (options && Object.keys(options).length > 0) {
@@ -459,10 +504,17 @@ export async function createNativeSDK(
       }
     },
 
-    notify: async (actorId: string, message: string, _opts?: Record<string, unknown>) => {
+    notify: async (
+      actorId: string,
+      message: string,
+      _opts?: Record<string, unknown>,
+    ) => {
       const allSessions = sessions.list();
       const socks = allSessions
-        .filter((s) => (s as unknown as Record<string, unknown>).actorId === actorId || s.sessionId === actorId)
+        .filter((s) =>
+          (s as unknown as Record<string, unknown>).actorId === actorId ||
+          s.sessionId === actorId
+        )
         .map((s) => s.socketId);
       if (socks.length === 0) return false;
       send(socks, message);
@@ -472,8 +524,9 @@ export async function createNativeSDK(
     broadcast: (message: string, opts?: Record<string, unknown>) => {
       (async () => {
         const liveActorId =
-          ((sessions.get(socketId) as unknown as Record<string, unknown>)?.actorId as string | undefined)
-          ?? actorId;
+          ((sessions.get(socketId) as unknown as Record<string, unknown>)
+            ?.actorId as string | undefined) ??
+            actorId;
         let loc: string | undefined = me.location;
         if (liveActorId && liveActorId !== "#-1" && liveActorId !== actorId) {
           const liveActor = await dbojs.queryOne({ id: liveActorId });
@@ -490,10 +543,13 @@ export async function createNativeSDK(
       // Re-read actorId from the live session — login() may have updated it
       // after the SDK was constructed (e.g. execCreate / execConnect).
       const liveActorId =
-        ((sessions.get(socketId) as unknown as Record<string, unknown>)?.actorId as string | undefined)
-        ?? actorId;
+        ((sessions.get(socketId) as unknown as Record<string, unknown>)
+          ?.actorId as string | undefined) ??
+          actorId;
       const { dbojs: db2, hydrate: hy2 } = await import("../world/dbobjs.ts");
-      const rawActor2 = liveActorId ? await db2.queryOne({ id: liveActorId }) : null;
+      const rawActor2 = liveActorId
+        ? await db2.queryOne({ id: liveActorId })
+        : null;
       const actor2 = rawActor2 ? hy2(rawActor2) : me;
       for (const c of cmds) {
         const match = rawMsg.match(c.pattern);
@@ -576,8 +632,8 @@ export async function createNativeSDK(
         const player = await dbojs.queryOne({
           $and: [
             { flags: /player/i },
-            { $or: conditions }
-          ]
+            { $or: conditions },
+          ],
         });
         if (!player || !player.data?.password) return false;
         const stored = String(player.data.password);
@@ -617,7 +673,11 @@ export async function createNativeSDK(
           // Update session actorId
           ((session as unknown) as Record<string, unknown>).actorId = id;
         }
-        const fstr = flagsUtil.set(playerResult.flags, playerResult.data || {}, "connected");
+        const fstr = flagsUtil.set(
+          playerResult.flags,
+          playerResult.data || {},
+          "connected",
+        );
         await dbojs.modify({ id }, "$set", {
           flags: fstr.tags,
           "data.lastCommand": Date.now(),
@@ -627,14 +687,20 @@ export async function createNativeSDK(
       },
       hash: async (password: string) => {
         const bcrypt = await import("bcrypt");
-        const hashFn = bcrypt.hash ?? (bcrypt as unknown as { default: typeof bcrypt }).default.hash;
+        const hashFn = bcrypt.hash ??
+          (bcrypt as unknown as { default: typeof bcrypt }).default.hash;
         return hashFn(password, 10);
       },
       setPassword: async (id: string, password: string) => {
         const bcrypt = await import("bcrypt");
-        const hashFn = bcrypt.hash ?? (bcrypt as unknown as { default: typeof bcrypt }).default.hash;
+        const hashFn = bcrypt.hash ??
+          (bcrypt as unknown as { default: typeof bcrypt }).default.hash;
         const hashed = await hashFn(password, 10);
-        await dbojs.modify({ id }, "$set", { "data.password": hashed } as Partial<IDBOBJ>);
+        await dbojs.modify(
+          { id },
+          "$set",
+          { "data.password": hashed } as Partial<IDBOBJ>,
+        );
       },
     },
 
@@ -645,8 +711,13 @@ export async function createNativeSDK(
       },
       disconnect: async (id: string) => {
         const session = sessions.get(id);
-        if (session && typeof ((session as unknown) as Record<string, unknown>).close === "function") {
-          (((session as unknown) as Record<string, unknown>).close as () => void)();
+        if (
+          session &&
+          typeof ((session as unknown) as Record<string, unknown>).close ===
+            "function"
+        ) {
+          (((session as unknown) as Record<string, unknown>).close as () =>
+            void)();
         }
         await Promise.resolve();
       },
@@ -711,7 +782,9 @@ export async function createNativeSDK(
         }, 500);
       },
       gameTime: async () => gameClock.now(),
-      setGameTime: async (t: IGameTime) => { gameClock.set(t); },
+      setGameTime: async (t: IGameTime) => {
+        gameClock.set(t);
+      },
     },
 
     chan: {
@@ -885,9 +958,9 @@ export async function createNativeSDK(
         if (!obj) return null;
         const fl = attrFlagsOf({ data: obj.data }, name);
         if (!canSeeAttr(me.flags, name, fl)) return null;
-        const attrs =
-          (obj.data?.attributes as Array<{ name: string; value: string }> |
-            undefined) || [];
+        const attrs = (obj.data?.attributes as
+          | Array<{ name: string; value: string }>
+          | undefined) || [];
         const found = attrs.find(
           (a) => a.name.toUpperCase() === name.toUpperCase(),
         );
@@ -909,14 +982,12 @@ export async function createNativeSDK(
         if (!(await canEditObject(me, tar))) return;
         if (!canSetAttr(me.flags, name, fl)) return;
         obj.data ||= {};
-        const attrs = (
-          (obj.data.attributes as Array<{
-            name: string;
-            value: string;
-            type?: string;
-            setter?: string;
-          }>) || []
-        );
+        const attrs = (obj.data.attributes as Array<{
+          name: string;
+          value: string;
+          type?: string;
+          setter?: string;
+        }>) || [];
         const idx = attrs.findIndex(
           (a) => a.name.toUpperCase() === name.toUpperCase(),
         );
@@ -962,7 +1033,11 @@ export async function createNativeSDK(
       const tarObj = await dbojs.queryOne({ id: targetId });
       if (!tarObj) return;
       const result = flagsUtil.set(tarObj.flags, tarObj.data || {}, flagStr);
-      await dbojs.modify({ id: targetId }, "$set", { flags: result.tags } as Partial<IDBOBJ>);
+      await dbojs.modify(
+        { id: targetId },
+        "$set",
+        { flags: result.tags } as Partial<IDBOBJ>,
+      );
     },
 
     trigger: async (targetStr: string, attr: string, args?: string[]) => {
@@ -1044,7 +1119,9 @@ export async function createNativeSDK(
     },
 
     events: {
-      emit: async (_event: string, _data: unknown) => { await Promise.resolve(); },
+      emit: async (_event: string, _data: unknown) => {
+        await Promise.resolve();
+      },
       on: (_event: string, _handler: string) => Promise.resolve(""),
     },
   };

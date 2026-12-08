@@ -4,9 +4,9 @@
 import {
   canUseGear,
   gearByName,
+  type GearEntry,
   gearToDndState,
   resolveGear,
-  type GearEntry,
 } from "../data/equipment.ts";
 import { migrateSheet } from "../stats/dnd_sheet.ts";
 import { syncGoldField } from "../stats/currency.ts";
@@ -108,9 +108,7 @@ export async function onSpawnItem(data: Any): Promise<void> {
     return;
   }
   const listed = Number(data.price);
-  const price = Number.isFinite(listed) && listed > 0
-    ? listed
-    : gear.priceGp;
+  const price = Number.isFinite(listed) && listed > 0 ? listed : gear.priceGp;
   const dndData = gearToDndState(gear, price);
 
   await data.db.create({

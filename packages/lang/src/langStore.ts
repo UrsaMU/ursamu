@@ -42,7 +42,9 @@ export async function loadLanguages(dir?: string): Promise<LoadReport> {
       try {
         raw = JSON.parse(await Deno.readTextFile(path));
       } catch (e: unknown) {
-        report.errors.push(`${entry.name}: invalid JSON — ${(e as Error).message}`);
+        report.errors.push(
+          `${entry.name}: invalid JSON — ${(e as Error).message}`,
+        );
         continue;
       }
       const result = validateLangDef(raw, entry.name);

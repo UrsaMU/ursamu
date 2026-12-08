@@ -7,12 +7,7 @@ import { attemptDiablerie } from "../core/diablerie.ts";
 import { isKindred } from "../core/kindred.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 import { emitStatChanged } from "../hooks.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 addCmd({
   name: "+diablerie",
@@ -28,14 +23,17 @@ SYNTAX
 Victim must be incapacitated or in torpor. Lowers generation
 if victim is lower gen; always stains aura + path check.
 
+EXAMPLES
+  +diablerie
+  +diablerie Marcus
+  +diablerie/confirm Marcus
+
 SEE ALSO: +help humanity, +help feed, +help beast`,
 
   exec: async (u: IUrsamuSDK) => {
     const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const rest = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-    const arg = sw && !["confirm", "do"].includes(sw) && !rest
-      ? sw
-      : rest;
+    const arg = sw && !["confirm", "do"].includes(sw) && !rest ? sw : rest;
 
     if (!arg) {
       u.send("Usage: +diablerie <victim>");

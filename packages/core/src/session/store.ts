@@ -28,7 +28,11 @@ export const sessions: {
   close(socketId: string): void;
   get(socketId: string): ISession | undefined;
   getBySession(sessionId: string): ISession | undefined;
-  authenticate(socketId: string, sessionId: string, meta?: Record<string, unknown>): void;
+  authenticate(
+    socketId: string,
+    sessionId: string,
+    meta?: Record<string, unknown>,
+  ): void;
   setActorId(socketId: string, actorId: string): void;
   touch(socketId: string): void;
   list(): ISession[];
@@ -62,7 +66,11 @@ export const sessions: {
     return socketId ? _store.get(socketId) : undefined;
   },
 
-  authenticate(socketId: string, sessionId: string, meta?: Record<string, unknown>): void {
+  authenticate(
+    socketId: string,
+    sessionId: string,
+    meta?: Record<string, unknown>,
+  ): void {
     const existing = _store.get(socketId);
     if (existing) {
       _unindex(existing.sessionId, socketId);

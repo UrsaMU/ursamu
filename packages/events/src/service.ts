@@ -86,9 +86,7 @@ export async function withRsvpSummary(
 ) {
   const all = await eventRsvps.find({ eventId: ev.id });
   const summary = summarizeRsvps(all);
-  const myRsvp = userId
-    ? all.find((r) => r.playerId === userId) || null
-    : null;
+  const myRsvp = userId ? all.find((r) => r.playerId === userId) || null : null;
   return {
     ...ev,
     attendingCount: summary.attendingCount,

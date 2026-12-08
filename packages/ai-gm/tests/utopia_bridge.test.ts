@@ -1,8 +1,5 @@
 import { assertEquals, assertStringIncludes } from "@std/assert";
-import {
-  cityHumanPrompt,
-  poseSuffixFor,
-} from "../prompts/templates.ts";
+import { cityHumanPrompt, poseSuffixFor } from "../prompts/templates.ts";
 import { weekRoundSummary } from "../hooks-utopia.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

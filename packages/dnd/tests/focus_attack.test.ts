@@ -33,9 +33,7 @@ function mockU(objs: IDBObj[], me: IDBObj) {
         if (q.id) {
           return objs.filter((o) => o.id === String(q.id));
         }
-        return objs.filter((o) =>
-          o.location === String(q.location || "")
-        );
+        return objs.filter((o) => o.location === String(q.location || ""));
       },
       modify: async (...a: unknown[]) => {
         dbCalls.push(a);

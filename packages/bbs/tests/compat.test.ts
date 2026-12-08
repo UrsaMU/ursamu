@@ -2,7 +2,7 @@
  * Myrddin gap-fill commands: formatting helpers and version.
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";
-import { BBS_VERSION, BBS_CODENAME } from "../src/version.ts";
+import { BBS_CODENAME, BBS_VERSION } from "../src/version.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -20,14 +20,16 @@ Deno.test("compat module registers expected command names", OPTS, async () => {
   const { cmds } = await import("@ursamu/mush");
   await import("../src/commands/compat.ts");
   const names = new Set(cmds.map((c) => c.name));
-  for (const n of [
-    "+bbnew",
-    "+bbscan",
-    "+bbversion",
-    "+bbhelp",
-    "+bbcolors",
-    "+bbanon",
-  ]) {
+  for (
+    const n of [
+      "+bbnew",
+      "+bbscan",
+      "+bbversion",
+      "+bbhelp",
+      "+bbcolors",
+      "+bbanon",
+    ]
+  ) {
     assertEquals(names.has(n), true, `missing ${n}`);
   }
 });

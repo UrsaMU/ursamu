@@ -1,11 +1,19 @@
 // Pathfinding primitives. Consumers building combat / movement systems re-use
 // `getTraversalCost` and `findPath` rather than re-implementing A* per plugin.
 
-import type { BiomeDefinition, Coord, MapConfig, TileOverlay } from "./schemas.ts";
+import type {
+  BiomeDefinition,
+  Coord,
+  MapConfig,
+  TileOverlay,
+} from "./schemas.ts";
 import { realmOf } from "./schemas.ts";
 import { getMapConfig, getTopologyEngine } from "./mapconfig.ts";
 
-const TRAVERSAL_COST: Record<NonNullable<BiomeDefinition["traversal"]>, number> = {
+const TRAVERSAL_COST: Record<
+  NonNullable<BiomeDefinition["traversal"]>,
+  number
+> = {
   trivial: 1,
   easy: 1,
   rough: 2,
@@ -50,7 +58,8 @@ export function getTraversalCost(
   const lookup = biomeLookupFor(cfg, realmOf(to));
   let biome: BiomeDefinition;
   if (overlay?.biome) {
-    biome = cfg.biomes.find((b) => b.id === overlay.biome) ?? lookup.biomeAt(to);
+    biome = cfg.biomes.find((b) => b.id === overlay.biome) ??
+      lookup.biomeAt(to);
   } else {
     biome = lookup.biomeAt(to);
   }
@@ -123,7 +132,12 @@ export function findPath(
   const diagonalCost = opts.diagonalCost ?? Math.SQRT2;
   const avoid = opts.avoid;
 
-  const start: Node = { coord: from, g: 0, f: heuristic(from, to, diagonal), parentKey: null };
+  const start: Node = {
+    coord: from,
+    g: 0,
+    f: heuristic(from, to, diagonal),
+    parentKey: null,
+  };
   const open = new Map<string, Node>();
   const closed = new Map<string, Node>();
   open.set(ckey(from), start);
@@ -135,7 +149,10 @@ export function findPath(
     let bestKey: string | null = null;
     let bestNode: Node | null = null;
     for (const [k, n] of open) {
-      if (!bestNode || n.f < bestNode.f) { bestKey = k; bestNode = n; }
+      if (!bestNode || n.f < bestNode.f) {
+        bestKey = k;
+        bestNode = n;
+      }
     }
     if (!bestKey || !bestNode) return null;
     open.delete(bestKey);

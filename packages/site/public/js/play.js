@@ -183,9 +183,11 @@
       }
       var href = url;
       if (/^www\./i.test(href)) href = "https://" + href;
-      if (!/^https?:\/\//i.test(href) ||
+      if (
+        !/^https?:\/\//i.test(href) ||
         /^\s*javascript:/i.test(href) ||
-        /^\s*data:/i.test(href)) {
+        /^\s*data:/i.test(href)
+      ) {
         out += esc(m[0]);
         last = m.index + m[0].length;
         continue;
@@ -305,7 +307,8 @@
 
   function styleToEsc(style) {
     var st = String(style || "");
-    if (/color\s*:\s*inherit/i.test(st) ||
+    if (
+      /color\s*:\s*inherit/i.test(st) ||
       /background-color\s*:\s*inherit/i.test(st) &&
         !/color\s*:\s*#|color\s*:\s*[a-z]/i.test(
           st.replace(/background-color\s*:\s*inherit/i, ""),
@@ -578,13 +581,50 @@
   }
 
   var LOGIN_HTML_ALLOWED = {
-    div: 1, p: 1, h1: 1, h2: 1, h3: 1, h4: 1, h5: 1, h6: 1,
-    span: 1, strong: 1, b: 1, em: 1, i: 1, u: 1, small: 1,
-    sub: 1, sup: 1, br: 1, hr: 1, ul: 1, ol: 1, li: 1, a: 1,
-    img: 1, figure: 1, figcaption: 1, blockquote: 1, code: 1,
-    pre: 1, table: 1, thead: 1, tbody: 1, tr: 1, th: 1, td: 1,
-    center: 1, section: 1, article: 1, header: 1, footer: 1,
-    main: 1, aside: 1, nav: 1, button: 1,
+    div: 1,
+    p: 1,
+    h1: 1,
+    h2: 1,
+    h3: 1,
+    h4: 1,
+    h5: 1,
+    h6: 1,
+    span: 1,
+    strong: 1,
+    b: 1,
+    em: 1,
+    i: 1,
+    u: 1,
+    small: 1,
+    sub: 1,
+    sup: 1,
+    br: 1,
+    hr: 1,
+    ul: 1,
+    ol: 1,
+    li: 1,
+    a: 1,
+    img: 1,
+    figure: 1,
+    figcaption: 1,
+    blockquote: 1,
+    code: 1,
+    pre: 1,
+    table: 1,
+    thead: 1,
+    tbody: 1,
+    tr: 1,
+    th: 1,
+    td: 1,
+    center: 1,
+    section: 1,
+    article: 1,
+    header: 1,
+    footer: 1,
+    main: 1,
+    aside: 1,
+    nav: 1,
+    button: 1,
   };
   var LOGIN_HTML_VOID = { br: 1, hr: 1, img: 1 };
 
@@ -1202,12 +1242,10 @@
 
   function renderLayout(ui) {
     var comps = Array.isArray(ui.components) ? ui.components : [];
-    var metaType = ui.meta && ui.meta.type
-      ? String(ui.meta.type)
-      : "";
-    var extraRaw = (ui.className ||
+    var metaType = ui.meta && ui.meta.type ? String(ui.meta.type) : "";
+    var extraRaw = ui.className ||
       (ui.meta && ui.meta.className) ||
-      "");
+      "";
     var extraCls = extraRaw
       ? " " + esc(String(extraRaw).replace(/[^\w\s-]/g, ""))
       : "";
@@ -1287,8 +1325,10 @@
         var cols = 2;
         var colReq = null;
         if (typeof c.columns === "number") colReq = c.columns;
-        else if (c.content && typeof c.content === "object" &&
-          c.content.columns != null) {
+        else if (
+          c.content && typeof c.content === "object" &&
+          c.content.columns != null
+        ) {
           colReq = Number(c.content.columns);
         }
         if (colReq != null && !isNaN(colReq)) {
@@ -1328,9 +1368,7 @@
           html += '<h3 class="play-layout__section-title">' +
             esc(String(c.title)) + "</h3>";
         }
-        var items = Array.isArray(c.content)
-          ? c.content
-          : [c.content];
+        var items = Array.isArray(c.content) ? c.content : [c.content];
         html += '<ul class="play-layout__list">';
         for (var li = 0; li < items.length; li++) {
           html += "<li>" + cellHtml(items[li]) + "</li>";
@@ -1384,9 +1422,7 @@
       html += '<label class="play-form__field">';
       html += '<span class="play-form__label">' +
         esc(label) +
-        (f.required
-          ? ' <span class="play-form__req">*</span>'
-          : "") +
+        (f.required ? ' <span class="play-form__req">*</span>' : "") +
         "</span>";
       if (kind === "textarea") {
         var rows = Math.max(3, Math.min(16, Number(f.rows) || 6));
@@ -1524,18 +1560,18 @@
         badge.setAttribute("aria-hidden", "true");
         a.appendChild(badge);
       }
-      badge.textContent = unreadCount > 99
-        ? "99+"
-        : String(unreadCount);
+      badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
       a.setAttribute(
         "aria-label",
         "Play, " + unreadCount + " new",
       );
     }
     try {
-      document.dispatchEvent(new CustomEvent("siteplay:unread", {
-        detail: { count: unreadCount },
-      }));
+      document.dispatchEvent(
+        new CustomEvent("siteplay:unread", {
+          detail: { count: unreadCount },
+        }),
+      );
     } catch (_) { /* ignore */ }
   }
 
@@ -1671,9 +1707,7 @@
     var initial = esc(initialFromName(name));
     var isOoc = kind === "ooc";
     var isChannel = kind === "channel";
-    var speechMode = isChannel
-      ? channelMode
-      : (isOoc ? oocMode : kind);
+    var speechMode = isChannel ? channelMode : (isOoc ? oocMode : kind);
     var isPose = speechMode === "pose" || speechMode === "semi" ||
       kind === "pose" || kind === "semi" ||
       (isOoc && (oocMode === "pose" || oocMode === "semi"));
@@ -1693,9 +1727,7 @@
     if (isPose) bodyClass += " play-chat__text--pose";
     if (isOoc) bodyClass += " play-chat__text--ooc";
     if (isChannel) bodyClass += " play-chat__text--chan";
-    var tag = ui.tag
-      ? String(ui.tag)
-      : (isOoc ? "OOC" : "");
+    var tag = ui.tag ? String(ui.tag) : (isOoc ? "OOC" : "");
     var isDiscord = String(ui.source || "").toLowerCase() ===
       "discord";
     // Aria: plain text. Body: mushToHtml so %c colors render.
@@ -1910,9 +1942,7 @@
           }
         }
         if (!still) {
-          unreadStartId = messages.length
-            ? messages[0]._id
-            : null;
+          unreadStartId = messages.length ? messages[0]._id : null;
           unreadCount = Math.max(0, unreadCount - dropped);
           if (!unreadStartId) {
             unreadCount = 0;
@@ -2044,8 +2074,7 @@
    * 1685:1009: media → header → text → Characters → Exits.
    */
   function previewRoomLookUi() {
-    var cover =
-      "/site/theme/installed/termv/imgs/cover.png";
+    var cover = "/site/theme/installed/termv/imgs/cover.png";
     return {
       type: "layout",
       meta: {
@@ -2065,8 +2094,7 @@
         },
         {
           type: "text",
-          content:
-            "Lorem ipsum dolor sit amet consectetur. Arcu duis " +
+          content: "Lorem ipsum dolor sit amet consectetur. Arcu duis " +
             "at accumsan amet. Purus facilisis nulla scelerisque " +
             "diam lorem eget enim a vitae. Massa rhoncus netus " +
             "hac dictum. Nunc ultricies aliquam vel in praesent " +
@@ -2096,8 +2124,7 @@
               id: "4",
               label: "Another",
               meta: "0s",
-              sublabel:
-                "To set this, type ‘&short-desc me=<desc>’",
+              sublabel: "To set this, type ‘&short-desc me=<desc>’",
               action: { cmd: "look #4" },
             },
           ],
@@ -2194,8 +2221,7 @@
         type: "chat",
         kind: "say",
         name: "Wizard(#2AbC)",
-        text:
-          "Lorem ipsum dolor sit amet consectetur. Arcu duis " +
+        text: "Lorem ipsum dolor sit amet consectetur. Arcu duis " +
           "at accumsan amet. Purus facilisis nulla scelerisque " +
           "diam lorem eget enim a vitae. Massa.",
         at: now - 15000,
@@ -2213,7 +2239,9 @@
       wantLive = true;
       clearReconnect();
       if (socket) {
-        try { socket.close(); } catch (_) { /* ignore */ }
+        try {
+          socket.close();
+        } catch (_) { /* ignore */ }
         socket = null;
       }
       seedPreviewFeed();
@@ -2289,8 +2317,10 @@
               return;
             }
             try {
-              if (global.SiteShell &&
-                global.SiteShell.navigate) {
+              if (
+                global.SiteShell &&
+                global.SiteShell.navigate
+              ) {
                 global.SiteShell.navigate(String(dest));
                 return;
               }
@@ -2330,8 +2360,10 @@
       ? "/site/chargen"
       : "/chargen";
     try {
-      if (global.SiteShell && typeof global.SiteShell.navigate ===
-        "function") {
+      if (
+        global.SiteShell && typeof global.SiteShell.navigate ===
+          "function"
+      ) {
         global.SiteShell.navigate(path);
         return;
       }
@@ -2438,14 +2470,15 @@
         low === "alley" || low === "neon alley"
       ) {
         // Exit click / type — re-show look as if you arrived
-        pushPreview(null,
-          "%chYou head " + low + ".%cn");
+        pushPreview(null, "%chYou head " + low + ".%cn");
         pushPreviewLook();
       } else {
-        pushPreview(null,
+        pushPreview(
+          null,
           "%ch%cg[preview]%cn " +
-          "No live world — try %chlook%cn or an exit. " +
-          "You typed: %ch" + t + "%cn");
+            "No live world — try %chlook%cn or an exit. " +
+            "You typed: %ch" + t + "%cn",
+        );
       }
       if (playVisible) renderMessages();
       return;
@@ -2489,9 +2522,7 @@
     var html = "";
     for (var i = 0; i < crew.length; i++) {
       var p = crew[i];
-      var cmd = p.cmd
-        ? ' data-play-cmd="' + esc(p.cmd) + '"'
-        : "";
+      var cmd = p.cmd ? ' data-play-cmd="' + esc(p.cmd) + '"' : "";
       html += '<button type="button" class="play-deck__pip' +
         (p.ready ? " is-ready" : "") + '"' +
         cmd + ">" + esc(p.name || "?") + "</button>";
@@ -2589,8 +2620,7 @@
     playVisible = true;
     wantLive = true;
 
-    mainEl.innerHTML =
-      '<div class="play-root" id="play-root" data-play-js="' +
+    mainEl.innerHTML = '<div class="play-root" id="play-root" data-play-js="' +
       PLAY_JS_VER + '">' +
       '<span class="play-root__status" aria-live="polite">idle</span>' +
       '<p class="play-error" hidden></p>' +
@@ -2610,7 +2640,7 @@
       '<textarea id="play-cmd" class="play-prompt__input" ' +
       'name="cmd" rows="1" spellcheck="false" autocomplete="off" ' +
       'placeholder="Say something…  :pose  or a command" ' +
-      'disabled></textarea>' +
+      "disabled></textarea>" +
       '<button type="submit" class="play-prompt__send" disabled>' +
       "SEND</button>" +
       "</form></div>";
@@ -2816,7 +2846,9 @@
     /** Theme preview: re-seed demo chat feed. */
     seedPreview: seedPreviewFeed,
     isPreview: isPlayPreview,
-    getUnread: function () { return unreadCount; },
+    getUnread: function () {
+      return unreadCount;
+    },
     refreshBadge: updatePlayNavBadge,
     mushToHtml: mushToHtml,
     looksLikeHtml: looksLikeHtml,

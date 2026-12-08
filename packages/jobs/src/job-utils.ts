@@ -1,6 +1,6 @@
 // ─── Shared helpers used by player and staff command handlers ─────────────────
 
-import { jobs, jobAccess } from "./db.ts";
+import { jobAccess, jobs } from "./db.ts";
 import type { IJob } from "./types.ts";
 
 /**

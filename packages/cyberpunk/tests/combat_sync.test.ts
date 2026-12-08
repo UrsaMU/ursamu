@@ -3,9 +3,9 @@
  */
 import { assertEquals, assertExists } from "@std/assert";
 import {
+  cprEncounterStore,
   initCprCombat,
   removeCprCombat,
-  cprEncounterStore,
 } from "../src/combat/ports.ts";
 import {
   applyEncounterToCombat,

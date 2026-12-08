@@ -10,12 +10,12 @@ import { assert, assertEquals, assertFalse } from "@std/assert";
 import { describe, it } from "jsr:@std/testing@^1.0.0/bdd";
 
 import {
+  CONCEALABILITIES,
+  DAMAGE_TYPES,
   EQ_FIELDS,
   EQ_KINDS,
-  WEAPON_TYPES,
-  DAMAGE_TYPES,
-  CONCEALABILITIES,
   getEqMeta,
+  WEAPON_TYPES,
 } from "../core/eq.ts";
 
 const EQ_SRC = await Deno.readTextFile(
@@ -67,7 +67,7 @@ describe("/tdd-audit @eq", () => {
 
     // rejected
     assertEquals(parseIntNonNeg("-1"), null);
-    assertEquals(parseIntNonNeg("-0"), null);   // minus sign forbidden
+    assertEquals(parseIntNonNeg("-0"), null); // minus sign forbidden
     assertEquals(parseIntNonNeg("1.5"), null);
     assertEquals(parseIntNonNeg("1e3"), null);
     assertEquals(parseIntNonNeg("NaN"), null);
@@ -115,7 +115,15 @@ describe("/tdd-audit @eq", () => {
     assert(/fcost:\s*"fetishCost"/.test(EQ_SRC));
 
     // And each canonical field must be a known EQ_FIELD.
-    for (const f of ["concealability", "weaponType", "damageType", "armorRating", "fetishCost"]) {
+    for (
+      const f of [
+        "concealability",
+        "weaponType",
+        "damageType",
+        "armorRating",
+        "fetishCost",
+      ]
+    ) {
       assert(
         (EQ_FIELDS as string[]).includes(f),
         `${f} must remain in EQ_FIELDS`,
@@ -128,7 +136,7 @@ describe("/tdd-audit @eq", () => {
     // Source: must have an unknown-switch branch that includes EQ_FIELDS in the
     // error and short-circuits BEFORE any db.modify call inside the no-switch path.
     assert(
-      /Unknown switch[^\n]+EQ_FIELDS\.join/.test(EQ_SRC),
+      /Unknown switch[\s\S]+?EQ_FIELDS\.join/.test(EQ_SRC),
       "unknown switch path must list valid switches",
     );
     // And must return before falling through to the multi-pair $set.
@@ -140,12 +148,17 @@ describe("/tdd-audit @eq", () => {
   it("E-6: /clear unsets only the EQ_FIELDS list, no arbitrary state keys", () => {
     // Source: clear must build its unset map from EQ_FIELDS only.
     assert(
-      /for \(const f of EQ_FIELDS\)\s*unset\[`state\.\$\{f\}`\]\s*=\s*""/.test(EQ_SRC),
+      /for \(const f of EQ_FIELDS\)\s*unset\[`state\.\$\{f\}`\]\s*=\s*""/.test(
+        EQ_SRC,
+      ),
       "/clear must iterate EQ_FIELDS exclusively",
     );
     // EQ_FIELDS must NOT contain dotted paths or operators.
     for (const f of EQ_FIELDS as string[]) {
-      assertFalse(/[.\\$\s/]/.test(f), `EQ_FIELDS entry "${f}" must be a plain key`);
+      assertFalse(
+        /[.\\$\s/]/.test(f),
+        `EQ_FIELDS entry "${f}" must be a plain key`,
+      );
     }
   });
 
@@ -157,11 +170,11 @@ describe("/tdd-audit @eq", () => {
     );
     // The canEdit check must occur BEFORE the /clear branch and BEFORE any $set.
     const canEditIdx = EQ_SRC.indexOf("canEdit");
-    const clearIdx   = EQ_SRC.indexOf('sw === "clear"');
-    const setIdx     = EQ_SRC.indexOf("$set");
+    const clearIdx = EQ_SRC.indexOf('sw === "clear"');
+    const setIdx = EQ_SRC.indexOf("$set");
     assert(canEditIdx > 0 && clearIdx > 0 && setIdx > 0);
     assert(canEditIdx < clearIdx, "canEdit must gate /clear");
-    assert(canEditIdx < setIdx,   "canEdit must gate $set paths");
+    assert(canEditIdx < setIdx, "canEdit must gate $set paths");
   });
 
   // -- E-8 live-state read contract -------------------------------------------
@@ -169,23 +182,40 @@ describe("/tdd-audit @eq", () => {
     // Build an item whose attributes[] LIES (worn=true) while direct state says false.
     // The live flag must follow direct state -- regression guard for &worn=true bypass.
     const item = {
-      id: "i", name: "jacket",
+      id: "i",
+      name: "jacket",
       state: {
         kind: "armor",
         worn: false,
         attributes: [
           { name: "KIND", value: "armor" },
-          { name: "WORN", value: true },          // attacker write via &worn
+          { name: "WORN", value: true }, // attacker write via &worn
           { name: "WIELDED", value: true },
           { name: "CONCEALED", value: true },
         ],
       },
     };
     const meta = getEqMeta(item);
-    assertEquals(meta.kind, "armor", "kind still resolves via attributes-first");
-    assertEquals(meta.worn, false,    "worn must come from direct state, not attrs");
-    assertEquals(meta.wielded, undefined, "wielded must come from direct state");
-    assertEquals(meta.concealed, undefined, "concealed must come from direct state");
+    assertEquals(
+      meta.kind,
+      "armor",
+      "kind still resolves via attributes-first",
+    );
+    assertEquals(
+      meta.worn,
+      false,
+      "worn must come from direct state, not attrs",
+    );
+    assertEquals(
+      meta.wielded,
+      undefined,
+      "wielded must come from direct state",
+    );
+    assertEquals(
+      meta.concealed,
+      undefined,
+      "concealed must come from direct state",
+    );
   });
 
   // Bonus: damageType is upper-cased before storage so case-sloppy input

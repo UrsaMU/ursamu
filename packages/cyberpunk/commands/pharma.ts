@@ -3,7 +3,21 @@
  */
 import { addCmd, DBO } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row, wrap, grid } from "./chargen.ts";
+import {
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  grid,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+  wrap,
+} from "./chargen.ts";
 import type { ICPRCharacter, IPharmaProject } from "../db/schemas.ts";
 import { getDrug, synthesisDrugs } from "../data/drugs.ts";
 import { synthesisDurationMs } from "../engine/economy.ts";
@@ -16,7 +30,8 @@ addCmd({
   pattern: /^\+pharma(?:\/(list|synth|check|queue))?\s*(.*)/i,
   lock: "connected",
   category: "Cyberpunk RED",
-  help: `+pharma[/<switch>] [<name>]  -- Pharmaceutical synthesis (Medtech only).
+  help:
+    `+pharma[/<switch>] [<name>]  -- Pharmaceutical synthesis (Medtech only).
 
 Switches:
   /list           Show synthesizable drugs and requirements.
@@ -32,19 +47,38 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const sw = (u.cmd.args[0] ?? "list").toLowerCase().trim();
-    const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim().toLowerCase().replace(/ /g, "_");
+    const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim().toLowerCase()
+      .replace(/ /g, "_");
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
-
-    if (cpr.role !== "medtech" && !u.me.flags.has("admin")) {
-      u.send(`${ERR}Only Medtech characters can synthesize pharmaceuticals.`); return;
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
     }
 
-    if (sw === "list") { showDrugList(u, cpr); return; }
-    if (sw === "queue") { await showQueue(u); return; }
-    if (sw === "synth") { await startSynth(u, cpr, arg); return; }
-    if (sw === "check") { await checkSynth(u, cpr, arg); return; }
-    u.send(`${ERR}Unknown switch ${val("/" + sw)}. Type ${val("+pharma")} for help.`);
+    if (cpr.role !== "medtech" && !u.me.flags.has("admin")) {
+      u.send(`${ERR}Only Medtech characters can synthesize pharmaceuticals.`);
+      return;
+    }
+
+    if (sw === "list") {
+      showDrugList(u, cpr);
+      return;
+    }
+    if (sw === "queue") {
+      await showQueue(u);
+      return;
+    }
+    if (sw === "synth") {
+      await startSynth(u, cpr, arg);
+      return;
+    }
+    if (sw === "check") {
+      await checkSynth(u, cpr, arg);
+      return;
+    }
+    u.send(
+      `${ERR}Unknown switch ${val("/" + sw)}. Type ${val("+pharma")} for help.`,
+    );
   },
 });
 
@@ -59,15 +93,21 @@ function showDrugList(u: IUrsamuSDK, cpr: ICPRCharacter): void {
     div(),
   ];
   if (available.length === 0) {
-    lines.push(`  ${ARR}No chems available at current rank. Increase Pharma specialty.`);
+    lines.push(
+      `  ${ARR}No chems available at current rank. Increase Pharma specialty.`,
+    );
   } else {
     for (const drug of available) {
-      const dur = drug.durationMs === 0 ? "instant" : `${Math.round(drug.durationMs / 60000)}m`;
+      const dur = drug.durationMs === 0
+        ? "instant"
+        : `${Math.round(drug.durationMs / 60000)}m`;
       const timeStr = synthTimeStr(drug.priceCategory ?? "cheap");
       lines.push(
         row(
           acc(drug.name.replace(/_/g, " ")),
-          `DV:${val(drug.synthesisDV ?? 15)}  ${dim("[" + dur + "]")}  Time:${dim(timeStr)}  Cost:${val((drug.synthesisMaterials ?? 100) + " eb")}`,
+          `DV:${val(drug.synthesisDV ?? 15)}  ${dim("[" + dur + "]")}  Time:${
+            dim(timeStr)
+          }  Cost:${val((drug.synthesisMaterials ?? 100) + " eb")}`,
         ),
       );
       lines.push(...wrap(drug.effects, 74, "    "));
@@ -78,7 +118,11 @@ function showDrugList(u: IUrsamuSDK, cpr: ICPRCharacter): void {
 }
 
 async function showQueue(u: IUrsamuSDK): Promise<void> {
-  const projects = await pharmaDB.find({ techId: u.me.id, completed: false, failed: false });
+  const projects = await pharmaDB.find({
+    techId: u.me.id,
+    completed: false,
+    failed: false,
+  });
   if (projects.length === 0) {
     u.send(`${ARR}No active chem synthesis projects.`);
     return;
@@ -91,27 +135,57 @@ async function showQueue(u: IUrsamuSDK): Promise<void> {
   for (const p of projects) {
     const ready = Date.now() >= p.completesAt;
     const status = ready ? `%cg:: READY%cn` : dim(timeUntil(p.completesAt));
-    lines.push(row(acc(p.id.slice(0, 8)), `${val(p.drugName.replace(/_/g, " "))}  DV:${val(p.dv)} -- ${status}`));
+    lines.push(
+      row(
+        acc(p.id.slice(0, 8)),
+        `${val(p.drugName.replace(/_/g, " "))}  DV:${val(p.dv)} -- ${status}`,
+      ),
+    );
   }
   lines.push(bar());
   u.send(lines.join("\r\n"));
 }
 
-async function startSynth(u: IUrsamuSDK, cpr: ICPRCharacter, drugName: string): Promise<void> {
-  if (!drugName) { u.send(`${ERR}Specify chem: ${val("+pharma/synth <name>")}`); return; }
+async function startSynth(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  drugName: string,
+): Promise<void> {
+  if (!drugName) {
+    u.send(`${ERR}Specify chem: ${val("+pharma/synth <name>")}`);
+    return;
+  }
   const def = getDrug(drugName);
-  if (!def) { u.send(`${ERR}Unknown pharmaceutical ${val(drugName)}. Type ${val("+pharma/list")}.`); return; }
-  if (!def.synthesizable) { u.send(`${ERR}${val(def.name.replace(/_/g, " "))} cannot be synthesized.`); return; }
+  if (!def) {
+    u.send(
+      `${ERR}Unknown pharmaceutical ${val(drugName)}. Type ${
+        val("+pharma/list")
+      }.`,
+    );
+    return;
+  }
+  if (!def.synthesizable) {
+    u.send(`${ERR}${val(def.name.replace(/_/g, " "))} cannot be synthesized.`);
+    return;
+  }
 
   const pharmaRank = getPharmaRank(cpr);
   if (pharmaRank < (def.minPharmaRank ?? 1)) {
-    u.send(`${ERR}Requires Pharmaceutical Rank ${val(def.minPharmaRank ?? 1)}. You have ${val(pharmaRank)}.`);
+    u.send(
+      `${ERR}Requires Pharmaceutical Rank ${
+        val(def.minPharmaRank ?? 1)
+      }. You have ${val(pharmaRank)}.`,
+    );
     return;
   }
 
   const matCost = def.synthesisMaterials ?? 100;
   if (cpr.eurodollars < matCost) {
-    u.send(`${ERR}Materials cost ${val(matCost + " eb")}. You have ${val(cpr.eurodollars + " eb")}.`);
+    u.send(
+      `${ERR}Materials cost ${val(matCost + " eb")}. You have ${
+        val(cpr.eurodollars + " eb")
+      }.`,
+    );
     return;
   }
 
@@ -135,25 +209,46 @@ async function startSynth(u: IUrsamuSDK, cpr: ICPRCharacter, drugName: string): 
   u.send([
     div(),
     `  ${OK}Synthesis started: ${val(def.name.replace(/_/g, " "))}`,
-    row("DV",         val(dv)),
-    row("Materials",  val(matCost + " eb")),
-    row("Ready in",   dim(timeUntil(project.completesAt))),
-    row("Project ID", `${acc(project.id.slice(0, 8))} ${dim("-- use +pharma/check <id> when ready")}`),
+    row("DV", val(dv)),
+    row("Materials", val(matCost + " eb")),
+    row("Ready in", dim(timeUntil(project.completesAt))),
+    row(
+      "Project ID",
+      `${acc(project.id.slice(0, 8))} ${
+        dim("-- use +pharma/check <id> when ready")
+      }`,
+    ),
     div(),
   ].join("\r\n"));
 }
 
-async function checkSynth(u: IUrsamuSDK, cpr: ICPRCharacter, idPrefix: string): Promise<void> {
-  if (!idPrefix) { u.send(`${ERR}Provide project ID: ${val("+pharma/check <id>")}`); return; }
+async function checkSynth(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  idPrefix: string,
+): Promise<void> {
+  if (!idPrefix) {
+    u.send(`${ERR}Provide project ID: ${val("+pharma/check <id>")}`);
+    return;
+  }
   const projects = await pharmaDB.find({ techId: u.me.id });
   const project = projects.find((p) => p.id.startsWith(idPrefix));
-  if (!project) { u.send(`${ERR}No project found with ID ${val(idPrefix)}.`); return; }
+  if (!project) {
+    u.send(`${ERR}No project found with ID ${val(idPrefix)}.`);
+    return;
+  }
   if (project.completed) {
-    u.send(`${ARR}${val(project.drugName.replace(/_/g, " "))} synthesis already completed.`);
+    u.send(
+      `${ARR}${
+        val(project.drugName.replace(/_/g, " "))
+      } synthesis already completed.`,
+    );
     return;
   }
   if (Date.now() < project.completesAt) {
-    u.send(`${ARR}Not ready yet. ${dim(timeUntil(project.completesAt))} remaining.`);
+    u.send(
+      `${ARR}Not ready yet. ${dim(timeUntil(project.completesAt))} remaining.`,
+    );
     return;
   }
 
@@ -167,12 +262,14 @@ async function checkSynth(u: IUrsamuSDK, cpr: ICPRCharacter, idPrefix: string): 
   u.send([
     div(),
     `  ${ARR}Synthesis check: ${val(project.drugName.replace(/_/g, " "))}`,
-    row("Roll",  val(roll)),
+    row("Roll", val(roll)),
     row("Total", val(total)),
-    row("DV",    val(project.dv)),
+    row("DV", val(project.dv)),
     div(),
     success
-      ? `  ${OK}1 dose of ${val(project.drugName.replace(/_/g, " "))} synthesized. Coordinate with staff for item.`
+      ? `  ${OK}1 dose of ${
+        val(project.drugName.replace(/_/g, " "))
+      } synthesized. Coordinate with staff for item.`
       : `  ${ERR}Synthesis failed. Materials lost.`,
     div(),
   ].join("\r\n"));
@@ -193,7 +290,12 @@ function getPharmaRank(cpr: ICPRCharacter): number {
 
 const synthTimeStr = (cat: string): string => {
   const hrs: Record<string, string> = {
-    cheap: "1h", everyday: "1h", costly: "6h", premium: "24h", expensive: "3d", very_expensive: "7d",
+    cheap: "1h",
+    everyday: "1h",
+    costly: "6h",
+    premium: "24h",
+    expensive: "3d",
+    very_expensive: "7d",
   };
   return hrs[cat] ?? "1h";
 };

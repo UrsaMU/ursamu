@@ -3,7 +3,7 @@
  * Avoids FOUC: skin/title/banner/nav land in the first paint.
  */
 
-import type { SitePluginConfig, SiteNavItem } from "./config.ts";
+import type { SiteNavItem, SitePluginConfig } from "./config.ts";
 import {
   markNavActive,
   normalizeMount,

@@ -792,10 +792,9 @@ vlerp([0, 0], a, 0.5); // [1.5, 2]
 
 ## Internal: plugin install errors
 
-The v2.6.0 plugin installer throws typed errors on failure. They live in
-`src/utils/pluginErrors.ts` and are **not currently exported from
-`mod.ts`** — they are used internally by the `ursamu plugin install`
-flow. Listed here for diagnostic visibility.
+The plugin installer throws typed errors on failure. They live in
+`packages/cli/src/pluginErrors.ts` and are used by the
+`ursamu plugin install` flow. Listed here for diagnostic visibility.
 
 ```
 PluginInstallError              base class

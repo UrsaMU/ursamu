@@ -2,10 +2,7 @@
  * Pure board lock evaluation (flag/perm/&&/||/!).
  */
 import { assertEquals } from "@std/assert";
-import {
-  evalBoardLock,
-  flagsPassLevel,
-} from "../src/lock-eval.ts";
+import { evalBoardLock, flagsPassLevel } from "../src/lock-eval.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

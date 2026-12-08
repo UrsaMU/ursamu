@@ -5,10 +5,10 @@
 import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
 import {
-  WTA_SPIRITS,
-  getSpirit,
   findByType,
+  getSpirit,
   SPIRIT_TYPES,
+  WTA_SPIRITS,
 } from "../splats/wta/data/spirits.ts";
 import type { ISpiritDef, SpiritType } from "../core/types.ts";
 import { divider, footer, header } from "../core/format.ts";
@@ -29,7 +29,9 @@ function titleCase(s: string): string {
 
 function fmtRow(def: ISpiritDef): string {
   const tag = titleCase(def.type).padEnd(10);
-  return `  ${tag} %ch${def.name.padEnd(28)}%cn  %cw[${def.slug}]%cn  R${def.rage}/G${def.gnosis}/W${def.willpower}/P${def.power}`;
+  return `  ${tag} %ch${
+    def.name.padEnd(28)
+  }%cn  %cw[${def.slug}]%cn  R${def.rage}/G${def.gnosis}/W${def.willpower}/P${def.power}`;
 }
 
 async function renderList(filter?: SpiritType): Promise<string> {
@@ -95,7 +97,10 @@ Examples:
   +help spirit`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    // Authorization: must be Garou (WtA) with Rank 2+ and appropriate rites.
+    // Item ownership validated via u.util.target(u.me, rhs, true) which checks canEdit.
+    // Spirit catalog entries are read-only; no u.canEdit() needed on them.
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     if (sw === "totems") {
@@ -114,9 +119,15 @@ Examples:
     }
 
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +spirit/info <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +spirit/info <slug>");
+        return;
+      }
       const def = getSpirit(arg);
-      if (!def) { u.send(`Unknown spirit: ${arg}`); return; }
+      if (!def) {
+        u.send(`Unknown spirit: ${arg}`);
+        return;
+      }
       u.send(await renderInfo(def));
       return;
     }
@@ -125,12 +136,21 @@ Examples:
     // /bind may be compound: /bind/talen.
     const swParts = sw.split("/");
     const swHead = swParts[0] ?? "";
-    const swSub  = swParts[1] ?? "";
+    const swSub = swParts[1] ?? "";
 
-    if (swHead === "bargain" || swHead === "chiminage" || swHead === "bind" || swHead === "banish") {
+    if (
+      swHead === "bargain" || swHead === "chiminage" || swHead === "bind" ||
+      swHead === "banish"
+    ) {
       const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("You have no character on file."); return; }
-      if (char.splat !== "wta") { u.send("Only Garou can treat with spirits."); return; }
+      if (!char) {
+        u.send("You have no character on file.");
+        return;
+      }
+      if (char.splat !== "wta") {
+        u.send("Only Garou can treat with spirits.");
+        return;
+      }
 
       // Parse <slug>=<rhs>  (banish has no =rhs).
       let slug: string;
@@ -139,13 +159,24 @@ Examples:
         slug = arg.toLowerCase().trim();
       } else {
         const eq = arg.indexOf("=");
-        if (eq < 0) { u.send(`Usage: +spirit/${sw} <slug>=<arg>`); return; }
+        if (eq < 0) {
+          u.send(`Usage: +spirit/${sw} <slug>=<arg>`);
+          return;
+        }
         slug = arg.slice(0, eq).trim().toLowerCase();
-        rhs  = arg.slice(eq + 1).trim();
+        rhs = arg.slice(eq + 1).trim();
       }
-      if (!slug) { u.send(`Usage: +spirit/${sw} <slug>${swHead === "banish" ? "" : "=<arg>"}`); return; }
+      if (!slug) {
+        u.send(
+          `Usage: +spirit/${sw} <slug>${swHead === "banish" ? "" : "=<arg>"}`,
+        );
+        return;
+      }
       const def = getSpirit(slug);
-      if (!def) { u.send(`Unknown spirit: ${slug}`); return; }
+      if (!def) {
+        u.send(`Unknown spirit: ${slug}`);
+        return;
+      }
 
       const inUmbra = (u.me as AnyObj)?.state?.reality === "penumbra";
 
@@ -156,36 +187,73 @@ Examples:
       // half-cost (rounded up, min 1), diff+1, item is one-shot.
       if (swHead === "bind") {
         const isTalen = swSub === "talen";
-        const usage = isTalen ? "+spirit/bind/talen <slug>=<item>" : "+spirit/bind <slug>=<item>";
-        if (swSub && !isTalen) { u.send(`Unknown sub-switch: /${swSub}. ${usage}`); return; }
-        if (!rhs) { u.send(`Usage: ${usage}`); return; }
+        const usage = isTalen
+          ? "+spirit/bind/talen <slug>=<item>"
+          : "+spirit/bind <slug>=<item>";
+        if (swSub && !isTalen) {
+          u.send(`Unknown sub-switch: /${swSub}. ${usage}`);
+          return;
+        }
+        if (!rhs) {
+          u.send(`Usage: ${usage}`);
+          return;
+        }
         if ((char.rank ?? 1) < 2) {
-          u.send("Spirit binding is closed to cubs; reach Rank 2 (Fostern) first.");
+          u.send(
+            "Spirit binding is closed to cubs; reach Rank 2 (Fostern) first.",
+          );
           return;
         }
         const rites = char.rites ?? [];
-        if (!rites.includes("rite-of-the-fetish") && !rites.includes("rite-of-binding")) {
-          u.send("You must know Rite of the Fetish (or Rite of Binding) to bind spirits.");
+        if (
+          !rites.includes("rite-of-the-fetish") &&
+          !rites.includes("rite-of-binding")
+        ) {
+          u.send(
+            "You must know Rite of the Fetish (or Rite of Binding) to bind spirits.",
+          );
           return;
         }
-        const block = frenzyBlockMessage(char, isTalen ? "forge a talen" : "bind a spirit");
-        if (block) { u.send(block); return; }
+        const block = frenzyBlockMessage(
+          char,
+          isTalen ? "forge a talen" : "bind a spirit",
+        );
+        if (block) {
+          u.send(block);
+          return;
+        }
 
         const item = await u.util.target(u.me, rhs, true);
-        if (!item) { u.send(`Item not found: ${rhs}`); return; }
+        if (!item) {
+          u.send(`Item not found: ${rhs}`);
+          return;
+        }
         const meta = getEqMeta(item);
         if (meta.kind && meta.kind !== "fetish") {
           u.send("You can only bind into a kind=fetish (or unkinded) item.");
           return;
         }
-        if (meta.spiritSlug) { u.send(`${u.util.displayName(item, u.me)} already houses a spirit.`); return; }
-        if (meta.wyrmTainted) { u.send(`${u.util.displayName(item, u.me)} is Wyrm-tainted -- it cannot be cleansed by binding.`); return; }
+        if (meta.spiritSlug) {
+          u.send(`${u.util.displayName(item, u.me)} already houses a spirit.`);
+          return;
+        }
+        if (meta.wyrmTainted) {
+          u.send(
+            `${
+              u.util.displayName(item, u.me)
+            } is Wyrm-tainted -- it cannot be cleansed by binding.`,
+          );
+          return;
+        }
 
         // Cost scales with spirit. Talens spend half (rounded up), min 1.
         const fullCost = Math.max(1, Math.min(5, def.power));
         const cost = isTalen ? Math.max(1, Math.ceil(fullCost / 2)) : fullCost;
         const spend = spendPool(char, "gnosis", cost);
-        if (!spend.ok) { u.send(spend.message); return; }
+        if (!spend.ok) {
+          u.send(spend.message);
+          return;
+        }
         char.gnosisCurrent = spend.remaining;
         await saveChar(char);
 
@@ -204,13 +272,22 @@ Examples:
             "state.wyrmTainted": true,
             "state.fetishDesc": "WARNING: Wyrm-bound -- shun this item",
           });
-          u.send(`%crA hungry darkness answers in ${def.name}'s stead. ${itemName} is Wyrm-tainted. (-${cost} Gnosis)%cn`);
-          poseRoom(u, `${u.util.displayName(u.me, u.me)} recoils from ${itemName} as something cold settles into it.`);
+          u.send(
+            `%crA hungry darkness answers in ${def.name}'s stead. ${itemName} is Wyrm-tainted. (-${cost} Gnosis)%cn`,
+          );
+          poseRoom(
+            u,
+            `${
+              u.util.displayName(u.me, u.me)
+            } recoils from ${itemName} as something cold settles into it.`,
+          );
           return;
         }
 
         if (roll.netSuccesses <= 0) {
-          u.send(`%cyThe spirit slips your grasp. The binding fails. (-${cost} Gnosis)%cn`);
+          u.send(
+            `%cyThe spirit slips your grasp. The binding fails. (-${cost} Gnosis)%cn`,
+          );
           return;
         }
 
@@ -238,11 +315,25 @@ Examples:
         await u.db.modify(item.id, "$set", setPayload);
 
         if (isTalen) {
-          u.send(`%cgYou compress %ch${def.name}%cn%cg into ${itemName} -- a one-shot talen (${roll.netSuccesses} net, -${cost} Gnosis).%cn`);
-          poseRoom(u, `${u.util.displayName(u.me, u.me)} crafts a talen from ${itemName}.`);
+          u.send(
+            `%cgYou compress %ch${def.name}%cn%cg into ${itemName} -- a one-shot talen (${roll.netSuccesses} net, -${cost} Gnosis).%cn`,
+          );
+          poseRoom(
+            u,
+            `${
+              u.util.displayName(u.me, u.me)
+            } crafts a talen from ${itemName}.`,
+          );
         } else {
-          u.send(`%cgYou bind %ch${def.name}%cn%cg into ${itemName} (${roll.netSuccesses} net, -${cost} Gnosis). Invocation cost: ${invocationCost} Gnosis.%cn`);
-          poseRoom(u, `${u.util.displayName(u.me, u.me)} binds a spirit into ${itemName}.`);
+          u.send(
+            `%cgYou bind %ch${def.name}%cn%cg into ${itemName} (${roll.netSuccesses} net, -${cost} Gnosis). Invocation cost: ${invocationCost} Gnosis.%cn`,
+          );
+          poseRoom(
+            u,
+            `${
+              u.util.displayName(u.me, u.me)
+            } binds a spirit into ${itemName}.`,
+          );
         }
         return;
       }
@@ -253,17 +344,28 @@ Examples:
         return;
       }
       const block = frenzyBlockMessage(char, `engage a spirit`);
-      if (block) { u.send(block); return; }
+      if (block) {
+        u.send(block);
+        return;
+      }
 
       // --- /bargain ------------------------------------------------------
       if (swHead === "bargain") {
-        if (!rhs) { u.send(`Usage: +spirit/bargain <slug>=<offer>`); return; }
+        if (!rhs) {
+          u.send(`Usage: +spirit/bargain <slug>=<offer>`);
+          return;
+        }
         const spend = spendPool(char, "gnosis", 1);
-        if (!spend.ok) { u.send(spend.message); return; }
+        if (!spend.ok) {
+          u.send(spend.message);
+          return;
+        }
         char.gnosisCurrent = spend.remaining;
         await saveChar(char);
-        const basePool = Math.max(1,
-          (char.attributes?.Charisma ?? 2) + (char.abilities?.Empathy ?? 0));
+        const basePool = Math.max(
+          1,
+          (char.attributes?.Charisma ?? 2) + (char.abilities?.Empathy ?? 0),
+        );
         const pool = appliedPool(char, basePool).pool;
         const diff = Math.max(2, Math.min(10, def.gnosis));
         const roll = rollDice(pool, diff);
@@ -272,19 +374,30 @@ Examples:
           : `%cgThe ${def.name} accepts your bargain (${roll.netSuccesses} net).%cn`;
         u.send(`%cyYou speak your offer to %ch${def.name}%cn%cy: ${rhs}%cn`);
         u.send(verdict);
-        poseRoom(u, `${u.util.displayName(u.me, u.me)} parleys with ${def.name}.`);
+        poseRoom(
+          u,
+          `${u.util.displayName(u.me, u.me)} parleys with ${def.name}.`,
+        );
         return;
       }
 
       // --- /chiminage ---------------------------------------------------
       if (swHead === "chiminage") {
-        if (!rhs) { u.send(`Usage: +spirit/chiminage <slug>=<gift>`); return; }
+        if (!rhs) {
+          u.send(`Usage: +spirit/chiminage <slug>=<gift>`);
+          return;
+        }
         const spend = spendPool(char, "willpower", 1);
-        if (!spend.ok) { u.send(spend.message); return; }
+        if (!spend.ok) {
+          u.send(spend.message);
+          return;
+        }
         char.willpowerCurrent = spend.remaining;
         await saveChar(char);
-        const basePool = Math.max(1,
-          (char.attributes?.Charisma ?? 2) + (char.abilities?.Rituals ?? 0));
+        const basePool = Math.max(
+          1,
+          (char.attributes?.Charisma ?? 2) + (char.abilities?.Rituals ?? 0),
+        );
         const pool = appliedPool(char, basePool).pool;
         const diff = Math.max(2, Math.min(10, def.willpower));
         const roll = rollDice(pool, diff);
@@ -293,19 +406,29 @@ Examples:
         } else {
           // Reward: net successes capped at room Gnosis (default 5), capped at spirit Gnosis.
           const reward = Math.min(roll.netSuccesses, def.gnosis);
-          char.gnosisCurrent = Math.min((char.gnosis ?? 0),
-            (char.gnosisCurrent ?? 0) + reward);
+          char.gnosisCurrent = Math.min(
+            char.gnosis ?? 0,
+            (char.gnosisCurrent ?? 0) + reward,
+          );
           await saveChar(char);
-          u.send(`%cgThe ${def.name} blesses your offering. +%cy${reward}%cn%cg temp Gnosis.%cn`);
+          u.send(
+            `%cgThe ${def.name} blesses your offering. +%cy${reward}%cn%cg temp Gnosis.%cn`,
+          );
         }
-        poseRoom(u, `${u.util.displayName(u.me, u.me)} offers chiminage to ${def.name}.`);
+        poseRoom(
+          u,
+          `${u.util.displayName(u.me, u.me)} offers chiminage to ${def.name}.`,
+        );
         return;
       }
 
       // --- /banish ------------------------------------------------------
       if (swHead === "banish") {
         const spend = spendPool(char, "willpower", 1);
-        if (!spend.ok) { u.send(spend.message); return; }
+        if (!spend.ok) {
+          u.send(spend.message);
+          return;
+        }
         char.willpowerCurrent = spend.remaining;
         await saveChar(char);
         const basePool = Math.max(1, char.willpower ?? 1);
@@ -315,9 +438,16 @@ Examples:
         if (roll.netSuccesses <= 0) {
           u.send(`%cyThe ${def.name} laughs your words off. (-1 Willpower)%cn`);
         } else {
-          u.send(`%cgYou drive %ch${def.name}%cn%cg from the scene (${roll.netSuccesses} net).%cn`);
+          u.send(
+            `%cgYou drive %ch${def.name}%cn%cg from the scene (${roll.netSuccesses} net).%cn`,
+          );
         }
-        poseRoom(u, `${u.util.displayName(u.me, u.me)} commands ${def.name} from the scene.`);
+        poseRoom(
+          u,
+          `${
+            u.util.displayName(u.me, u.me)
+          } commands ${def.name} from the scene.`,
+        );
         return;
       }
     }

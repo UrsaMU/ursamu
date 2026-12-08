@@ -43,7 +43,9 @@ export async function findCoterieById(id: string): Promise<ICoterie | null> {
   return r[0] ?? null;
 }
 
-export async function findCoterieByName(name: string): Promise<ICoterie | null> {
+export async function findCoterieByName(
+  name: string,
+): Promise<ICoterie | null> {
   const all = await db.find({});
   const lower = name.toLowerCase().trim();
   return all.find((p) => p.name.toLowerCase() === lower) ?? null;

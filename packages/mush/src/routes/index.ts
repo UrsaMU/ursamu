@@ -21,30 +21,36 @@
  * ```
  */
 
-export { authHandler, MAX_TRACKED_IPS }    from "./auth.ts";
-export { configHandler }                   from "./config.ts";
-export { dbObjHandler }                    from "./dbobj.ts";
-export { meHandler, onlinePlayersHandler, channelsHandler, channelHistoryHandler } from "./players.ts";
-export { sceneHandler }                    from "./scenes.ts";
-export { objectsHandler, flagsHandler, functionsHandler } from "./objects.ts";
+export { authHandler, MAX_TRACKED_IPS } from "./auth.ts";
+export { configHandler } from "./config.ts";
+export { dbObjHandler } from "./dbobj.ts";
+export {
+  channelHistoryHandler,
+  channelsHandler,
+  meHandler,
+  onlinePlayersHandler,
+} from "./players.ts";
+export { sceneHandler } from "./scenes.ts";
+export { flagsHandler, functionsHandler, objectsHandler } from "./objects.ts";
 export { authenticate } from "./authMiddleware.ts";
 
-import { registerRoute, registerFallback } from "@ursamu/core";
+import { getConfig, registerFallback, registerRoute } from "@ursamu/core";
 import {
   dispatchPluginRoute,
   hasPluginPrefix,
+  isPluginRoutePath,
 } from "./plugin.ts";
-import { authHandler }    from "./auth.ts";
-import { configHandler }  from "./config.ts";
-import { dbObjHandler }   from "./dbobj.ts";
-import { sceneHandler }   from "./scenes.ts";
+import { authHandler } from "./auth.ts";
+import { configHandler } from "./config.ts";
+import { dbObjHandler } from "./dbobj.ts";
+import { sceneHandler } from "./scenes.ts";
 import { objectImageServe } from "../media/object-image.ts";
-import { objectsHandler, flagsHandler, functionsHandler } from "./objects.ts";
+import { flagsHandler, functionsHandler, objectsHandler } from "./objects.ts";
 import {
+  channelHistoryHandler,
+  channelsHandler,
   meHandler,
   onlinePlayersHandler,
-  channelsHandler,
-  channelHistoryHandler,
 } from "./players.ts";
 
 type Authenticator = (req: Request) => Promise<string | null>;
@@ -59,32 +65,56 @@ export function registerMushRoutes(authenticate: Authenticator): void {
 
   // Auth routes (no JWT required — they produce JWT).
   // remoteAddr is threaded from Deno.serve connInfo for per-IP rate limits.
-  registerRoute("POST", "/api/v1/login", (req, _p, addr) =>
-    authHandler(req, addr ?? "unknown"));
-  registerRoute("POST", "/api/v1/register", (req, _p, addr) =>
-    authHandler(req, addr ?? "unknown"));
-  registerRoute("POST", "/api/v1/reset-password", (req, _p, addr) =>
-    authHandler(req, addr ?? "unknown"));
+  registerRoute(
+    "POST",
+    "/api/v1/login",
+    (req, _p, addr) => authHandler(req, addr ?? "unknown"),
+  );
+  registerRoute(
+    "POST",
+    "/api/v1/register",
+    (req, _p, addr) => authHandler(req, addr ?? "unknown"),
+  );
+  registerRoute(
+    "POST",
+    "/api/v1/reset-password",
+    (req, _p, addr) => authHandler(req, addr ?? "unknown"),
+  );
 
   // Public catalog routes
-  registerRoute("GET", "/api/v1/flags",     (req) => Promise.resolve(flagsHandler(req)));
+  registerRoute(
+    "GET",
+    "/api/v1/flags",
+    (req) => Promise.resolve(flagsHandler(req)),
+  );
   registerRoute("GET", "/api/v1/functions", (req) => functionsHandler(req));
 
   // Online players (no auth — public info)
-  registerRoute("GET", "/api/v1/players/online", (req) => onlinePlayersHandler(req));
+  registerRoute(
+    "GET",
+    "/api/v1/players/online",
+    (req) => onlinePlayersHandler(req),
+  );
 
   // Channels (public list; history is auth-gated inside the handler)
-  registerRoute("GET", "/api/v1/channels", (req) => channelsHandler(req));
+  registerRoute(
+    "GET",
+    "/api/v1/channels",
+    async (req) => channelsHandler(req, await authenticate(req)),
+  );
 
   // The remaining routes all require authentication; use registerFallback to
   // catch any path not matched by the static routes above, authenticate, and
   // dispatch to the correct handler.
   registerFallback(async (req, remoteAddr) => {
-    const url  = new URL(req.url);
+    const url = new URL(req.url);
     const path = url.pathname;
 
     // Auth endpoints that don't need a userId
-    if (path === "/api/v1/login" || path === "/api/v1/register" || path === "/api/v1/reset-password") {
+    if (
+      path === "/api/v1/login" || path === "/api/v1/register" ||
+      path === "/api/v1/reset-password"
+    ) {
       return authHandler(req, remoteAddr);
     }
 
@@ -93,7 +123,7 @@ export function registerMushRoutes(authenticate: Authenticator): void {
     if (chanHistMatch) {
       const userId = await authenticate(req);
       if (!userId) return new Response("Unauthorized", { status: 401 });
-      return channelHistoryHandler(req, chanHistMatch[1]);
+      return channelHistoryHandler(req, chanHistMatch[1], userId);
     }
 
     // /api/v1/me
@@ -145,19 +175,40 @@ export function registerMushRoutes(authenticate: Authenticator): void {
 // Used by src/app.ts for test compatibility and as the registerFallback target.
 
 const MAX_API_TRACKED_IPS = 5_000;
-/** Max REST requests per IP per sliding window (handleRequest path). */
+/** Default max REST requests per IP per window (handleRequest path); `server.apiRateLimit` overrides it, 0 disables. */
 export const API_RATE_LIMIT = 120;
-const API_RATE_WINDOW_MS = 60_000;
+/** Default window; `server.apiRateWindowMs` overrides it. */
+export const API_RATE_WINDOW_MS = 60_000;
 export { MAX_API_TRACKED_IPS };
+
+/** The limit and window in force: config first, the defaults otherwise. */
+function apiRateSettings(): { limit: number; windowMs: number } {
+  const limit = Number(getConfig<number>("server.apiRateLimit", API_RATE_LIMIT));
+  const windowMs = Number(
+    getConfig<number>("server.apiRateWindowMs", API_RATE_WINDOW_MS),
+  );
+  return {
+    limit: Number.isFinite(limit) && limit >= 0 ? limit : API_RATE_LIMIT,
+    windowMs: Number.isFinite(windowMs) && windowMs > 0
+      ? windowMs
+      : API_RATE_WINDOW_MS,
+  };
+}
 
 const apiRateLimits = new Map<string, { count: number; resetAt: number }>();
 
-export async function handleRequest(req: Request, remoteAddr = "unknown"): Promise<Response> {
-  const url    = new URL(req.url);
-  const path   = url.pathname;
+export async function handleRequest(
+  req: Request,
+  remoteAddr = "unknown",
+): Promise<Response> {
+  const url = new URL(req.url);
+  const path = url.pathname;
   const method = req.method.toUpperCase();
 
-  // Per-IP API rate limiting
+  // Per-IP API rate limiting. Pages a plugin serves (and their images,
+  // scripts and styles) are not API calls and sit outside it; a limit of 0
+  // turns it off.
+  const { limit, windowMs } = apiRateSettings();
   const now = Date.now();
   let entry = apiRateLimits.get(remoteAddr);
   if (!entry || now >= entry.resetAt) {
@@ -165,12 +216,12 @@ export async function handleRequest(req: Request, remoteAddr = "unknown"): Promi
       const oldest = apiRateLimits.keys().next().value;
       if (oldest) apiRateLimits.delete(oldest);
     }
-    entry = { count: 1, resetAt: now + API_RATE_WINDOW_MS };
+    entry = { count: 0, resetAt: now + windowMs };
     apiRateLimits.set(remoteAddr, entry);
-  } else {
-    entry.count++;
   }
-  if (entry.count > API_RATE_LIMIT) {
+  const counted = limit > 0 && !isPluginRoutePath(path);
+  if (counted) entry.count++;
+  if (counted && entry.count > limit) {
     const retryAfter = Math.max(
       1,
       Math.ceil((entry.resetAt - now) / 1000),
@@ -234,27 +285,46 @@ export async function handleRequest(req: Request, remoteAddr = "unknown"): Promi
 
   if (path === "/api/v1/me" && method === "GET") {
     const userId = await _authenticate(req);
-    if (!userId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     return meHandler(req, userId);
   }
 
   if (path === "/api/v1/players/online" && method === "GET") {
     const userId = await _authenticate(req);
-    if (!userId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     return onlinePlayersHandler(req);
   }
 
-  if (path === "/api/v1/channels" && method === "GET") return channelsHandler(req);
+  if (path === "/api/v1/channels" && method === "GET") {
+    return channelsHandler(req, await _authenticate(req));
+  }
 
   const chanHistMatch = path.match(/^\/api\/v1\/channels\/([^/]+)\/history$/);
   if (chanHistMatch && method === "GET") {
     const userId = await _authenticate(req);
-    if (!userId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
-    return channelHistoryHandler(req, chanHistMatch[1]);
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return channelHistoryHandler(req, chanHistMatch[1], userId);
   }
 
-  if (path === "/api/v1/flags" && method === "GET")     return flagsHandler(req);
-  if (path === "/api/v1/functions" && method === "GET") return functionsHandler(req);
+  if (path === "/api/v1/flags" && method === "GET") return flagsHandler(req);
+  if (path === "/api/v1/functions" && method === "GET") {
+    return functionsHandler(req);
+  }
 
   // /api/v1/dbos (list) and /api/v1/dbobj/:id (item)
   if (
@@ -277,19 +347,31 @@ export async function handleRequest(req: Request, remoteAddr = "unknown"): Promi
 
   if (path.startsWith("/api/v1/scenes")) {
     const userId = await _authenticate(req);
-    if (!userId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     return sceneHandler(req, userId);
   }
 
   if (path.startsWith("/api/v1/objects")) {
     const userId = await _authenticate(req);
-    if (!userId) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     return objectsHandler(req, userId);
   }
 
-  if (path === "/api/v1/config" || path.startsWith("/api/v1/config/") ||
-      path === "/api/v1/connect" || path.startsWith("/api/v1/connect/") ||
-      path === "/api/v1/welcome") {
+  if (
+    path === "/api/v1/config" || path.startsWith("/api/v1/config/") ||
+    path === "/api/v1/connect" || path.startsWith("/api/v1/connect/") ||
+    path === "/api/v1/welcome"
+  ) {
     return configHandler(req);
   }
 
@@ -304,15 +386,21 @@ export async function handleRequest(req: Request, remoteAddr = "unknown"): Promi
 }
 
 // Lazy-loaded authenticator (avoids circular import with src/app.ts)
-let _authenticate: (req: Request) => Promise<string | null> = () => Promise.resolve(null);
-export function setAuthenticator(fn: (req: Request) => Promise<string | null>): void {
+let _authenticate: (req: Request) => Promise<string | null> = () =>
+  Promise.resolve(null);
+export function setAuthenticator(
+  fn: (req: Request) => Promise<string | null>,
+): void {
   _authenticate = fn;
 }
 
 // ── Avatar file server ────────────────────────────────────────────────────────
 
 const EXT_MIME: Record<string, string> = {
-  png: "image/png", jpg: "image/jpeg", gif: "image/gif", webp: "image/webp",
+  png: "image/png",
+  jpg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
 };
 
 /**

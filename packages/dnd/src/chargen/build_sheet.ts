@@ -2,18 +2,15 @@
  * Build a live DndSheet from a finished chargen draft.
  */
 import {
+  DND_ABILITIES,
+  DND_SKILLS,
   type DndAbility,
   type DndSheet,
   type DndSkill,
-  DND_ABILITIES,
-  DND_SKILLS,
   getAbilityMod,
   migrateSheet,
 } from "../stats/dnd_sheet.ts";
-import {
-  BACKGROUND_METADATA,
-  CLASS_METADATA,
-} from "../data/catalog.ts";
+import { BACKGROUND_METADATA, CLASS_METADATA } from "../data/catalog.ts";
 import type { DndCgState } from "./state.ts";
 
 export function buildSheetFromCg(cg: DndCgState): DndSheet {
@@ -59,9 +56,9 @@ export function buildSheetFromCg(cg: DndCgState): DndSheet {
   if (cg.chosenFeats.length > 0) {
     for (const f of cg.chosenFeats) {
       feats.push(
-        f.split("_").map((w) =>
-          w.charAt(0).toUpperCase() + w.slice(1)
-        ).join(" "),
+        f.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(
+          " ",
+        ),
       );
     }
   } else if (bgMeta?.feat) {
@@ -101,16 +98,12 @@ export function buildSheetFromCg(cg: DndCgState): DndSheet {
     spells,
     spellSlotsMax,
     spellSlotsCurrent,
-    gold: cg.startingGear === "gold"
-      ? (clsMeta?.startingGold ?? 100)
-      : 10,
+    gold: cg.startingGear === "gold" ? (clsMeta?.startingGold ?? 100) : 10,
     money: {
       cp: 0,
       sp: 0,
       ep: 0,
-      gp: cg.startingGear === "gold"
-        ? (clsMeta?.startingGold ?? 100)
-        : 10,
+      gp: cg.startingGear === "gold" ? (clsMeta?.startingGold ?? 100) : 10,
       pp: 0,
     },
   });
@@ -125,13 +118,13 @@ export function sheetSnapshot(
   const abs = DND_ABILITIES.map((a) =>
     `${a.slice(0, 3).toUpperCase()} ${s.abilities[a]}`
   ).join("  ");
-  const skills = DND_SKILLS.filter((sk) =>
-    s.skillProficiency[sk] !== "none"
-  ).join(", ") || "none";
+  const skills =
+    DND_SKILLS.filter((sk) => s.skillProficiency[sk] !== "none").join(", ") ||
+    "none";
   return [
     `Character: ${name}`,
     `Class: ${s.class} ${s.level}` +
-      (s.subclass ? ` (${s.subclass})` : ""),
+    (s.subclass ? ` (${s.subclass})` : ""),
     `Species: ${s.species}  Background: ${s.background}`,
     `HP ${s.hp.max}  AC ${s.ac}  Speed ${s.speed}`,
     abs,

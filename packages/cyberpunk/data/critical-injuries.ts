@@ -19,7 +19,8 @@ export const BODY_CRITS: ICritEntry[] = [
   {
     roll: 2,
     name: "Dismembered Arm",
-    effects: "Arm is gone. Drop everything held in that hand. +1 Death Save Penalty.",
+    effects:
+      "Arm is gone. Drop everything held in that hand. +1 Death Save Penalty.",
     deathSavePenalty: 1,
     treatmentDV: 17,
     requiresSurgery: true,
@@ -46,7 +47,8 @@ export const BODY_CRITS: ICritEntry[] = [
   {
     roll: 5,
     name: "Broken Ribs",
-    effects: "Re-suffer 5 bonus damage whenever you move more than 4m/yd in a turn.",
+    effects:
+      "Re-suffer 5 bonus damage whenever you move more than 4m/yd in a turn.",
     deathSavePenalty: 0,
     treatmentDV: 13,
     requiresSurgery: false,
@@ -64,7 +66,8 @@ export const BODY_CRITS: ICritEntry[] = [
   {
     roll: 7,
     name: "Foreign Object",
-    effects: "Re-suffer 5 bonus damage whenever you move more than 4m/yd in a turn.",
+    effects:
+      "Re-suffer 5 bonus damage whenever you move more than 4m/yd in a turn.",
     deathSavePenalty: 0,
     treatmentDV: 13,
     requiresSurgery: false,
@@ -91,7 +94,8 @@ export const BODY_CRITS: ICritEntry[] = [
   {
     roll: 10,
     name: "Spinal Injury",
-    effects: "Next turn you cannot take an Action (can still move). +1 Death Save Penalty.",
+    effects:
+      "Next turn you cannot take an Action (can still move). +1 Death Save Penalty.",
     deathSavePenalty: 1,
     treatmentDV: 15,
     requiresSurgery: false,
@@ -109,7 +113,8 @@ export const BODY_CRITS: ICritEntry[] = [
   {
     roll: 12,
     name: "Dismembered Leg",
-    effects: "Leg is gone. -6 MOVE (min 1). Cannot dodge ranged attacks. +1 Death Save Penalty.",
+    effects:
+      "Leg is gone. -6 MOVE (min 1). Cannot dodge ranged attacks. +1 Death Save Penalty.",
     deathSavePenalty: 1,
     treatmentDV: 17,
     requiresSurgery: true,
@@ -121,7 +126,8 @@ export const HEAD_CRITS: ICritEntry[] = [
   {
     roll: 2,
     name: "Lost Eye",
-    effects: "Eye is gone. -4 to all Ranged Attack and Perception checks (vision). +1 Death Save Penalty.",
+    effects:
+      "Eye is gone. -4 to all Ranged Attack and Perception checks (vision). +1 Death Save Penalty.",
     deathSavePenalty: 1,
     treatmentDV: 17,
     requiresSurgery: true,
@@ -166,7 +172,8 @@ export const HEAD_CRITS: ICritEntry[] = [
   {
     roll: 7,
     name: "Foreign Object",
-    effects: "Re-suffer 5 bonus damage whenever you move more than 4m/yd in a turn.",
+    effects:
+      "Re-suffer 5 bonus damage whenever you move more than 4m/yd in a turn.",
     deathSavePenalty: 0,
     treatmentDV: 13,
     requiresSurgery: false,
@@ -184,7 +191,8 @@ export const HEAD_CRITS: ICritEntry[] = [
   {
     roll: 9,
     name: "Cracked Skull",
-    effects: "Aimed shots to your head multiply damage x3 (instead of x2). +1 Death Save Penalty.",
+    effects:
+      "Aimed shots to your head multiply damage x3 (instead of x2). +1 Death Save Penalty.",
     deathSavePenalty: 1,
     treatmentDV: 15,
     requiresSurgery: false,
@@ -193,7 +201,8 @@ export const HEAD_CRITS: ICritEntry[] = [
   {
     roll: 10,
     name: "Damaged Ear",
-    effects: "Cannot take a Move Action after moving more than 4m/yd. -2 to Perception (hearing).",
+    effects:
+      "Cannot take a Move Action after moving more than 4m/yd. -2 to Perception (hearing).",
     deathSavePenalty: 0,
     treatmentDV: 13,
     requiresSurgery: false,
@@ -211,7 +220,8 @@ export const HEAD_CRITS: ICritEntry[] = [
   {
     roll: 12,
     name: "Lost Ear",
-    effects: "Ear is gone. Cannot take a Move Action after moving more than 4m/yd. -4 to Perception (hearing). +1 Death Save Penalty.",
+    effects:
+      "Ear is gone. Cannot take a Move Action after moving more than 4m/yd. -4 to Perception (hearing). +1 Death Save Penalty.",
     deathSavePenalty: 1,
     treatmentDV: 17,
     requiresSurgery: true,
@@ -222,7 +232,7 @@ export const HEAD_CRITS: ICritEntry[] = [
 /** Roll result → entry for the given location. */
 export const getCritEntry = (
   location: "head" | "body",
-  roll: number
+  roll: number,
 ): ICritEntry => {
   const table = location === "head" ? HEAD_CRITS : BODY_CRITS;
   const clamped = Math.max(2, Math.min(12, roll));
@@ -232,7 +242,7 @@ export const getCritEntry = (
 /** Build an ICriticalInjury from a table entry. */
 export const buildCritInjury = (
   location: "head" | "body",
-  roll: number
+  roll: number,
 ): ICriticalInjury => {
   const entry = getCritEntry(location, roll);
   return {

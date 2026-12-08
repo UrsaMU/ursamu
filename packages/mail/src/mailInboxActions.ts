@@ -1,10 +1,15 @@
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { mailDb, type IMail } from "./mailDbo.ts";
-import { getMyMail, HR, PAD, formatDate, MAIL_QUOTA } from "./mailHelpers.ts";
+import { type IMail, mailDb } from "./mailDbo.ts";
+import { formatDate, getMyMail, HR, MAIL_QUOTA, PAD } from "./mailHelpers.ts";
 
 /** Display the player's inbox or trash folder listing. */
-export async function mailList(u: IUrsamuSDK, folder: "inbox" | "trash" = "inbox"): Promise<void> {
-  const mails = (await getMyMail(u.me.id, folder)).sort((a, b) => a.date - b.date);
+export async function mailList(
+  u: IUrsamuSDK,
+  folder: "inbox" | "trash" = "inbox",
+): Promise<void> {
+  const mails = (await getMyMail(u.me.id, folder)).sort((a, b) =>
+    a.date - b.date
+  );
   const title = folder === "trash" ? " MAIL: Trash " : " MAIL: Inbox ";
   const hdrPad = Math.floor((77 - title.length) / 2);
   u.send("-".repeat(hdrPad) + title + "-".repeat(77 - hdrPad - title.length));
@@ -17,10 +22,16 @@ export async function mailList(u: IUrsamuSDK, folder: "inbox" | "trash" = "inbox
       const fromId = m.from.replace("#", "");
       const fromObj = await u.util.target(u.me, fromId).catch(() => null);
       const fromName = fromObj?.name ?? "Unknown";
-      const flags = `[${m.read ? "-" : "U"}${m.replied ? "R" : "-"}${m.forwarded ? "F" : "-"}${m.starred ? "S" : "-"}----]`;
+      const flags = `[${m.read ? "-" : "U"}${m.replied ? "R" : "-"}${
+        m.forwarded ? "F" : "-"
+      }${m.starred ? "S" : "-"}----]`;
       const charStr = `(${String((m.message ?? "").length).padStart(4)})`;
       const num = String(i + 1).padStart(3);
-      u.send(`${flags} ${num} ${charStr}   From: ${PAD(fromName, 16)} Sub:  ${(m.subject ?? "(No Subject)").slice(0, 28)}`);
+      u.send(
+        `${flags} ${num} ${charStr}   From: ${PAD(fromName, 16)} Sub:  ${
+          (m.subject ?? "(No Subject)").slice(0, 28)
+        }`,
+      );
     }
   }
 
@@ -33,9 +44,15 @@ export async function mailList(u: IUrsamuSDK, folder: "inbox" | "trash" = "inbox
 }
 
 /** Read a single message by 1-based index. Marks as read. */
-export async function mailRead(u: IUrsamuSDK, subArgs: string, folder: "inbox" | "trash" = "inbox"): Promise<void> {
+export async function mailRead(
+  u: IUrsamuSDK,
+  subArgs: string,
+  folder: "inbox" | "trash" = "inbox",
+): Promise<void> {
   const num = parseInt(subArgs.trim() || "");
-  const mails = (await getMyMail(u.me.id, folder)).sort((a, b) => a.date - b.date);
+  const mails = (await getMyMail(u.me.id, folder)).sort((a, b) =>
+    a.date - b.date
+  );
 
   if (!num || num < 1 || num > mails.length) {
     u.send("%chMAIL:%cn Invalid message number.");
@@ -44,7 +61,8 @@ export async function mailRead(u: IUrsamuSDK, subArgs: string, folder: "inbox" |
 
   const m = mails[num - 1];
   if (m.id && !m.read) {
-    await mailDb.modify({ id: m.id }, "$set", { read: true } as Partial<IMail>).catch(() => null);
+    await mailDb.modify({ id: m.id }, "$set", { read: true } as Partial<IMail>)
+      .catch(() => null);
   }
 
   const fromId = m.from.replace("#", "");
@@ -52,8 +70,16 @@ export async function mailRead(u: IUrsamuSDK, subArgs: string, folder: "inbox" |
   const fromName = fromObj?.name ?? "Unknown";
 
   u.send(HR);
-  u.send(`Message #: ${num}  Status: ${PAD(m.read ? "OLD" : "NEW", 10)}From: ${fromName}`);
-  u.send(`Date/Time: ${PAD(formatDate(m.date), 28)}Size: ${(m.message ?? "").length} Bytes`);
+  u.send(
+    `Message #: ${num}  Status: ${
+      PAD(m.read ? "OLD" : "NEW", 10)
+    }From: ${fromName}`,
+  );
+  u.send(
+    `Date/Time: ${PAD(formatDate(m.date), 28)}Size: ${
+      (m.message ?? "").length
+    } Bytes`,
+  );
   u.send(`Subject: ${m.subject}`);
   if (m.cc?.length) {
     const { resolveNames } = await import("./mailHelpers.ts");
@@ -68,7 +94,9 @@ export async function mailRead(u: IUrsamuSDK, subArgs: string, folder: "inbox" |
 /** Move a message to trash (soft delete). Starred messages are protected. */
 export async function mailTrash(u: IUrsamuSDK, subArgs: string): Promise<void> {
   const num = parseInt(subArgs.trim() || "");
-  const mails = (await getMyMail(u.me.id, "inbox")).sort((a, b) => a.date - b.date);
+  const mails = (await getMyMail(u.me.id, "inbox")).sort((a, b) =>
+    a.date - b.date
+  );
 
   if (!num || num < 1 || num > mails.length) {
     u.send("%chMAIL:%cn Invalid message number.");
@@ -77,25 +105,42 @@ export async function mailTrash(u: IUrsamuSDK, subArgs: string): Promise<void> {
 
   const m = mails[num - 1];
   if (m.starred) {
-    u.send(`%chMAIL:%cn Message ${num} is saved. Use '@mail/unsave ${num}' first.`);
+    u.send(
+      `%chMAIL:%cn Message ${num} is saved. Use '@mail/unsave ${num}' first.`,
+    );
     return;
   }
 
-  await mailDb.modify({ id: m.id }, "$set", { folder: "trash" } as Partial<IMail>);
-  u.send(`%chMAIL:%cn Message ${num} moved to trash. Use '@mail/restore ${num}' to recover it, or '@mail/purge' to delete permanently.`);
+  await mailDb.modify(
+    { id: m.id },
+    "$set",
+    { folder: "trash" } as Partial<IMail>,
+  );
+  u.send(
+    `%chMAIL:%cn Message ${num} moved to trash. Use '@mail/restore ${num}' to recover it, or '@mail/purge' to delete permanently.`,
+  );
 }
 
 /** Restore a message from trash back to inbox. */
-export async function mailRestore(u: IUrsamuSDK, subArgs: string): Promise<void> {
+export async function mailRestore(
+  u: IUrsamuSDK,
+  subArgs: string,
+): Promise<void> {
   const num = parseInt(subArgs.trim() || "");
-  const mails = (await getMyMail(u.me.id, "trash")).sort((a, b) => a.date - b.date);
+  const mails = (await getMyMail(u.me.id, "trash")).sort((a, b) =>
+    a.date - b.date
+  );
 
   if (!num || num < 1 || num > mails.length) {
     u.send("%chMAIL:%cn Invalid message number (in trash).");
     return;
   }
 
-  await mailDb.modify({ id: mails[num - 1].id }, "$set", { folder: "inbox" } as Partial<IMail>);
+  await mailDb.modify(
+    { id: mails[num - 1].id },
+    "$set",
+    { folder: "inbox" } as Partial<IMail>,
+  );
   u.send(`%chMAIL:%cn Message restored to inbox.`);
 }
 
@@ -109,23 +154,48 @@ export async function mailPurge(u: IUrsamuSDK): Promise<void> {
   for (const m of trash) {
     await mailDb.delete({ id: m.id }).catch(() => null);
   }
-  u.send(`%chMAIL:%cn ${trash.length} message${trash.length === 1 ? "" : "s"} permanently deleted.`);
+  u.send(
+    `%chMAIL:%cn ${trash.length} message${
+      trash.length === 1 ? "" : "s"
+    } permanently deleted.`,
+  );
 }
 
 /** Save (star) a message to protect it from deletion. */
 export async function mailSave(u: IUrsamuSDK, subArgs: string): Promise<void> {
   const num = parseInt(subArgs.trim() || "");
-  const mails = (await getMyMail(u.me.id, "inbox")).sort((a, b) => a.date - b.date);
-  if (!num || num < 1 || num > mails.length) { u.send("%chMAIL:%cn Invalid message number."); return; }
-  await mailDb.modify({ id: mails[num - 1].id }, "$set", { starred: true } as Partial<IMail>);
+  const mails = (await getMyMail(u.me.id, "inbox")).sort((a, b) =>
+    a.date - b.date
+  );
+  if (!num || num < 1 || num > mails.length) {
+    u.send("%chMAIL:%cn Invalid message number.");
+    return;
+  }
+  await mailDb.modify(
+    { id: mails[num - 1].id },
+    "$set",
+    { starred: true } as Partial<IMail>,
+  );
   u.send(`%chMAIL:%cn Message ${num} saved — protected from deletion.`);
 }
 
 /** Remove the save protection from a message. */
-export async function mailUnsave(u: IUrsamuSDK, subArgs: string): Promise<void> {
+export async function mailUnsave(
+  u: IUrsamuSDK,
+  subArgs: string,
+): Promise<void> {
   const num = parseInt(subArgs.trim() || "");
-  const mails = (await getMyMail(u.me.id, "inbox")).sort((a, b) => a.date - b.date);
-  if (!num || num < 1 || num > mails.length) { u.send("%chMAIL:%cn Invalid message number."); return; }
-  await mailDb.modify({ id: mails[num - 1].id }, "$set", { starred: false } as Partial<IMail>);
+  const mails = (await getMyMail(u.me.id, "inbox")).sort((a, b) =>
+    a.date - b.date
+  );
+  if (!num || num < 1 || num > mails.length) {
+    u.send("%chMAIL:%cn Invalid message number.");
+    return;
+  }
+  await mailDb.modify(
+    { id: mails[num - 1].id },
+    "$set",
+    { starred: false } as Partial<IMail>,
+  );
   u.send(`%chMAIL:%cn Message ${num} unsaved — it can now be deleted.`);
 }

@@ -7,12 +7,12 @@
  */
 import { assertEquals } from "@std/assert";
 import {
+  decideEngineAuthFrame,
+  decideReconnectOpen,
   REAUTH_FAIL_MSG,
-  RESTART_NO_TOKEN_MSG,
   REAUTH_OK_MSG,
   RECONNECT_MSG,
-  decideReconnectOpen,
-  decideEngineAuthFrame,
+  RESTART_NO_TOKEN_MSG,
 } from "../src/session/reauth.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

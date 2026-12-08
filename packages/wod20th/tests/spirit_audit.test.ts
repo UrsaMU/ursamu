@@ -10,10 +10,10 @@ import { assert, assertEquals, assertNotStrictEquals } from "@std/assert";
 import { describe, it } from "jsr:@std/testing@^1.0.0/bdd";
 
 import {
-  WTA_SPIRITS,
-  getSpirit,
   findByType,
+  getSpirit,
   SPIRIT_TYPES,
+  WTA_SPIRITS,
 } from "../splats/wta/data/spirits.ts";
 import type { SpiritType } from "../core/types.ts";
 
@@ -24,7 +24,11 @@ describe("spirit DB audit", () => {
     for (const p of probes) {
       // deno-lint-ignore no-explicit-any
       const out = getSpirit(p as any);
-      assertEquals(out, undefined, `getSpirit(${String(p)}) should be undefined`);
+      assertEquals(
+        out,
+        undefined,
+        `getSpirit(${String(p)}) should be undefined`,
+      );
     }
   });
 
@@ -55,14 +59,18 @@ describe("spirit DB audit", () => {
     // by checking that ad-hoc consumer slice() doesn't reach into catalog.
     const consumerSlice = wolf.charms.slice();
     consumerSlice.push("INJECTION");
-    assert(!catalogWolf.charms.includes("INJECTION"),
-      "consumer mutation must not leak into catalog");
+    assert(
+      !catalogWolf.charms.includes("INJECTION"),
+      "consumer mutation must not leak into catalog",
+    );
   });
 
   it("every totem entry has a non-empty boons list (no silent empties)", () => {
     for (const t of findByType("totem")) {
-      assert(Array.isArray(t.totemBoons) && t.totemBoons.length > 0,
-        `totem ${t.slug} has missing/empty totemBoons`);
+      assert(
+        Array.isArray(t.totemBoons) && t.totemBoons.length > 0,
+        `totem ${t.slug} has missing/empty totemBoons`,
+      );
     }
   });
 });

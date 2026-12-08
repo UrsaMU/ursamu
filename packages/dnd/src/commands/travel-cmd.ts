@@ -2,20 +2,16 @@
  * +travel — wilderness encounter check on path/woods rooms.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import { defaultSheet, migrateSheet } from
-  "../stats/dnd_sheet.ts";
+import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import { NPC_TEMPLATES } from "../combat/npc-templates.ts";
 import { countParty } from "../adventure/party.ts";
 import {
+  ENCOUNTERS,
   rollTravel,
   tableForWorldKey,
-  ENCOUNTERS,
 } from "../adventure/travel.ts";
 import { getSeedRecord } from "../world/seed.ts";
-import {
-  listHostiles,
-  startRoomFight,
-} from "../combat/start-fight.ts";
+import { listHostiles, startRoomFight } from "../combat/start-fight.ts";
 import { roomIdOf } from "../combat/session.ts";
 
 async function worldKeyOfRoom(
@@ -94,8 +90,7 @@ addCmd({
   pattern: /^\+travel(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+travel — Check for wilderness encounters here.\n` +
+  help: `+travel — Check for wilderness encounters here.\n` +
     `+travel/tables — List encounter regions.\n` +
     `Works best on path, ruins, gate, camp (Havenbrook).`,
   exec: async (u: IUrsamuSDK) => {
@@ -131,9 +126,7 @@ addCmd({
     }
 
     const wkey = await worldKeyOfRoom(roomId);
-    const table = wkey
-      ? tableForWorldKey(wkey)
-      : ENCOUNTERS.whisperwood;
+    const table = wkey ? tableForWorldKey(wkey) : ENCOUNTERS.whisperwood;
     if (!table) {
       u.send("No encounter table for this area.");
       return;

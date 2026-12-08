@@ -4,9 +4,9 @@ import { assert, assertEquals } from "@std/assert";
 import "../splats/vtm/index.ts";
 import {
   ALL_MAGIC_PATHS,
+  defaultPrimaryPath,
   getMagicPath,
   pathsForSchool,
-  defaultPrimaryPath,
 } from "../splats/vtm/data/magicPaths.ts";
 import {
   getPower,
@@ -150,28 +150,37 @@ Deno.test("useDisciplinePower: secondary above cap rejected", OPTS, () => {
   assert(/needs Thaumaturgy 1/.test(r.message));
 });
 
-Deno.test("useDisciplinePower: Green Path L1 rolls Willpower vs 4", OPTS, () => {
-  const c = mkTremere({
-    disciplines: { Thaumaturgy: 2, "The Green Path": 1 },
-    willpower: 4,
-    willpowerCurrent: 4,
-  });
-  const r = useDisciplinePower(c, "herbal-wisdom", {
-    rng: (pool, diff = 6) => evaluateRoll([8, 7, 9, 2].slice(0, pool), diff, false),
-  });
-  assert(r.ok, r.message);
-  assert(r.rollLine?.includes("vs 4"), r.rollLine ?? "");
-  assertEquals(c.bloodPool, 9); // 1 blood spent
-});
+Deno.test(
+  "useDisciplinePower: Green Path L1 rolls Willpower vs 4",
+  OPTS,
+  () => {
+    const c = mkTremere({
+      disciplines: { Thaumaturgy: 2, "The Green Path": 1 },
+      willpower: 4,
+      willpowerCurrent: 4,
+    });
+    const r = useDisciplinePower(c, "herbal-wisdom", {
+      rng: (pool, diff = 6) =>
+        evaluateRoll([8, 7, 9, 2].slice(0, pool), diff, false),
+    });
+    assert(r.ok, r.message);
+    assert(r.rollLine?.includes("vs 4"), r.rollLine ?? "");
+    assertEquals(c.bloodPool, 9); // 1 blood spent
+  },
+);
 
 Deno.test("useDisciplinePower: Lure of Flames damage applies agg", OPTS, () => {
   const c = mkTremere({ disciplines: { Thaumaturgy: 3 } });
   c.primaryPaths = { thaumaturgy: "The Lure of Flames" };
-  const target = mkTremere({ id: "tgt", healthTrack: ["", "", "", "", "", "", ""] });
+  const target = mkTremere({
+    id: "tgt",
+    healthTrack: ["", "", "", "", "", "", ""],
+  });
   const r = useDisciplinePower(c, "lure-palm-of-flame Bob", {
     target,
     targetName: "Bob",
-    rng: (pool, diff = 6) => evaluateRoll([8, 8, 9, 7, 3].slice(0, pool), diff, false),
+    rng: (pool, diff = 6) =>
+      evaluateRoll([8, 8, 9, 7, 3].slice(0, pool), diff, false),
   });
   assert(r.ok, r.message);
   assert(target.healthTrack!.some((m) => m === "A"), "expected agg marks");

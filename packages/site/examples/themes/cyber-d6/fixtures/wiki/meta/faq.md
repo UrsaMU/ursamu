@@ -12,8 +12,8 @@ Use in-game `+chargen` or the web chargen flow when enabled.
 
 ## Why is everything teal?
 
-This skin copies the CYBER d6 terminal palette: phosphor
-`#31ded2` on ink `#04090a`.
+This skin copies the CYBER d6 terminal palette: phosphor `#31ded2` on ink
+`#04090a`.
 
 ### Deep link target
 

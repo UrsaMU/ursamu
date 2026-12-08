@@ -13,17 +13,21 @@ import type { IDBObj } from "../../world/types.ts";
  * "me", "here", "#N", "#tagname", and name lookups are cached in ctx._objCache
  * so repeated references in a single softcode eval hit the DB only once.
  */
-export async function resolveObj(ref: string, ctx: EvalContext): Promise<IDBObj | null> {
+export async function resolveObj(
+  ref: string,
+  ctx: EvalContext,
+): Promise<IDBObj | null> {
   const r = ref.trim();
   if (!r) return null;
 
   // Fast-path: identity aliases never change within an eval, no cache needed.
-  if (r.toLowerCase() === "me")                       return ctx.executor;
-  if (r.toLowerCase() === "enactor" || r === "%#")    return ctx.actor;
+  if (r.toLowerCase() === "me") return ctx.executor;
+  if (r.toLowerCase() === "enactor" || r === "%#") return ctx.actor;
 
   // Per-eval cache — stored on ctx as a side-channel map.
   // deno-lint-ignore no-explicit-any
-  const cache: Map<string, IDBObj | null> = ((ctx as any)._objCache ??= new Map());
+  const cache: Map<string, IDBObj | null> =
+    ((ctx as any)._objCache ??= new Map());
   if (cache.has(r)) return cache.get(r) ?? null;
 
   let result: IDBObj | null = null;
@@ -43,9 +47,7 @@ export async function resolveObj(ref: string, ctx: EvalContext): Promise<IDBObj 
         result = await ctx.db.queryById(personalId);
       } else {
         const globalId = await ctx.db.getTagById(idOrTag);
-        result = globalId
-          ? await ctx.db.queryById(globalId)
-          : null;
+        result = globalId ? await ctx.db.queryById(globalId) : null;
       }
     }
   } else {

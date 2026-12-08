@@ -1,9 +1,9 @@
 import type { IBoard, IPost, IReply } from "./db.ts";
 import { trueNameFromId } from "./author.ts";
 import {
-  header as engHeader,
   divider as engDivider,
   footer as engFooter,
+  header as engHeader,
 } from "@ursamu/mush";
 
 /** Visible column width used by layout helpers. */
@@ -82,11 +82,27 @@ export function formatTimeFull(epoch: number): string {
   const d = new Date(epoch);
   if (isNaN(d.getTime())) return "???";
   const days = [
-    "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat",
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
   ];
   const months = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
   ];
   const hh = String(d.getHours()).padStart(2, "0");
   const mm = String(d.getMinutes()).padStart(2, "0");
@@ -136,12 +152,10 @@ export function formatPost(
   const msgPart = `Message: ${board.num}/${key}`;
   const authorPart = `Author: ${author}`;
   const datePart = bbDate(msg.createdAt);
-  const gap =
-    WIDTH - msgPart.length - authorPart.length - datePart.length;
+  const gap = WIDTH - msgPart.length - authorPart.length - datePart.length;
   const g1 = Math.max(Math.floor(gap / 2), 1);
   const g2 = Math.max(gap - g1, 1);
-  const infoLine =
-    msgPart + " ".repeat(g1) + authorPart +
+  const infoLine = msgPart + " ".repeat(g1) + authorPart +
     " ".repeat(g2) + datePart;
 
   const icTag = reply ? (reply as IReply).icTag : post.icTag;
@@ -149,8 +163,7 @@ export function formatPost(
   if (msg.editCount) subject += ` (edited x${msg.editCount})`;
   if (icTag) subject = `[${icTag.toUpperCase()}] ${subject}`;
   if (!reply && post.sticky) subject = `[STICKY] ${subject}`;
-  const subjLine =
-    "%cc" + subject + "%cn" +
+  const subjLine = "%cc" + subject + "%cn" +
     " ".repeat(
       Math.max(WIDTH - subject.length - timeStr.length, 0),
     ) +

@@ -1,18 +1,33 @@
-// V20 merit/flaw catalog for chargen (expanded set with hooks).
-import type { IMeritDef, IFlawDef } from "../../../core/types.ts";
+// V20 merit/flaw catalog for chargen (Appendix, p.479-495).
+// Costs/categories follow the book. Variable-cost entries use the base
+// value with a staff note (Boon/Enemy/Cursed/Open Wound/Bad Sight).
+import type { IFlawDef, IMeritDef } from "../../../core/types.ts";
 
 export const VTM_MERITS: readonly IMeritDef[] = [
+  // -- Physical ---------------------------------------------------------
   {
     name: "Acute Sense",
     cost: 1,
     category: "Physical",
-    notes: "V20 p.480 -- one sense is exceptionally sharp (+2).",
+    notes: "V20 p.479 -- one sense is exceptionally sharp (+2).",
   },
   {
     name: "Ambidextrous",
     cost: 1,
     category: "Physical",
     notes: "V20 p.480 -- no off-hand penalty.",
+  },
+  {
+    name: "Blush of Health",
+    cost: 2,
+    category: "Physical",
+    notes: "V20 p.480 -- pass for living; blend with mortals.",
+  },
+  {
+    name: "Bruiser",
+    cost: 1,
+    category: "Physical",
+    notes: "V20 p.480 -- menacing mien; -1 Intimidation difficulty.",
   },
   {
     name: "Eat Food",
@@ -25,6 +40,44 @@ export const VTM_MERITS: readonly IMeritDef[] = [
     cost: 1,
     category: "Physical",
     notes: "V20 p.480 -- +2 on balance / landing rolls.",
+  },
+  {
+    name: "Daredevil",
+    cost: 3,
+    category: "Physical",
+    notes: "V20 p.480 -- +3 dice on risky non-combat feats.",
+  },
+  {
+    name: "Early Riser",
+    cost: 1,
+    category: "Physical",
+    notes:
+      "V20 p.480 -- Humanity counts as 10 for rising. Not with Deep Sleeper.",
+  },
+  {
+    name: "Efficient Digestion",
+    cost: 3,
+    category: "Physical",
+    notes: "V20 p.480 -- +1 blood per 2 points fed.",
+  },
+  {
+    name: "Friendly Face",
+    cost: 1,
+    category: "Physical",
+    notes: "V20 p.480 -- strangers well-inclined; -1 Social difficulty.",
+  },
+  {
+    name: "Huge Size",
+    cost: 4,
+    category: "Physical",
+    notes: "V20 p.480 -- +1 Bruised health level; very noticeable.",
+  },
+  // -- Mental -----------------------------------------------------------
+  {
+    name: "Coldly Logical",
+    cost: 1,
+    category: "Mental",
+    notes: "V20 p.484 -- -1 difficulty seeing through emotional fog.",
   },
   {
     name: "Common Sense",
@@ -45,16 +98,99 @@ export const VTM_MERITS: readonly IMeritDef[] = [
     notes: "V20 p.483 -- ignore environmental distractions.",
   },
   {
+    name: "Introspection",
+    cost: 1,
+    category: "Mental",
+    notes:
+      "V20 p.484 -- insight into motives; +2 Perception vs same Nature/Demeanor.",
+  },
+  {
+    name: "Language",
+    cost: 1,
+    category: "Mental",
+    notes: "V20 p.484 -- one extra language; take once per language.",
+    needsDetail: true,
+    detailLabel: "language",
+    stackable: true,
+  },
+  {
+    name: "Light Sleeper",
+    cost: 2,
+    category: "Mental",
+    notes: "V20 p.484 -- awaken instantly; ignore daytime dice limits.",
+  },
+  {
     name: "Natural Linguist",
     cost: 2,
     category: "Mental",
-    notes: "V20 p.484 -- languages come easily.",
+    notes: "V20 p.484 -- +3 dice on language rolls; Language gives 2 each.",
+  },
+  {
+    name: "Time Sense",
+    cost: 1,
+    category: "Mental",
+    notes: "V20 p.484 -- innate clock.",
+  },
+  {
+    name: "Useful Knowledge",
+    cost: 1,
+    category: "Mental",
+    notes: "V20 p.484 -- intriguing expertise; play as 1-dot Mentor.",
+  },
+  {
+    name: "Code of Honor",
+    cost: 2,
+    category: "Mental",
+    notes: "V20 p.484 -- +2 Willpower/Virtue dice upholding it.",
+  },
+  {
+    name: "Computer Aptitude",
+    cost: 2,
+    category: "Mental",
+    notes: "V20 p.484 -- computer rolls at -2 difficulty.",
+  },
+  {
+    name: "Calm Heart",
+    cost: 3,
+    category: "Mental",
+    notes: "V20 p.485 -- +2 dice resisting frenzy. Brujah may not take.",
+  },
+  {
+    name: "Iron Will",
+    cost: 3,
+    category: "Mental",
+    notes: "V20 p.485 -- mental attacks at +3 difficulty. Needs Willpower 8+.",
+  },
+  {
+    name: "Precocious",
+    cost: 3,
+    category: "Mental",
+    notes: "V20 p.485 -- learn Abilities in half time / XP.",
+  },
+  // -- Social -----------------------------------------------------------
+  {
+    name: "Elysium Regular",
+    cost: 1,
+    category: "Social",
+    notes: "V20 p.487 -- known quantity in Elysium.",
+  },
+  {
+    name: "Former Ghoul",
+    cost: 1,
+    category: "Social",
+    notes: "V20 p.487 -- -1 Social vs neonates; vampiric savvy.",
+  },
+  {
+    name: "Harmless",
+    cost: 1,
+    category: "Social",
+    notes: "V20 p.487 -- nobody considers you worth killing.",
   },
   {
     name: "Natural Leader",
     cost: 1,
     category: "Social",
-    notes: "V20 p.485 -- +2 dice on Leadership rolls.",
+    notes: "V20 p.485 -- +2 dice on Leadership rolls. Needs Charisma 3+.",
   },
   {
     name: "Prestigious Sire",
@@ -63,43 +199,223 @@ export const VTM_MERITS: readonly IMeritDef[] = [
     notes: "V20 p.486 -- sire's reputation opens doors.",
   },
   {
+    name: "Protege",
+    cost: 1,
+    category: "Social",
+    notes:
+      "V20 p.488 -- sire spoke well of you; -1 Social with those who heard.",
+  },
+  {
+    name: "Rep",
+    cost: 1,
+    category: "Social",
+    notes: "V20 p.488 -- fame beyond your Sect, for good or ill.",
+  },
+  {
+    name: "Sabbat Survivor",
+    cost: 1,
+    category: "Social",
+    notes: "V20 p.488 -- -1 Perception vs Sabbat matters.",
+  },
+  {
     name: "Sanctity",
     cost: 2,
     category: "Social",
     notes: "V20 p.486 -- others sense a pure aura.",
   },
   {
-    name: "Unbondable",
+    name: "Bullyboy",
+    cost: 2,
+    category: "Social",
+    notes: "V20 p.488 -- Sheriff's muscle; action and latitude.",
+  },
+  {
+    name: "Old Pal",
+    cost: 2,
+    category: "Social",
+    notes: "V20 p.488 -- Embraced together; loyal mutual aid (ST).",
+  },
+  {
+    name: "Lawman's Friend",
+    cost: 2,
+    category: "Social",
+    notes: "V20 p.488 -- Sheriff overlooks minor trespasses.",
+  },
+  {
+    name: "Open Road",
+    cost: 2,
+    category: "Social",
+    notes: "V20 p.488 -- safe routes and havens between cities.",
+  },
+  {
+    name: "Scholar of Enemies",
+    cost: 2,
+    category: "Social",
+    notes: "V20 p.488 -- -2 non-combat vs one Sect enemy (ST: which).",
+    needsDetail: true,
+    detailLabel: "enemy group",
+  },
+  {
+    name: "Scholar of Others",
+    cost: 2,
+    category: "Social",
+    notes: "V20 p.489 -- as Scholar of Enemies, for a neutral group.",
+    needsDetail: true,
+    detailLabel: "group",
+  },
+  {
+    name: "Friend of the Underground",
+    cost: 3,
+    category: "Social",
+    notes: "V20 p.489 -- pass the sewers; -1 underground. Not Nosferatu.",
+  },
+  {
+    name: "Mole",
+    cost: 3,
+    category: "Social",
+    notes: "V20 p.489 -- informer inside an enemy org (ST).",
+  },
+  {
+    name: "Rising Star",
+    cost: 3,
+    category: "Social",
+    notes: "V20 p.489 -- -1 Social with Sectmates not opposing you.",
+  },
+  {
+    name: "Broken Bond",
+    cost: 4,
+    category: "Social",
+    notes: "V20 p.489 -- secretly free of a blood bond. Not Sabbat.",
+  },
+  {
+    name: "Clan Friendship",
+    cost: 4,
+    category: "Social",
+    notes: "V20 p.489 -- -2 friendly Social with one Clan (ST: which).",
+    needsDetail: true,
+    detailLabel: "clan",
+  },
+  {
+    name: "Primogen Friendship",
+    cost: 4,
+    category: "Social",
+    notes: "V20 p.489 -- city rulers value your counsel.",
+  },
+  // -- Supernatural -----------------------------------------------------
+  {
+    name: "Deceptive Aura",
+    cost: 1,
+    category: "Supernatural",
+    notes: "V20 p.493 -- read as mortal to aura perception.",
+  },
+  {
+    name: "Healing Touch",
+    cost: 1,
+    category: "Supernatural",
+    notes: "V20 p.493 -- seal feeding wounds by touch.",
+  },
+  {
+    name: "Inoffensive to Animals",
+    cost: 1,
+    category: "Supernatural",
+    notes: "V20 p.493 -- animals do not flee you.",
+  },
+  {
+    name: "Medium",
+    cost: 2,
+    category: "Supernatural",
+    notes:
+      "V20 p.493 -- sense and speak with ghosts; -2 Awareness of the dead.",
+  },
+  {
+    name: "Magic Resistance",
+    cost: 2,
+    category: "Supernatural",
+    notes:
+      "V20 p.493 -- hostile magic at +2 difficulty. Never learn Thaumaturgy/Necromancy.",
+  },
+  {
+    name: "Hidden Diablerie",
     cost: 3,
     category: "Supernatural",
-    notes: "V20 p.494 -- immune to blood bonds (enforced).",
+    notes: "V20 p.493 -- no black streaks in your aura.",
+  },
+  {
+    name: "Unbondable",
+    cost: 5,
+    category: "Supernatural",
+    notes: "V20 p.494 -- immune to blood bonds (enforced). Not Tremere.",
   },
   {
     name: "True Love",
-    cost: 1,
+    cost: 4,
     category: "Supernatural",
-    notes: "V20 p.494 -- a living anchor vs the Beast.",
+    notes: "V20 p.493 -- living anchor; +1 auto Willpower success.",
   },
   {
     name: "Lucky",
     cost: 3,
     category: "Supernatural",
-    notes: "V20 p.493 -- once per story, re-roll a failed roll (ST).",
+    notes: "V20 p.493 -- repeat three failed rolls per story.",
   },
   {
-    name: "Iron Will",
+    name: "Oracular Ability",
     cost: 3,
     category: "Supernatural",
-    notes: "V20 p.493 -- +3 dice to resist Dominate / mind control.",
+    notes: "V20 p.493 -- read signs and omens (ST).",
+  },
+  {
+    name: "Spirit Mentor",
+    cost: 3,
+    category: "Supernatural",
+    notes: "V20 p.493 -- ghostly guide (ST).",
+  },
+  {
+    name: "Additional Discipline",
+    cost: 5,
+    category: "Supernatural",
+    notes:
+      "V20 p.494 -- one extra Discipline counts as in-clan. Once only; not Caitiff.",
+  },
+  {
+    name: "Nine Lives",
+    cost: 6,
+    category: "Supernatural",
+    notes: "V20 p.494 -- reroll death (ST tracks lives).",
+  },
+  {
+    name: "True Faith",
+    cost: 7,
+    category: "Supernatural",
+    notes: "V20 p.494 -- 1 True Faith; needs Humanity 9+.",
   },
 ];
 
 export const VTM_FLAWS: readonly IFlawDef[] = [
+  // -- Physical ---------------------------------------------------------
+  {
+    name: "Hard of Hearing",
+    bonus: 1,
+    category: "Physical",
+    notes: "V20 p.480 -- hearing rolls at +2 difficulty.",
+  },
+  {
+    name: "Short",
+    bonus: 1,
+    category: "Physical",
+    notes: "V20 p.481 -- 4.5ft or less; half running speed.",
+  },
+  {
+    name: "Tic/Twitch",
+    bonus: 1,
+    category: "Physical",
+    notes: "V20 p.481 -- dead giveaway; 1 Willpower to suppress.",
+  },
   {
     name: "Deep Sleeper",
     bonus: 1,
     category: "Physical",
-    notes: "V20 p.481 -- hard to awaken by day.",
+    notes: "V20 p.481 -- hard to awaken by day. Not with Early Riser.",
   },
   {
     name: "Smell of the Grave",
@@ -114,24 +430,274 @@ export const VTM_FLAWS: readonly IFlawDef[] = [
     notes: "V20 p.481 -- vessels may catch illness.",
   },
   {
+    name: "Bad Sight",
+    bonus: 1,
+    category: "Physical",
+    notes: "V20 p.481 -- eyewear fixes it; 3pt if uncorrectable (see staff).",
+  },
+  {
+    name: "Disfigured",
+    bonus: 2,
+    category: "Physical",
+    notes: "V20 p.481 -- Appearance capped at 2; +2 Social difficulty.",
+  },
+  {
+    name: "Dulled Bite",
+    bonus: 2,
+    category: "Physical",
+    notes:
+      "V20 p.481 -- double successes to pierce; cannot lick closed easily.",
+  },
+  {
+    name: "Fourteenth Generation",
+    bonus: 2,
+    category: "Physical",
+    notes:
+      "V20 p.481 -- 8 usable blood; max Discipline 4; no Generation/Status.",
+  },
+  {
+    name: "Infectious Bite",
+    bonus: 2,
+    category: "Physical",
+    notes: "V20 p.481 -- wounds may infect mortals.",
+  },
+  {
+    name: "One Eye",
+    bonus: 2,
+    category: "Physical",
+    notes: "V20 p.481 -- +2 sight Perception; +1 depth rolls.",
+  },
+  {
+    name: "Open Wound",
+    bonus: 2,
+    category: "Physical",
+    notes: "V20 p.482 -- bleeds 1 blood/night; 4pt if grave (see staff).",
+  },
+  {
+    name: "Addiction",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- crave a tainted vessel or frenzy (ST: substance).",
+    needsDetail: true,
+    detailLabel: "substance",
+  },
+  {
+    name: "Child",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- Embraced age 5-10; Str/Sta capped at 2. Take Short.",
+  },
+  {
+    name: "Deformity",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- misshapen limb etc. (ST sets effects).",
+  },
+  {
+    name: "Glowing Eyes",
+    bonus: 3,
+    category: "Physical",
+    notes:
+      "V20 p.482 -- -1 Intimidate vs mortals; +1 sight, +2 Stealth in dark.",
+  },
+  {
+    name: "Lame",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- cane-bound; cannot run.",
+  },
+  {
+    name: "Lazy",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- +1 spontaneous Physical difficulty.",
+  },
+  {
+    name: "Monstrous",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- Appearance 0. Not Nosferatu.",
+  },
+  {
+    name: "Permanent Fangs",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- fangs never retract; Appearance capped at 3.",
+  },
+  {
+    name: "Permanent Wound",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- rise each night at Wounded.",
+  },
+  {
+    name: "Slow Healing",
+    bonus: 3,
+    category: "Physical",
+    notes: "V20 p.482 -- 2 blood per bashing/lethal; agg takes days.",
+  },
+  {
+    name: "Deaf",
+    bonus: 4,
+    category: "Physical",
+    notes: "V20 p.483 -- cannot hear; +3 many Perception rolls.",
+  },
+  {
+    name: "Disease Carrier (Major)",
+    bonus: 4,
+    category: "Physical",
+    notes: "V20 p.483 -- lethal contagious blood; +1 blood/night or sicken.",
+  },
+  {
+    name: "Fifteenth Generation",
+    bonus: 4,
+    category: "Physical",
+    notes: "V20 p.481 -- 6 usable blood; sunlight does lethal.",
+  },
+  {
+    name: "Mute",
+    bonus: 4,
+    category: "Physical",
+    notes: "V20 p.483 -- cannot speak; sign or writing only.",
+  },
+  {
+    name: "Thin Blood",
+    bonus: 4,
+    category: "Physical",
+    notes: "V20 p.495 -- weak vitae; Embrace may fail.",
+  },
+  {
+    name: "Flesh of the Corpse",
+    bonus: 5,
+    category: "Physical",
+    notes: "V20 p.483 -- damage never fully fades; Appearance decays.",
+  },
+  {
+    name: "Infertile Vitae",
+    bonus: 5,
+    category: "Physical",
+    notes: "V20 p.483 -- all Embraces die; blood still works for bonds/ghouls.",
+  },
+  {
+    name: "Blind",
+    bonus: 6,
+    category: "Physical",
+    notes: "V20 p.484 -- +2 Dexterity difficulties; Auspex still reaches you.",
+  },
+  // -- Mental -----------------------------------------------------------
+  {
     name: "Nightmares",
     bonus: 1,
     category: "Mental",
-    notes: "V20 p.484 -- restless days.",
+    notes: "V20 p.484 -- Willpower roll on waking or -1 die all night.",
+  },
+  {
+    name: "Impatient",
+    bonus: 1,
+    category: "Mental",
+    notes: "V20 p.485 -- Self-Control roll or tear off alone.",
+  },
+  {
+    name: "Shy",
+    bonus: 1,
+    category: "Mental",
+    notes: "V20 p.485 -- +2 Social with strangers; +3 center stage.",
+  },
+  {
+    name: "Soft-Hearted",
+    bonus: 1,
+    category: "Mental",
+    notes: "V20 p.485 -- Willpower 8 to cause pain; needs Humanity 7+.",
+  },
+  {
+    name: "Speech Impediment",
+    bonus: 1,
+    category: "Mental",
+    notes: "V20 p.485 -- +2 verbal rolls.",
+  },
+  {
+    name: "Unconvinced",
+    bonus: 1,
+    category: "Mental",
+    notes: "V20 p.485 -- on record against your Sect; watched.",
   },
   {
     name: "Prey Exclusion",
     bonus: 1,
     category: "Mental",
-    notes:
-      "V20 p.484 -- refuse a class of vessel " +
+    notes: "V20 p.484 -- refuse a class of vessel " +
       "(set powerFlags.preyExclusion).",
   },
   {
     name: "Phobia",
     bonus: 2,
     category: "Mental",
-    notes: "V20 p.484 -- crippling fear of something.",
+    notes: "V20 p.484 -- crippling fear of something (ST: what).",
+    needsDetail: true,
+    detailLabel: "fear",
+  },
+  {
+    name: "Amnesia",
+    bonus: 2,
+    category: "Mental",
+    notes: "V20 p.486 -- no past; ST decides what hunts you.",
+  },
+  {
+    name: "Lunacy",
+    bonus: 2,
+    category: "Mental",
+    notes: "V20 p.486 -- moon raises frenzy difficulty (+1 to +3).",
+  },
+  {
+    name: "Short Fuse",
+    bonus: 2,
+    category: "Mental",
+    notes: "V20 p.486 -- +2 to avoid frenzy. Not Brujah.",
+  },
+  {
+    name: "Stereotype",
+    bonus: 2,
+    category: "Mental",
+    notes:
+      "V20 p.486 -- cartoon vampire act; +2 Social vs Kindred; hunters notice.",
+  },
+  {
+    name: "Territorial",
+    bonus: 2,
+    category: "Mental",
+    notes: "V20 p.486 -- frenzy-check vs trespassers; loath to leave.",
+  },
+  {
+    name: "Thirst for Innocence",
+    bonus: 2,
+    category: "Mental",
+    notes: "V20 p.486 -- innocence triggers hunger frenzy.",
+  },
+  {
+    name: "Vengeful",
+    bonus: 2,
+    category: "Mental",
+    notes: "V20 p.486 -- revenge first; 1 Willpower to stay your hand.",
+  },
+  {
+    name: "Victim of the Masquerade",
+    bonus: 2,
+    category: "Mental",
+    notes: "V20 p.486 -- denies being a vampire; troubles feeding.",
+  },
+  {
+    name: "Flashbacks",
+    bonus: 6,
+    category: "Mental",
+    notes:
+      "V20 p.486 -- fail a story-opening Willpower roll: Willpower 1 all session.",
+  },
+  // -- Social -----------------------------------------------------------
+  {
+    name: "Botched Presentation",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.489 -- Willpower 7 to face the Prince. Camarilla only.",
   },
   {
     name: "Dark Secret",
@@ -143,19 +709,236 @@ export const VTM_FLAWS: readonly IFlawDef[] = [
     name: "Enemy",
     bonus: 1,
     category: "Social",
-    notes: "V20 p.486 -- someone wants you harmed.",
+    notes: "V20 p.490 -- 1-5 by foe power (Methuselah = 5; see staff).",
+  },
+  {
+    name: "Expendable",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.489 -- power plays you into danger.",
+  },
+  {
+    name: "Incomplete Understanding",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- Sect rules still blurry; mistakes coming.",
+  },
+  {
+    name: "Infamous Sire",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- distrusted by association.",
+  },
+  {
+    name: "Mistaken Identity",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- taken for another Kindred (ST).",
+  },
+  {
+    name: "New Arrival",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- stranger in the city; factions circling.",
+  },
+  {
+    name: "New Kid",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- bottom of the heap; +1 Social vs neonates.",
+  },
+  {
+    name: "Recruitment Target",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- an enemy Sect wants you, willing or no.",
+  },
+  {
+    name: "Sire's Resentment",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- your sire wishes you ill.",
+  },
+  {
+    name: "Special Responsibility",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- a duty you regret (ST: what).",
+  },
+  {
+    name: "Sympathizer",
+    bonus: 1,
+    category: "Social",
+    notes: "V20 p.490 -- on record backing the enemy; treason-adjacent.",
   },
   {
     name: "Hunted",
-    bonus: 3,
+    bonus: 4,
     category: "Social",
-    notes: "V20 p.487 -- hunters or rivals pursue you.",
+    notes: "V20 p.491 -- fanatical witch-hunter on your trail.",
   },
   {
     name: "Notoriety",
     bonus: 2,
     category: "Social",
     notes: "V20 p.487 -- infamous among Kindred.",
+  },
+  {
+    name: "Bound",
+    bonus: 2,
+    category: "Social",
+    notes: "V20 p.490 -- blood bound to another. Not Sabbat.",
+  },
+  {
+    name: "Catspaw",
+    bonus: 2,
+    category: "Social",
+    notes: "V20 p.490 -- your dirty work embarrasses your ex-employer.",
+  },
+  {
+    name: "Escaped Target",
+    bonus: 2,
+    category: "Social",
+    notes: "V20 p.490 -- cheated of an Embrace; +2 frenzy near your rival.",
+  },
+  {
+    name: "Failure",
+    bonus: 2,
+    category: "Social",
+    notes: "V20 p.491 -- disgraced ex-office holder; Sect enemies recruit.",
+  },
+  {
+    name: "Masquerade Breaker",
+    bonus: 2,
+    category: "Social",
+    notes: "V20 p.491 -- someone covered your breach and owns you.",
+  },
+  {
+    name: "Old Flame",
+    bonus: 2,
+    category: "Social",
+    notes: "V20 p.491 -- lover with the enemy; contested roll to oppose.",
+  },
+  {
+    name: "Rival Sires",
+    bonus: 2,
+    category: "Social",
+    notes: "V20 p.491 -- a spurned would-be sire hunts you.",
+  },
+  {
+    name: "Uppity",
+    bonus: 2,
+    category: "Social",
+    notes: "V20 p.491 -- loud neonate; +2 Social vs the alienated.",
+  },
+  {
+    name: "Disgrace to the Blood",
+    bonus: 3,
+    category: "Social",
+    notes: "V20 p.491 -- your sire disowns you publicly.",
+  },
+  {
+    name: "Former Prince",
+    bonus: 3,
+    category: "Social",
+    notes:
+      "V20 p.492 -- deposed power; the new Prince watches. Camarilla only.",
+  },
+  {
+    name: "Hunted Like a Dog",
+    bonus: 3,
+    category: "Social",
+    notes: "V20 p.492 -- a Sect wants you exterminated.",
+  },
+  {
+    name: "Narc",
+    bonus: 3,
+    category: "Social",
+    notes: "V20 p.492 -- known snitch; +1 Social vs the informed.",
+  },
+  {
+    name: "Sleeping With the Enemy",
+    bonus: 3,
+    category: "Social",
+    notes: "V20 p.492 -- intimate tie across Sect lines; death if found.",
+  },
+  {
+    name: "Blood Hunted",
+    bonus: 4,
+    category: "Social",
+    notes:
+      "V20 p.492 -- blood hunt in your city; 6pt if Camarilla-wide (see staff). Camarilla only.",
+  },
+  {
+    name: "Clan Enmity",
+    bonus: 4,
+    category: "Social",
+    notes:
+      "V20 p.492 -- a whole Clan wants you dead; +2 Social with them (ST: which).",
+    needsDetail: true,
+    detailLabel: "clan",
+  },
+  {
+    name: "Conspicuous Consumption",
+    bonus: 4,
+    category: "Social",
+    notes: "V20 p.492 -- must devour victims whole; take Eat Food.",
+  },
+  {
+    name: "Guilt-Wracked",
+    bonus: 4,
+    category: "Social",
+    notes: "V20 p.492 -- Conscience 7 or frenzy every feeding.",
+  },
+  {
+    name: "Loathsome Regnant",
+    bonus: 4,
+    category: "Social",
+    notes: "V20 p.492 -- bound to a monster. Not Sabbat.",
+  },
+  {
+    name: "Overextended",
+    bonus: 4,
+    category: "Social",
+    notes: "V20 p.492 -- too many assets; rivals trim them.",
+  },
+  {
+    name: "Probationary Sect Member",
+    bonus: 4,
+    category: "Social",
+    notes: "V20 p.492 -- defector; distrusted until proven.",
+  },
+  {
+    name: "Laughingstock",
+    bonus: 5,
+    category: "Social",
+    notes:
+      "V20 p.492 -- Harpies' favorite; +2 Social in Elysium. Camarilla only.",
+  },
+  {
+    name: "Red List",
+    bonus: 7,
+    category: "Social",
+    notes: "V20 p.492 -- the Camarilla wants you extinct.",
+  },
+  // -- Supernatural -----------------------------------------------------
+  {
+    name: "Cast No Reflection",
+    bonus: 1,
+    category: "Supernatural",
+    notes: "V20 p.494 -- no mirror image; mistaken for Lasombra.",
+  },
+  {
+    name: "Cold Breeze",
+    bonus: 1,
+    category: "Supernatural",
+    notes: "V20 p.494 -- chill follows you; +1 Social vs mortals.",
+  },
+  {
+    name: "Repulsed by Garlic",
+    bonus: 1,
+    category: "Supernatural",
+    notes: "V20 p.494 -- Willpower or flee the odor.",
   },
   {
     name: "Touch of Frost",
@@ -167,7 +950,43 @@ export const VTM_FLAWS: readonly IFlawDef[] = [
     name: "Cursed",
     bonus: 1,
     category: "Supernatural",
-    notes: "V20 p.494 -- a lasting supernatural curse (ST).",
+    notes: "V20 p.494 -- 1-5 by curse weight (see staff).",
+  },
+  {
+    name: "Beacon of the Unholy",
+    bonus: 2,
+    category: "Supernatural",
+    notes: "V20 p.494 -- clergy sense your evil.",
+  },
+  {
+    name: "Deathsight",
+    bonus: 2,
+    category: "Supernatural",
+    notes: "V20 p.494 -- world rots before you; +2 Perception, +1 Social.",
+  },
+  {
+    name: "Eerie Presence",
+    bonus: 2,
+    category: "Supernatural",
+    notes: "V20 p.495 -- mortals uneasy; +2 Social vs them.",
+  },
+  {
+    name: "Lord of the Flies",
+    bonus: 2,
+    category: "Supernatural",
+    notes: "V20 p.495 -- decay's heralds; +1 Social, +2 Stealth.",
+  },
+  {
+    name: "Can't Cross Running Water",
+    bonus: 3,
+    category: "Supernatural",
+    notes: "V20 p.495 -- old folklore binds you.",
+  },
+  {
+    name: "Haunted",
+    bonus: 3,
+    category: "Supernatural",
+    notes: "V20 p.495 -- an angry ghost sabotages you (ST).",
   },
   {
     name: "Repelled by Crosses",
@@ -176,9 +995,27 @@ export const VTM_FLAWS: readonly IFlawDef[] = [
     notes: "V20 p.495 -- faith symbols drive you back.",
   },
   {
+    name: "Grip of the Damned",
+    bonus: 4,
+    category: "Supernatural",
+    notes: "V20 p.495 -- no Kiss; victims scream. Not Giovanni.",
+  },
+  {
     name: "Thin Blood",
     bonus: 4,
     category: "Supernatural",
     notes: "V20 p.495 -- weak vitae; Embrace may fail.",
+  },
+  {
+    name: "Dark Fate",
+    bonus: 5,
+    category: "Supernatural",
+    notes: "V20 p.495 -- Final Death finds you mid-chronicle (ST).",
+  },
+  {
+    name: "Light-Sensitive",
+    bonus: 5,
+    category: "Supernatural",
+    notes: "V20 p.495 -- double sun damage; moon burns. Not Setites.",
   },
 ];

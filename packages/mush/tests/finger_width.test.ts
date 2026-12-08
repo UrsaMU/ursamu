@@ -1,14 +1,14 @@
 import { assertEquals, assertLessOrEqual } from "@std/assert";
 import {
-  visLen,
-  fitLine,
   dotLine,
+  fitLine,
   truncVis,
+  visLen,
 } from "../src/verbs/globals/finger-fields.ts";
 import {
+  clearLayoutTemplates,
   header,
   setLayoutTemplates,
-  clearLayoutTemplates,
 } from "../src/format/handlers.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

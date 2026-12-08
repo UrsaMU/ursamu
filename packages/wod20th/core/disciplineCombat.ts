@@ -3,7 +3,7 @@
 import type { IWoDChar } from "./types.ts";
 import { discDots } from "../splats/vtm/data/powers.ts";
 import { isKindred } from "./kindred.ts";
-import { spendPool, bloodPerTurnLimit } from "./pools.ts";
+import { bloodPerTurnLimit, spendPool } from "./pools.ts";
 
 /** Potence: automatic successes added to Strength damage pools. */
 export function potenceAutoSuccesses(char: IWoDChar): number {

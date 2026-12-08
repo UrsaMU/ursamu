@@ -1,8 +1,5 @@
 import { assertEquals, assertRejects } from "@std/assert";
-import {
-  nextHopToward,
-  setDefaultAdjacency,
-} from "../src/pathfind.ts";
+import { nextHopToward, setDefaultAdjacency } from "../src/pathfind.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

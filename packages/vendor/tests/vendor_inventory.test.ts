@@ -44,7 +44,7 @@ function mockU(opts: {
         }
         if (query.location) {
           return Promise.resolve(
-            dbItems.filter((i) => i.location === query.location)
+            dbItems.filter((i) => i.location === query.location),
           );
         }
         if (query.id) {

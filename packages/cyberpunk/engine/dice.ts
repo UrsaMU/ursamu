@@ -17,7 +17,11 @@ export const rollND6 = (n: number): number[] =>
   Array.from({ length: n }, () => d6());
 
 /** Roll a d10 with critical success/failure exploding behavior. */
-export const rollD10Critical = (): { base: number; extra: number; total: number } => {
+export const rollD10Critical = (): {
+  base: number;
+  extra: number;
+  total: number;
+} => {
   const base = d10();
   if (base === 10) {
     const extra = d10();
@@ -36,11 +40,11 @@ export interface IRollResult {
   stat: number;
   skill: number;
   roll: number;
-  extra: number;  // from critical success/failure
+  extra: number; // from critical success/failure
   total: number;
   critSuccess: boolean;
   critFail: boolean;
-  vs?: number;    // DV or opposed total
+  vs?: number; // DV or opposed total
   success?: boolean;
 }
 
@@ -48,7 +52,11 @@ export interface IRollResult {
  * Core CPR skill check: STAT + Skill + 1d10 vs DV (or opposed).
  * Returns full result with crit detection.
  */
-export const skillCheck = (stat: number, skill: number, dv?: number): IRollResult => {
+export const skillCheck = (
+  stat: number,
+  skill: number,
+  dv?: number,
+): IRollResult => {
   const { base, extra, total: rollTotal } = rollD10Critical();
   const total = stat + skill + rollTotal;
   return {
@@ -72,7 +80,7 @@ export const opposedCheck = (
   atkStat: number,
   atkSkill: number,
   defStat: number,
-  defSkill: number
+  defSkill: number,
 ): { attacker: IRollResult; defender: IRollResult; attackerWins: boolean } => {
   const atk = skillCheck(atkStat, atkSkill);
   const def = skillCheck(defStat, defSkill);
@@ -89,10 +97,10 @@ export const rollInitiative = (ref: number): number => ref + d10();
 // -- Damage --------------------------------------------------------------------
 
 export interface IDamageResult {
-  dice: number[];       // individual d6 results
-  total: number;        // sum before armor
-  sixCount: number;     // number of natural 6s
-  isCritical: boolean;  // 2+ sixes
+  dice: number[]; // individual d6 results
+  total: number; // sum before armor
+  sixCount: number; // number of natural 6s
+  isCritical: boolean; // 2+ sixes
 }
 
 /**
@@ -118,7 +126,7 @@ export const applyArmor = (rawDamage: number, sp: number): number =>
  */
 export const rollDeathSave = (
   body: number,
-  penalty: number
+  penalty: number,
 ): { roll: number; target: number; success: boolean } => {
   const roll = d10();
   const target = body - penalty;
@@ -134,7 +142,7 @@ export const rollDeathSave = (
  */
 export const rollFacedown = (
   cool: number,
-  reputation: number
+  reputation: number,
 ): { roll: number; total: number } => {
   const roll = d10();
   const total = cool + reputation + roll;
@@ -182,17 +190,36 @@ export const priceToEB = (category: string): number =>
   PRICE_TO_EB[category.toLowerCase()] ?? 0;
 
 export const craftDVAndTime = (
-  category: string
+  category: string,
 ): { dv: number; timeDisplay: string; timeMs: number } => {
-  const map: Record<string, { dv: number; timeDisplay: string; timeMs: number }> = {
-    cheap:          { dv: 9,  timeDisplay: "1 hour",  timeMs: 60 * 60 * 1000 },
-    everyday:       { dv: 9,  timeDisplay: "1 hour",  timeMs: 60 * 60 * 1000 },
-    costly:         { dv: 13, timeDisplay: "6 hours", timeMs: 6 * 60 * 60 * 1000 },
-    premium:        { dv: 17, timeDisplay: "1 day",   timeMs: 24 * 60 * 60 * 1000 },
-    expensive:      { dv: 21, timeDisplay: "1 week",  timeMs: 7 * 24 * 60 * 60 * 1000 },
-    very_expensive: { dv: 24, timeDisplay: "2 weeks", timeMs: 14 * 24 * 60 * 60 * 1000 },
-    luxury:         { dv: 29, timeDisplay: "1 month", timeMs: 30 * 24 * 60 * 60 * 1000 },
-    super_luxury:   { dv: 29, timeDisplay: "1 month per 10k eb", timeMs: 30 * 24 * 60 * 60 * 1000 },
+  const map: Record<
+    string,
+    { dv: number; timeDisplay: string; timeMs: number }
+  > = {
+    cheap: { dv: 9, timeDisplay: "1 hour", timeMs: 60 * 60 * 1000 },
+    everyday: { dv: 9, timeDisplay: "1 hour", timeMs: 60 * 60 * 1000 },
+    costly: { dv: 13, timeDisplay: "6 hours", timeMs: 6 * 60 * 60 * 1000 },
+    premium: { dv: 17, timeDisplay: "1 day", timeMs: 24 * 60 * 60 * 1000 },
+    expensive: {
+      dv: 21,
+      timeDisplay: "1 week",
+      timeMs: 7 * 24 * 60 * 60 * 1000,
+    },
+    very_expensive: {
+      dv: 24,
+      timeDisplay: "2 weeks",
+      timeMs: 14 * 24 * 60 * 60 * 1000,
+    },
+    luxury: {
+      dv: 29,
+      timeDisplay: "1 month",
+      timeMs: 30 * 24 * 60 * 60 * 1000,
+    },
+    super_luxury: {
+      dv: 29,
+      timeDisplay: "1 month per 10k eb",
+      timeMs: 30 * 24 * 60 * 60 * 1000,
+    },
   };
   return map[category.toLowerCase()] ?? map.everyday;
 };

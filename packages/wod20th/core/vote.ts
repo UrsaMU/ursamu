@@ -16,18 +16,18 @@ import type { IVoteEntry, IWoDChar } from "./types.ts";
 
 // Fractional XP -- a small trickle. 5 votes = 1 XP.
 // Tuned so a "popular" character (~25 votes/week) earns ~5 XP/week.
-export const VOTE_XP_AMOUNT      = 0.20;
+export const VOTE_XP_AMOUNT = 0.20;
 /** Generous safety ceiling on total votes per voter per day. */
-export const DAILY_VOTE_CAP      = 10;
+export const DAILY_VOTE_CAP = 10;
 /** Hard anti-circle-jerk cap: max votes for the SAME target in a rolling week. */
 export const PER_PAIR_WEEKLY_LIMIT = 3;
-export const DAILY_WINDOW_MS     = 24 * 60 * 60 * 1000;
-export const WEEKLY_WINDOW_MS    = 7 * 24 * 60 * 60 * 1000;
-export const MIN_REASON_LEN      = 10;
-export const MAX_REASON_LEN      = 500;
+export const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const WEEKLY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+export const MIN_REASON_LEN = 10;
+export const MAX_REASON_LEN = 500;
 /** Minimum poses the votee must have contributed in the current room before
  *  they're eligible to receive a vote. Stops vote-and-run drive-bys. */
-export const MIN_POSES_FOR_VOTE  = 3;
+export const MIN_POSES_FOR_VOTE = 3;
 
 export interface IVoteCheck {
   ok: boolean;
@@ -54,7 +54,8 @@ export function canVote(
   if (trimmed.length < MIN_REASON_LEN) {
     return {
       ok: false,
-      message: `Reason must be at least ${MIN_REASON_LEN} characters. Say what they did.`,
+      message:
+        `Reason must be at least ${MIN_REASON_LEN} characters. Say what they did.`,
     };
   }
   if (trimmed.length > MAX_REASON_LEN) {
@@ -75,7 +76,8 @@ export function canVote(
     const hoursLeft = Math.ceil((nextSlot - now) / (60 * 60 * 1000));
     return {
       ok: false,
-      message: `Daily vote cap reached (${DAILY_VOTE_CAP}/day). Next slot in ~${hoursLeft}h.`,
+      message:
+        `Daily vote cap reached (${DAILY_VOTE_CAP}/day). Next slot in ~${hoursLeft}h.`,
     };
   }
 
@@ -87,7 +89,10 @@ export function canVote(
   if (pairThisWeek.length >= PER_PAIR_WEEKLY_LIMIT) {
     const oldest = [...pairThisWeek].sort((a, b) => a.ts - b.ts)[0];
     const nextSlot = oldest.ts + WEEKLY_WINDOW_MS;
-    const daysLeft = Math.max(0, Math.ceil((nextSlot - now) / (24 * 60 * 60 * 1000)));
+    const daysLeft = Math.max(
+      0,
+      Math.ceil((nextSlot - now) / (24 * 60 * 60 * 1000)),
+    );
     return {
       ok: false,
       message:
@@ -132,13 +137,18 @@ export function recordVote(
 }
 
 /** Returns the voter's votes in the last 24h. */
-export function votesToday(voter: IWoDChar, now: number = Date.now()): IVoteEntry[] {
+export function votesToday(
+  voter: IWoDChar,
+  now: number = Date.now(),
+): IVoteEntry[] {
   const cutoff = now - DAILY_WINDOW_MS;
   return (voter.voteHistory ?? []).filter((v) => v.ts >= cutoff);
 }
 
 /** Returns the timestamp of the voter's most recent vote for the target, or 0. */
 export function lastVoteFor(voter: IWoDChar, voteeCharId: string): number {
-  const hits = (voter.voteHistory ?? []).filter((v) => v.targetCharId === voteeCharId);
+  const hits = (voter.voteHistory ?? []).filter((v) =>
+    v.targetCharId === voteeCharId
+  );
   return hits.length === 0 ? 0 : Math.max(...hits.map((v) => v.ts));
 }

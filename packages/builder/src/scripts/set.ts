@@ -1,8 +1,8 @@
 import type { IUrsamuSDK } from "@ursamu/mush";
 import {
-  canSetAttr,
-  canSeeAttr,
   attrFlagsOf,
+  canSeeAttr,
+  canSetAttr,
   isWizardPlus,
 } from "@ursamu/mush/permissions";
 
@@ -34,8 +34,16 @@ import {
  */
 
 const ATTRFLAGS = new Set([
-  "case", "hidden", "html", "no_command", "no_inherit",
-  "no_name", "regexp", "trace", "visual", "wizard",
+  "case",
+  "hidden",
+  "html",
+  "no_command",
+  "no_inherit",
+  "no_name",
+  "regexp",
+  "trace",
+  "visual",
+  "wizard",
 ]);
 
 function isAttrFlagToken(s: string): boolean {
@@ -43,10 +51,12 @@ function isAttrFlagToken(s: string): boolean {
 }
 
 export default async (u: IUrsamuSDK) => {
-  const input   = (u.cmd.args[0] || "").trim();
-  const quiet   = (u.cmd.switches || []).includes("quiet");
+  const input = (u.cmd.args[0] || "").trim();
+  const quiet = (u.cmd.switches || []).includes("quiet");
 
-  function ack() { if (!quiet) u.send("Set."); }
+  function ack() {
+    if (!quiet) u.send("Set.");
+  }
 
   // ── Form: obj/ATTR=RHS ─────────────────────────────────────────────────────
   // Disambiguate between:
@@ -55,11 +65,14 @@ export default async (u: IUrsamuSDK) => {
   const slashEqMatch = input.match(/^(.+?)\/([A-Za-z][A-Za-z0-9_]*)=(.*)$/);
   if (slashEqMatch) {
     const targetName = slashEqMatch[1].trim();
-    const attrName   = slashEqMatch[2].trim().toUpperCase();
-    const rhs        = slashEqMatch[3];
+    const attrName = slashEqMatch[2].trim().toUpperCase();
+    const rhs = slashEqMatch[3];
 
     const target = await u.util.target(u.me, targetName);
-    if (!target) { u.send(`I can't find "${targetName}" here.`); return; }
+    if (!target) {
+      u.send(`I can't find "${targetName}" here.`);
+      return;
+    }
     if (!(await u.canEdit(u.me, target))) {
       u.send("Permission denied.");
       return;
@@ -79,11 +92,11 @@ export default async (u: IUrsamuSDK) => {
         u.send("Permission denied.");
         return;
       }
-      const attrflags =
-        ((target.state._attrflags ?? {}) as Record<string, string[]>);
-      const current = attrflags[attrName]
-        ? [...attrflags[attrName]]
-        : [];
+      const attrflags = (target.state._attrflags ?? {}) as Record<
+        string,
+        string[]
+      >;
+      const current = attrflags[attrName] ? [...attrflags[attrName]] : [];
       const updated = removing
         ? current.filter((f) => f !== flag)
         : current.includes(flag)
@@ -138,16 +151,21 @@ export default async (u: IUrsamuSDK) => {
   const colonMatch = input.match(/^(.+?)=([A-Z][A-Z0-9_]*):(.*)$/i);
   if (colonMatch) {
     const targetName = colonMatch[1].trim();
-    const attrName   = colonMatch[2].trim().toUpperCase();
-    const rhs        = colonMatch[3];       // may be empty (= clear)
+    const attrName = colonMatch[2].trim().toUpperCase();
+    const rhs = colonMatch[3]; // may be empty (= clear)
 
     if (!/^[A-Z0-9_]+$/.test(attrName)) {
-      u.send("Invalid attribute name. Use letters, digits, and underscores only.");
+      u.send(
+        "Invalid attribute name. Use letters, digits, and underscores only.",
+      );
       return;
     }
 
     const target = await u.util.target(u.me, targetName);
-    if (!target) { u.send(`I can't find "${targetName}" here.`); return; }
+    if (!target) {
+      u.send(`I can't find "${targetName}" here.`);
+      return;
+    }
     if (!(await u.canEdit(u.me, target))) {
       u.send("Permission denied.");
       return;
@@ -178,9 +196,7 @@ export default async (u: IUrsamuSDK) => {
         (fromObj.state[fromAttr.toLowerCase()] as string);
       if (value === undefined || value === null) {
         u.send(
-          `${fromAttr} not set on ${
-            u.util.displayName(fromObj, u.me)
-          }.`,
+          `${fromAttr} not set on ${u.util.displayName(fromObj, u.me)}.`,
         );
         return;
       }
@@ -222,28 +238,36 @@ export default async (u: IUrsamuSDK) => {
   if (!flagMatch) {
     u.send(
       "Usage:%r" +
-      "  @set <obj>=<ATTR>:<value>           — set attribute%r" +
-      "  @set <obj>=<ATTR>:                  — clear attribute%r" +
-      "  @set <obj>=<ATTR>:_<from>/<attr>    — copy attribute%r" +
-      "  @set <obj>/<attr>=[!]<attrflag>     — set attribute flag%r" +
-      "  @set <obj>/ATTR=<value>             — set attribute (legacy)%r" +
-      "  @set <obj>=[!]<FLAG>                — set/clear flag",
+        "  @set <obj>=<ATTR>:<value>           — set attribute%r" +
+        "  @set <obj>=<ATTR>:                  — clear attribute%r" +
+        "  @set <obj>=<ATTR>:_<from>/<attr>    — copy attribute%r" +
+        "  @set <obj>/<attr>=[!]<attrflag>     — set attribute flag%r" +
+        "  @set <obj>/ATTR=<value>             — set attribute (legacy)%r" +
+        "  @set <obj>=[!]<FLAG>                — set/clear flag",
     );
     return;
   }
 
   const targetName = flagMatch[1].trim();
-  const flagStr    = flagMatch[2].trim();
-  const tokens     = flagStr.split(/\s+/);
-  const invalid    = tokens.find(t => !/^!?[A-Za-z][A-Za-z0-9_]*$/.test(t));
+  const flagStr = flagMatch[2].trim();
+  const tokens = flagStr.split(/\s+/);
+  const invalid = tokens.find((t) => !/^!?[A-Za-z][A-Za-z0-9_]*$/.test(t));
   if (invalid) {
-    u.send(`Invalid flag token: "${invalid}". Flags must be letters/digits only.`);
+    u.send(
+      `Invalid flag token: "${invalid}". Flags must be letters/digits only.`,
+    );
     return;
   }
 
   const target = await u.util.target(u.me, targetName);
-  if (!target) { u.send(`I can't find "${targetName}" here.`); return; }
-  if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+  if (!target) {
+    u.send(`I can't find "${targetName}" here.`);
+    return;
+  }
+  if (!(await u.canEdit(u.me, target))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   await u.setFlags(target.id, flagStr);
   ack();

@@ -30,16 +30,25 @@ import type { IUrsamuSDK } from "@ursamu/mush";
  */
 
 const STRIPPED_FLAGS = new Set([
-  "blind", "connected", "gagged", "immortal", "inherit",
-  "royalty", "slave", "staff", "suspect", "uninspected", "wizard",
+  "blind",
+  "connected",
+  "gagged",
+  "immortal",
+  "inherit",
+  "royalty",
+  "slave",
+  "staff",
+  "suspect",
+  "uninspected",
+  "wizard",
 ]);
 
 export default async (u: IUrsamuSDK) => {
-  const actor    = u.me;
+  const actor = u.me;
   const fullArgs = (u.cmd.args[0] || "").trim();
   const switches = u.cmd.switches || [];
 
-  const eqIdx  = fullArgs.indexOf("=");
+  const eqIdx = fullArgs.indexOf("=");
   const objRef = eqIdx >= 0 ? fullArgs.slice(0, eqIdx).trim() : fullArgs.trim();
   const rhsArg = eqIdx >= 0 ? fullArgs.slice(eqIdx + 1).trim() : "";
 
@@ -48,10 +57,10 @@ export default async (u: IUrsamuSDK) => {
     return;
   }
 
-  const isCost      = switches.includes("cost");
-  const noStrip     = switches.includes("nostrip");
+  const isCost = switches.includes("cost");
+  const noStrip = switches.includes("nostrip");
   const useInventory = switches.includes("inventory");
-  const useParent   = switches.includes("parent");
+  const useParent = switches.includes("parent");
   const keepInherit = switches.includes("inherit");
 
   // Resolve name/cost from RHS
@@ -63,20 +72,24 @@ export default async (u: IUrsamuSDK) => {
 
   // Find original
   const results = await u.db.search(objRef);
-  const obj     = results[0];
-  if (!obj) { u.send("I can't see that here."); return; }
+  const obj = results[0];
+  if (!obj) {
+    u.send("I can't see that here.");
+    return;
+  }
 
   // Permission check: own object OR VISUAL
-  const isOwn   = (obj.state.owner as string) === actor.id;
-  const isVis   = obj.flags.has("visual");
+  const isOwn = (obj.state.owner as string) === actor.id;
+  const isVis = obj.flags.has("visual");
   if (!isOwn && !isVis) {
     u.send("Permission denied.");
     return;
   }
 
   // Quota check
-  const isStaff = actor.flags.has("wizard") || actor.flags.has("admin") || actor.flags.has("superuser");
-  const quota   = (actor.state.quota as number) ?? 0;
+  const isStaff = actor.flags.has("wizard") || actor.flags.has("admin") ||
+    actor.flags.has("superuser");
+  const quota = (actor.state.quota as number) ?? 0;
   if (!isStaff && quota < 1) {
     u.send("You don't have enough quota to clone.");
     return;
@@ -85,7 +98,7 @@ export default async (u: IUrsamuSDK) => {
   // Build cloned flags
   const cloneFlags = new Set<string>();
   for (const f of obj.flags) {
-    if (f === "wizard") continue;   // WIZARD is never cloned (even with /nostrip)
+    if (f === "wizard") continue; // WIZARD is never cloned (even with /nostrip)
     if (!noStrip && STRIPPED_FLAGS.has(f)) continue;
     if (f === "inherit" && !keepInherit && !noStrip) continue;
     cloneFlags.add(f);
@@ -99,10 +112,12 @@ export default async (u: IUrsamuSDK) => {
   const srcState = obj.state as Record<string, any>;
   // deno-lint-ignore no-explicit-any
   const newState: Record<string, any> = {
-    name:        newName || (srcState.name as string) || obj.name || "Cloned Object",
+    name: newName || (srcState.name as string) || obj.name || "Cloned Object",
     description: srcState.description || "",
-    owner:       actor.id,
-    attributes:  Array.isArray(srcState.attributes) ? [...srcState.attributes] : [],
+    owner: actor.id,
+    attributes: Array.isArray(srcState.attributes)
+      ? [...srcState.attributes]
+      : [],
   };
 
   let clone;
@@ -130,6 +145,7 @@ export default async (u: IUrsamuSDK) => {
   }
 
   u.send(
-    `Cloned: %ch${obj.name || obj.id}%cn(#${obj.id}) → %ch${newState.name as string}%cn(#${clone.id})`,
+    `Cloned: %ch${obj.name || obj.id}%cn(#${obj.id}) → %ch${newState
+      .name as string}%cn(#${clone.id})`,
   );
 };

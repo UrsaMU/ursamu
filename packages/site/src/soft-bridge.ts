@@ -4,41 +4,38 @@
  */
 
 export {
-  registerSiteMenuBlock,
-  unregisterSiteMenuBlock,
-  listSiteMenuBlocks,
   clearSiteMenuBlocks,
-  resolvePluginMenuBlocks,
-  expandLeftMenuTemplate,
   DEFAULT_LEFT_MENU,
+  expandLeftMenuTemplate,
+  listSiteMenuBlocks,
+  registerSiteMenuBlock,
+  resolvePluginMenuBlocks,
+  unregisterSiteMenuBlock,
 } from "./menu.ts";
 export type {
-  SiteMenuItem,
-  SiteMenuBlockResult,
+  ExpandMenuOptions,
   SiteMenuBlockContext,
   SiteMenuBlockHandler,
-  ExpandMenuOptions,
+  SiteMenuBlockResult,
+  SiteMenuItem,
 } from "./menu.ts";
 
 export {
-  registerSiteNav,
-  unregisterSiteNav,
-  listSiteNav,
   clearSiteNav,
-  mergeSiteNav,
   filterSiteNav,
+  listSiteNav,
+  mergeSiteNav,
+  registerSiteNav,
   siteNavRequireMet,
+  unregisterSiteNav,
 } from "./site-nav.ts";
-export type {
-  SiteNavRegistration,
-  SiteNavAuthCtx,
-} from "./site-nav.ts";
+export type { SiteNavAuthCtx, SiteNavRegistration } from "./site-nav.ts";
 export {
+  clearSiteStatic,
+  getSiteStaticRoot,
+  isSiteStaticId,
+  listSiteStatic,
   registerSiteStatic,
   unregisterSiteStatic,
-  listSiteStatic,
-  clearSiteStatic,
-  isSiteStaticId,
-  getSiteStaticRoot,
 } from "./site-static.ts";
 export type { SiteStaticRegistration } from "./site-static.ts";

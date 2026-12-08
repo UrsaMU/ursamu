@@ -1,14 +1,8 @@
 /**
  * inventory — layout chrome + web entity list.
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "@std/assert";
-import {
-  execInventory,
-  renderInventoryText,
-} from "../src/verbs/home.ts";
+import { assertEquals, assertStringIncludes } from "@std/assert";
+import { execInventory, renderInventoryText } from "../src/verbs/home.ts";
 import type { IDBObj, IUrsamuSDK } from "../src/commands/types.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
@@ -61,8 +55,7 @@ function mockU(opts: {
     socketId: "s1",
     send: (m: string) => sent.push(m),
     util: {
-      displayName: (o: IDBObj) =>
-        String(o.state?.name || o.name || "Unknown"),
+      displayName: (o: IDBObj) => String(o.state?.name || o.name || "Unknown"),
       stripSubs: (s: string) => s,
     },
     ui: {

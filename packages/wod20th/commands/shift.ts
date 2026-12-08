@@ -12,16 +12,17 @@ import type { IUrsamuSDK } from "@ursamu/ursamu";
 import { findByPlayer } from "../db/charDb.ts";
 import { saveChar } from "../db/charDb.ts";
 import {
+  defaultFormForBreed,
+  type Form,
   FORM_LIST,
   FORM_MODIFIERS,
-  defaultFormForBreed,
   shiftTo,
-  type Form,
 } from "../core/forms.ts";
 import { emitFormChanged } from "../hooks.ts";
-import { header, divider, footer } from "../core/format.ts";
+import { divider, footer, header } from "../core/format.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 import { shiftedDisplayName } from "../core/displayName.ts";
+import { isStaff } from "../core/isStaff.ts";
 
 function titleCase(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
@@ -33,14 +34,20 @@ async function renderFormTable(currentForm: Form): Promise<string> {
     header("Werewolf Forms"),
     `Current form: %ch${titleCase(currentForm)}%cn`,
     divider("Modifiers"),
-    `  ${"Form".padEnd(8)} ${"Str".padStart(4)} ${"Dex".padStart(4)} ${"Sta".padStart(4)} ${"Man".padStart(4)} ${"App".padStart(4)}`,
+    `  ${"Form".padEnd(8)} ${"Str".padStart(4)} ${"Dex".padStart(4)} ${
+      "Sta".padStart(4)
+    } ${"Man".padStart(4)} ${"App".padStart(4)}`,
   ];
   for (const f of FORM_LIST) {
     const m = FORM_MODIFIERS[f];
     const cell = (n: number) => (n >= 0 ? `+${n}` : `${n}`).padStart(4);
-    const apparent = (f === "crinos" || f === "hispo" || f === "lupus") ? "  0*" : cell(m.Appearance);
+    const apparent = (f === "crinos" || f === "hispo" || f === "lupus")
+      ? "  0*"
+      : cell(m.Appearance);
     lines.push(
-      `  ${titleCase(f).padEnd(8)} ${cell(m.Strength)} ${cell(m.Dexterity)} ${cell(m.Stamina)} ${cell(m.Manipulation)} ${apparent}`,
+      `  ${titleCase(f).padEnd(8)} ${cell(m.Strength)} ${cell(m.Dexterity)} ${
+        cell(m.Stamina)
+      } ${cell(m.Manipulation)} ${apparent}`,
     );
   }
   lines.push("");
@@ -73,13 +80,15 @@ EXAMPLES
 SEE ALSO: +help shift, +help wod20th`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // /who -- staff listing of characters' current forms.
     if (sw === "who") {
-      const isStaff = u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-      if (!isStaff) { u.send("Permission denied."); return; }
+      if (!isStaff(u)) {
+        u.send("Permission denied.");
+        return;
+      }
 
       const lines: string[] = [header("Form Roster")];
       const char = await findByPlayer(u.me.id);
@@ -88,7 +97,8 @@ SEE ALSO: +help shift, +help wod20th`,
       } else if (char.splat !== "wta") {
         lines.push("  (Your character is not a Garou.)");
       } else {
-        const form = (char.currentForm ?? defaultFormForBreed(char.breed)) as Form;
+        const form =
+          (char.currentForm ?? defaultFormForBreed(char.breed)) as Form;
         const name = u.util.displayName(u.me, u.me);
         lines.push(`  ${name.padEnd(20)} ${titleCase(form)}`);
       }
@@ -107,7 +117,8 @@ SEE ALSO: +help shift, +help wod20th`,
       return;
     }
 
-    const currentForm: Form = (char.currentForm ?? defaultFormForBreed(char.breed)) as Form;
+    const currentForm: Form =
+      (char.currentForm ?? defaultFormForBreed(char.breed)) as Form;
 
     // No argument -- show the modifier table.
     if (!arg) {
@@ -133,11 +144,20 @@ SEE ALSO: +help shift, +help wod20th`,
       to: target,
     });
 
-    u.send(`%cgYou shift from %ch${titleCase(currentForm)}%cn%cg to %ch${titleCase(target)}%cn%cg.%cn`);
+    u.send(
+      `%cgYou shift from %ch${titleCase(currentForm)}%cn%cg to %ch${
+        titleCase(target)
+      }%cn%cg.%cn`,
+    );
     const loginName = u.util.displayName(u.me, u.me);
     // The pose uses the name onlookers WOULD see post-shift -- so a Garou
     // shifting into a war-form is announced by their deed name if set.
     const seenAs = shiftedDisplayName(char, loginName);
-    poseRoom(u, `%cy${seenAs}%cn shifts from %ch${titleCase(currentForm)}%cn to %ch${titleCase(target)}%cn form.`);
+    poseRoom(
+      u,
+      `%cy${seenAs}%cn shifts from %ch${titleCase(currentForm)}%cn to %ch${
+        titleCase(target)
+      }%cn form.`,
+    );
   },
 });

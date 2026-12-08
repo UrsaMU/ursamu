@@ -42,12 +42,6 @@ export const optionalPackages: PackageOption[] = [
     description: "CoFD 2e sheets, rolls, & chargen",
   },
   {
-    name: "Cinematic Unisystem",
-    pkgName: "@ursamu/cinematic-plugin",
-    jsrUrl: "jsr:@ursamu/cinematic-plugin@^1.0.0",
-    description: "Cinematic Unisystem chargen, rolls, Drama Points",
-  },
-  {
     name: "Combat System",
     pkgName: "@ursamu/combat",
     jsrUrl: "jsr:@ursamu/combat@^0.8.0",
@@ -152,7 +146,7 @@ export const optionalPackages: PackageOption[] = [
   {
     name: "World of Darkness 20th",
     pkgName: "@ursamu/wod20th",
-    jsrUrl: "jsr:@ursamu/wod20th@^1.1.0",
+    jsrUrl: "jsr:@ursamu/wod20th@^1.1.1",
     description: "WoD20th VtM/WtA/Mortal/Kinfolk chargen",
   },
 ];
@@ -172,7 +166,7 @@ export async function runPackagesWizard() {
   } else {
     console.log("No deno.json found in the current directory.");
     const createNew = prompt(
-      "Create a basic deno.json in this directory? (y/N)"
+      "Create a basic deno.json in this directory? (y/N)",
     );
     if (createNew?.toLowerCase() === "y") {
       denoJson = {
@@ -220,7 +214,7 @@ export async function runPackagesWizard() {
 
     console.log("");
     console.log(
-      "Enter a number to toggle, or press Enter (or 'done') to save & exit."
+      "Enter a number to toggle, or press Enter (or 'done') to save & exit.",
     );
 
     const input = prompt("Selection:")?.trim();
@@ -255,7 +249,7 @@ export async function runPackagesWizard() {
   try {
     await Deno.writeTextFile(
       denoJsonPath,
-      JSON.stringify(denoJson, null, 2)
+      JSON.stringify(denoJson, null, 2),
     );
     console.log("");
     console.log(`Successfully updated ${denoJsonPath}!`);

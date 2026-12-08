@@ -11,14 +11,11 @@
  * returns 404 (no existence leak).
  */
 
-import { registerPluginRoute, dbojs } from "@ursamu/mush";
+import { dbojs, registerPluginRoute } from "@ursamu/mush";
 import { helpRegistry, slugify } from "./registry.ts";
-import { upsertEntry, deleteEntry } from "./providers/database.ts";
+import { deleteEntry, upsertEntry } from "./providers/database.ts";
 import { emitHelp } from "./hooks.ts";
-import {
-  filterTopicsForViewer,
-  isStaffOnlyEntry,
-} from "./visibility.ts";
+import { filterTopicsForViewer, isStaffOnlyEntry } from "./visibility.ts";
 
 const STAFF = new Set([
   "admin",
@@ -138,18 +135,14 @@ registerPluginRoute("/api/v1/help", async (req, userId) => {
       );
     }
 
-    const section =
-      typeof body.section === "string" && body.section
-        ? body.section.toLowerCase()
-        : (topic.includes("/")
-          ? topic.split("/")[0]
-          : "general");
+    const section = typeof body.section === "string" && body.section
+      ? body.section.toLowerCase()
+      : (topic.includes("/") ? topic.split("/")[0] : "general");
 
-    const tags =
-      Array.isArray(body.tags) &&
+    const tags = Array.isArray(body.tags) &&
         body.tags.every((t) => typeof t === "string")
-        ? body.tags as string[]
-        : [];
+      ? body.tags as string[]
+      : [];
 
     const entry = await upsertEntry({
       name: topic,
@@ -183,8 +176,7 @@ registerPluginRoute("/api/v1/help", async (req, userId) => {
     if (!deleted) {
       return Response.json(
         {
-          error:
-            "No database override for this topic " +
+          error: "No database override for this topic " +
             "(file/command help cannot be deleted)",
         },
         { status: 404 },

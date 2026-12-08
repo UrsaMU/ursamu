@@ -2,7 +2,7 @@
 import { assertEquals, assertStrictEquals } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
-import { regenTrack, regenChar, defaultRegenPerTick } from "../core/regen.ts";
+import { defaultRegenPerTick, regenChar, regenTrack } from "../core/regen.ts";
 import type { DamageMark, IWoDChar } from "../core/types.ts";
 
 function pad(track: DamageMark[]): DamageMark[] {
@@ -65,8 +65,8 @@ describe("regenChar", () => {
   it("returns a new char with an updated track and leaves the input alone", () => {
     const char = { healthTrack: pad(["B", "B"]) } as IWoDChar;
     const updated = regenChar(char, "B", 1);
-    assertEquals(char.healthTrack![1], "B");        // original untouched
-    assertEquals(updated.healthTrack![1], "");      // updated healed
+    assertEquals(char.healthTrack![1], "B"); // original untouched
+    assertEquals(updated.healthTrack![1], ""); // updated healed
     assertStrictEquals(updated === char, false);
   });
 
@@ -82,7 +82,10 @@ describe("defaultRegenPerTick", () => {
     assertStrictEquals(defaultRegenPerTick({ splat: "wta" } as IWoDChar), 1);
   });
   it("returns 0 for kinfolk", () => {
-    assertStrictEquals(defaultRegenPerTick({ splat: "kinfolk" } as IWoDChar), 0);
+    assertStrictEquals(
+      defaultRegenPerTick({ splat: "kinfolk" } as IWoDChar),
+      0,
+    );
   });
   it("returns 0 for mortal", () => {
     assertStrictEquals(defaultRegenPerTick({ splat: "mortal" } as IWoDChar), 0);

@@ -10,7 +10,8 @@ function columns(items: string[], width: number, perRow: number): string {
   const lines: string[] = [];
   for (let i = 0; i < items.length; i += perRow) {
     lines.push(
-      items.slice(i, i + perRow).map((s) => s.padEnd(colWidth)).join("").trimEnd(),
+      items.slice(i, i + perRow).map((s) => s.padEnd(colWidth)).join("")
+        .trimEnd(),
     );
   }
   return lines.join("\n");
@@ -44,7 +45,9 @@ addCmd({
           return u.send("Owner not found.");
         }
       } else {
-        return u.send("Invalid search parameter. Use name=..., flags=..., or owner=...");
+        return u.send(
+          "Invalid search parameter. Use name=..., flags=..., or owner=...",
+        );
       }
     } else {
       search = { "data.name": new RegExp(escRx(query.trim()), "i") };

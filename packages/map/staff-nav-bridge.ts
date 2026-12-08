@@ -5,8 +5,7 @@
 
 const MAP_PLUGIN_ID = "map";
 const MAP_TITLE = "Map";
-const MAP_DESCRIPTION =
-  "Vehicles, sector look, legend glyphs, and marks.";
+const MAP_DESCRIPTION = "Vehicles, sector look, legend glyphs, and marks.";
 
 const PAGE = {
   id: MAP_PLUGIN_ID,

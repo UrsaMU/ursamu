@@ -1,22 +1,22 @@
 import { addCmd } from "../commands/addCmd.ts";
 import {
-  execChannel,
-  execChanhistory,
-  execChantranscript,
+  execAddcom,
   execChancreate,
   execChandestroy,
+  execChanhistory,
+  execChannel,
   execChanset,
-  execAddcom,
+  execChantranscript,
 } from "./channels-exec.ts";
 
 export {
-  execChannel,
-  execChanhistory,
-  execChantranscript,
+  execAddcom,
   execChancreate,
   execChandestroy,
+  execChanhistory,
+  execChannel,
   execChanset,
-  execAddcom,
+  execChantranscript,
 };
 
 addCmd({
@@ -104,7 +104,8 @@ addCmd({
   pattern: /^@?chanset\s+(.*)/i,
   lock: "connected",
   category: "Channel",
-  help: `@chanset <name>/<property>=<value>  — Modify a channel property (admin+).
+  help:
+    `@chanset <name>/<property>=<value>  — Modify a channel property (admin+).
 
 Properties: header, lock, hidden (on/off), masking (on/off), log (on/off),
 historyLimit (<n>)

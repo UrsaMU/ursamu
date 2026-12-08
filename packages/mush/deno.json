@@ -4,7 +4,11 @@
   "exports": {
     ".": "./mod.ts",
     "./app": "./src/app.ts",
-    "./permissions": "./src/world/permissions.ts"
+    "./permissions": "./src/world/permissions.ts",
+    "./commands/addCmd": "./src/commands/addCmd.ts",
+    "./commands/types": "./src/commands/types.ts",
+    "./commands/pipeline-stages": "./src/commands/pipeline-stages.ts",
+    "./commands/sdk": "./src/commands/sdk.ts"
   },
   "tasks": {
     "test": "deno test tests/ --allow-all --unstable-kv --no-check",

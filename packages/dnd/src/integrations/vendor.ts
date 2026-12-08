@@ -3,21 +3,10 @@
  */
 import { gameHooks } from "@ursamu/mush";
 import { migrateSheet } from "../stats/dnd_sheet.ts";
-import {
-  addCoins,
-  spendCoins,
-  syncGoldField,
-} from "../stats/currency.ts";
-import {
-  applyPriceDiscount,
-  readRep,
-} from "../world/reputation.ts";
+import { addCoins, spendCoins, syncGoldField } from "../stats/currency.ts";
+import { applyPriceDiscount, readRep } from "../world/reputation.ts";
 import { resolveGear } from "../data/equipment.ts";
-import {
-  onAnnotateWares,
-  onFormatItem,
-  onSpawnItem,
-} from "./vendor-gear.ts";
+import { onAnnotateWares, onFormatItem, onSpawnItem } from "./vendor-gear.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;

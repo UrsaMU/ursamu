@@ -4,23 +4,23 @@ World-building commands and REST API for UrsaMU.
 
 ## Commands
 
-| Command | Lock | Description |
-|---|---|---|
-| `@create <name>` | builder+ | Create a thing in inventory |
-| `@destroy <target>` | connected | Destroy an object |
-| `@clone <target>[=<name>]` | builder+ | Clone an object |
-| `@chown <target>=<player>` | admin+ | Transfer ownership |
-| `@desc <target>=<text>` | connected | Set description |
-| `@name <target>=<name>` | connected | Rename an object |
-| `@parent <target>=<parent>` | connected | Set parent for inheritance |
-| `@moniker <target>=<display>` | admin+ | Set display name |
-| `@nameformat/@descformat/@conformat/@exitformat` | connected | Format attributes |
-| `@dig[/teleport] <room>[=<to>,<from>]` | builder+ | Create room + exits |
-| `@open[/inventory] <name>=<room>[,<back>]` | builder+ | Create exits |
-| `@link <target>=<dest>` | connected | Set home/destination |
-| `@unlink <target>` | connected | Clear link |
-| `@quota[/list] [<player>=<n>]` | connected | View/set quota |
-| `@examine [<target>]` | connected | Detailed object inspection |
+| Command                                          | Lock      | Description                 |
+| ------------------------------------------------ | --------- | --------------------------- |
+| `@create <name>`                                 | builder+  | Create a thing in inventory |
+| `@destroy <target>`                              | connected | Destroy an object           |
+| `@clone <target>[=<name>]`                       | builder+  | Clone an object             |
+| `@chown <target>=<player>`                       | admin+    | Transfer ownership          |
+| `@desc <target>=<text>`                          | connected | Set description             |
+| `@name <target>=<name>`                          | connected | Rename an object            |
+| `@parent <target>=<parent>`                      | connected | Set parent for inheritance  |
+| `@moniker <target>=<display>`                    | admin+    | Set display name            |
+| `@nameformat/@descformat/@conformat/@exitformat` | connected | Format attributes           |
+| `@dig[/teleport] <room>[=<to>,<from>]`           | builder+  | Create room + exits         |
+| `@open[/inventory] <name>=<room>[,<back>]`       | builder+  | Create exits                |
+| `@link <target>=<dest>`                          | connected | Set home/destination        |
+| `@unlink <target>`                               | connected | Clear link                  |
+| `@quota[/list] [<player>=<n>]`                   | connected | View/set quota              |
+| `@examine [<target>]`                            | connected | Detailed object inspection  |
 
 ## REST API
 

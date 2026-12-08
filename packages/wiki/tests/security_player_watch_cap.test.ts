@@ -6,15 +6,17 @@
  * The patch adds MAX_PLAYER_SUBS (200) as a per-player limit.
  */
 import { assertEquals } from "@std/assert";
-import { describe, it, beforeAll, afterAll } from "@std/testing/bdd";
+import { afterAll, beforeAll, describe, it } from "@std/testing/bdd";
 import { DBO } from "@ursamu/mush";
 import { wikiRouteHandler } from "../src/router.ts";
-import { subscriptions, MAX_PLAYER_SUBS } from "../src/db.ts";
+import { MAX_PLAYER_SUBS, subscriptions } from "../src/db.ts";
 
 const TEST_USER = "__security_l1_test_player__";
 
 function watchReq(path: string): Request {
-  return new Request(`http://localhost/api/v1/wiki/${path}/watch`, { method: "POST" });
+  return new Request(`http://localhost/api/v1/wiki/${path}/watch`, {
+    method: "POST",
+  });
 }
 
 describe("handleWatch — per-player subscription cap", () => {
@@ -23,9 +25,9 @@ describe("handleWatch — per-player subscription cap", () => {
     // concurrent KV-open issues with the DBO singleton
     for (let i = 0; i < MAX_PLAYER_SUBS; i++) {
       await subscriptions.create({
-        id:        crypto.randomUUID(),
-        playerId:  TEST_USER,
-        path:      `__l1_pad_${i}__`,
+        id: crypto.randomUUID(),
+        playerId: TEST_USER,
+        path: `__l1_pad_${i}__`,
         createdAt: Date.now(),
       });
     }
@@ -46,7 +48,10 @@ describe("handleWatch — per-player subscription cap", () => {
   it("PATCH: player below cap can still subscribe", async () => {
     // A fresh player with 0 subscriptions should succeed
     const freshUser = "__security_l1_fresh_player__";
-    const res = await wikiRouteHandler(watchReq("__l1_fresh_page__"), freshUser);
+    const res = await wikiRouteHandler(
+      watchReq("__l1_fresh_page__"),
+      freshUser,
+    );
     // 201 or 200 (toggle off existing) — just not 422
     assertEquals(res.status !== 422, true);
     // Clean up

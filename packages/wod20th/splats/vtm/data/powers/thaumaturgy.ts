@@ -6,7 +6,7 @@
 // character's Thaumaturgy rating. Thaumaturgical Countermagic is a
 // separate Discipline (V20 p.228) and is included at the end.
 
-import { p, type IPowerDef } from "./types.ts";
+import { type IPowerDef, p } from "./types.ts";
 
 const WP = "Willpower";
 
@@ -225,7 +225,8 @@ export const THAUMATURGY_POWERS: readonly IPowerDef[] = [
     effect: "opposed",
     needsTarget: true,
     resist: "willpower",
-    blurb: "Age a mortal victim decades at a touch (no lasting effect on Kindred).",
+    blurb:
+      "Age a mortal victim decades at a touch (no lasting effect on Kindred).",
     book: "V20 p.218",
   }),
 
@@ -550,7 +551,8 @@ export const THAUMATURGY_POWERS: readonly IPowerDef[] = [
     effect: "opposed",
     needsTarget: true,
     resist: "willpower",
-    blurb: "Release the target's suppressed desires (eye contact; duration by successes).",
+    blurb:
+      "Release the target's suppressed desires (eye contact; duration by successes).",
     book: "V20 p.222",
   }),
   p({
@@ -595,7 +597,8 @@ export const THAUMATURGY_POWERS: readonly IPowerDef[] = [
     effect: "opposed",
     needsTarget: true,
     resist: "willpower",
-    blurb: "Psychically bond the victim to your presence (-1 die away from you).",
+    blurb:
+      "Psychically bond the victim to your presence (-1 die away from you).",
     book: "V20 p.223",
   }),
 
@@ -699,7 +702,8 @@ export const THAUMATURGY_POWERS: readonly IPowerDef[] = [
     pool: WP,
     difficulty: 5,
     effect: "roll_pose",
-    blurb: "Surge a device's power supply; damage by successes (range 10xWP yards).",
+    blurb:
+      "Surge a device's power supply; damage by successes (range 10xWP yards).",
     book: "V20 p.225",
   }),
   p({
@@ -784,7 +788,8 @@ export const THAUMATURGY_POWERS: readonly IPowerDef[] = [
     effect: "opposed",
     needsTarget: true,
     resist: "willpower",
-    blurb: "Curse a Kindred: blood becomes useless; only ashes sustain (1 week).",
+    blurb:
+      "Curse a Kindred: blood becomes useless; only ashes sustain (1 week).",
     book: "V20 p.227",
   }),
   p({

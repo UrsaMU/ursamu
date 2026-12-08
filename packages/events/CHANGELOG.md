@@ -33,4 +33,5 @@
 
 ## 0.1.0
 
-- Initial calendar commands, REST API, DBO collections, and hook bus (REST only).
+- Initial calendar commands, REST API, DBO collections, and hook bus (REST
+  only).

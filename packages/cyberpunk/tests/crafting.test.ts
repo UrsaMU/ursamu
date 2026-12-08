@@ -1,12 +1,21 @@
 /**
  * Tests — Crafting Utilities
  */
-import { assertEquals, assertGreaterOrEqual, assertStringIncludes } from "@std/assert";
+import {
+  assertEquals,
+  assertGreaterOrEqual,
+  assertStringIncludes,
+} from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
-  getMakerRank, totalMakerPoints, createCraftProject,
-  materialsRequired, craftProgressCheck, fieldRepairCheck,
-  createBlueprint, timeRemainingDisplay,
+  craftProgressCheck,
+  createBlueprint,
+  createCraftProject,
+  fieldRepairCheck,
+  getMakerRank,
+  materialsRequired,
+  timeRemainingDisplay,
+  totalMakerPoints,
 } from "../engine/crafting.ts";
 import { buildNewCharacter } from "../engine/character.ts";
 import type { ICPRCharacter, ICraftProject } from "../db/schemas.ts";
@@ -44,9 +53,12 @@ describe("totalMakerPoints()", () => {
 describe("createCraftProject()", () => {
   it("creates a valid project", () => {
     const project = createCraftProject({
-      techId: "tech1", techName: "TechBot",
-      itemName: "Pistol", type: "fabricate",
-      priceCategory: "costly", skill: "weaponstech",
+      techId: "tech1",
+      techName: "TechBot",
+      itemName: "Pistol",
+      type: "fabricate",
+      priceCategory: "costly",
+      skill: "weaponstech",
     }, 2);
 
     assertEquals(project.itemName, "Pistol");
@@ -59,9 +71,12 @@ describe("createCraftProject()", () => {
 
   it("specialty maps fabricate → fabrication", () => {
     const project = createCraftProject({
-      techId: "t1", techName: "T",
-      itemName: "Item", type: "fabricate",
-      priceCategory: "cheap", skill: "basic_tech",
+      techId: "t1",
+      techName: "T",
+      itemName: "Item",
+      type: "fabricate",
+      priceCategory: "cheap",
+      skill: "basic_tech",
     }, 0);
     assertEquals(project.specialty, "fabrication");
   });
@@ -89,11 +104,20 @@ describe("materialsRequired()", () => {
 describe("craftProgressCheck()", () => {
   it("returns not ready before completesAt", () => {
     const project: ICraftProject = {
-      id: "1", techId: "t1", techName: "T",
-      itemName: "Widget", type: "fabricate", specialty: "fabrication",
-      specialtyRank: 2, dv: 15, skill: "basic_tech", materialsCost: 100,
-      startedAt: Date.now(), completesAt: Date.now() + 999999,
-      completed: false, failed: false,
+      id: "1",
+      techId: "t1",
+      techName: "T",
+      itemName: "Widget",
+      type: "fabricate",
+      specialty: "fabrication",
+      specialtyRank: 2,
+      dv: 15,
+      skill: "basic_tech",
+      materialsCost: 100,
+      startedAt: Date.now(),
+      completesAt: Date.now() + 999999,
+      completed: false,
+      failed: false,
     };
     const char = makeTech();
     const result = craftProgressCheck(char, project);
@@ -103,11 +127,20 @@ describe("craftProgressCheck()", () => {
 
   it("rolls when ready", () => {
     const project: ICraftProject = {
-      id: "1", techId: "t1", techName: "T",
-      itemName: "Widget", type: "fabricate", specialty: "fabrication",
-      specialtyRank: 2, dv: 15, skill: "basic_tech", materialsCost: 100,
-      startedAt: Date.now() - 10000, completesAt: Date.now() - 1,
-      completed: false, failed: false,
+      id: "1",
+      techId: "t1",
+      techName: "T",
+      itemName: "Widget",
+      type: "fabricate",
+      specialty: "fabrication",
+      specialtyRank: 2,
+      dv: 15,
+      skill: "basic_tech",
+      materialsCost: 100,
+      startedAt: Date.now() - 10000,
+      completesAt: Date.now() - 1,
+      completed: false,
+      failed: false,
     };
     const char = makeTech();
     const result = craftProgressCheck(char, project);
@@ -118,7 +151,14 @@ describe("craftProgressCheck()", () => {
 
 describe("createBlueprint()", () => {
   it("stores techId and techName from parameters", () => {
-    const bp = createBlueprint("player1", "TechBot", "Pistol", "A pistol blueprint", "costly", "weaponstech");
+    const bp = createBlueprint(
+      "player1",
+      "TechBot",
+      "Pistol",
+      "A pistol blueprint",
+      "costly",
+      "weaponstech",
+    );
     assertEquals(bp.techId, "player1");
     assertEquals(bp.techName, "TechBot");
     assertEquals(bp.itemName, "Pistol");

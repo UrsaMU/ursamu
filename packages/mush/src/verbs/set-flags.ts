@@ -6,8 +6,8 @@ import { flags, unknownFlagNames } from "../world/flags.ts";
 // ── @flags / @set ─────────────────────────────────────────────────────────────
 
 async function execSetFlags(u: IUrsamuSDK): Promise<void> {
-  const raw    = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-  const eqIdx  = raw.indexOf("=");
+  const raw = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
+  const eqIdx = raw.indexOf("=");
   if (eqIdx === -1) {
     u.send("Usage: @flags <target>=<flags>");
     return;
@@ -31,8 +31,14 @@ async function execSetFlags(u: IUrsamuSDK): Promise<void> {
   }
   // Global + *Name: staff can @set offline players elsewhere.
   const tar = await u.util.target(u.me, targetStr, true);
-  if (!tar) { u.send("I can't find that here."); return; }
-  if (!(await u.canEdit(u.me, tar))) { u.send("Permission denied."); return; }
+  if (!tar) {
+    u.send("I can't find that here.");
+    return;
+  }
+  if (!(await u.canEdit(u.me, tar))) {
+    u.send("Permission denied.");
+    return;
+  }
   await u.setFlags(tar.id, flagStr);
   // Keep in-session me.flags in sync when editing self.
   if (tar.id === u.me.id) {
@@ -91,14 +97,23 @@ async function execAttrSetter(
   attrKey: string,
   usage: string,
 ): Promise<void> {
-  const raw    = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-  const eqIdx  = raw.indexOf("=");
-  if (eqIdx === -1) { u.send(`Usage: ${usage}`); return; }
+  const raw = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
+  const eqIdx = raw.indexOf("=");
+  if (eqIdx === -1) {
+    u.send(`Usage: ${usage}`);
+    return;
+  }
   const targetStr = raw.slice(0, eqIdx).trim();
-  const value     = (u.cmd.args[0] ?? "").slice(eqIdx + 1); // preserve unsanitized value
-  const tar       = await u.util.target(u.me, targetStr);
-  if (!tar) { u.send("I can't find that."); return; }
-  if (!(await u.canEdit(u.me, tar))) { u.send("Permission denied."); return; }
+  const value = (u.cmd.args[0] ?? "").slice(eqIdx + 1); // preserve unsanitized value
+  const tar = await u.util.target(u.me, targetStr);
+  if (!tar) {
+    u.send("I can't find that.");
+    return;
+  }
+  if (!(await u.canEdit(u.me, tar))) {
+    u.send("Permission denied.");
+    return;
+  }
   await u.db.modify(tar.id, "$set", { [`data.${attrKey}`]: value });
   u.send(`${attrKey.toUpperCase()} set on ${u.util.displayName(tar, u.me)}.`);
 }
@@ -108,7 +123,8 @@ addCmd({
   pattern: /^@?aconnect\s+(.*)/i,
   lock: "connected",
   category: "Building",
-  help: `@aconnect <target>=<action>  — Set action executed when a player connects.
+  help:
+    `@aconnect <target>=<action>  — Set action executed when a player connects.
 
 EXAMPLES
   @aconnect me=@pemit me=Welcome back!
@@ -126,7 +142,8 @@ addCmd({
 EXAMPLES
   @adisconnect me=@pemit me=Goodbye!
   @adisconnect me=`,
-  exec: (u) => execAttrSetter(u, "adisconnect", "@adisconnect <target>=<action>"),
+  exec: (u) =>
+    execAttrSetter(u, "adisconnect", "@adisconnect <target>=<action>"),
 });
 
 addCmd({
@@ -134,7 +151,8 @@ addCmd({
   pattern: /^@?startup\s+(.*)/i,
   lock: "connected",
   category: "Building",
-  help: `@startup <target>=<action>  — Set action executed when the server starts.
+  help:
+    `@startup <target>=<action>  — Set action executed when the server starts.
 
 EXAMPLES
   @startup #5=@pemit me=System ready.
@@ -147,7 +165,8 @@ addCmd({
   pattern: /^@?daily\s+(.*)/i,
   lock: "connected",
   category: "Building",
-  help: `@daily <target>=<action>  — Set action executed once per day at midnight.
+  help:
+    `@daily <target>=<action>  — Set action executed once per day at midnight.
 
 EXAMPLES
   @daily #5=@trigger me/RESET
@@ -168,9 +187,9 @@ EXAMPLES
   @log Something happened.
   @log reqlog=Player requested item.`,
   exec: (u: IUrsamuSDK) => {
-    const raw   = (u.cmd.args[0] ?? "").trim();
+    const raw = (u.cmd.args[0] ?? "").trim();
     const eqIdx = raw.indexOf("=");
-    const msg   = eqIdx >= 0 ? raw.slice(eqIdx + 1) : raw;
+    const msg = eqIdx >= 0 ? raw.slice(eqIdx + 1) : raw;
     log("info", `[MUSH LOG] ${msg}`);
   },
 });

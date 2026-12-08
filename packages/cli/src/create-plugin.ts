@@ -12,23 +12,23 @@
 import { join } from "@std/path";
 import { existsSync } from "@std/fs";
 import {
+  inTreeCommandFamilyTs,
+  inTreeHelpMd,
+  inTreePluginCommandsTs,
+  inTreePluginIndexTs,
+  inTreePluginRouterTs,
+  inTreePluginSchemasTs,
+  inTreePluginTestTs,
+  pluginAdminAppJs,
+  pluginAdminIndexHtml,
+  pluginClaude,
+  pluginPublicIndexHtml,
+  pluginUiBridgeTs,
+  type PluginUiOpts,
+  showcaseExampleJson,
   standalonePluginIndexTs,
   standalonePluginTestTs,
-  inTreePluginSchemasTs,
-  inTreePluginCommandsTs,
-  inTreeCommandFamilyTs,
-  inTreePluginRouterTs,
-  inTreePluginIndexTs,
-  inTreeHelpMd,
-  inTreePluginTestTs,
-  showcaseExampleJson,
   standaloneShowcaseTs,
-  pluginClaude,
-  pluginUiBridgeTs,
-  pluginAdminIndexHtml,
-  pluginAdminAppJs,
-  pluginPublicIndexHtml,
-  type PluginUiOpts,
 } from "./create-templates.ts";
 
 export interface PluginScaffoldOpts {
@@ -110,16 +110,17 @@ async function scaffoldStandalone(
   name: string,
   opts: PluginScaffoldOpts,
 ): Promise<void> {
-  const desc = opts.desc ?? (opts.nonInteractive
-    ? "A UrsaMU plugin"
-    : prompt("Description [A UrsaMU plugin]: ")?.trim() ||
-      "A UrsaMU plugin");
-  const version = opts.version ?? (opts.nonInteractive
-    ? "1.0.0"
-    : prompt("Version [1.0.0]: ")?.trim() || "1.0.0");
-  const author = opts.author ?? (opts.nonInteractive
-    ? ""
-    : prompt("Author []: ")?.trim() ?? "");
+  const desc = opts.desc ??
+    (opts.nonInteractive
+      ? "A UrsaMU plugin"
+      : prompt("Description [A UrsaMU plugin]: ")?.trim() ||
+        "A UrsaMU plugin");
+  const version = opts.version ??
+    (opts.nonInteractive
+      ? "1.0.0"
+      : prompt("Version [1.0.0]: ")?.trim() || "1.0.0");
+  const author = opts.author ??
+    (opts.nonInteractive ? "" : prompt("Author []: ")?.trim() ?? "");
 
   const targetDir = join(opts.currentDir, name);
   if (existsSync(targetDir)) {
@@ -139,15 +140,19 @@ async function scaffoldStandalone(
 
   await Deno.writeTextFile(
     join(targetDir, "ursamu.plugin.json"),
-    JSON.stringify({
-      name,
-      version,
-      description: desc,
-      ursamu: ">=1.0.0",
-      author,
-      license: "MIT",
-      main: "index.ts",
-    }, null, 2),
+    JSON.stringify(
+      {
+        name,
+        version,
+        description: desc,
+        ursamu: ">=1.0.0",
+        author,
+        license: "MIT",
+        main: "index.ts",
+      },
+      null,
+      2,
+    ),
   );
   console.log("  Created ursamu.plugin.json");
 
@@ -164,13 +169,17 @@ async function scaffoldStandalone(
 
   await Deno.writeTextFile(
     join(targetDir, "deno.json"),
-    JSON.stringify({
-      tasks: {
-        test: "deno test -A --unstable-kv",
-        showcase: "deno run -A tools/showcase.ts",
+    JSON.stringify(
+      {
+        tasks: {
+          test: "deno test -A --unstable-kv",
+          showcase: "deno run -A tools/showcase.ts",
+        },
+        imports,
       },
-      imports,
-    }, null, 2),
+      null,
+      2,
+    ),
   );
   console.log("  Created deno.json");
 

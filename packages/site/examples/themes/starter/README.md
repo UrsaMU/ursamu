@@ -2,14 +2,14 @@
 
 Installable **colored** public FE theme (violet night tokens + SVG art).
 
-Same tooling as [web-template](https://github.com/UrsaMU/web-template)
-(the greyscale wireframe):
+Same tooling as [web-template](https://github.com/UrsaMU/web-template) (the
+greyscale wireframe):
 
-| Task | Command |
-|------|---------|
-| Preview | `deno task preview:open` |
-| Theme Studio | `deno task studio` |
-| Pack zip | `deno task pack` |
+| Task         | Command                  |
+| ------------ | ------------------------ |
+| Preview      | `deno task preview:open` |
+| Theme Studio | `deno task studio`       |
+| Pack zip     | `deno task pack`         |
 
 ```bash
 cp -R . ../my-theme
@@ -21,5 +21,5 @@ deno task pack
 
 Upload the zip in **Admin → Settings → Public site**.
 
-Wireframe-only start: use **web-template** / `examples/themes/skeleton`.
-Visual editor: https://github.com/UrsaMU/theme-studio
+Wireframe-only start: use **web-template** / `examples/themes/skeleton`. Visual
+editor: https://github.com/UrsaMU/theme-studio

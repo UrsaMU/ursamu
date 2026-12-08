@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { migrateSheet, defaultSheet } from "../src/stats/dnd_sheet.ts";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 
 type CombatantInfo = {
   id: string;
@@ -14,7 +14,7 @@ describe("Combat Initiative Sorting", () => {
     const list: CombatantInfo[] = [
       { id: "1", name: "A", initiative: 12, dexMod: 1 },
       { id: "2", name: "B", initiative: 18, dexMod: 2 },
-      { id: "3", name: "C", initiative: 15, dexMod: 0 }
+      { id: "3", name: "C", initiative: 15, dexMod: 0 },
     ];
 
     list.sort((a, b) => b.initiative - a.initiative || b.dexMod - a.dexMod);
@@ -28,7 +28,7 @@ describe("Combat Initiative Sorting", () => {
     const list: CombatantInfo[] = [
       { id: "1", name: "A", initiative: 15, dexMod: 1 },
       { id: "2", name: "B", initiative: 15, dexMod: 3 },
-      { id: "3", name: "C", initiative: 15, dexMod: 2 }
+      { id: "3", name: "C", initiative: 15, dexMod: 2 },
     ];
 
     list.sort((a, b) => b.initiative - a.initiative || b.dexMod - a.dexMod);
@@ -56,7 +56,7 @@ describe("D&D Drop Config & Critical Hit Math", () => {
   it("defines drop tables on NPC sheets correctly", () => {
     const s = migrateSheet(defaultSheet());
     const drops = [
-      { item: "Gold Coins", chance: 0.8, type: "general", formula: "2d6" }
+      { item: "Gold Coins", chance: 0.8, type: "general", formula: "2d6" },
     ];
     (s as any).drops = drops;
     assertEquals((s as any).drops.length, 1);

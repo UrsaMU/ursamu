@@ -3,13 +3,29 @@ import { ensureDir } from "@std/fs";
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import {
-  MAX_UPLOAD_BYTES, ALLOWED_MEDIA_TYPES,
-  safePath, mimeForPath, parseFrontmatter, serializePage,
-  findPageFile, normalisePath, mergeWikiEditMeta,
+  ALLOWED_MEDIA_TYPES,
+  findPageFile,
+  MAX_UPLOAD_BYTES,
+  mergeWikiEditMeta,
+  mimeForPath,
+  normalisePath,
+  parseFrontmatter,
+  safePath,
+  serializePage,
 } from "../fs.ts";
 import { isAdmin, isValidReadLock } from "../permissions.ts";
-import { isWebhookUrlSafe, isPrivateIp, buildPinnedFetchUrl, chooseFetchTarget } from "../url-safety.ts";
-import { saveSnapshot, listHistory, readSnapshot, migrateHistory } from "../history.ts";
+import {
+  buildPinnedFetchUrl,
+  chooseFetchTarget,
+  isPrivateIp,
+  isWebhookUrlSafe,
+} from "../url-safety.ts";
+import {
+  listHistory,
+  migrateHistory,
+  readSnapshot,
+  saveSnapshot,
+} from "../history.ts";
 import { loadWebhooks, saveWebhooks } from "../webhook.ts";
 import { wikiHooks } from "../hooks.ts";
 import { subscriptions } from "../db.ts";
@@ -18,7 +34,8 @@ import { subscriptions } from "../db.ts";
 
 addCmd({
   name: "@wiki",
-  pattern: /^@wiki(?:\/(create|edit|delete|move|tag|fetch|lock|draft|webhook|restore|diff|history))?\s*(.*)/i,
+  pattern:
+    /^@wiki(?:\/(create|edit|delete|move|tag|fetch|lock|draft|webhook|restore|diff|history))?\s*(.*)/i,
   lock: "connected",
   category: "Wiki",
   help: `@wiki/<switch> <args>  — Manage wiki pages (admin+).
@@ -49,23 +66,29 @@ Examples:
   @wiki/history news/battle`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = (u.cmd.args[1] ?? "").trim();
 
-    if (!sw) { u.send("Usage: @wiki/<switch> <args>  — see 'help @wiki' for details."); return; }
-    if (!isAdmin(u)) { u.send("%ch>Wiki:%cn Permission denied."); return; }
+    if (!sw) {
+      u.send("Usage: @wiki/<switch> <args>  — see 'help @wiki' for details.");
+      return;
+    }
+    if (!isAdmin(u)) {
+      u.send("%ch>Wiki:%cn Permission denied.");
+      return;
+    }
 
-    if (sw === "create")  return await cmdCreate(u, arg);
-    if (sw === "edit")    return await cmdEdit(u, arg);
-    if (sw === "delete")  return await cmdDelete(u, arg);
-    if (sw === "move")    return await cmdMove(u, arg);
-    if (sw === "tag")     return await cmdTag(u, arg);
-    if (sw === "fetch")   return await cmdFetch(u, arg);
-    if (sw === "lock")    return await cmdLock(u, arg);
-    if (sw === "draft")   return await cmdDraft(u, arg);
+    if (sw === "create") return await cmdCreate(u, arg);
+    if (sw === "edit") return await cmdEdit(u, arg);
+    if (sw === "delete") return await cmdDelete(u, arg);
+    if (sw === "move") return await cmdMove(u, arg);
+    if (sw === "tag") return await cmdTag(u, arg);
+    if (sw === "fetch") return await cmdFetch(u, arg);
+    if (sw === "lock") return await cmdLock(u, arg);
+    if (sw === "draft") return await cmdDraft(u, arg);
     if (sw === "webhook") return await cmdWebhook(u, arg);
     if (sw === "restore") return await cmdRestore(u, arg);
-    if (sw === "diff")    return await cmdDiff(u, arg);
+    if (sw === "diff") return await cmdDiff(u, arg);
     if (sw === "history") return await cmdHistory(u, arg);
 
     u.send("Unknown @wiki switch. See 'help @wiki' for available options.");
@@ -76,23 +99,44 @@ Examples:
 
 async function cmdCreate(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/create <path>=<title>/<body>"); return; }
-  const pagePath = normalisePath(arg.slice(0, eqIdx).trim().replace(/\.md$/, ""));
-  const rest     = arg.slice(eqIdx + 1);
-  const sepIdx   = rest.indexOf("/");
-  if (!pagePath || sepIdx === -1) { u.send("Usage: @wiki/create <path>=<title>/<body>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/create <path>=<title>/<body>");
+    return;
+  }
+  const pagePath = normalisePath(
+    arg.slice(0, eqIdx).trim().replace(/\.md$/, ""),
+  );
+  const rest = arg.slice(eqIdx + 1);
+  const sepIdx = rest.indexOf("/");
+  if (!pagePath || sepIdx === -1) {
+    u.send("Usage: @wiki/create <path>=<title>/<body>");
+    return;
+  }
 
   const title = rest.slice(0, sepIdx).trim();
-  const body  = rest.slice(sepIdx + 1).trim();
-  if (!title || !body) { u.send("Usage: @wiki/create <path>=<title>/<body>"); return; }
+  const body = rest.slice(sepIdx + 1).trim();
+  if (!title || !body) {
+    u.send("Usage: @wiki/create <path>=<title>/<body>");
+    return;
+  }
 
   const targetAbs = safePath(`${pagePath}.md`);
-  if (!targetAbs) { u.send("Invalid path."); return; }
+  if (!targetAbs) {
+    u.send("Invalid path.");
+    return;
+  }
 
-  try { await Deno.stat(targetAbs); u.send(`Page '${pagePath}' already exists.`); return; }
-  catch { /* proceed */ }
+  try {
+    await Deno.stat(targetAbs);
+    u.send(`Page '${pagePath}' already exists.`);
+    return;
+  } catch { /* proceed */ }
 
-  const meta = { title, author: u.util.stripSubs(u.me.name ?? u.me.id), date: new Date().toISOString().slice(0, 10) };
+  const meta = {
+    title,
+    author: u.util.stripSubs(u.me.name ?? u.me.id),
+    date: new Date().toISOString().slice(0, 10),
+  };
   await ensureDir(resolve(join(targetAbs, "..")));
   // Atomic create: createNew prevents TOCTOU race
   try {
@@ -102,7 +146,10 @@ async function cmdCreate(u: IUrsamuSDK, arg: string): Promise<void> {
     file.close();
     await saveSnapshot(pagePath, content);
   } catch (e) {
-    if (e instanceof Deno.errors.AlreadyExists) { u.send(`Page '${pagePath}' already exists.`); return; }
+    if (e instanceof Deno.errors.AlreadyExists) {
+      u.send(`Page '${pagePath}' already exists.`);
+      return;
+    }
     throw e;
   }
   await wikiHooks.emit("wiki:created", { path: pagePath, meta, body });
@@ -113,13 +160,22 @@ async function cmdCreate(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdEdit(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/edit <path>=<new body>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/edit <path>=<new body>");
+    return;
+  }
   const pagePath = normalisePath(arg.slice(0, eqIdx).trim());
-  const newBody  = arg.slice(eqIdx + 1).trim();
-  if (!pagePath || !newBody) { u.send("Usage: @wiki/edit <path>=<new body>"); return; }
+  const newBody = arg.slice(eqIdx + 1).trim();
+  if (!pagePath || !newBody) {
+    u.send("Usage: @wiki/edit <path>=<new body>");
+    return;
+  }
 
   const found = await findPageFile(pagePath);
-  if (!found) { u.send(`Page '${pagePath}' not found.`); return; }
+  if (!found) {
+    u.send(`Page '${pagePath}' not found.`);
+    return;
+  }
 
   const raw = await Deno.readTextFile(found);
   const { meta } = parseFrontmatter(raw);
@@ -140,12 +196,18 @@ async function cmdEdit(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdDelete(u: IUrsamuSDK, arg: string): Promise<void> {
   const pagePath = normalisePath(arg.trim());
-  if (!pagePath) { u.send("Usage: @wiki/delete <path>"); return; }
+  if (!pagePath) {
+    u.send("Usage: @wiki/delete <path>");
+    return;
+  }
 
   const found = await findPageFile(pagePath);
-  if (!found) { u.send(`Page '${pagePath}' not found.`); return; }
+  if (!found) {
+    u.send(`Page '${pagePath}' not found.`);
+    return;
+  }
 
-  const raw  = await Deno.readTextFile(found);
+  const raw = await Deno.readTextFile(found);
   const { meta } = parseFrontmatter(raw);
   await Deno.remove(found);
   // Clean up subscriptions for the deleted page
@@ -160,18 +222,35 @@ async function cmdDelete(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdMove(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/move <path>=<new-path>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/move <path>=<new-path>");
+    return;
+  }
   const oldPath = normalisePath(arg.slice(0, eqIdx).trim());
-  const newPath = normalisePath(arg.slice(eqIdx + 1).trim().replace(/\.md$/, ""));
-  if (!oldPath || !newPath) { u.send("Usage: @wiki/move <path>=<new-path>"); return; }
+  const newPath = normalisePath(
+    arg.slice(eqIdx + 1).trim().replace(/\.md$/, ""),
+  );
+  if (!oldPath || !newPath) {
+    u.send("Usage: @wiki/move <path>=<new-path>");
+    return;
+  }
 
-  const found  = await findPageFile(oldPath);
-  if (!found) { u.send(`Page '${oldPath}' not found.`); return; }
+  const found = await findPageFile(oldPath);
+  if (!found) {
+    u.send(`Page '${oldPath}' not found.`);
+    return;
+  }
   const newAbs = safePath(`${newPath}.md`);
-  if (!newAbs) { u.send("Invalid destination path."); return; }
+  if (!newAbs) {
+    u.send("Invalid destination path.");
+    return;
+  }
 
-  try { await Deno.stat(newAbs); u.send(`Destination '${newPath}' already exists.`); return; }
-  catch { /* proceed */ }
+  try {
+    await Deno.stat(newAbs);
+    u.send(`Destination '${newPath}' already exists.`);
+    return;
+  } catch { /* proceed */ }
 
   await ensureDir(resolve(join(newAbs, "..")));
   const raw = await Deno.readTextFile(found);
@@ -181,7 +260,9 @@ async function cmdMove(u: IUrsamuSDK, arg: string): Promise<void> {
 
   // Migrate subscriptions to new path
   const subs = await subscriptions.find({ path: oldPath });
-  for (const s of subs) await subscriptions.modify({ id: s.id }, "$set", { path: newPath });
+  for (const s of subs) {
+    await subscriptions.modify({ id: s.id }, "$set", { path: newPath });
+  }
 
   await wikiHooks.emit("wiki:renamed", { path: newPath, oldPath, meta, body });
   u.send(`%ch>Wiki:%cn Page moved from '${oldPath}' to '${newPath}'.`);
@@ -191,13 +272,22 @@ async function cmdMove(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdTag(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/tag <path>=<tag1,tag2,...>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/tag <path>=<tag1,tag2,...>");
+    return;
+  }
   const pagePath = normalisePath(arg.slice(0, eqIdx).trim());
-  const tagStr   = u.util.stripSubs(arg.slice(eqIdx + 1).trim());
-  if (!pagePath) { u.send("Usage: @wiki/tag <path>=<tag1,tag2,...>"); return; }
+  const tagStr = u.util.stripSubs(arg.slice(eqIdx + 1).trim());
+  if (!pagePath) {
+    u.send("Usage: @wiki/tag <path>=<tag1,tag2,...>");
+    return;
+  }
 
   const found = await findPageFile(pagePath);
-  if (!found) { u.send(`Page '${pagePath}' not found.`); return; }
+  if (!found) {
+    u.send(`Page '${pagePath}' not found.`);
+    return;
+  }
 
   const raw = await Deno.readTextFile(found);
   const { meta, body } = parseFrontmatter(raw);
@@ -221,53 +311,91 @@ async function cmdTag(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdFetch(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/fetch <url>=<wiki-path>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/fetch <url>=<wiki-path>");
+    return;
+  }
   const fetchUrl = arg.slice(0, eqIdx).trim();
   const savePath = arg.slice(eqIdx + 1).trim();
 
   if (!fetchUrl.startsWith("http://") && !fetchUrl.startsWith("https://")) {
-    u.send("URL must start with http:// or https://"); return;
+    u.send("URL must start with http:// or https://");
+    return;
   }
 
   let parsedUrl: URL;
-  try { parsedUrl = new URL(fetchUrl); } catch { u.send("Invalid URL."); return; }
+  try {
+    parsedUrl = new URL(fetchUrl);
+  } catch {
+    u.send("Invalid URL.");
+    return;
+  }
 
   const hostname = parsedUrl.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (hostname === "localhost") { u.send("URL resolves to a private address."); return; }
+  if (hostname === "localhost") {
+    u.send("URL resolves to a private address.");
+    return;
+  }
 
   const addrs = [
     ...await Deno.resolveDns(hostname, "A").catch(() => []),
     ...await Deno.resolveDns(hostname, "AAAA").catch(() => []),
   ];
   if (!addrs.length || addrs.some(isPrivateIp)) {
-    u.send("URL resolves to a private or internal address."); return;
+    u.send("URL resolves to a private or internal address.");
+    return;
   }
 
   const targetAbs = safePath(savePath);
-  if (!targetAbs) { u.send("Invalid save path."); return; }
+  if (!targetAbs) {
+    u.send("Invalid save path.");
+    return;
+  }
   if (!mimeForPath(savePath)) {
-    u.send(`Unsupported file type. Allowed: ${Object.keys(ALLOWED_MEDIA_TYPES).join(", ")}`); return;
+    u.send(
+      `Unsupported file type. Allowed: ${
+        Object.keys(ALLOWED_MEDIA_TYPES).join(", ")
+      }`,
+    );
+    return;
   }
 
   // Select fetch target (HTTPS retains hostname for TLS; HTTP pins IP with Host header).
-  const { fetchUrl: targetUrl, hostHeader } = chooseFetchTarget(parsedUrl, addrs);
+  const { fetchUrl: targetUrl, hostHeader } = chooseFetchTarget(
+    parsedUrl,
+    addrs,
+  );
   const headers: Record<string, string> = {};
   if (hostHeader) headers["Host"] = hostHeader;
 
   u.send(`Fetching ${fetchUrl} ...`);
   try {
-    const resp = await fetch(targetUrl, { headers, signal: AbortSignal.timeout(15_000) });
-    if (!resp.ok) { u.send(`Fetch failed: ${resp.status} ${resp.statusText}`); return; }
-    const contentType  = resp.headers.get("content-type") || "";
+    const resp = await fetch(targetUrl, {
+      headers,
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!resp.ok) {
+      u.send(`Fetch failed: ${resp.status} ${resp.statusText}`);
+      return;
+    }
+    const contentType = resp.headers.get("content-type") || "";
     const allowedMimes = Object.values(ALLOWED_MEDIA_TYPES);
     if (!allowedMimes.some((m) => contentType.startsWith(m))) {
-      u.send(`Unsupported content type: ${contentType}`); return;
+      u.send(`Unsupported content type: ${contentType}`);
+      return;
     }
     const data = new Uint8Array(await resp.arrayBuffer());
-    if (data.length > MAX_UPLOAD_BYTES) { u.send("File too large (max 10 MB)."); return; }
+    if (data.length > MAX_UPLOAD_BYTES) {
+      u.send("File too large (max 10 MB).");
+      return;
+    }
     await ensureDir(resolve(join(targetAbs, "..")));
     await Deno.writeFile(targetAbs, data);
-    u.send(`%ch>Wiki:%cn Saved to wiki/${savePath} (${(data.length / 1024).toFixed(1)} KB)`);
+    u.send(
+      `%ch>Wiki:%cn Saved to wiki/${savePath} (${
+        (data.length / 1024).toFixed(1)
+      } KB)`,
+    );
   } catch (e: unknown) {
     u.send(`Fetch error: ${e instanceof Error ? e.message : String(e)}`);
   }
@@ -277,15 +405,25 @@ async function cmdFetch(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdLock(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/lock <path>=<lock>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/lock <path>=<lock>");
+    return;
+  }
   const pagePath = normalisePath(arg.slice(0, eqIdx).trim());
-  const lock     = u.util.stripSubs(arg.slice(eqIdx + 1).trim());
-  if (!pagePath || !lock) { u.send("Usage: @wiki/lock <path>=<lock>"); return; }
+  const lock = u.util.stripSubs(arg.slice(eqIdx + 1).trim());
+  if (!pagePath || !lock) {
+    u.send("Usage: @wiki/lock <path>=<lock>");
+    return;
+  }
   if (!isValidReadLock(lock)) {
-    u.send("Invalid lock. Use: connected, admin, staff, or faction:<id>"); return;
+    u.send("Invalid lock. Use: connected, admin, staff, or faction:<id>");
+    return;
   }
   const found = await findPageFile(pagePath);
-  if (!found) { u.send(`Page '${pagePath}' not found.`); return; }
+  if (!found) {
+    u.send(`Page '${pagePath}' not found.`);
+    return;
+  }
   const raw = await Deno.readTextFile(found);
   const { meta, body } = parseFrontmatter(raw);
   const updatedMeta = mergeWikiEditMeta(meta, { readLock: lock });
@@ -297,14 +435,21 @@ async function cmdLock(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdDraft(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/draft <path>=<on|off>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/draft <path>=<on|off>");
+    return;
+  }
   const pagePath = normalisePath(arg.slice(0, eqIdx).trim());
-  const toggle   = arg.slice(eqIdx + 1).trim().toLowerCase();
+  const toggle = arg.slice(eqIdx + 1).trim().toLowerCase();
   if (!pagePath || (toggle !== "on" && toggle !== "off")) {
-    u.send("Usage: @wiki/draft <path>=<on|off>"); return;
+    u.send("Usage: @wiki/draft <path>=<on|off>");
+    return;
   }
   const found = await findPageFile(pagePath);
-  if (!found) { u.send(`Page '${pagePath}' not found.`); return; }
+  if (!found) {
+    u.send(`Page '${pagePath}' not found.`);
+    return;
+  }
   const raw = await Deno.readTextFile(found);
   const { meta, body } = parseFrontmatter(raw);
   const isDraft = toggle === "on";
@@ -320,7 +465,10 @@ async function cmdDraft(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdWebhook(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/webhook <dir>=<url>  (or =off to remove)"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/webhook <dir>=<url>  (or =off to remove)");
+    return;
+  }
   const dir = normalisePath(arg.slice(0, eqIdx).trim());
   const url = arg.slice(eqIdx + 1).trim();
   const map = await loadWebhooks();
@@ -333,7 +481,8 @@ async function cmdWebhook(u: IUrsamuSDK, arg: string): Promise<void> {
   }
 
   if (!isWebhookUrlSafe(url)) {
-    u.send("Webhook must be an https:// URL pointing to a non-private host."); return;
+    u.send("Webhook must be an https:// URL pointing to a non-private host.");
+    return;
   }
   map[dir] = url;
   await saveWebhooks(map);
@@ -344,16 +493,28 @@ async function cmdWebhook(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdRestore(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/restore <path>=<timestamp>"); return; }
-  const pagePath  = normalisePath(arg.slice(0, eqIdx).trim());
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/restore <path>=<timestamp>");
+    return;
+  }
+  const pagePath = normalisePath(arg.slice(0, eqIdx).trim());
   const timestamp = arg.slice(eqIdx + 1).trim();
-  if (!pagePath || !timestamp) { u.send("Usage: @wiki/restore <path>=<timestamp>"); return; }
+  if (!pagePath || !timestamp) {
+    u.send("Usage: @wiki/restore <path>=<timestamp>");
+    return;
+  }
 
   const snapshot = await readSnapshot(pagePath, timestamp);
-  if (!snapshot) { u.send(`Snapshot '${timestamp}' not found for '${pagePath}'.`); return; }
+  if (!snapshot) {
+    u.send(`Snapshot '${timestamp}' not found for '${pagePath}'.`);
+    return;
+  }
 
   const found = await findPageFile(pagePath);
-  if (!found) { u.send(`Page '${pagePath}' not found.`); return; }
+  if (!found) {
+    u.send(`Page '${pagePath}' not found.`);
+    return;
+  }
 
   const current = await Deno.readTextFile(found);
   await saveSnapshot(pagePath, current);
@@ -367,17 +528,32 @@ async function cmdRestore(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdDiff(u: IUrsamuSDK, arg: string): Promise<void> {
   const eqIdx = arg.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @wiki/diff <path>=<t1>/<t2>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @wiki/diff <path>=<t1>/<t2>");
+    return;
+  }
   const pagePath = normalisePath(arg.slice(0, eqIdx).trim());
-  const rest     = arg.slice(eqIdx + 1);
+  const rest = arg.slice(eqIdx + 1);
   const slashIdx = rest.indexOf("/");
-  if (slashIdx === -1) { u.send("Usage: @wiki/diff <path>=<t1>/<t2>"); return; }
+  if (slashIdx === -1) {
+    u.send("Usage: @wiki/diff <path>=<t1>/<t2>");
+    return;
+  }
 
   const t1 = rest.slice(0, slashIdx).trim();
   const t2 = rest.slice(slashIdx + 1).trim();
-  const [snap1, snap2] = await Promise.all([readSnapshot(pagePath, t1), readSnapshot(pagePath, t2)]);
-  if (!snap1) { u.send(`Snapshot '${t1}' not found.`); return; }
-  if (!snap2) { u.send(`Snapshot '${t2}' not found.`); return; }
+  const [snap1, snap2] = await Promise.all([
+    readSnapshot(pagePath, t1),
+    readSnapshot(pagePath, t2),
+  ]);
+  if (!snap1) {
+    u.send(`Snapshot '${t1}' not found.`);
+    return;
+  }
+  if (!snap2) {
+    u.send(`Snapshot '${t2}' not found.`);
+    return;
+  }
 
   const lines1 = snap1.split("\n");
   const lines2 = snap2.split("\n");
@@ -391,8 +567,13 @@ async function cmdDiff(u: IUrsamuSDK, arg: string): Promise<void> {
     }
   }
 
-  if (!diffs.length) { u.send(`No differences found between '${t1}' and '${t2}'.`); return; }
-  u.send(`%ch>Wiki:%cn Diff ${pagePath} (${t1} → ${t2}), showing first 20 changes:%cn`);
+  if (!diffs.length) {
+    u.send(`No differences found between '${t1}' and '${t2}'.`);
+    return;
+  }
+  u.send(
+    `%ch>Wiki:%cn Diff ${pagePath} (${t1} → ${t2}), showing first 20 changes:%cn`,
+  );
   for (const d of diffs) u.send(d);
 }
 
@@ -400,10 +581,20 @@ async function cmdDiff(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function cmdHistory(u: IUrsamuSDK, arg: string): Promise<void> {
   const pagePath = normalisePath(arg.trim());
-  if (!pagePath) { u.send("Usage: @wiki/history <path>"); return; }
+  if (!pagePath) {
+    u.send("Usage: @wiki/history <path>");
+    return;
+  }
   const timestamps = await listHistory(pagePath);
-  if (!timestamps.length) { u.send(`No history for '${pagePath}'.`); return; }
-  u.send(`%ch>Wiki:%cn History for '${pagePath}' (${timestamps.length} snapshots):%cn`);
+  if (!timestamps.length) {
+    u.send(`No history for '${pagePath}'.`);
+    return;
+  }
+  u.send(
+    `%ch>Wiki:%cn History for '${pagePath}' (${timestamps.length} snapshots):%cn`,
+  );
   for (const t of timestamps.slice(0, 20)) u.send("  " + t);
-  if (timestamps.length > 20) u.send(`  ... and ${timestamps.length - 20} more.`);
+  if (timestamps.length > 20) {
+    u.send(`  ... and ${timestamps.length - 20} more.`);
+  }
 }

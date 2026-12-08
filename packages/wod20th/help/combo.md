@@ -1,21 +1,33 @@
-COMBO GIFTS
+---
+topic: combo
+aliases: combo
+section: werewolf-wta
+---
 
-  Named maneuvers that fuse two or more known gifts into one effect.
-  You must already know every prereq gift before you can learn a combo.
+COMBO GIFTS & COMBINATION DISCIPLINES
 
 SYNTAX
-  +combo                      List combo gifts you know.
-  +combo/list                 Browse the full catalog.
-  +combo/info <slug>          Details and prereq check for one combo.
-  +combo/eligible             List combos you currently qualify to learn.
-  +combo/learn <slug>         Spend XP (level x 4) to learn a combo.
-  +combo/use <slug>           Activate a known combo (frenzy-gated).
-  +combo/forget <slug>        (Staff) Remove a combo from your list.
+  +combo List combos you know (per your splat). +combo/list Browse the full
+  catalog (per your splat). +combo/info <slug> Details, prereqs, and cost for
+  one
+  combo. +combo/eligible List combos you currently qualify to learn.
+  +combo/learn
+  <slug> Spend XP to learn a combo (prereqs required). +combo/use <slug>
+  Activate
+  a known combo. +combo/forget <slug> (Staff) Remove a combo from your known
+  list.
+
+  USAGE NOTES
+
+  - Kindred: activating a combo may spend Blood (respects your per-turn limit)
+  and/or Willpower, and may include a dice roll.
+  - Garou: activating a combo is frenzy-gated and costs Gnosis.
+
 
 EXAMPLES
-  +combo/info cooking-the-books     Show prereqs and effect.
-  +combo/eligible                   See what you can learn right now.
-  +combo/learn cooking-the-books    Pay XP, mark it learned.
-  +combo/use cooking-the-books      Fire the combo.
+  +combo/info cooking-the-books Garou: see prereqs and effect.
+  +combo/info tenebrous-veil Kindred: see prereqs and effect. +combo/learn
+  tenebrous-veil Pay XP, mark it learned. +combo/use tenebrous-veil Fire the
+  combo.
 
-SEE ALSO: +help gift, +help wod20th
+  SEE ALSO: +help gift, +help discipline, +help wod20th

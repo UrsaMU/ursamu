@@ -7,7 +7,10 @@
 
 import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
-import { allBackgrounds, getBackground } from "../splats/wta/data/backgrounds.ts";
+import {
+  allBackgrounds,
+  getBackground,
+} from "../splats/wta/data/backgrounds.ts";
 import { divider, footer, header } from "../core/format.ts";
 
 addCmd({
@@ -30,11 +33,14 @@ EXAMPLES
 SEE ALSO: +help chargen, +help xp, +help pack`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim().toLowerCase();
 
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +background/info <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +background/info <slug>");
+        return;
+      }
       const b = getBackground(arg);
       if (!b) {
         u.send(`No background with slug "${arg}". Try +background to list.`);

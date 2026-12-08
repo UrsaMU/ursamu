@@ -14,7 +14,8 @@ cd packages/cofd && deno test -A --unstable-kv --no-check \
   tests/ai_strategy.test.ts
 ```
 
-Expect: all green. Smoke file covers start → NPC turn → PC halt, resolve, manual.
+Expect: all green. Smoke file covers start → NPC turn → PC halt, resolve,
+manual.
 
 ## Config (Court of Miracles)
 

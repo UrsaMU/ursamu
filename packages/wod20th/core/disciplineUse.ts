@@ -1,27 +1,27 @@
 // core/disciplineUse.ts -- List/find/activate disciplines and powers.
 
-import type { IWoDChar, IDisciplineDef } from "./types.ts";
+import type { IDisciplineDef, IWoDChar } from "./types.ts";
 import { SplatRegistry } from "./registry.ts";
 import type { IVtmSplatExt } from "./types.ts";
 import { spendPool } from "./pools.ts";
 import {
-  kindredBlockMessage,
-  isKindred,
   clearFrenzy,
   isFrenzied,
+  isKindred,
+  kindredBlockMessage,
 } from "./kindred.ts";
 import { activateCelerity } from "./disciplineCombat.ts";
 import {
   ACTIVE_POWERS,
+  discDots,
   getPower,
+  type IPowerDef,
   matchPower,
   pathDots,
   powersForDiscipline,
   powersKnown,
-  discDots,
-  type IPowerDef,
 } from "../splats/vtm/data/powers.ts";
-import { rollDice, type IDiceRoll } from "./dice.ts";
+import { type IDiceRoll, rollDice } from "./dice.ts";
 import { woundPenalty } from "./wounds.ts";
 import { effectiveAttr } from "./attributes.ts";
 import { applyDamage } from "./health.ts";
@@ -29,9 +29,15 @@ import { maybeEnterTorpor } from "./kindred.ts";
 import { tremereDominatePenalty } from "./clanWeakness.ts";
 
 const ATTRS = [
-  "Strength", "Dexterity", "Stamina", "Charisma",
-  "Manipulation", "Appearance", "Perception",
-  "Intelligence", "Wits",
+  "Strength",
+  "Dexterity",
+  "Stamina",
+  "Charisma",
+  "Manipulation",
+  "Appearance",
+  "Perception",
+  "Intelligence",
+  "Wits",
 ] as const;
 
 export function listDisciplines(
@@ -225,9 +231,7 @@ export function useDisciplinePower(
 
   const bp = char.bloodPool ?? 0;
   const max = char.bloodMax ?? 0;
-  const costNote = cost > 0
-    ? ` (-${cost} Blood -> ${bp}/${max})`
-    : "";
+  const costNote = cost > 0 ? ` (-${cost} Blood -> ${bp}/${max})` : "";
   const tName = opts.targetName ?? "the target";
 
   // -- Claws toggle -------------------------------------------------------
@@ -260,9 +264,7 @@ export function useDisciplinePower(
         : `${power.name} ends${costNote}.`,
       power,
       bloodLeft: char.bloodPool,
-      pose: on
-        ? `invokes ${power.name}`
-        : `drops ${power.name}`,
+      pose: on ? `invokes ${power.name}` : `drops ${power.name}`,
       name: power.name,
       dots,
     };
@@ -385,8 +387,7 @@ export function useDisciplinePower(
     }
     return {
       ok: true,
-      message:
-        `You invoke %ch${power.name}%cn on ${tName}${costNote}.` +
+      message: `You invoke %ch${power.name}%cn on ${tName}${costNote}.` +
         `${calmNote} ${power.blurb}`,
       power,
       bloodLeft: char.bloodPool,
@@ -438,8 +439,7 @@ export function useDisciplinePower(
       }
       return {
         ok: true,
-        message:
-          `You invoke %ch${power.name}%cn on ${tName}${costNote}. ` +
+        message: `You invoke %ch${power.name}%cn on ${tName}${costNote}. ` +
           `Forced ${take} Blood. ${power.blurb}`,
         power,
         bloodLeft: char.bloodPool,
@@ -454,8 +454,7 @@ export function useDisciplinePower(
     }
     return {
       ok: true,
-      message:
-        `You invoke %ch${power.name}%cn on ${tName}${costNote}. ` +
+      message: `You invoke %ch${power.name}%cn on ${tName}${costNote}. ` +
         `(Target has no Kindred blood pool.)`,
       power,
       bloodLeft: char.bloodPool,
@@ -514,8 +513,7 @@ export function useDisciplinePower(
     }
     return {
       ok: true,
-      message:
-        `You invoke %ch${power.name}%cn on ${tName}${costNote}. ` +
+      message: `You invoke %ch${power.name}%cn on ${tName}${costNote}. ` +
         `${boxes} ${dtype} damage. ${power.blurb}`,
       power,
       bloodLeft: char.bloodPool,
@@ -547,8 +545,9 @@ export function useDisciplinePower(
         name: power.name,
         dots,
         opposedWon: false,
-        targetNotify:
-          `${opts.targetName ?? "Someone"} tries ${power.name} on you -- fails.`,
+        targetNotify: `${
+          opts.targetName ?? "Someone"
+        } tries ${power.name} on you -- fails.`,
       };
     }
     return {
@@ -598,8 +597,7 @@ export function useDisciplinePower(
     opts.target &&
     (opts.target.diablerieStains ?? 0) > 0
   ) {
-    extra =
-      ` Black veins in aura (diablerie x${opts.target.diablerieStains}).`;
+    extra = ` Black veins in aura (diablerie x${opts.target.diablerieStains}).`;
   }
 
   return {
@@ -626,16 +624,14 @@ function fallbackDiscipline(
   if (!hit) {
     return {
       ok: false,
-      message:
-        `Unknown power or Discipline "${raw}". ` +
+      message: `Unknown power or Discipline "${raw}". ` +
         `Try +discipline/powers.`,
     };
   }
   if (/^(potence|fortitude)$/i.test(hit.name)) {
     return {
       ok: false,
-      message:
-        `${hit.name} is passive in combat (always on). ` +
+      message: `${hit.name} is passive in combat (always on). ` +
         `Celerity: +discipline/use Celerity. ` +
         `Powers: +discipline/powers.`,
     };
@@ -648,8 +644,7 @@ function fallbackDiscipline(
   char.bloodPool = spend.remaining;
   return {
     ok: true,
-    message:
-      `You invoke %ch${hit.name}%cn (${hit.dots}) ` +
+    message: `You invoke %ch${hit.name}%cn (${hit.dots}) ` +
       `(-${cost} Blood -> ${spend.remaining}/${char.bloodMax}).`,
     bloodLeft: spend.remaining,
     pose: `invokes ${hit.name}`,
@@ -679,4 +674,10 @@ export function useDiscipline(
   };
 }
 
-export { powersKnown, powersForDiscipline, getPower, ACTIVE_POWERS, matchPower };
+export {
+  ACTIVE_POWERS,
+  getPower,
+  matchPower,
+  powersForDiscipline,
+  powersKnown,
+};

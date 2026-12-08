@@ -12,10 +12,7 @@ import {
   isPlayerCorpse,
   maybeProcessPlayerDeath,
 } from "../stats/player-death.ts";
-import {
-  cheapSelfRes,
-  resurrectPlayer,
-} from "../stats/resurrect.ts";
+import { cheapSelfRes, resurrectPlayer } from "../stats/resurrect.ts";
 import { roomIdOf } from "../combat/session.ts";
 
 // deno-lint-ignore no-explicit-any

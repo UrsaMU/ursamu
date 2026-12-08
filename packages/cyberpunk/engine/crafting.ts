@@ -2,8 +2,12 @@
  * Cyberpunk RED -- Crafting / Tech Maker Utilities
  * Project creation, progress checks, completion logic.
  */
-import { skillCheck, craftDVAndTime, priceToEB } from "./dice.ts";
-import type { ICraftProject, IBlueprint, ICPRCharacter } from "../db/schemas.ts";
+import { craftDVAndTime, priceToEB, skillCheck } from "./dice.ts";
+import type {
+  IBlueprint,
+  ICPRCharacter,
+  ICraftProject,
+} from "../db/schemas.ts";
 import { CYBERWARE_CATALOG } from "../data/cyberware.ts";
 
 // -- Maker Specialty Ranks -----------------------------------------------------
@@ -16,7 +20,7 @@ export type MakerSpecialty = "field" | "upgrade" | "fabrication" | "invention";
  */
 export const getMakerRank = (
   char: ICPRCharacter,
-  specialty: MakerSpecialty
+  specialty: MakerSpecialty,
 ): number => {
   const rd = char.roleData as Record<string, unknown>;
   const specs = rd.makerSpecialties as Record<string, number> | undefined;
@@ -34,7 +38,7 @@ export interface ICraftProjectInput {
   itemName: string;
   type: ICraftProject["type"];
   priceCategory: string;
-  skill: string;  // e.g. "weaponstech", "cybertech"
+  skill: string; // e.g. "weaponstech", "cybertech"
   blueprintId?: string;
 }
 
@@ -43,7 +47,7 @@ export interface ICraftProjectInput {
  */
 export const createCraftProject = (
   input: ICraftProjectInput,
-  makerRank: number
+  makerRank: number,
 ): ICraftProject => {
   const { dv, timeMs } = craftDVAndTime(input.priceCategory);
   const materialsCost = materialsRequired(input.priceCategory, input.type);
@@ -68,7 +72,9 @@ export const createCraftProject = (
   };
 };
 
-const typeToSpecialty = (type: ICraftProject["type"]): ICraftProject["specialty"] => {
+const typeToSpecialty = (
+  type: ICraftProject["type"],
+): ICraftProject["specialty"] => {
   if (type === "fabricate") return "fabrication";
   if (type === "upgrade") return "upgrade";
   return "invention";
@@ -84,7 +90,7 @@ const typeToSpecialty = (type: ICraftProject["type"]): ICraftProject["specialty"
  */
 export const materialsRequired = (
   priceCategory: string,
-  type: ICraftProject["type"]
+  type: ICraftProject["type"],
 ): number => {
   const fullPrice = priceToEB(priceCategory);
   if (type === "fabricate") {
@@ -103,7 +109,7 @@ export interface ICraftCheckResult {
   total: number;
   dv: number;
   success: boolean;
-  ready: boolean;         // has enough real time passed?
+  ready: boolean; // has enough real time passed?
   project: ICraftProject;
 }
 
@@ -114,15 +120,19 @@ export interface ICraftCheckResult {
 export const craftProgressCheck = (
   char: ICPRCharacter,
   project: ICraftProject,
-  luckSpend = 0
+  luckSpend = 0,
 ): ICraftCheckResult => {
   const now = Date.now();
   const ready = now >= project.completesAt;
 
   if (!ready) {
     return {
-      roll: 0, total: 0, dv: project.dv,
-      success: false, ready: false, project,
+      roll: 0,
+      total: 0,
+      dv: project.dv,
+      success: false,
+      ready: false,
+      project,
     };
   }
 
@@ -140,7 +150,14 @@ export const craftProgressCheck = (
     failed: !success,
   };
 
-  return { roll: result.roll, total, dv: project.dv, success, ready, project: updatedProject };
+  return {
+    roll: result.roll,
+    total,
+    dv: project.dv,
+    success,
+    ready,
+    project: updatedProject,
+  };
 };
 
 // -- Field Expertise -----------------------------------------------------------
@@ -158,13 +175,17 @@ export const fieldRepairDurationMs = (fieldRank: number): number =>
 export const fieldRepairCheck = (
   char: ICPRCharacter,
   skill: string,
-  repairDV: number
+  repairDV: number,
 ): { roll: number; total: number; success: boolean } => {
   const fieldRank = getMakerRank(char, "field");
   const techStat = char.stats.tech;
   const skillLevel = char.skills[skill] ?? 0;
   const result = skillCheck(techStat, skillLevel + fieldRank, repairDV);
-  return { roll: result.roll, total: result.total, success: result.success ?? false };
+  return {
+    roll: result.roll,
+    total: result.total,
+    success: result.success ?? false,
+  };
 };
 
 // -- Blueprints ----------------------------------------------------------------
@@ -175,7 +196,7 @@ export const createBlueprint = (
   itemName: string,
   description: string,
   priceCategory: string,
-  skill: string
+  skill: string,
 ): IBlueprint => {
   const { dv } = craftDVAndTime(priceCategory);
   return {

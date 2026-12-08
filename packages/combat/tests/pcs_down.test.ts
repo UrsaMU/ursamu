@@ -3,11 +3,11 @@
  */
 import { assertEquals } from "@std/assert";
 import {
-  allPcsDown,
   allNpcsDown,
-  shouldResolveEncounter,
+  allPcsDown,
   type Encounter,
   type Participant,
+  shouldResolveEncounter,
 } from "../mod.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

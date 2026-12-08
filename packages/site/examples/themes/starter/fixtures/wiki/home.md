@@ -4,8 +4,8 @@ path: home
 featured: false
 ---
 
-Colored starter content rendered by **real** `site.js`
-markdown. Use the preview bar to switch routes and auth.
+Colored starter content rendered by **real** `site.js` markdown. Use the preview
+bar to switch routes and auth.
 
 ## Headings
 
@@ -13,8 +13,8 @@ markdown. Use the preview bar to switch routes and auth.
 
 #### Level 4
 
-Body paragraph with a [text link](/site/wiki/lore/city),
-**strong**, *emphasis*, and inline `code_span`.
+Body paragraph with a [text link](/site/wiki/lore/city), **strong**, _emphasis_,
+and inline `code_span`.
 
 ---
 
@@ -43,21 +43,20 @@ function roll(n) {
 
 ## Table
 
-| Stat | Value | Notes |
-|------|------:|-------|
-| `INT` | 6 | Netrunner baseline |
-| `REF` | 8 | Combat focus |
-| `COOL` | 7 | Face work |
-| **Total** | 21 | sample row |
+| Stat      | Value | Notes              |
+| --------- | ----: | ------------------ |
+| `INT`     |     6 | Netrunner baseline |
+| `REF`     |     8 | Combat focus       |
+| `COOL`    |     7 | Face work          |
+| **Total** |    21 | sample row         |
 
 ## More wiki
 
-Featured pages appear in the **left rail** (site.js menu).
-Open [Night City](/site/wiki/lore/city) or the
-[wiki index](/site/wiki/) to exercise listings and Related.
+Featured pages appear in the **left rail** (site.js menu). Open
+[Night City](/site/wiki/lore/city) or the [wiki index](/site/wiki/) to exercise
+listings and Related.
 
-Help browser: [Help home](/site/help/) ·
-[+look](/site/help/look).
+Help browser: [Help home](/site/help/) · [+look](/site/help/look).
 
-Auth chrome: [Log in](/site/login) (any password in preview)
-or use the preview bar **Player** / **Staff** toggles.
+Auth chrome: [Log in](/site/login) (any password in preview) or use the preview
+bar **Player** / **Staff** toggles.

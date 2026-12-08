@@ -20,10 +20,7 @@ import {
   registerEventsBadgeHooks,
   removeEventsBadgeHooks,
 } from "./staff-badge-bridge.ts";
-import {
-  registerSceneBridge,
-  removeSceneBridge,
-} from "./scene-bridge.ts";
+import { registerSceneBridge, removeSceneBridge } from "./scene-bridge.ts";
 
 /**
  * UrsaMU Events Plugin — in-game calendar with RSVP and REST.

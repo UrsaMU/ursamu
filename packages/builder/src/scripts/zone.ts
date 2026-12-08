@@ -25,19 +25,22 @@ import type { IUrsamuSDK } from "@ursamu/mush";
  *   @zone/destroy Market District    Destroy the ZMO and unlink all rooms.
  */
 export default async (u: IUrsamuSDK) => {
-  const sw  = (u.cmd.switches?.[0] ?? "").toLowerCase().trim();
+  const sw = (u.cmd.switches?.[0] ?? "").toLowerCase().trim();
   const arg = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
 
   const isBuilder = u.me.flags.has("builder") || u.me.flags.has("admin") ||
-                    u.me.flags.has("wizard")   || u.me.flags.has("superuser");
-  if (!isBuilder) { u.send("Permission denied."); return; }
+    u.me.flags.has("wizard") || u.me.flags.has("superuser");
+  if (!isBuilder) {
+    u.send("Permission denied.");
+    return;
+  }
 
   if (!sw || sw === "list") return await handleList(u, arg);
-  if (sw === "create")      return await handleCreate(u, arg);
-  if (sw === "destroy")     return await handleDestroy(u, arg);
-  if (sw === "add")         return await handleAdd(u, arg);
-  if (sw === "remove")      return await handleRemove(u, arg);
-  if (sw === "info")        return await handleInfo(u, arg);
+  if (sw === "create") return await handleCreate(u, arg);
+  if (sw === "destroy") return await handleDestroy(u, arg);
+  if (sw === "add") return await handleAdd(u, arg);
+  if (sw === "remove") return await handleRemove(u, arg);
+  if (sw === "info") return await handleInfo(u, arg);
 
   u.send(`Unknown switch "/${sw}". See %ch@zone%cn for usage.`);
 };
@@ -48,7 +51,7 @@ async function findZmo(u: IUrsamuSDK, name: string) {
   const clean = name.trim();
   if (!clean) return null;
   const results = await u.db.search({ flags: /zone/i });
-  return results.find(z => {
+  return results.find((z) => {
     const zName = (z.state.name as string ?? "").toLowerCase();
     return z.id === clean.replace(/^#/, "") || zName === clean.toLowerCase();
   }) ?? null;
@@ -58,7 +61,7 @@ function parseRoomAndZone(arg: string): { roomRef: string; zoneName: string } {
   const eqIdx = arg.indexOf("=");
   if (eqIdx === -1) return { roomRef: "here", zoneName: arg };
   return {
-    roomRef:  arg.slice(0, eqIdx).trim() || "here",
+    roomRef: arg.slice(0, eqIdx).trim() || "here",
     zoneName: arg.slice(eqIdx + 1).trim(),
   };
 }
@@ -66,12 +69,21 @@ function parseRoomAndZone(arg: string): { roomRef: string; zoneName: string } {
 // ─── /create ──────────────────────────────────────────────────────────────────
 
 async function handleCreate(u: IUrsamuSDK, name: string) {
-  if (!name) { u.send("Usage: @zone/create <name>"); return; }
+  if (!name) {
+    u.send("Usage: @zone/create <name>");
+    return;
+  }
   // Strip newlines — a zone name containing \n would inject commands if the
   // name is ever written into a build script via @batchbuild/save.
   const safeName = name.replace(/[\r\n]/g, " ").trim();
-  if (!safeName) { u.send("Usage: @zone/create <name>"); return; }
-  if (safeName.length > 200) { u.send("Zone name too long (max 200 characters)."); return; }
+  if (!safeName) {
+    u.send("Usage: @zone/create <name>");
+    return;
+  }
+  if (safeName.length > 200) {
+    u.send("Zone name too long (max 200 characters).");
+    return;
+  }
 
   const existing = await findZmo(u, safeName);
   if (existing) {
@@ -91,11 +103,20 @@ async function handleCreate(u: IUrsamuSDK, name: string) {
 // ─── /destroy ─────────────────────────────────────────────────────────────────
 
 async function handleDestroy(u: IUrsamuSDK, name: string) {
-  if (!name) { u.send("Usage: @zone/destroy <name>"); return; }
+  if (!name) {
+    u.send("Usage: @zone/destroy <name>");
+    return;
+  }
 
   const zmo = await findZmo(u, name);
-  if (!zmo) { u.send(`No zone found matching "${name}".`); return; }
-  if (!(await u.canEdit(u.me, zmo))) { u.send("Permission denied."); return; }
+  if (!zmo) {
+    u.send(`No zone found matching "${name}".`);
+    return;
+  }
+  if (!(await u.canEdit(u.me, zmo))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   // Unlink all rooms belonging to this zone
   const linked = await u.db.search({ "data.zone": zmo.id });
@@ -106,45 +127,73 @@ async function handleDestroy(u: IUrsamuSDK, name: string) {
   await u.db.destroy(zmo.id);
   u.send(
     `Zone %ch${zmo.state.name as string}%cn (#${zmo.id}) destroyed.` +
-    (linked.length > 0 ? ` ${linked.length} room${linked.length === 1 ? "" : "s"} unlinked.` : "")
+      (linked.length > 0
+        ? ` ${linked.length} room${linked.length === 1 ? "" : "s"} unlinked.`
+        : ""),
   );
 }
 
 // ─── /add ─────────────────────────────────────────────────────────────────────
 
 async function handleAdd(u: IUrsamuSDK, arg: string) {
-  if (!arg) { u.send("Usage: @zone/add [<room>=]<zone>"); return; }
+  if (!arg) {
+    u.send("Usage: @zone/add [<room>=]<zone>");
+    return;
+  }
 
   const { roomRef, zoneName } = parseRoomAndZone(arg);
-  if (!zoneName) { u.send("Usage: @zone/add [<room>=]<zone>"); return; }
+  if (!zoneName) {
+    u.send("Usage: @zone/add [<room>=]<zone>");
+    return;
+  }
 
   const room = await resolveRoom(u, roomRef);
   if (!room) return;
 
-  if (!(await u.canEdit(u.me, room))) { u.send("Permission denied."); return; }
-  if (!room.flags.has("room")) { u.send("Target must be a room."); return; }
+  if (!(await u.canEdit(u.me, room))) {
+    u.send("Permission denied.");
+    return;
+  }
+  if (!room.flags.has("room")) {
+    u.send("Target must be a room.");
+    return;
+  }
 
   const zmo = await findZmo(u, zoneName);
-  if (!zmo) { u.send(`No zone found matching "${zoneName}".`); return; }
+  if (!zmo) {
+    u.send(`No zone found matching "${zoneName}".`);
+    return;
+  }
 
   await u.db.modify(room.id, "$set", { "data.zone": zmo.id });
   u.send(
-    `Room %ch${u.util.displayName(room, u.me)}%cn (#${room.id}) added to zone %ch${zmo.state.name as string}%cn.`
+    `Room %ch${
+      u.util.displayName(room, u.me)
+    }%cn (#${room.id}) added to zone %ch${zmo.state.name as string}%cn.`,
   );
 }
 
 // ─── /remove ──────────────────────────────────────────────────────────────────
 
 async function handleRemove(u: IUrsamuSDK, arg: string) {
-  if (!arg) { u.send("Usage: @zone/remove [<room>=]<zone>"); return; }
+  if (!arg) {
+    u.send("Usage: @zone/remove [<room>=]<zone>");
+    return;
+  }
 
   const { roomRef } = parseRoomAndZone(arg);
 
   const room = await resolveRoom(u, roomRef);
   if (!room) return;
 
-  if (!(await u.canEdit(u.me, room))) { u.send("Permission denied."); return; }
-  if (!room.flags.has("room")) { u.send("Target must be a room."); return; }
+  if (!(await u.canEdit(u.me, room))) {
+    u.send("Permission denied.");
+    return;
+  }
+  if (!room.flags.has("room")) {
+    u.send("Target must be a room.");
+    return;
+  }
 
   const currentZoneId = room.state.zone as string | undefined;
   if (!currentZoneId) {
@@ -153,7 +202,11 @@ async function handleRemove(u: IUrsamuSDK, arg: string) {
   }
 
   await u.db.modify(room.id, "$unset", { "data.zone": "" });
-  u.send(`Room %ch${u.util.displayName(room, u.me)}%cn (#${room.id}) removed from its zone.`);
+  u.send(
+    `Room %ch${
+      u.util.displayName(room, u.me)
+    }%cn (#${room.id}) removed from its zone.`,
+  );
 }
 
 // ─── /list ────────────────────────────────────────────────────────────────────
@@ -161,15 +214,21 @@ async function handleRemove(u: IUrsamuSDK, arg: string) {
 async function handleList(u: IUrsamuSDK, arg: string) {
   if (!arg) {
     const zones = await u.db.search({ flags: /zone/i });
-    if (zones.length === 0) { u.send("No zones defined."); return; }
+    if (zones.length === 0) {
+      u.send("No zones defined.");
+      return;
+    }
 
     const lines: string[] = [u.util.center("%ch=== Zones ===%cn", 78, "=")];
     for (const z of zones) {
-      const rooms  = await u.db.search({ "data.zone": z.id });
-      const zName  = u.util.displayName(z, u.me);
+      const rooms = await u.db.search({ "data.zone": z.id });
+      const zName = u.util.displayName(z, u.me);
       lines.push(
         u.util.ljust(`%ch${zName}%cn (#${z.id})`, 50) +
-        u.util.rjust(`${rooms.length} room${rooms.length === 1 ? "" : "s"}`, 10)
+          u.util.rjust(
+            `${rooms.length} room${rooms.length === 1 ? "" : "s"}`,
+            10,
+          ),
       );
     }
     lines.push("=".repeat(78));
@@ -178,7 +237,10 @@ async function handleList(u: IUrsamuSDK, arg: string) {
   }
 
   const zmo = await findZmo(u, arg);
-  if (!zmo) { u.send(`No zone found matching "${arg}".`); return; }
+  if (!zmo) {
+    u.send(`No zone found matching "${arg}".`);
+    return;
+  }
 
   const rooms = await u.db.search({ "data.zone": zmo.id });
   if (rooms.length === 0) {
@@ -199,19 +261,27 @@ async function handleList(u: IUrsamuSDK, arg: string) {
 // ─── /info ────────────────────────────────────────────────────────────────────
 
 async function handleInfo(u: IUrsamuSDK, name: string) {
-  if (!name) { u.send("Usage: @zone/info <zone>"); return; }
+  if (!name) {
+    u.send("Usage: @zone/info <zone>");
+    return;
+  }
 
   const zmo = await findZmo(u, name);
-  if (!zmo) { u.send(`No zone found matching "${name}".`); return; }
+  if (!zmo) {
+    u.send(`No zone found matching "${name}".`);
+    return;
+  }
 
   const rooms = await u.db.search({ "data.zone": zmo.id });
   const owner = (await u.db.search({ id: zmo.state.owner as string }))[0];
-  const desc  = (zmo.state.description as string) || "(no description)";
+  const desc = (zmo.state.description as string) || "(no description)";
 
   const lines: string[] = [
     u.util.center(`%ch=== Zone: ${zmo.state.name as string} ===%cn`, 78, "="),
     `  %chID:%cn       #${zmo.id}`,
-    `  %chOwner:%cn    ${owner ? u.util.displayName(owner, u.me) : "unknown"} (#${zmo.state.owner as string})`,
+    `  %chOwner:%cn    ${
+      owner ? u.util.displayName(owner, u.me) : "unknown"
+    } (#${zmo.state.owner as string})`,
     `  %chRooms:%cn    ${rooms.length}`,
     `  %chDesc:%cn     ${desc}`,
     "=".repeat(78),
@@ -224,7 +294,10 @@ async function handleInfo(u: IUrsamuSDK, name: string) {
 async function resolveRoom(u: IUrsamuSDK, ref: string) {
   if (ref === "here") return u.here;
   const results = await u.db.search(ref);
-  const room    = results[0] ?? null;
-  if (!room) { u.send(`I can't find "${ref}".`); return null; }
+  const room = results[0] ?? null;
+  if (!room) {
+    u.send(`I can't find "${ref}".`);
+    return null;
+  }
   return room;
 }

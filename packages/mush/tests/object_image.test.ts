@@ -4,11 +4,11 @@
 import { assertEquals } from "@std/assert";
 import { Image } from "imagescript";
 import {
+  bareObjId,
   isPlayableImageUrl,
   publicImageUrl,
-  validateImageBytes,
-  bareObjId,
   TARGET_SAVE_BYTES,
+  validateImageBytes,
 } from "../src/media/object-image.ts";
 import { downsampleIfNeeded } from "../src/media/downsample.ts";
 
@@ -34,7 +34,16 @@ Deno.test("isPlayableImageUrl", OPTS, () => {
 
 Deno.test("validateImageBytes png magic", OPTS, () => {
   const png = new Uint8Array([
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0,
+    0x89,
+    0x50,
+    0x4e,
+    0x47,
+    0x0d,
+    0x0a,
+    0x1a,
+    0x0a,
+    0,
+    0,
   ]);
   const r = validateImageBytes(png);
   assertEquals(r.ok, true);
@@ -70,7 +79,7 @@ Deno.test(
     const img = new Image(1200, 1200);
     for (let y = 1; y <= img.height; y++) {
       for (let x = 1; x <= img.width; x++) {
-        const n = ((x * 73 + y * 31) & 0xff);
+        const n = (x * 73 + y * 31) & 0xff;
         img.setPixelAt(
           x,
           y,

@@ -1,7 +1,7 @@
 import { addCmd } from "../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../commands/types.ts";
 import { DBO } from "@ursamu/core";
-import { canSetAttr, attrFlagsOf } from "../world/permissions.ts";
+import { attrFlagsOf, canSetAttr } from "../world/permissions.ts";
 
 // ── userFuncs DBO ─────────────────────────────────────────────────────────
 
@@ -26,7 +26,8 @@ addCmd({
   pattern: /^@function(?:\/(list|remove))?\s*([^=\s]*)(?:\s*=\s*(.*))?/i,
   lock: "connected wizard+",
   category: "Scripting",
-  help: `@function[/list|/remove] <name>[=<code>]  — Define global softcode functions.
+  help:
+    `@function[/list|/remove] <name>[=<code>]  — Define global softcode functions.
 
 Switches:
   /list     List all defined functions.
@@ -39,39 +40,65 @@ Examples:
   @function/list
   @function/remove double`,
   exec: async (u: IUrsamuSDK) => {
-    const sw   = (u.cmd.args[0] ?? "").toLowerCase();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase();
     const name = (u.cmd.args[1] ?? "").trim().toLowerCase();
     const code = (u.cmd.args[2] ?? "").trim();
 
-    if (!isWizard(u.me.flags)) { u.send("Permission denied. (wizard+ required)"); return; }
+    if (!isWizard(u.me.flags)) {
+      u.send("Permission denied. (wizard+ required)");
+      return;
+    }
 
     if (sw === "list") {
       const all = await userFuncs.find({});
-      if (!all.length) { u.send("No user-defined functions registered."); return; }
-      const lines = all.map((f) => `  %ch${f.name.toUpperCase()}%cn — owner #${f.ownerId}`);
+      if (!all.length) {
+        u.send("No user-defined functions registered.");
+        return;
+      }
+      const lines = all.map((f) =>
+        `  %ch${f.name.toUpperCase()}%cn — owner #${f.ownerId}`
+      );
       u.send(`%chUser Functions:%cn\r\n${lines.join("\r\n")}`);
       return;
     }
 
     if (sw === "remove") {
-      if (!name) { u.send("Usage: @function/remove <name>"); return; }
+      if (!name) {
+        u.send("Usage: @function/remove <name>");
+        return;
+      }
       const existing = await userFuncs.findOne({ id: name });
-      if (!existing) { u.send(`Function '${name}' not found.`); return; }
+      if (!existing) {
+        u.send(`Function '${name}' not found.`);
+        return;
+      }
       await userFuncs.delete({ id: name });
       u.send(`Function '${name.toUpperCase()}' removed.`);
       return;
     }
 
-    if (!name) { u.send("Usage: @function <name>=<code>"); return; }
-    if (!code) { u.send("Usage: @function <name>=<code>"); return; }
+    if (!name) {
+      u.send("Usage: @function <name>=<code>");
+      return;
+    }
+    if (!code) {
+      u.send("Usage: @function <name>=<code>");
+      return;
+    }
     if (!/^[a-z_][a-z0-9_]*$/.test(name)) {
-      u.send("Function name must start with a letter and contain only letters, digits, and underscores.");
+      u.send(
+        "Function name must start with a letter and contain only letters, digits, and underscores.",
+      );
       return;
     }
 
     const existing = await userFuncs.findOne({ id: name });
     if (existing) {
-      await userFuncs.modify({ id: name }, "$set", { code, ownerId: u.me.id } as Partial<IUserFunc>);
+      await userFuncs.modify(
+        { id: name },
+        "$set",
+        { code, ownerId: u.me.id } as Partial<IUserFunc>,
+      );
       u.send(`Function '${name.toUpperCase()}' updated.`);
     } else {
       await userFuncs.create({ id: name, name, code, ownerId: u.me.id });
@@ -87,7 +114,8 @@ addCmd({
   pattern: /^&(\S+)\s+(\S+)\s*=\s*(.*)?$/is,
   lock: "connected",
   category: "Building",
-  help: `&<attribute>[/softcode] <target>=<value>  — Set an attribute on an object.
+  help:
+    `&<attribute>[/softcode] <target>=<value>  — Set an attribute on an object.
 &<attribute> <target>=                     — Clear an attribute.
 
 The /softcode type hint marks the attribute as evaluable softcode.
@@ -96,17 +124,22 @@ Examples:
   &short-desc me=A tall figure in a dark coat.
   &ahear/softcode #5=[say(hello)]`,
   exec: async (u: IUrsamuSDK) => {
-    const attrPart  = u.cmd.args[0] || "";
+    const attrPart = u.cmd.args[0] || "";
     const targetRef = (u.cmd.args[1] || "").trim();
-    const value     = u.cmd.args[2] ?? "";
+    const value = u.cmd.args[2] ?? "";
 
     const slashIdx = attrPart.indexOf("/");
-    const attrName = (slashIdx === -1 ? attrPart : attrPart.slice(0, slashIdx)).toUpperCase();
-    const typeHint = slashIdx !== -1 && attrPart.slice(slashIdx + 1).toLowerCase() === "softcode"
+    const attrName = (slashIdx === -1 ? attrPart : attrPart.slice(0, slashIdx))
+      .toUpperCase();
+    const typeHint = slashIdx !== -1 &&
+        attrPart.slice(slashIdx + 1).toLowerCase() === "softcode"
       ? "softcode"
       : "attribute";
 
-    if (!attrName) { u.send("Usage: &<attribute> <object>=<value>"); return; }
+    if (!attrName) {
+      u.send("Usage: &<attribute> <object>=<value>");
+      return;
+    }
 
     const target = await u.util.target(u.me, targetRef, true);
     if (!target) {

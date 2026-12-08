@@ -1,16 +1,20 @@
 /**
  * Tests — Wound Recovery Timer Utilities (lib/rest.ts)
  */
-import { assertEquals, assertGreaterOrEqual, assertLessOrEqual } from "@std/assert";
+import {
+  assertEquals,
+  assertGreaterOrEqual,
+  assertLessOrEqual,
+} from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
-  SHORT_REST_MS,
+  calcRestHeal,
+  type IRestTimer,
+  isRestComplete,
   LONG_REST_MS,
   msRemaining,
-  isRestComplete,
-  calcRestHeal,
   msToDisplay,
-  type IRestTimer,
+  SHORT_REST_MS,
 } from "../engine/rest.ts";
 import { buildNewCharacter } from "../engine/character.ts";
 import type { ICPRCharacter } from "../db/schemas.ts";
@@ -30,7 +34,10 @@ describe("msRemaining()", () => {
   });
 
   it("returns negative value when rest is overdue", () => {
-    const timer: IRestTimer = { startedAt: Date.now() - SHORT_REST_MS - 1_000, type: "short" };
+    const timer: IRestTimer = {
+      startedAt: Date.now() - SHORT_REST_MS - 1_000,
+      type: "short",
+    };
     const rem = msRemaining(timer);
     assertLessOrEqual(rem, 0);
   });
@@ -53,17 +60,26 @@ describe("isRestComplete()", () => {
   });
 
   it("returns true when short rest period has elapsed", () => {
-    const timer: IRestTimer = { startedAt: Date.now() - SHORT_REST_MS - 1, type: "short" };
+    const timer: IRestTimer = {
+      startedAt: Date.now() - SHORT_REST_MS - 1,
+      type: "short",
+    };
     assertEquals(isRestComplete(timer), true);
   });
 
   it("returns true when long rest period has elapsed", () => {
-    const timer: IRestTimer = { startedAt: Date.now() - LONG_REST_MS - 1, type: "long" };
+    const timer: IRestTimer = {
+      startedAt: Date.now() - LONG_REST_MS - 1,
+      type: "long",
+    };
     assertEquals(isRestComplete(timer), true);
   });
 
   it("returns false when long rest is still in progress", () => {
-    const timer: IRestTimer = { startedAt: Date.now() - SHORT_REST_MS, type: "long" };
+    const timer: IRestTimer = {
+      startedAt: Date.now() - SHORT_REST_MS,
+      type: "long",
+    };
     assertEquals(isRestComplete(timer), false);
   });
 });
@@ -73,7 +89,7 @@ describe("isRestComplete()", () => {
 describe("calcRestHeal()", () => {
   it("long rest restores full HP", () => {
     const cpr = makeChar();
-    cpr.hp.max     = 30;
+    cpr.hp.max = 30;
     cpr.hp.current = 10;
     const { amount, newHp } = calcRestHeal("long", cpr);
     assertEquals(amount, 20);
@@ -82,7 +98,7 @@ describe("calcRestHeal()", () => {
 
   it("long rest on full HP returns amount 0 and leaves HP unchanged", () => {
     const cpr = makeChar();
-    cpr.hp.max     = 30;
+    cpr.hp.max = 30;
     cpr.hp.current = 30;
     const { amount, newHp } = calcRestHeal("long", cpr);
     assertEquals(amount, 0);
@@ -91,7 +107,7 @@ describe("calcRestHeal()", () => {
 
   it("short rest heals 2d6 (range 2–12)", () => {
     const cpr = makeChar();
-    cpr.hp.max     = 30;
+    cpr.hp.max = 30;
     cpr.hp.current = 5;
     const { amount } = calcRestHeal("short", cpr);
     assertGreaterOrEqual(amount, 2);
@@ -100,7 +116,7 @@ describe("calcRestHeal()", () => {
 
   it("short rest does not exceed max HP", () => {
     const cpr = makeChar();
-    cpr.hp.max     = 30;
+    cpr.hp.max = 30;
     cpr.hp.current = 28; // only 2 missing — even minimum roll caps at max
     const { newHp } = calcRestHeal("short", cpr);
     assertLessOrEqual(newHp, cpr.hp.max);
@@ -108,7 +124,7 @@ describe("calcRestHeal()", () => {
 
   it("newWoundState reflects healed HP", () => {
     const cpr = makeChar();
-    cpr.hp.max     = 30;
+    cpr.hp.max = 30;
     cpr.hp.current = 30;
     const { newWoundState } = calcRestHeal("long", cpr);
     assertEquals(newWoundState, "healthy");

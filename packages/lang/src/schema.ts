@@ -57,12 +57,14 @@ export function validateLangDef(
       errors.push(`${fileLabel}: markovOrder must be a positive number`);
     }
   } else if (r.mode === "phoneme") {
-    for (const k of [
-      "onsets",
-      "nuclei",
-      "codas",
-      "syllablePatterns",
-    ] as const) {
+    for (
+      const k of [
+        "onsets",
+        "nuclei",
+        "codas",
+        "syllablePatterns",
+      ] as const
+    ) {
       if (
         !Array.isArray(r[k]) ||
         (r[k] as unknown[]).some((x) => typeof x !== "string")

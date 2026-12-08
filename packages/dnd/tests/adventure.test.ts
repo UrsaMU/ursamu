@@ -1,27 +1,21 @@
 /**
  * Skins, generator, treasure, site build.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
+  adventureBySlug,
   ADVENTURES,
   TREASURE,
-  adventureBySlug,
   treasureBySlug,
 } from "../src/adventure/catalog.ts";
 import { listSkins, skinBySlug } from "../src/adventure/skins.ts";
-import {
-  generateFromSkin,
-  makeRunSlug,
-} from "../src/adventure/generate.ts";
-import {
-  bossGuardCount,
-  scaleFodderRange,
-} from "../src/adventure/party.ts";
+import { generateFromSkin, makeRunSlug } from "../src/adventure/generate.ts";
+import { bossGuardCount, scaleFodderRange } from "../src/adventure/party.ts";
 import { rollTreasureTable } from "../src/adventure/treasure.ts";
 import {
-  startDelve,
-  getInstance,
   countLivingMobs,
+  getInstance,
+  startDelve,
 } from "../src/adventure/site.ts";
 import { DBO } from "@ursamu/mush";
 
@@ -50,9 +44,34 @@ Deno.test("dungeon skins load", OPTS, () => {
 Deno.test("generateFromSkin builds chain + boss loot", OPTS, () => {
   const skin = skinBySlug("goblin-warren")!;
   const rng = rngSeq([
-    0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.15,
-    0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 0.05,
-    0.12, 0.22, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.15,
+    0.25,
+    0.35,
+    0.45,
+    0.55,
+    0.65,
+    0.75,
+    0.85,
+    0.95,
+    0.05,
+    0.12,
+    0.22,
+    0.32,
+    0.42,
+    0.52,
+    0.62,
+    0.72,
+    0.82,
+    0.92,
   ]);
   const def = generateFromSkin(skin, "goblin-warren-test", {
     rng,
@@ -80,10 +99,46 @@ Deno.test("larger party yields more mobs", OPTS, () => {
   const skin = skinBySlug("goblin-warren")!;
   const mkRng = () =>
     rngSeq([
-      0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
-      0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
-      0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
-      0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
     ]);
   const solo = generateFromSkin(skin, "s1", {
     partySize: 1,

@@ -29,8 +29,7 @@ export async function ensureUnderworld(): Promise<string> {
 
   const made = await createObj("room safe", {
     name: UW_NAME,
-    description:
-      "Mist hangs over featureless stone. Distant bells toll " +
+    description: "Mist hangs over featureless stone. Distant bells toll " +
       "without source. The living cannot walk here — only " +
       "spirits wait for a call back to flesh. " +
       "(+res when raised, or wait for allies.)",
@@ -62,4 +61,4 @@ export async function isUnderworldRoom(
   return d.dndUnderworld === true || d.dndRoomKey === UW_KEY;
 }
 
-export { UW_NAME, UW_KEY };
+export { UW_KEY, UW_NAME };

@@ -44,8 +44,7 @@ addCmd({
   pattern: /^\+party(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+party — Show your party.\n` +
+  help: `+party — Show your party.\n` +
     `+party/invite <player> — Invite (same room).\n` +
     `+party/accept — Accept latest invite.\n` +
     `+party/leave — Leave party.\n` +

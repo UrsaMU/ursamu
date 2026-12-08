@@ -3,18 +3,18 @@
  * Import this file in index.ts to activate typed hooks across the plugin.
  */
 import type {
-  ICPRAttackPayload,
-  ICPRWoundPayload,
-  ICPRDeathSavePayload,
-  ICPRCritPayload,
-  ICPRMarketPayload,
-  ICPRTransactionPayload,
-  ICPRCraftPayload,
-  ICPRJobPayload,
-  ICPRScavengePayload,
   ICombatState,
-  ICriticalInjury,
+  ICPRAttackPayload,
+  ICPRCraftPayload,
+  ICPRCritPayload,
+  ICPRDeathSavePayload,
   ICPRGMPayload,
+  ICPRJobPayload,
+  ICPRMarketPayload,
+  ICPRScavengePayload,
+  ICPRTransactionPayload,
+  ICPRWoundPayload,
+  ICriticalInjury,
 } from "../db/schemas.ts";
 
 declare module "jsr:@ursamu/mush" {
@@ -44,7 +44,7 @@ declare module "jsr:@ursamu/mush" {
     "cpr:wound:changed": (payload: ICPRWoundPayload) => void | Promise<void>;
 
     "cpr:death_save:rolled": (
-      payload: ICPRDeathSavePayload
+      payload: ICPRDeathSavePayload,
     ) => void | Promise<void>;
 
     "cpr:death_save:failed": (payload: {
@@ -155,7 +155,7 @@ declare module "jsr:@ursamu/mush" {
     }) => void | Promise<void>;
 
     "cpr:market:transaction": (
-      payload: ICPRTransactionPayload
+      payload: ICPRTransactionPayload,
     ) => void | Promise<void>;
 
     "cpr:market:haggle": (payload: {
@@ -186,11 +186,13 @@ declare module "jsr:@ursamu/mush" {
     // -- Crafting & Services ----------------------------------------------
     "cpr:craft:started": (payload: ICPRCraftPayload) => void | Promise<void>;
 
-    "cpr:craft:progress": (payload: ICPRCraftPayload & {
-      roll: number;
-      dv: number;
-      success: boolean;
-    }) => void | Promise<void>;
+    "cpr:craft:progress": (
+      payload: ICPRCraftPayload & {
+        roll: number;
+        dv: number;
+        success: boolean;
+      },
+    ) => void | Promise<void>;
 
     "cpr:craft:completed": (payload: ICPRCraftPayload) => void | Promise<void>;
     "cpr:craft:failed": (payload: ICPRCraftPayload) => void | Promise<void>;
@@ -283,17 +285,23 @@ declare module "jsr:@ursamu/mush" {
       roomId: string;
     }) => void | Promise<void>;
 
-    "cpr:scavenge:rolled": (payload: ICPRScavengePayload) => void | Promise<void>;
-    "cpr:scavenge:found": (payload: ICPRScavengePayload) => void | Promise<void>;
-    "cpr:scavenge:ambushed": (payload: ICPRScavengePayload) => void | Promise<void>;
+    "cpr:scavenge:rolled": (
+      payload: ICPRScavengePayload,
+    ) => void | Promise<void>;
+    "cpr:scavenge:found": (
+      payload: ICPRScavengePayload,
+    ) => void | Promise<void>;
+    "cpr:scavenge:ambushed": (
+      payload: ICPRScavengePayload,
+    ) => void | Promise<void>;
 
     // -- GM Bridge (IGMEventPayload-compatible -- consumed by ai-gm dynamic subscriptions) --
     // These events carry plain-text summaries for LLM injection. They are listed
     // in the gm:system:register `events` array so ai-gm subscribes dynamically.
-    "cpr:roll":              (payload: ICPRGMPayload) => void | Promise<void>;
-    "cpr:attack:hit":        (payload: ICPRGMPayload) => void | Promise<void>;
-    "cpr:rest:completed":    (payload: ICPRGMPayload) => void | Promise<void>;
-    "cpr:humanity:gained":   (payload: ICPRGMPayload) => void | Promise<void>;
-    "cpr:brawl:resolved":    (payload: ICPRGMPayload) => void | Promise<void>;
+    "cpr:roll": (payload: ICPRGMPayload) => void | Promise<void>;
+    "cpr:attack:hit": (payload: ICPRGMPayload) => void | Promise<void>;
+    "cpr:rest:completed": (payload: ICPRGMPayload) => void | Promise<void>;
+    "cpr:humanity:gained": (payload: ICPRGMPayload) => void | Promise<void>;
+    "cpr:brawl:resolved": (payload: ICPRGMPayload) => void | Promise<void>;
   }
 }

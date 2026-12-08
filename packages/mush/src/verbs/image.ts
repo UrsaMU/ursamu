@@ -15,9 +15,7 @@ import {
 export async function execImage(u: IUrsamuSDK): Promise<void> {
   const rawTarget = (u.cmd.args[0] ?? "").trim();
   const rawVal = (u.cmd.args[1] ?? "").trim();
-  const arg = u.util?.stripSubs
-    ? u.util.stripSubs(rawVal)
-    : rawVal;
+  const arg = u.util?.stripSubs ? u.util.stripSubs(rawVal) : rawVal;
   const value = arg.trim();
 
   if (!rawTarget) {
@@ -61,11 +59,13 @@ export async function execImage(u: IUrsamuSDK): Promise<void> {
 
   const result = await importImageFromUrl(target.id, value, u);
   if (!result.ok) {
-    if (!result.error.includes("private") &&
+    if (
+      !result.error.includes("private") &&
       !result.error.includes("fetch") &&
       !result.error.includes("URL") &&
       !result.error.includes("Image") &&
-      !result.error.includes("Request")) {
+      !result.error.includes("Request")
+    ) {
       u.send(result.error);
     }
     return;

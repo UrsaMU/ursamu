@@ -2,7 +2,7 @@
  * Shared object move: leave/arrive room messages, DB update,
  * object:moved hook, optional auto-look for players.
  */
-import { send, sessions, gameHooks } from "@ursamu/core";
+import { gameHooks, send, sessions } from "@ursamu/core";
 import { dbojs } from "./dbobjs.ts";
 import type { IDBOBJ } from "./types.ts";
 
@@ -78,12 +78,8 @@ export async function moveObject(opts: MoveOpts): Promise<boolean> {
   );
 
   if (!quiet && opts.destinationId !== fromId) {
-    const fromRoom = fromId
-      ? await dbojs.queryOne({ id: fromId })
-      : null;
-    const fromStr = fromRoom?.data?.name
-      ? ` from ${fromRoom.data.name}`
-      : "";
+    const fromRoom = fromId ? await dbojs.queryOne({ id: fromId }) : null;
+    const fromStr = fromRoom?.data?.name ? ` from ${fromRoom.data.name}` : "";
     await sendToRoom(
       opts.destinationId,
       `${name} has arrived${fromStr}.`,

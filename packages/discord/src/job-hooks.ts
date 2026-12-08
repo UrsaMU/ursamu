@@ -2,9 +2,13 @@
 // discord package still works when jobs is not installed.
 
 import { dbojs } from "@ursamu/mush";
-import { getDiscordConfig, getWebhookUrl, getBotCredentials } from "./config.ts";
+import {
+  getBotCredentials,
+  getDiscordConfig,
+  getWebhookUrl,
+} from "./config.ts";
 import { postWebhook } from "./webhook.ts";
-import { clean, resolveAvatar, COLORS } from "./helpers.ts";
+import { clean, COLORS, resolveAvatar } from "./helpers.ts";
 
 // Minimal shapes — avoid hard type dep on @ursamu/jobs for JSR publish.
 interface IJob {
@@ -42,7 +46,9 @@ function bucketLabel(job: IJob): string {
 
 import { DBO } from "@ursamu/mush";
 
-const jobThreads = new DBO<{ id: string; threadId: string }>("discord.job_threads");
+const jobThreads = new DBO<{ id: string; threadId: string }>(
+  "discord.job_threads",
+);
 const API = "https://discord.com/api/v10";
 
 /** Post a message directly to a thread, or fallback to the main channel if thread isn't configured. */
@@ -54,7 +60,7 @@ async function postToThread(opts: {
   const { url, jobNumber, payload } = opts;
   const cfg = await getDiscordConfig();
   const creds = await getBotCredentials();
-  
+
   if (creds?.botToken) {
     const saved = await jobThreads.queryOne({ id: String(jobNumber) });
     if (saved?.threadId) {
@@ -69,7 +75,10 @@ async function postToThread(opts: {
         });
         return;
       } catch (e: unknown) {
-        console.error(`[discord] Failed to post update to thread ${saved.threadId}:`, e);
+        console.error(
+          `[discord] Failed to post update to thread ${saved.threadId}:`,
+          e,
+        );
       }
     }
   }
@@ -83,7 +92,7 @@ const onJobCreated = async (job: IJob): Promise<void> => {
   if (!url) return;
   const cfg = await getDiscordConfig();
   const creds = await getBotCredentials();
-  
+
   const avatar = await resolveAvatar(
     job.submittedBy,
     job.submitterName,
@@ -92,7 +101,7 @@ const onJobCreated = async (job: IJob): Promise<void> => {
   const priorityNote = job.priority && job.priority !== "normal"
     ? ` • Priority: **${job.priority}**`
     : "";
-  
+
   const payload = {
     username: clean(job.submitterName),
     ...(avatar ? { avatar_url: avatar } : {}),
@@ -121,22 +130,30 @@ const onJobCreated = async (job: IJob): Promise<void> => {
 
         if (msgId && channelId) {
           // Start a thread on the posted message
-          const threadRes = await fetch(`${API}/channels/${channelId}/messages/${msgId}/threads`, {
-            method: "POST",
-            headers: {
-              Authorization: `Bot ${creds.botToken}`,
-              "Content-Type": "application/json",
+          const threadRes = await fetch(
+            `${API}/channels/${channelId}/messages/${msgId}/threads`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bot ${creds.botToken}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                name: `Job #${job.number} — ${job.title.slice(0, 80)}`,
+                auto_archive_duration: 10080, // 1 week
+              }),
             },
-            body: JSON.stringify({
-              name: `Job #${job.number} — ${job.title.slice(0, 80)}`,
-              auto_archive_duration: 10080, // 1 week
-            }),
-          });
-          
+          );
+
           if (threadRes.ok) {
             const thread = await threadRes.json();
-            await jobThreads.create({ id: String(job.number), threadId: thread.id });
-            console.log(`[discord] Created thread ${thread.id} for Job #${job.number}`);
+            await jobThreads.create({
+              id: String(job.number),
+              threadId: thread.id,
+            });
+            console.log(
+              `[discord] Created thread ${thread.id} for Job #${job.number}`,
+            );
             return;
           }
         }
@@ -159,7 +176,7 @@ const onJobAssigned = async (job: IJob): Promise<void> => {
   const assignedName = assigneeObj
     ? ((assigneeObj.data?.name as string | undefined) ?? job.assignedTo)
     : (job.assignedTo ?? "Unassigned");
-  
+
   await postToThread({
     url,
     jobNumber: job.number,
@@ -170,7 +187,7 @@ const onJobAssigned = async (job: IJob): Promise<void> => {
         title: "Job Assigned",
         description: `Assigned to **${clean(assignedName ?? "")}**`,
       }],
-    }
+    },
   });
 };
 
@@ -198,7 +215,7 @@ const onJobCommented = async (
         title: "New Comment",
         description: comment.text.slice(0, 1024),
       }],
-    }
+    },
   });
 };
 
@@ -208,7 +225,7 @@ const onJobStatusChanged = async (
 ): Promise<void> => {
   const url = await getWebhookUrl("jobs");
   if (!url) return;
-  
+
   await postToThread({
     url,
     jobNumber: job.number,
@@ -219,7 +236,7 @@ const onJobStatusChanged = async (
         title: "Status Changed",
         description: `${oldStatus} → **${job.status}**`,
       }],
-    }
+    },
   });
 };
 
@@ -229,7 +246,7 @@ const onJobPriorityChanged = async (
 ): Promise<void> => {
   const url = await getWebhookUrl("jobs");
   if (!url) return;
-  
+
   await postToThread({
     url,
     jobNumber: job.number,
@@ -240,14 +257,14 @@ const onJobPriorityChanged = async (
         title: "Priority Changed",
         description: `${oldPriority} → **${job.priority ?? "normal"}**`,
       }],
-    }
+    },
   });
 };
 
 const onJobResolved = async (job: IJob): Promise<void> => {
   const url = await getWebhookUrl("jobs");
   if (!url) return;
-  
+
   await postToThread({
     url,
     jobNumber: job.number,
@@ -258,14 +275,14 @@ const onJobResolved = async (job: IJob): Promise<void> => {
         title: "Job Resolved",
         description: "This job has been marked resolved.",
       }],
-    }
+    },
   });
 };
 
 const onJobReopened = async (job: IJob): Promise<void> => {
   const url = await getWebhookUrl("jobs");
   if (!url) return;
-  
+
   await postToThread({
     url,
     jobNumber: job.number,
@@ -276,14 +293,14 @@ const onJobReopened = async (job: IJob): Promise<void> => {
         title: "Job Reopened",
         description: "This job has been reopened.",
       }],
-    }
+    },
   });
 };
 
 const onJobClosed = async (job: IJob): Promise<void> => {
   const url = await getWebhookUrl("jobs");
   if (!url) return;
-  
+
   await postToThread({
     url,
     jobNumber: job.number,
@@ -294,14 +311,14 @@ const onJobClosed = async (job: IJob): Promise<void> => {
         title: "Job Closed",
         description: "This job has been closed.",
       }],
-    }
+    },
   });
 };
 
 const onJobDeleted = async (job: IJob): Promise<void> => {
   const url = await getWebhookUrl("jobs");
   if (!url) return;
-  
+
   await postToThread({
     url,
     jobNumber: job.number,
@@ -312,7 +329,7 @@ const onJobDeleted = async (job: IJob): Promise<void> => {
         title: "Job Deleted",
         description: "This job has been deleted.",
       }],
-    }
+    },
   });
 };
 

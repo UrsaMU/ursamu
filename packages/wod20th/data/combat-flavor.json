@@ -3,7 +3,10 @@
     "brawl": {
       "verbs": [
         { "v1": "drive a fist into", "v3": "drives a fist into" },
-        { "v1": "throw a crushing haymaker at", "v3": "throws a crushing haymaker at" },
+        {
+          "v1": "throw a crushing haymaker at",
+          "v3": "throws a crushing haymaker at"
+        },
         { "v1": "slam shoulder-first into", "v3": "slams shoulder-first into" },
         { "v1": "snap a kick toward", "v3": "snaps a kick toward" },
         { "v1": "close and hammer", "v3": "closes and hammers" }
@@ -56,7 +59,10 @@
     },
     "clawsGlabro": {
       "verbs": [
-        { "v1": "swipe your brutish claws at", "v3": "swipes %p brutish claws at" },
+        {
+          "v1": "swipe your brutish claws at",
+          "v3": "swipes %p brutish claws at"
+        },
         { "v1": "rake heavy claws across", "v3": "rakes heavy claws across" },
         { "v1": "shove and claw at", "v3": "shoves and claws at" }
       ]

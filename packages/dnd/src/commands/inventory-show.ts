@@ -2,17 +2,14 @@
  * D&D inventory display (web layout + telnet) and inventory:show hook.
  */
 import {
-  gameHooks,
-  type IUrsamuSDK,
-  type IDBObj,
-  header,
   divider,
   footer,
+  gameHooks,
+  header,
+  type IDBObj,
+  type IUrsamuSDK,
 } from "@ursamu/mush";
-import {
-  gearByName,
-  gearToDndState,
-} from "../data/equipment.ts";
+import { gearByName, gearToDndState } from "../data/equipment.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -24,8 +21,10 @@ export function dndOf(item: IDBObj): Any {
 /** Prefer state.dnd.type; fall back to equipment catalog by name. */
 export function itemKind(item: IDBObj): string {
   const t = String(dndOf(item).type || "").toLowerCase();
-  if (t === "weapon" || t === "armor" || t === "shield" ||
-    t === "general") {
+  if (
+    t === "weapon" || t === "armor" || t === "shield" ||
+    t === "general"
+  ) {
     return t;
   }
   const g = gearByName(String(item.name || ""));
@@ -39,8 +38,10 @@ export async function healItemDnd(
   item: IDBObj,
 ): Promise<void> {
   const d = dndOf(item);
-  if (d.type === "weapon" || d.type === "armor" ||
-    d.type === "shield" || d.type === "general") {
+  if (
+    d.type === "weapon" || d.type === "armor" ||
+    d.type === "shield" || d.type === "general"
+  ) {
     return;
   }
   const g = gearByName(String(item.name || ""));
@@ -68,7 +69,7 @@ export async function carried(u: IUrsamuSDK): Promise<IDBObj[]> {
   try {
     raw = await u.db.search({ location: u.me.id });
   } catch {
-    raw = ((u.me.contents || []) as IDBObj[]);
+    raw = (u.me.contents || []) as IDBObj[];
   }
   if (!raw.length && u.me.contents?.length) {
     raw = u.me.contents as IDBObj[];
@@ -86,9 +87,7 @@ export async function carried(u: IUrsamuSDK): Promise<IDBObj[]> {
 export function weaponDesc(d: Any): string {
   const damage = d.damage || "1d6";
   const damageType = d.damageType || "slashing";
-  const props = Array.isArray(d.properties)
-    ? d.properties.join(", ")
-    : "";
+  const props = Array.isArray(d.properties) ? d.properties.join(", ") : "";
   return `${damage} ${damageType}` +
     (props ? ` (${props})` : "");
 }
@@ -173,8 +172,7 @@ function sendWebInventory(
     { type: "header", title: `${name}'s Inventory` },
     {
       type: "text",
-      content:
-        "Tap a row to wield/wear or unequip. " +
+      content: "Tap a row to wield/wear or unequip. " +
         "Identical items stack (×N).",
     },
   ];
@@ -191,9 +189,7 @@ function sendWebInventory(
         return {
           id,
           label: stackLabel(s),
-          meta: on
-            ? (eqN > 1 ? `${eqN} wielded` : "wielded")
-            : "tap · wield",
+          meta: on ? (eqN > 1 ? `${eqN} wielded` : "wielded") : "tap · wield",
           sublabel: s.desc,
           usable: on ? true : undefined,
           action: {
@@ -288,9 +284,7 @@ function sendTelnetInventory(
           `${u.util.ljust(s.desc, 28)}${eq}`,
       );
       lines.push(
-        on
-          ? `      %cx+unwield #${id}%cn`
-          : `      %cx+wield #${id}%cn`,
+        on ? `      %cx+unwield #${id}%cn` : `      %cx+wield #${id}%cn`,
       );
     }
   }
@@ -307,9 +301,7 @@ function sendTelnetInventory(
           `${u.util.ljust(s.desc, 28)}${eq}`,
       );
       lines.push(
-        on
-          ? `      %cx+remove #${id}%cn`
-          : `      %cx+wear #${id}%cn`,
+        on ? `      %cx+remove #${id}%cn` : `      %cx+wear #${id}%cn`,
       );
     }
   }

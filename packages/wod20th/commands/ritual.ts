@@ -10,8 +10,8 @@ import {
   castRitual,
   forgetRitual,
   getRitual,
-  knowsRitual,
   knownRituals,
+  knowsRitual,
   learnRitual,
   ritualCastTime,
   schoolRating,
@@ -21,16 +21,11 @@ import {
   type IRitualDef,
   type RitualSchool,
 } from "../splats/vtm/data/rituals.ts";
-import { header, footer } from "../core/format.ts";
+import { footer, header } from "../core/format.ts";
 import { isKindred } from "../core/kindred.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 import { emitPoolSpent } from "../hooks.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function schoolTitle(school: RitualSchool): string {
   return school === "thaumaturgy" ? "Thaumaturgy" : "Necromancy";
@@ -71,7 +66,9 @@ function renderBook(def: IRitualDef, known: boolean): string {
     `%ch${def.name}%cn  %cw[${def.slug}]%cn`,
     `  School:     ${schoolTitle(def.school)}`,
     `  Level:      ${def.level}`,
-    `  Casting:    ${ritualCastTime(def)}; Int+Occult vs ${Math.min(9, 3 + def.level)}`,
+    `  Casting:    ${ritualCastTime(def)}; Int+Occult vs ${
+      Math.min(9, 3 + def.level)
+    }`,
     `  Blood Cost: ${def.bloodCost}`,
   ];
   if (def.components) lines.push(`  Components: ${def.components}`);
@@ -161,9 +158,10 @@ SEE ALSO: +help discipline, +help blood`,
     // -- /list ----------------------------------------------------------------
     if (sw === "list") {
       const q = arg.toLowerCase();
-      const filter: RitualSchool | undefined =
-        q.startsWith("thaum") ? "thaumaturgy"
-        : q.startsWith("necro") ? "necromancy"
+      const filter: RitualSchool | undefined = q.startsWith("thaum")
+        ? "thaumaturgy"
+        : q.startsWith("necro")
+        ? "necromancy"
         : undefined;
       u.send(renderCatalog(filter, char.rituals ?? []));
       return;
@@ -255,9 +253,11 @@ SEE ALSO: +help discipline, +help blood`,
     if (known.length === 0) {
       lines.push("  (none yet -- +ritual/list to browse, +ritual/learn)");
     } else {
-      for (const def of known.sort(
-        (a, b) => a.level - b.level || a.name.localeCompare(b.name),
-      )) {
+      for (
+        const def of known.sort(
+          (a, b) => a.level - b.level || a.name.localeCompare(b.name),
+        )
+      ) {
         lines.push(
           `  L${def.level} %ch${def.name}%cn ` +
             `%cx(${schoolTitle(def.school)})%cn  %cw[${def.slug}]%cn`,

@@ -15,7 +15,11 @@
  */
 import { assertEquals, assertMatch } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { stripMush, sanitizeGMSummary, MAX_GM_SUMMARY_LENGTH } from "../../engine/validation.ts";
+import {
+  MAX_GM_SUMMARY_LENGTH,
+  sanitizeGMSummary,
+  stripMush,
+} from "../../engine/validation.ts";
 
 // ─── Invariant tests — verify the fix (call site pattern mirrors each command) ─
 //
@@ -27,8 +31,8 @@ import { stripMush, sanitizeGMSummary, MAX_GM_SUMMARY_LENGTH } from "../../engin
 // the raw string will always contain MUSH codes — the invariant is about what
 // leaves via the emitter, not what the raw string looks like.
 
-const MUSH_NAME = "%chGhost%cn";   // typical displayName() output with bold
-const MUSH_NAME2 = "%crRogue%cn";  // attacker/defender MUSH name
+const MUSH_NAME = "%chGhost%cn"; // typical displayName() output with bold
+const MUSH_NAME2 = "%crRogue%cn"; // attacker/defender MUSH name
 
 describe("C-1 rolls.ts — GM roll summary must not contain MUSH codes", () => {
   it("FIXED: sanitizeGMSummary strips MUSH codes from roll summary", () => {
@@ -38,8 +42,11 @@ describe("C-1 rolls.ts — GM roll summary must not contain MUSH codes", () => {
     const summary = sanitizeGMSummary(
       `${gmName} rolls REF+Handgun: total 18 vs DV 15 — SUCCESS`,
     );
-    assertEquals(/%./.test(summary), false,
-      "MUSH codes must not appear in GM roll summary");
+    assertEquals(
+      /%./.test(summary),
+      false,
+      "MUSH codes must not appear in GM roll summary",
+    );
   });
 });
 
@@ -50,8 +57,11 @@ describe("C-2 combat.ts — GM attack summary must not contain MUSH codes", () =
     const summary = sanitizeGMSummary(
       `${gmAtk} hits ${gmDef} — 8 net damage. ${gmDef} is now SERIOUSLY WOUNDED (HP: 4/20).`,
     );
-    assertEquals(/%./.test(summary), false,
-      "MUSH codes must not appear in GM attack summary");
+    assertEquals(
+      /%./.test(summary),
+      false,
+      "MUSH codes must not appear in GM attack summary",
+    );
   });
 });
 
@@ -61,8 +71,11 @@ describe("C-3 rest.ts — GM rest summary must not contain MUSH codes", () => {
     const summary = sanitizeGMSummary(
       `${gmName} completes a short rest — 8 HP restored, now HEALTHY (HP: 20/20).`,
     );
-    assertEquals(/%./.test(summary), false,
-      "MUSH codes must not appear in GM rest summary");
+    assertEquals(
+      /%./.test(summary),
+      false,
+      "MUSH codes must not appear in GM rest summary",
+    );
   });
 });
 
@@ -73,8 +86,11 @@ describe("C-4 humanity.ts — GM humanity summary must not contain MUSH codes", 
     const summary = sanitizeGMSummary(
       `${gmName} regains 4 Humanity via spending time with loved ones (${note}). HL: 12, EMP: 5/6.`,
     );
-    assertEquals(/%./.test(summary), false,
-      "MUSH codes must not appear in GM humanity summary");
+    assertEquals(
+      /%./.test(summary),
+      false,
+      "MUSH codes must not appear in GM humanity summary",
+    );
   });
 });
 
@@ -83,8 +99,11 @@ describe("C-5 brawl.ts — GM brawl summary must not contain MUSH codes", () => 
     const gmAtk = sanitizeGMSummary(MUSH_NAME);
     const gmDef = sanitizeGMSummary(MUSH_NAME2);
     const summary = sanitizeGMSummary(`${gmAtk} attempts grab on ${gmDef}.`);
-    assertEquals(/%./.test(summary), false,
-      "MUSH codes must not appear in GM brawl summary");
+    assertEquals(
+      /%./.test(summary),
+      false,
+      "MUSH codes must not appear in GM brawl summary",
+    );
   });
 });
 
@@ -117,7 +136,9 @@ describe("stripMush() — strips all MUSH escape sequences", () => {
 
 describe("sanitizeGMSummary() — strips MUSH + caps length", () => {
   it("produces MUSH-free output from a MUSH name", () => {
-    const safe = sanitizeGMSummary(`${MUSH_NAME} rolls REF+Handgun: total 18 vs DV 15 — SUCCESS`);
+    const safe = sanitizeGMSummary(
+      `${MUSH_NAME} rolls REF+Handgun: total 18 vs DV 15 — SUCCESS`,
+    );
     assertEquals(/%./.test(safe), false);
     assertMatch(safe, /Ghost/);
   });

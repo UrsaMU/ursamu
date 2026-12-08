@@ -2,16 +2,13 @@
  * +run — AI-GM mission runner (end-to-end gigs).
  */
 import { addCmd, DBO, gameHooks } from "@ursamu/mush";
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import type {
   ICPRCharacter,
   IMissionRun,
   IMissionThreat,
 } from "../db/schemas.ts";
-import {
-  MISSION_PACKS,
-  getMissionPack,
-} from "../data/mission-packs.ts";
+import { getMissionPack, MISSION_PACKS } from "../data/mission-packs.ts";
 import { getNpcTemplate } from "../data/npcs.ts";
 import { buildNpc } from "../engine/npc.ts";
 import {
@@ -33,17 +30,17 @@ import {
   emitRunStarted,
 } from "../engine/emitters.ts";
 import {
+  acc,
+  ARR,
   bar,
+  dim,
   div,
+  ERR,
   hdr,
   lbl,
-  val,
-  acc,
-  dim,
-  ARR,
-  ERR,
   OK,
   row,
+  val,
   wrap,
 } from "./chargen.ts";
 

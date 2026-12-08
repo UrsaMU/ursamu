@@ -7,15 +7,15 @@ import "../splats/mortal/index.ts";
 import "../splats/kinfolk/index.ts";
 
 import {
+  advanceStep,
+  applyFreebiesDone,
+  applyNote,
+  applyPriority,
   applySet,
   applySpend,
   applyUnspend,
-  applyFreebiesDone,
-  advanceStep,
-  applyNote,
   deleteNote,
   setNotePublic,
-  applyPriority,
 } from "../core/chargen.ts";
 import { validateStep } from "../core/validator.ts";
 import type { IWoDChar } from "../core/types.ts";
@@ -76,11 +76,21 @@ function step3Char(): IWoDChar {
   return {
     ...step2Char(),
     chargenStep: 3,
-    attributePriority: ["physical", "social", "mental"] as [string, string, string],
+    attributePriority: ["physical", "social", "mental"] as [
+      string,
+      string,
+      string,
+    ],
     attributes: {
-      Strength: 3, Dexterity: 2, Stamina: 2,
-      Charisma: 2, Manipulation: 2, Appearance: 1,
-      Perception: 1, Intelligence: 1, Wits: 1,
+      Strength: 3,
+      Dexterity: 2,
+      Stamina: 2,
+      Charisma: 2,
+      Manipulation: 2,
+      Appearance: 1,
+      Perception: 1,
+      Intelligence: 1,
+      Wits: 1,
     },
   };
 }
@@ -90,11 +100,24 @@ function step4Char(): IWoDChar {
   return {
     ...step3Char(),
     chargenStep: 4,
-    abilityPriority: ["talents", "skills", "knowledges"] as [string, string, string],
+    abilityPriority: ["talents", "skills", "knowledges"] as [
+      string,
+      string,
+      string,
+    ],
     abilities: {
-      Brawl: 3, Athletics: 3, Alertness: 3, Dodge: 2, Empathy: 2,
-      Melee: 3, Drive: 2, Etiquette: 2, Firearms: 2,
-      Academics: 2, Computer: 2, Enigmas: 1,
+      Brawl: 3,
+      Athletics: 3,
+      Alertness: 3,
+      Dodge: 2,
+      Empathy: 2,
+      Melee: 3,
+      Drive: 2,
+      Etiquette: 2,
+      Firearms: 2,
+      Academics: 2,
+      Computer: 2,
+      Enigmas: 1,
     },
   };
 }
@@ -111,11 +134,18 @@ function step5Char(): IWoDChar {
 }
 
 describe("applySet -- Step 1 strings", () => {
-  it("sets concept", () => {
-    const char = baseChar();
+  it("sets concept once Step 1 is complete", () => {
+    const char = step1Char();
     const r = applySet(char, "concept", "Hunter");
     assertEquals(r.ok, true);
     assertEquals(char.concept, "Hunter");
+  });
+
+  it("blocks concept when Step 1 is incomplete", () => {
+    const char = baseChar();
+    const r = applySet(char, "concept", "Hunter");
+    assertEquals(r.ok, false);
+    assertStringIncludes(r.message, "Step 1");
   });
 
   it("sets breed to valid value", () => {
@@ -746,7 +776,11 @@ describe("applyNote", () => {
 
   it("strips MUSH color codes from name and text", () => {
     const char = baseChar();
-    const r = applyNote(char, "%chbackground%cn", "%cgA %crnote%cn with codes.");
+    const r = applyNote(
+      char,
+      "%chbackground%cn",
+      "%cgA %crnote%cn with codes.",
+    );
     assertEquals(r.ok, true);
     assertEquals(char.notes[0].name, "background");
     assertEquals(char.notes[0].text, "A note with codes.");
@@ -762,7 +796,11 @@ describe("applyNote", () => {
 
   it("notes can be set at any chargen step", () => {
     const char = baseChar(); // step 1, nothing filled in
-    const r = applyNote(char, "background", "Early notes before chargen is done.");
+    const r = applyNote(
+      char,
+      "background",
+      "Early notes before chargen is done.",
+    );
     assertEquals(r.ok, true);
   });
 });

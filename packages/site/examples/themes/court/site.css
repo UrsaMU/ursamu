@@ -67,7 +67,8 @@
 @font-face {
   font-family: "Smythe";
   src:
-    url("/site/theme/installed/court/fonts/smythe-regular.woff2") format("woff2"),
+    url("/site/theme/installed/court/fonts/smythe-regular.woff2")
+    format("woff2"),
     url("/site/theme/installed/court/fonts/smythe-regular.woff") format("woff");
   font-weight: normal;
   font-style: normal;
@@ -78,9 +79,9 @@
   font-family: "royal majesty";
   src:
     url("/site/theme/installed/court/fonts/your_royal_majesty_fancy.woff2")
-      format("woff2"),
+    format("woff2"),
     url("/site/theme/installed/court/fonts/your_royal_majesty_fancy.woff")
-      format("woff");
+    format("woff");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -405,7 +406,7 @@
     transparent calc(var(--site-rule-diamond) * 0.75),
     var(--site-rule-line) calc(var(--site-rule-diamond) * 0.75),
     var(--site-rule-line)
-      calc(100% - var(--site-rule-diamond) * 0.75),
+    calc(100% - var(--site-rule-diamond) * 0.75),
     transparent calc(100% - var(--site-rule-diamond) * 0.75),
     transparent 100%
   );

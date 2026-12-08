@@ -14,13 +14,13 @@ import type { IUrsamuSDK } from "@ursamu/ursamu";
 import { footer, frame, header } from "../core/format.ts";
 import {
   captureEqTemplate,
+  CONCEALABILITIES,
+  DAMAGE_TYPES,
   EQ_FIELDS,
   EQ_KINDS,
-  WEAPON_TYPES,
-  DAMAGE_TYPES,
-  CONCEALABILITIES,
-  TEMPLATE_FIELDS,
   type IEqMeta,
+  TEMPLATE_FIELDS,
+  WEAPON_TYPES,
 } from "../core/eq.ts";
 import {
   createEqTemplate,
@@ -54,7 +54,9 @@ async function listTemplateLines(): Promise<string> {
   for (const t of all) {
     const nameCol = t.name.padEnd(20);
     const kinds = t.payload.eq?.kind ? ` (${t.payload.eq.kind})` : "";
-    const dmg = t.payload.eq?.damage != null ? ` ${t.payload.eq.damage}${t.payload.eq.damageType ?? "L"}` : "";
+    const dmg = t.payload.eq?.damage != null
+      ? ` ${t.payload.eq.damage}${t.payload.eq.damageType ?? "L"}`
+      : "";
     lines.push(`    %cg>%cn %ch${nameCol}%cn${kinds}${dmg}`);
   }
   return frame(" Stored Equipment Templates ", lines);
@@ -79,7 +81,10 @@ async function handleEqTemplate(
     const delMatch = rest.match(/^(?:delete|\/delete)\s+(.+)$/i);
     if (delMatch) {
       const del = await findEqTemplateByName(delMatch[1].trim());
-      if (!del) { u.send(`%crNo template named "${delMatch[1].trim()}".%cn`); return; }
+      if (!del) {
+        u.send(`%crNo template named "${delMatch[1].trim()}".%cn`);
+        return;
+      }
       await deleteEqTemplate(del.id);
       u.send(`%cyTemplate "${del.name}" deleted.%cn`);
       return;
@@ -95,12 +100,16 @@ async function handleEqTemplate(
       const fields: string[] = [];
       for (const f of TEMPLATE_FIELDS) {
         const v = tpl.payload.eq?.[f as keyof IEqMeta];
-        if (v !== undefined && v !== null && v !== "") fields.push(`  ${f}: ${v}`);
+        if (v !== undefined && v !== null && v !== "") {
+          fields.push(`  ${f}: ${v}`);
+        }
       }
       if (tpl.payload.name) fields.push(`  name: ${tpl.payload.name}`);
       if (tpl.payload.desc) fields.push(`  desc: ${tpl.payload.desc}`);
       if (tpl.payload.verbs) {
-        for (const [k, v] of Object.entries(tpl.payload.verbs)) fields.push(`  ${k.toLowerCase()}: ${v}`);
+        for (const [k, v] of Object.entries(tpl.payload.verbs)) {
+          fields.push(`  ${k.toLowerCase()}: ${v}`);
+        }
       }
       out.push(...(fields.length ? fields : ["  (no fields)"]));
       out.push(footer());
@@ -108,26 +117,45 @@ async function handleEqTemplate(
       return;
     }
 
-    u.send(`%crUnknown template "${rest}". Try @eq/template list, @eq/template delete <name>.%cn`);
+    u.send(
+      `%crUnknown template "${rest}". Try @eq/template list, @eq/template delete <name>.%cn`,
+    );
     return;
   }
 
   // -- @eq/copy <item>=<template> ------------------------------------------
   if (sw === "copy") {
-    if (!itemArg || !valueArg) { u.send("Usage: @eq/copy <item>=<template>"); return; }
+    if (!itemArg || !valueArg) {
+      u.send("Usage: @eq/copy <item>=<template>");
+      return;
+    }
     const src = await u.util.target(u.me, itemArg, true);
-    if (!src) { u.send(`Item not found: ${itemArg}`); return; }
-    if (!(await u.canEdit(u.me, src))) { u.send("Permission denied."); return; }
+    if (!src) {
+      u.send(`Item not found: ${itemArg}`);
+      return;
+    }
+    if (!(await u.canEdit(u.me, src))) {
+      u.send("Permission denied.");
+      return;
+    }
 
     const payload = captureEqTemplate(src);
     const existing = await findEqTemplateByName(valueArg.trim());
     if (existing) {
       existing.payload = payload;
       await saveEqTemplate(existing);
-      u.send(`%cgTemplate "${existing.name}" updated from ${u.util.displayName(src, u.me)}.%cn`);
+      u.send(
+        `%cgTemplate "${existing.name}" updated from ${
+          u.util.displayName(src, u.me)
+        }.%cn`,
+      );
     } else {
       await createEqTemplate(valueArg.trim(), payload);
-      u.send(`%cgTemplate "${valueArg}" created from ${u.util.displayName(src, u.me)}.%cn`);
+      u.send(
+        `%cgTemplate "${valueArg}" created from ${
+          u.util.displayName(src, u.me)
+        }.%cn`,
+      );
     }
     return;
   }
@@ -135,12 +163,24 @@ async function handleEqTemplate(
   // -- @eq/give <item>=<template> ------------------------------------------
   if (sw === "give" || sw === "spawn") {
     const isSpawn = sw === "spawn";
-    if (!itemArg || !valueArg) { u.send(isSpawn ? "Usage: @eq/new <template>=<new item name>" : "Usage: @eq/give <item>=<template>"); return; }
+    if (!itemArg || !valueArg) {
+      u.send(
+        isSpawn
+          ? "Usage: @eq/new <template>=<new item name>"
+          : "Usage: @eq/give <item>=<template>",
+      );
+      return;
+    }
     // spawn: itemArg = template, valueArg = new item name
     // give:   itemArg = target item, valueArg = template
     const tplName = isSpawn ? itemArg : valueArg;
     const tpl = await findEqTemplateByName(tplName.trim());
-    if (!tpl) { u.send(`%crNo template named "${tplName}". Use @eq/copy to create one.%cn`); return; }
+    if (!tpl) {
+      u.send(
+        `%crNo template named "${tplName}". Use @eq/copy to create one.%cn`,
+      );
+      return;
+    }
 
     let target;
     if (isSpawn) {
@@ -155,23 +195,34 @@ async function handleEqTemplate(
       target = created;
     } else {
       target = await u.util.target(u.me, itemArg, true);
-      if (!target) { u.send(`Item not found: ${itemArg}`); return; }
-      if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+      if (!target) {
+        u.send(`Item not found: ${itemArg}`);
+        return;
+      }
+      if (!(await u.canEdit(u.me, target))) {
+        u.send("Permission denied.");
+        return;
+      }
     }
 
     const setOp: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(tpl.payload.eq ?? {})) setOp[`state.${k}`] = v;
+    for (const [k, v] of Object.entries(tpl.payload.eq ?? {})) {
+      setOp[`state.${k}`] = v;
+    }
     if (tpl.payload.name) setOp.name = tpl.payload.name;
     if (tpl.payload.desc) setOp["state.description"] = tpl.payload.desc;
     if (tpl.payload.verbs) {
       // deno-lint-ignore no-explicit-any
-      const existing: Array<{ name: string; value: unknown }> = Array.isArray((target as any)?.state?.attributes)
-        // deno-lint-ignore no-explicit-any
-        ? (target as any).state.attributes.slice()
-        : [];
+      const existing: Array<{ name: string; value: unknown }> =
+        Array.isArray((target as any)?.state?.attributes)
+          // deno-lint-ignore no-explicit-any
+          ? (target as any).state.attributes.slice()
+          : [];
       for (const [k, v] of Object.entries(tpl.payload.verbs)) {
         const upper = k.toUpperCase();
-        const filtered = existing.filter((a) => (a?.name ?? "").toUpperCase() !== upper);
+        const filtered = existing.filter((a) =>
+          (a?.name ?? "").toUpperCase() !== upper
+        );
         filtered.push({ name: upper, value: v });
         existing.length = 0;
         existing.push(...filtered);
@@ -179,7 +230,11 @@ async function handleEqTemplate(
       setOp["state.attributes"] = existing;
     }
     if (Object.keys(setOp).length) await u.db.modify(target.id, "$set", setOp);
-    u.send(`%cgApplied template "${tpl.name}" to ${u.util.displayName(target, u.me)}.%cn`);
+    u.send(
+      `%cgApplied template "${tpl.name}" to ${
+        u.util.displayName(target, u.me)
+      }.%cn`,
+    );
     return;
   }
 }
@@ -191,7 +246,11 @@ interface IParseResult {
 }
 
 /** Validate one field=value pair and merge into `set`. Returns error message or null. */
-function setField(set: Record<string, unknown>, key: string, val: string): string | null {
+function setField(
+  set: Record<string, unknown>,
+  key: string,
+  val: string,
+): string | null {
   switch (key) {
     case "kind":
       if (!EQ_KINDS.includes(val as IEqMeta["kind"] as never)) {
@@ -206,13 +265,21 @@ function setField(set: Record<string, unknown>, key: string, val: string): strin
       set.weaponType = val;
       return null;
     case "damageType":
-      if (!DAMAGE_TYPES.includes(val.toUpperCase() as IEqMeta["damageType"] as never)) {
+      if (
+        !DAMAGE_TYPES.includes(
+          val.toUpperCase() as IEqMeta["damageType"] as never,
+        )
+      ) {
         return `damageType must be one of: ${DAMAGE_TYPES.join(", ")}`;
       }
       set.damageType = val.toUpperCase();
       return null;
     case "concealability":
-      if (!CONCEALABILITIES.includes(val.toUpperCase() as IEqMeta["concealability"] as never)) {
+      if (
+        !CONCEALABILITIES.includes(
+          val.toUpperCase() as IEqMeta["concealability"] as never,
+        )
+      ) {
         return `concealability must be one of: ${CONCEALABILITIES.join(", ")}`;
       }
       set.concealability = val.toUpperCase();
@@ -260,7 +327,11 @@ function parsePairs(raw: string): IParseResult {
   for (const part of parts) {
     const eq = part.indexOf("=");
     if (eq < 0) return { ok: false, error: `Bad pair (need key=val): ${part}` };
-    const err = setField(set, part.slice(0, eq).trim(), part.slice(eq + 1).trim());
+    const err = setField(
+      set,
+      part.slice(0, eq).trim(),
+      part.slice(eq + 1).trim(),
+    );
     if (err) return { ok: false, error: err };
   }
   return { ok: true, set: set as Partial<IEqMeta> };
@@ -283,21 +354,21 @@ Examples:
   @eq/new silver-klaive=my klaive`,
 
   exec: async (u: IUrsamuSDK) => {
-    const rawSw    = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const rawSw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     // Switch aliases -- short forms for verbose field names.
     const SW_ALIAS: Record<string, string> = {
-      con:   "concealability",
-      conc:  "concealability",
-      wt:    "weaponType",
-      type:  "weaponType",
-      dt:    "damageType",
+      con: "concealability",
+      conc: "concealability",
+      wt: "weaponType",
+      type: "weaponType",
+      dt: "damageType",
       armor: "armorRating",
       fcost: "fetishCost",
       fdesc: "fetishDesc",
       spirit: "spiritSlug",
     };
-    const sw       = SW_ALIAS[rawSw] ?? rawSw;
-    const itemArg  = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
+    const sw = SW_ALIAS[rawSw] ?? rawSw;
+    const itemArg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
     const valueArg = u.util.stripSubs(u.cmd.args[2] ?? "").trim();
 
     // -- template management ------------------------------------------------
@@ -306,26 +377,46 @@ Examples:
     //   @eq/template                     List all templates.
     //   @eq/template <name>              Show one template's stored fields.
     //   @eq/template delete <name>       Delete a template.
-    if (sw === "copy" || sw === "give" || sw === "new" || sw === "template" || sw.startsWith("template/")) {
+    if (
+      sw === "copy" || sw === "give" || sw === "new" || sw === "template" ||
+      sw.startsWith("template/")
+    ) {
       const tplRest = sw.startsWith("template/")
         ? `${sw.slice("template/".length)} ${itemArg}`.trim()
         : itemArg;
-      const mode = sw === "copy" ? "copy" : sw === "give" ? "give" : sw === "new" ? "spawn" : "template";
+      const mode = sw === "copy"
+        ? "copy"
+        : sw === "give"
+        ? "give"
+        : sw === "new"
+        ? "spawn"
+        : "template";
       await handleEqTemplate(u, mode, tplRest, valueArg);
       return;
     }
 
-    if (!itemArg) { u.send("Usage: @eq[/clear] <item>=<key=val>,..."); return; }
+    if (!itemArg) {
+      u.send("Usage: @eq[/clear] <item>=<key=val>,...");
+      return;
+    }
 
     const target = await u.util.target(u.me, itemArg, true);
-    if (!target) { u.send(`Item not found: ${itemArg}`); return; }
-    if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+    if (!target) {
+      u.send(`Item not found: ${itemArg}`);
+      return;
+    }
+    if (!(await u.canEdit(u.me, target))) {
+      u.send("Permission denied.");
+      return;
+    }
 
     if (sw === "clear") {
       const unset: Record<string, ""> = {};
       for (const f of EQ_FIELDS) unset[`state.${f}`] = "";
       await u.db.modify(target.id, "$unset", unset);
-      u.send(`%cy${u.util.displayName(target, u.me)}: equipment fields cleared.%cn`);
+      u.send(
+        `%cy${u.util.displayName(target, u.me)}: equipment fields cleared.%cn`,
+      );
       return;
     }
 
@@ -336,7 +427,10 @@ Examples:
     const VERB_ATTRS = ["succ", "osucc", "fail", "ofail", "use", "ouse"];
     const DISPLAY_FIELDS = new Set(["name", "desc", ...VERB_ATTRS]);
     if (sw && DISPLAY_FIELDS.has(sw)) {
-      if (!valueArg) { u.send(`Usage: @eq/${sw} <item>=<value>`); return; }
+      if (!valueArg) {
+        u.send(`Usage: @eq/${sw} <item>=<value>`);
+        return;
+      }
 
       if (sw === "name") {
         await u.db.modify(target.id, "$set", { name: valueArg });
@@ -346,11 +440,14 @@ Examples:
         // Verb attr: rewrite state.attributes[] with the upserted entry.
         const upper = sw.toUpperCase();
         // deno-lint-ignore no-explicit-any
-        const existing: Array<{ name: string; value: unknown }> = Array.isArray((target as any)?.state?.attributes)
-          // deno-lint-ignore no-explicit-any
-          ? (target as any).state.attributes.slice()
-          : [];
-        const filtered = existing.filter((a) => (a?.name ?? "").toUpperCase() !== upper);
+        const existing: Array<{ name: string; value: unknown }> =
+          Array.isArray((target as any)?.state?.attributes)
+            // deno-lint-ignore no-explicit-any
+            ? (target as any).state.attributes.slice()
+            : [];
+        const filtered = existing.filter((a) =>
+          (a?.name ?? "").toUpperCase() !== upper
+        );
         filtered.push({ name: upper, value: valueArg });
         await u.db.modify(target.id, "$set", { "state.attributes": filtered });
       }
@@ -366,7 +463,10 @@ Examples:
       }
       const oneSet: Record<string, unknown> = {};
       const err = setField(oneSet, sw, valueArg);
-      if (err) { u.send(`%cr${err}%cn`); return; }
+      if (err) {
+        u.send(`%cr${err}%cn`);
+        return;
+      }
       const setOp: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(oneSet)) setOp[`state.${k}`] = v;
       await u.db.modify(target.id, "$set", setOp);
@@ -375,14 +475,24 @@ Examples:
     }
 
     if (sw && sw !== "") {
-      u.send(`Unknown switch: /${sw}. Valid: /clear or /<field> (${EQ_FIELDS.join(", ")}).`);
+      u.send(
+        `Unknown switch: /${sw}. Valid: /clear or /<field> (${
+          EQ_FIELDS.join(", ")
+        }).`,
+      );
       return;
     }
 
-    if (!valueArg) { u.send("Usage: @eq <item>=<key=val>,... (or /clear, or /<field>)"); return; }
+    if (!valueArg) {
+      u.send("Usage: @eq <item>=<key=val>,... (or /clear, or /<field>)");
+      return;
+    }
 
     const parsed = parsePairs(valueArg);
-    if (!parsed.ok || !parsed.set) { u.send(`%cr${parsed.error}%cn`); return; }
+    if (!parsed.ok || !parsed.set) {
+      u.send(`%cr${parsed.error}%cn`);
+      return;
+    }
 
     const setOp: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(parsed.set)) {

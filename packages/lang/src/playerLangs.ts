@@ -18,8 +18,9 @@ export function getPlayerLangs(dbo: IDBObj): PlayerLangs {
       }
     }
   }
-  const active =
-    typeof r.active === "string" ? r.active.toLowerCase() : undefined;
+  const active = typeof r.active === "string"
+    ? r.active.toLowerCase()
+    : undefined;
   return { known, active };
 }
 

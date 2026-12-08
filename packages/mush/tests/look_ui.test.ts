@@ -97,7 +97,10 @@ Deno.test(
       await ensureDir("data/avatars");
       // Minimal JPEG so serve path is a real file
       const jpg = new Uint8Array([
-        0xff, 0xd8, 0xff, 0xd9,
+        0xff,
+        0xd8,
+        0xff,
+        0xd9,
       ]);
       await Deno.writeFile(join("data/avatars", "7.jpg"), jpg);
 

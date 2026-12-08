@@ -4,10 +4,32 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter } from "../db/schemas.ts";
-import { getZone, rollLoot, ZONES as ZONE_CATALOG } from "../data/scavenge-tables.ts";
+import {
+  getZone,
+  rollLoot,
+  ZONES as ZONE_CATALOG,
+} from "../data/scavenge-tables.ts";
 import { rollEBRange } from "../engine/economy.ts";
-import { emitScavengeRolled, emitScavengeFound, emitScavengeAmbush } from "../engine/emitters.ts";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row, wrap, grid } from "./chargen.ts";
+import {
+  emitScavengeAmbush,
+  emitScavengeFound,
+  emitScavengeRolled,
+} from "../engine/emitters.ts";
+import {
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  grid,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+  wrap,
+} from "./chargen.ts";
 
 // Cooldown: 1 scavenge attempt per 30 minutes (real-time)
 const SCAVENGE_COOLDOWN_MS = 30 * 60 * 1000;
@@ -34,13 +56,23 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     // Cooldown check via roleData timestamp
-    const lastScavenge = (cpr.roleData as Record<string, unknown>).lastScavengeAt as number | undefined;
+    const lastScavenge = (cpr.roleData as Record<string, unknown>)
+      .lastScavengeAt as number | undefined;
     if (lastScavenge && Date.now() - lastScavenge < SCAVENGE_COOLDOWN_MS) {
-      const remaining = Math.ceil((SCAVENGE_COOLDOWN_MS - (Date.now() - lastScavenge)) / 60000);
-      u.send(`${ERR}Area still hot. Wait ${val(String(remaining))} ${dim("more minute" + (remaining !== 1 ? "s" : ""))} before scavenging again.`);
+      const remaining = Math.ceil(
+        (SCAVENGE_COOLDOWN_MS - (Date.now() - lastScavenge)) / 60000,
+      );
+      u.send(
+        `${ERR}Area still hot. Wait ${val(String(remaining))} ${
+          dim("more minute" + (remaining !== 1 ? "s" : ""))
+        } before scavenging again.`,
+      );
       return;
     }
 
@@ -50,7 +82,10 @@ Examples:
 
     if (!zone) {
       const validZones = ZONE_CATALOG.map((z) => acc(z.name)).join(dim(", "));
-      u.send(`${ERR}Unknown zone ${val('"' + zoneName + '"')}. Valid: ${validZones}`); return;
+      u.send(
+        `${ERR}Unknown zone ${val('"' + zoneName + '"')}. Valid: ${validZones}`,
+      );
+      return;
     }
 
     // Scavenge roll: INT + Streetwise + Perception + 1d10 vs zone DV
@@ -68,12 +103,19 @@ Examples:
     );
 
     // Save cooldown timestamp
-    await u.db.modify(u.me.id, "$set", { "state.cpr.roleData.lastScavengeAt": Date.now() });
+    await u.db.modify(u.me.id, "$set", {
+      "state.cpr.roleData.lastScavengeAt": Date.now(),
+    });
 
     u.send([
       div(),
-      row("ZONE",  acc(zone.name.toUpperCase())),
-      row("ROLL",  `${val(String(roll))}  ${dim("total")} ${val(String(total))}  ${dim("vs DV")} ${val(String(zone.scavengeDV))}`),
+      row("ZONE", acc(zone.name.toUpperCase())),
+      row(
+        "ROLL",
+        `${val(String(roll))}  ${dim("total")} ${val(String(total))}  ${
+          dim("vs DV")
+        } ${val(String(zone.scavengeDV))}`,
+      ),
       div(),
     ].join("\r\n"));
 
@@ -88,7 +130,9 @@ Examples:
         bar(),
       ].join("\r\n"));
       u.here.broadcast?.(
-        `${ERR}${acc(u.util.displayName(u.me, u.me))}'s scavenging draws unwanted attention!`,
+        `${ERR}${
+          acc(u.util.displayName(u.me, u.me))
+        }'s scavenging draws unwanted attention!`,
       );
       await emitScavengeAmbush(
         u.me.id,
@@ -101,14 +145,22 @@ Examples:
     }
 
     if (total < zone.scavengeDV) {
-      u.send(`${ARR}${dim("Nothing useful found. The area's been picked clean.")}`); return;
+      u.send(
+        `${ARR}${dim("Nothing useful found. The area's been picked clean.")}`,
+      );
+      return;
     }
 
     // Roll loot
     const loot = rollLoot(zone.name, total >= zone.scavengeDV + 5);
     if (!loot || loot.length === 0) {
       const loose = rollEBRange(10, 50);
-      u.send(`${OK}You find ${val(loose.toLocaleString())} ${dim("eb")} in loose change and scrap.`); return;
+      u.send(
+        `${OK}You find ${val(loose.toLocaleString())} ${
+          dim("eb")
+        } in loose change and scrap.`,
+      );
+      return;
     }
 
     const lines: string[] = [
@@ -122,7 +174,14 @@ Examples:
       if (item.type === "eb") {
         const amount = rollEBRange(item.minEB ?? 10, item.maxEB ?? 100);
         totalEB += amount;
-        lines.push(row(dim("eddies"), `${val(amount.toLocaleString())} ${dim("eb")}  ${dim("(cash/trade goods)")}`));
+        lines.push(
+          row(
+            dim("eddies"),
+            `${val(amount.toLocaleString())} ${dim("eb")}  ${
+              dim("(cash/trade goods)")
+            }`,
+          ),
+        );
       } else {
         const desc = item.description ? dim("  -- " + item.description) : "";
         lines.push(row(acc(item.name ?? "item"), dim(item.description ?? "")));
@@ -131,7 +190,12 @@ Examples:
 
     if (totalEB > 0) {
       lines.push(div());
-      lines.push(row("TOTAL EB", `${OK}${val("+" + totalEB.toLocaleString())} ${dim("eb")}`));
+      lines.push(
+        row(
+          "TOTAL EB",
+          `${OK}${val("+" + totalEB.toLocaleString())} ${dim("eb")}`,
+        ),
+      );
       await u.db.modify(u.me.id, "$inc", { "state.cpr.eurodollars": totalEB });
     }
     lines.push(bar());
@@ -160,11 +224,26 @@ function getRoomZone(roomId: string): string {
 /** Generate an ambush encounter description based on zone. */
 function rollAmbushEncounter(zone: string): string {
   const encounters: Record<string, string[]> = {
-    safe:      ["A local gang demands you hand over your finds.", "Security drones flag your location."],
-    contested: ["A scav crew wants to fight you for the turf.", "Boostergangers roll up looking for trouble."],
-    hot:       ["Combat zone veterans mistake you for a target.", "An armed drone opens fire on movement."],
-    combat:    ["MaxTac patrols open fire on sight.", "Black ICE defense system activates."],
-    hellhole:  ["Everything comes at you at once. Run.", "The zone itself seems to fight back."],
+    safe: [
+      "A local gang demands you hand over your finds.",
+      "Security drones flag your location.",
+    ],
+    contested: [
+      "A scav crew wants to fight you for the turf.",
+      "Boostergangers roll up looking for trouble.",
+    ],
+    hot: [
+      "Combat zone veterans mistake you for a target.",
+      "An armed drone opens fire on movement.",
+    ],
+    combat: [
+      "MaxTac patrols open fire on sight.",
+      "Black ICE defense system activates.",
+    ],
+    hellhole: [
+      "Everything comes at you at once. Run.",
+      "The zone itself seems to fight back.",
+    ],
   };
   const options = encounters[zone] ?? encounters["contested"];
   return options[Math.floor(Math.random() * options.length)];

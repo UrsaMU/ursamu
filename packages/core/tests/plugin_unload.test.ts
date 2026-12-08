@@ -3,11 +3,11 @@
  */
 import { assertEquals } from "@std/assert";
 import {
-  registerPlugin,
   forceLoadPlugins,
-  unloadPlugin,
-  listPlugins,
   getPlugin,
+  listPlugins,
+  registerPlugin,
+  unloadPlugin,
 } from "../mod.ts";
 import type { IPlugin } from "../mod.ts";
 

@@ -6,7 +6,7 @@
  * attribute commands, and a REST API at /api/v1/building.
  */
 
-import { gameHooks, registerScript, registerPluginRoute } from "@ursamu/mush";
+import { gameHooks, registerPluginRoute, registerScript } from "@ursamu/mush";
 import type { IPlugin, SessionEvent } from "@ursamu/mush";
 
 // Register addCmds at module load time (Phase 1)
@@ -23,9 +23,22 @@ export { buildingRouteHandler } from "./src/routes.ts";
 // ─── script names bundled by this plugin ──────────────────────────────────────
 
 const SCRIPTS = [
-  "dig", "open", "link", "unlink", "clone", "destroy",
-  "describe", "examine", "name", "set", "setAttr",
-  "lock", "quota", "parent", "wipe", "oemit",
+  "dig",
+  "open",
+  "link",
+  "unlink",
+  "clone",
+  "destroy",
+  "describe",
+  "examine",
+  "name",
+  "set",
+  "setAttr",
+  "lock",
+  "quota",
+  "parent",
+  "wipe",
+  "oemit",
   "zone",
 ] as const;
 
@@ -54,7 +67,7 @@ const onLogin = (_e: SessionEvent): void => {
 // ─── plugin ────────────────────────────────────────────────────────────────────
 
 export const builderPlugin: IPlugin = {
-  name:        "builder",
+  name: "builder",
   version: "1.3.8",
   description:
     "World-building commands and REST API: @dig, @open, @link, @desc, @examine, and more.",

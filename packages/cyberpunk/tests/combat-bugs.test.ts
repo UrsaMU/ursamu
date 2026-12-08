@@ -97,7 +97,10 @@ describe("Throw damage (Bug 3)", () => {
 
   it("throw damage: attacker body=7, SP bypassed", () => {
     const attacker = buildNewCharacter("solo");
-    const attackerPatched = { ...attacker, stats: { ...attacker.stats, body: 7 } };
+    const attackerPatched = {
+      ...attacker,
+      stats: { ...attacker.stats, body: 7 },
+    };
     const throwDamage = attackerPatched.stats.body;
     // Armor SP is NOT subtracted for throw
     const targetWithHeavyArmor = charWithArmor(20);

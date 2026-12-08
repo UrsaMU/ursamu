@@ -3,7 +3,13 @@
  * Called from staff-cmd after built-in switches fail to match.
  */
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { jobs, jobArchive, isValidBucket, getAllBuckets, getNextJobNumber } from "./db.ts";
+import {
+  getAllBuckets,
+  getNextJobNumber,
+  isValidBucket,
+  jobArchive,
+  jobs,
+} from "./db.ts";
 import { jobHooks } from "./hooks.ts";
 import type { IJob, IJobComment } from "./types.ts";
 import { formatDate } from "./format.ts";
@@ -81,7 +87,6 @@ export async function handleStaffAction(
   if (await handleStaffMeta(u, sw, arg)) return true;
   return false;
 }
-
 
 async function doAdd(u: IUrsamuSDK, arg: string): Promise<void> {
   const eq = arg.indexOf("=");
@@ -179,11 +184,7 @@ async function doClose(
   const who = callerName(u);
   if (reason) {
     const c = addComment(job, u, reason, false);
-    c.action = mode === "approve"
-      ? "APR"
-      : mode === "deny"
-      ? "DNY"
-      : "COM";
+    c.action = mode === "approve" ? "APR" : mode === "deny" ? "DNY" : "COM";
   }
   job.status = mode === "deny" ? "cancelled" : "closed";
   job.closedByName = who;
@@ -195,14 +196,12 @@ async function doClose(
     job,
   );
   u.send(`>JOBS: Job #${num} ${mode}d and archived.`);
-  const label =
-    mode === "approve"
-      ? "approved"
-      : mode === "deny"
-      ? "denied"
-      : "completed";
-  let body =
-    `${who} has ${label} your request #${num}.\n\n` +
+  const label = mode === "approve"
+    ? "approved"
+    : mode === "deny"
+    ? "denied"
+    : "completed";
+  let body = `${who} has ${label} your request #${num}.\n\n` +
     job.description;
   if (reason) {
     body += `\n\n${who} [${formatDate(Date.now())}]: ${reason}`;
@@ -215,4 +214,3 @@ async function doClose(
   );
   await applyCloseLetters(mode, job, who, reason, u.me.id);
 }
-

@@ -1,26 +1,15 @@
 // db/mailDb.ts -- Thin wrapper for sending @mail from native command code.
 //
-// `u.mail` only exists in sandbox scripts; native addCmd handlers go
-// through the underlying DBO directly per the SDK docs.
+// The canonical mailbox is the @ursamu/mail plugin's `mailDb` (collection
+// resolved from `plugins.mail.db`, default `mail.messages`). The plugin
+// exports mailDb as a plain DBO usable directly from native addCmd handlers
+// — the earlier workaround writing to a raw DBO by hand pointed at a
+// hardcoded namespace that silently drifted from the plugin's config
+// resolution. Precedent: packages/jobs/src/mail.ts.
 
-import { DBO } from "@ursamu/ursamu";
+import { type IMail, mailDb } from "@ursamu/mail";
 
-export interface IMail {
-  id: string;
-  /** dbref-style sender id: "#<charId>" or "#<systemActor>". */
-  from: string;
-  /** dbref-style recipients. */
-  to: string[];
-  cc?: string[];
-  bcc?: string[];
-  subject: string;
-  message: string;
-  read: boolean;
-  /** epoch ms. */
-  date: number;
-}
-
-const db = new DBO<IMail>("mail");
+export interface IMailRecord extends IMail {}
 
 export interface SendMailInput {
   from: string;
@@ -42,8 +31,9 @@ export async function sendMail(msg: SendMailInput): Promise<void> {
     bcc: msg.bcc,
     subject: msg.subject,
     message: msg.message,
-    read: msg.read ?? false,
     date: msg.date ?? Date.now(),
+    read: msg.read ?? false,
+    folder: "inbox",
   };
-  await db.create(rec);
+  await mailDb.create(rec);
 }

@@ -2,8 +2,8 @@ import type { LogLevel, LogSink } from "./types.ts";
 
 const LEVELS: Record<LogLevel, number> = {
   debug: 0,
-  info:  1,
-  warn:  2,
+  info: 1,
+  warn: 2,
   error: 3,
 };
 

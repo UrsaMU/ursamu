@@ -1,10 +1,7 @@
 // core/beastApply.ts -- Format + apply auto Beast checks.
 
 import type { IWoDChar } from "./types.ts";
-import {
-  applyBeastOutcome,
-  type IBeastResistResult,
-} from "./kindred.ts";
+import { applyBeastOutcome, type IBeastResistResult } from "./kindred.ts";
 
 export function formatBeastRoll(r: IBeastResistResult): string {
   const pool = r.kind === "frenzy" ? "Self-Control" : "Courage";

@@ -6,8 +6,8 @@ import { WTA_AUSPICES } from "./data/auspices.ts";
 import { WTA_TRIBES } from "./data/tribes.ts";
 import { WTA_GIFTS } from "./data/gifts.ts";
 import { WTA_RITES } from "./data/rites.ts";
-import { WTA_MERITS, WTA_FLAWS } from "./data/merits.ts";
-import { ATTR_ALLOC, ABIL_ALLOC } from "../../core/attributes.ts";
+import { WTA_FLAWS, WTA_MERITS } from "./data/merits.ts";
+import { ABIL_ALLOC, ATTR_ALLOC } from "../../core/attributes.ts";
 
 const wtaExt: IWtaSplatExt = {
   breeds: WTA_BREEDS,

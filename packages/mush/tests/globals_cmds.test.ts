@@ -1,22 +1,19 @@
 /**
  * Unit tests for globals-style commands (SGP parity).
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@std/assert";
 import type { IDBObj, IUrsamuSDK } from "../src/commands/types.ts";
 import {
+  fmtDurationMs,
   fmtIdle,
   fmtOnFor,
-  fmtDurationMs,
   isStaffFlags,
 } from "../src/verbs/globals/time-fmt.ts";
 import {
   attrFor,
+  dotLine,
   humanize,
   readFingerField,
-  dotLine,
 } from "../src/verbs/globals/finger-fields.ts";
 import { execDuty } from "../src/verbs/globals/duty.ts";
 import { execUptime } from "../src/verbs/globals/uptime.ts";
@@ -25,17 +22,13 @@ import { execGlance } from "../src/verbs/globals/glance.ts";
 import { execExitType } from "../src/verbs/globals/exittype.ts";
 import { execPlusInv } from "../src/verbs/globals/plus-inv.ts";
 import {
-  execSummon,
-  execRSummon,
   execJoin,
   execRJoin,
+  execRSummon,
+  execSummon,
 } from "../src/verbs/globals/teleport.ts";
 import { execGName } from "../src/verbs/globals/gname.ts";
-import {
-  oocPrefixOf,
-  defaultOocLine,
-  execOocTag,
-} from "../src/verbs/ooc.ts";
+import { defaultOocLine, execOocTag, oocPrefixOf } from "../src/verbs/ooc.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -76,9 +69,8 @@ function mockU(opts: {
       flags: new Set(["room"]),
       state: {},
       location: "",
-      contents: opts.search?.filter((p) =>
-        p.location === "r1" || !p.location
-      ) ?? [me],
+      contents:
+        opts.search?.filter((p) => p.location === "r1" || !p.location) ?? [me],
       broadcast: () => {},
     },
     cmd: {
@@ -115,8 +107,7 @@ function mockU(opts: {
     },
     util: {
       target: async () => opts.target ?? null,
-      displayName: (o: IDBObj) =>
-        String(o.state?.name || o.name || "Unknown"),
+      displayName: (o: IDBObj) => String(o.state?.name || o.name || "Unknown"),
       stripSubs: (s: string) =>
         s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,

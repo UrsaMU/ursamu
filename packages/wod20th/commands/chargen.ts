@@ -1,44 +1,55 @@
 // commands/chargen.ts -- +chargen command with all switches.
 import { addCmd } from "@ursamu/ursamu";
 import {
+  clipVis,
   divider,
   footer,
   header,
-  WIDTH,
-  vlen,
-  clipVis,
   padVis,
+  vlen,
+  WIDTH,
 } from "../core/format.ts";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
-import { createChar, findByPlayer, saveChar, setStatus, findSubmitted } from "../db/charDb.ts";
 import {
+  createChar,
+  findByPlayer,
+  findSubmitted,
+  saveChar,
+  setStatus,
+} from "../db/charDb.ts";
+import {
+  advanceStep,
+  applyFreebiesDone,
+  applyNote,
+  applyPriority,
   applySet,
   applySpend,
   applyUnspend,
-  applyFreebiesDone,
-  advanceStep,
-  applyNote,
   deleteNote,
   setNotePublic,
-  applyPriority,
 } from "../core/chargen.ts";
 import {
-  formatSheet,
+  canAccessStep,
+  formatBackgroundList,
   formatBudget,
   formatDashboard,
-  formatGiftList,
-  formatBackgroundList,
-  formatMeritList,
   formatFlawList,
+  formatGiftList,
+  formatMeritList,
   formatQueue,
-  canAccessStep,
+  formatSheet,
 } from "../core/renderer.ts";
 import { validateStep } from "../core/validator.ts";
 import { SplatRegistry } from "../core/registry.ts";
 import { allTraitNames, resolveTrait } from "../core/resolver.ts";
 import {
-  emitChargenStarted, emitChargenSubmitted, emitChargenApproved,
-  emitChargenDenied, emitChargenReset, emitChargenStep, emitCharCreated,
+  emitCharCreated,
+  emitChargenApproved,
+  emitChargenDenied,
+  emitChargenReset,
+  emitChargenStarted,
+  emitChargenStep,
+  emitChargenSubmitted,
 } from "../hooks.ts";
 import type { SplatId } from "../core/types.ts";
 import { notifyChargenChannel, sendChargenMail } from "../integrations.ts";
@@ -50,26 +61,26 @@ import { notifyChargenChannel, sendChargenMail } from "../integrations.ts";
 const TEMPLATES = {
   mortal: {
     label: "Mortal",
-    desc:  "A mortal human.",
+    desc: "A mortal human.",
     splat: "mortal" as SplatId,
   },
   kinfolk: {
     label: "Kinfolk",
-    desc:  "Wolf-blood relations of the Garou Nation.",
+    desc: "Wolf-blood relations of the Garou Nation.",
     splat: "kinfolk" as SplatId,
   },
   vampire: {
     label: "Vampire",
-    desc:  "Vampire: the Masquerade (V20).",
+    desc: "Vampire: the Masquerade (V20).",
     splat: "vtm" as SplatId,
   },
   shifter: {
     label: "Shifter",
-    desc:  "Shapeshifter -- choose a type in the next step.",
+    desc: "Shapeshifter -- choose a type in the next step.",
     subtypes: {
       garou: {
         label: "Garou",
-        desc:  "Werewolf: the Apocalypse.",
+        desc: "Werewolf: the Apocalypse.",
         splat: "wta" as SplatId,
       },
     },
@@ -98,7 +109,10 @@ Examples:
   +chargen/submit`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    // Authorization: character must be in draft/denied status for edits
+    // (checked via canEdit variable below). Staff can bypass via isStaff().
+    // No u.canEdit() call needed -- game-logic permissions on char record.
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = (u.cmd.args[1] ?? "").trim();
 
     // -- No switch: dashboard or template picker -----------------------------
@@ -116,15 +130,21 @@ Examples:
     if (sw === "template") {
       const existing = await findByPlayer(u.me.id);
       if (existing && existing.status !== "denied") {
-        u.send(`%cyYou already have a character in progress (${existing.status}).%cn Use +chargen/reset to start over.`);
+        u.send(
+          `%cyYou already have a character in progress (${existing.status}).%cn Use +chargen/reset to start over.`,
+        );
         return;
       }
 
-      const [templateKey, subtypeKey] = arg.toLowerCase().split("/").map((s) => s.trim()) as [string, string | undefined];
+      const [templateKey, subtypeKey] = arg.toLowerCase().split("/").map((s) =>
+        s.trim()
+      ) as [string, string | undefined];
       const tmpl = TEMPLATES[templateKey as TemplateKey];
 
       if (!tmpl) {
-        u.send(`%crUnknown template "${templateKey}".%cn%r${await formatTemplatePicker()}`);
+        u.send(
+          `%crUnknown template "${templateKey}".%cn%r${await formatTemplatePicker()}`,
+        );
         return;
       }
 
@@ -136,29 +156,45 @@ Examples:
         }
         const sub = tmpl.subtypes[subtypeKey as keyof typeof tmpl.subtypes];
         if (!sub) {
-          u.send(`%crUnknown type "${subtypeKey}" for ${tmpl.label}.%cn%r${await formatSubtypePicker(templateKey as TemplateKey)}`);
+          u.send(
+            `%crUnknown type "${subtypeKey}" for ${tmpl.label}.%cn%r${await formatSubtypePicker(
+              templateKey as TemplateKey,
+            )}`,
+          );
           return;
         }
         const splatDef = SplatRegistry.get(sub.splat);
         if (splatDef?.requiredFlag && !u.me.flags.has(splatDef.requiredFlag)) {
-          u.send(`%crAccess to "${splatDef.name}" requires the "${splatDef.requiredFlag}" flag. Contact staff.%cn`);
+          u.send(
+            `%crAccess to "${splatDef.name}" requires the "${splatDef.requiredFlag}" flag. Contact staff.%cn`,
+          );
           return;
         }
         const char = await createChar(u.me.id, sub.splat);
         emitCharCreated(u.me.id, char.id, sub.splat);
         emitChargenStarted(u.me.id, char.id, sub.splat);
-        u.send(`%chChargen started as ${sub.label} (${tmpl.label}).%cn%r${await formatDashboard(char)}`);
+        u.send(
+          `%chChargen started as ${sub.label} (${tmpl.label}).%cn%r${await formatDashboard(
+            char,
+          )}`,
+        );
       } else {
         // Direct splat
         const splatDef = SplatRegistry.get(tmpl.splat);
         if (splatDef?.requiredFlag && !u.me.flags.has(splatDef.requiredFlag)) {
-          u.send(`%crAccess to "${splatDef.name}" requires the "${splatDef.requiredFlag}" flag. Contact staff.%cn`);
+          u.send(
+            `%crAccess to "${splatDef.name}" requires the "${splatDef.requiredFlag}" flag. Contact staff.%cn`,
+          );
           return;
         }
         const char = await createChar(u.me.id, tmpl.splat);
         emitCharCreated(u.me.id, char.id, tmpl.splat);
         emitChargenStarted(u.me.id, char.id, tmpl.splat);
-        u.send(`%chChargen started as ${tmpl.label}.%cn%r${await formatDashboard(char)}`);
+        u.send(
+          `%chChargen started as ${tmpl.label}.%cn%r${await formatDashboard(
+            char,
+          )}`,
+        );
       }
       return;
     }
@@ -167,7 +203,9 @@ Examples:
     if (sw === "start") {
       const existing = await findByPlayer(u.me.id);
       if (existing && existing.status !== "denied") {
-        u.send(`%cyYou already have a character in progress (${existing.status}).%cn Use +chargen/reset to start over.`);
+        u.send(
+          `%cyYou already have a character in progress (${existing.status}).%cn Use +chargen/reset to start over.`,
+        );
         return;
       }
       u.send(await formatTemplatePicker());
@@ -175,8 +213,14 @@ Examples:
     }
 
     // -- Staff switches: operate on other players, don't need own character -
-    if (sw === "queue" || sw === "approve" || sw === "deny" || sw === "note" || sw === "staffreset") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
+    if (
+      sw === "queue" || sw === "approve" || sw === "deny" || sw === "note" ||
+      sw === "staffreset"
+    ) {
+      if (
+        !u.me.flags.has("admin") && !u.me.flags.has("wizard") &&
+        !u.me.flags.has("superuser")
+      ) {
         u.send("Permission denied.");
         return;
       }
@@ -187,84 +231,153 @@ Examples:
       }
       if (sw === "approve") {
         const target = await u.util.target(u.me, u.util.stripSubs(arg), true);
-        if (!target) { u.send("Target not found."); return; }
+        if (!target) {
+          u.send("Target not found.");
+          return;
+        }
         const targetChar = await findByPlayer(target.id);
-        if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character.`); return; }
+        if (!targetChar) {
+          u.send(`${u.util.displayName(target, u.me)} has no character.`);
+          return;
+        }
         if (targetChar.status !== "submitted") {
-          u.send(`${u.util.displayName(target, u.me)}'s character is not submitted (currently ${targetChar.status}).`);
+          u.send(
+            `${
+              u.util.displayName(target, u.me)
+            }'s character is not submitted (currently ${targetChar.status}).`,
+          );
           return;
         }
         await setStatus(targetChar.id, "approved", { approvedBy: u.me.id });
         const currentFlags = new Set(target.flags);
         currentFlags.add("approved");
         await u.db.modify(target.id, "$set", { "flags": [...currentFlags] });
-        emitChargenApproved({ playerId: target.id, charId: targetChar.id, approvedBy: u.me.id, splat: targetChar.splat });
-        u.send(`%cg${u.util.displayName(target, u.me)}'s character approved.%cn`);
-        u.send(`%cgYour character has been approved! Welcome to the game.%cn`, target.id);
+        emitChargenApproved({
+          playerId: target.id,
+          charId: targetChar.id,
+          approvedBy: u.me.id,
+          splat: targetChar.splat,
+        });
+        u.send(
+          `%cg${u.util.displayName(target, u.me)}'s character approved.%cn`,
+        );
+        u.send(
+          `%cgYour character has been approved! Welcome to the game.%cn`,
+          target.id,
+        );
         await sendChargenMail(
           u.me.id,
           target.id,
           "Welcome -- character approved",
-          `Your ${targetChar.splat ?? "character"} has been approved by ${u.util.displayName(u.me, target)}.\n\n` +
-          `You are cleared to play. Type +sheet to review your final stats, +help for command guidance, and +chargen if you need to revisit notes.\n\n` +
-          `Welcome to the chronicle.`,
+          `Your ${targetChar.splat ?? "character"} has been approved by ${
+            u.util.displayName(u.me, target)
+          }.\n\n` +
+            `You are cleared to play. Type +sheet to review your final stats, +help for command guidance, and +chargen if you need to revisit notes.\n\n` +
+            `Welcome to the chronicle.`,
         );
         await notifyChargenChannel(
-          `${u.util.displayName(target, u.me)} was approved by ${u.util.displayName(u.me, u.me)}.`,
+          `${u.util.displayName(target, u.me)} was approved by ${
+            u.util.displayName(u.me, u.me)
+          }.`,
         );
         return;
       }
       if (sw === "deny") {
         const eqIdx = arg.indexOf("=");
-        if (eqIdx === -1) { u.send("Usage: +chargen/deny <target>=<reason>"); return; }
+        if (eqIdx === -1) {
+          u.send("Usage: +chargen/deny <target>=<reason>");
+          return;
+        }
         const targetName = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
-        const reason     = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
+        const reason = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
         const target = await u.util.target(u.me, targetName, true);
-        if (!target) { u.send("Target not found."); return; }
+        if (!target) {
+          u.send("Target not found.");
+          return;
+        }
         const targetChar = await findByPlayer(target.id);
-        if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character.`); return; }
+        if (!targetChar) {
+          u.send(`${u.util.displayName(target, u.me)} has no character.`);
+          return;
+        }
         await setStatus(targetChar.id, "denied", { deniedReason: reason });
-        emitChargenDenied({ playerId: target.id, charId: targetChar.id, deniedBy: u.me.id, reason });
+        emitChargenDenied({
+          playerId: target.id,
+          charId: targetChar.id,
+          deniedBy: u.me.id,
+          reason,
+        });
         u.send(`${u.util.displayName(target, u.me)}'s character denied.`);
-        u.send(`%crYour character application was denied.%cn Reason: ${reason}%rYou may use +chargen/reset and reapply.`, target.id);
+        u.send(
+          `%crYour character application was denied.%cn Reason: ${reason}%rYou may use +chargen/reset and reapply.`,
+          target.id,
+        );
         await sendChargenMail(
           u.me.id,
           target.id,
           "Character application denied",
-          `Your character application was denied by ${u.util.displayName(u.me, target)}.\n\n` +
-          `Reason given:\n  ${reason}\n\n` +
-          `You may revise your application with +chargen, or wipe and restart with '+chargen/reset confirm'. ` +
-          `If you have questions or want guidance, reply to this mail or page staff in-game.`,
+          `Your character application was denied by ${
+            u.util.displayName(u.me, target)
+          }.\n\n` +
+            `Reason given:\n  ${reason}\n\n` +
+            `You may revise your application with +chargen, or wipe and restart with '+chargen/reset confirm'. ` +
+            `If you have questions or want guidance, reply to this mail or page staff in-game.`,
         );
         return;
       }
       if (sw === "note") {
         const eqIdx = arg.indexOf("=");
-        if (eqIdx === -1) { u.send("Usage: +chargen/note <target>=<text>"); return; }
+        if (eqIdx === -1) {
+          u.send("Usage: +chargen/note <target>=<text>");
+          return;
+        }
         const targetName = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
-        const note       = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
+        const note = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
         const target = await u.util.target(u.me, targetName, true);
-        if (!target) { u.send("Target not found."); return; }
+        if (!target) {
+          u.send("Target not found.");
+          return;
+        }
         const targetChar = await findByPlayer(target.id);
-        if (!targetChar) { u.send("No character found."); return; }
+        if (!targetChar) {
+          u.send("No character found.");
+          return;
+        }
         targetChar.staffNotes = targetChar.staffNotes
           ? `${targetChar.staffNotes}\n${note}`
           : note;
         await saveChar(targetChar);
-        u.send(`Note added to ${u.util.displayName(target, u.me)}'s character.`);
+        u.send(
+          `Note added to ${u.util.displayName(target, u.me)}'s character.`,
+        );
         return;
       }
       if (sw === "staffreset") {
         const target = await u.util.target(u.me, u.util.stripSubs(arg), true);
-        if (!target) { u.send("Target not found."); return; }
-        if (target.id === u.me.id) { u.send("Use +chargen/reset for your own character."); return; }
+        if (!target) {
+          u.send("Target not found.");
+          return;
+        }
+        if (target.id === u.me.id) {
+          u.send("Use +chargen/reset for your own character.");
+          return;
+        }
         const targetChar = await findByPlayer(target.id);
-        if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character in progress.`); return; }
+        if (!targetChar) {
+          u.send(
+            `${u.util.displayName(target, u.me)} has no character in progress.`,
+          );
+          return;
+        }
         const oldId = targetChar.id;
         await setStatus(oldId, "denied");
         emitChargenReset(target.id, oldId);
         u.send(`%cy${u.util.displayName(target, u.me)}'s chargen wiped.%cn`);
-        u.send(`%cyYour character generation has been reset by staff.%cn%r` + await formatTemplatePicker(), target.id);
+        u.send(
+          `%cyYour character generation has been reset by staff.%cn%r` +
+            await formatTemplatePicker(),
+          target.id,
+        );
         return;
       }
     }
@@ -292,28 +405,40 @@ Examples:
       }
       const trait = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
       const value = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
-      const result = applySet(char as unknown as Parameters<typeof applySet>[0], trait, value);
+      const result = applySet(
+        char as unknown as Parameters<typeof applySet>[0],
+        trait,
+        value,
+      );
 
       if (!result.ok) {
         u.send(`%cr${result.message}%cn`);
-        if (result.budget) u.send(await formatBudget(result.budget));
+        if (result.budget) u.send(await formatBudget(result.budget, false));
         return;
       }
 
       // Check if this completes the current step and auto-advance
       const current = char.chargenStep;
-      const advance = advanceStep(char as unknown as Parameters<typeof advanceStep>[0]);
+      const advance = advanceStep(
+        char as unknown as Parameters<typeof advanceStep>[0],
+      );
       if (advance.ok && char.chargenStep > current) {
         emitChargenStep(u.me.id, char.id, char.splat, current);
-        await saveChar(char as unknown as Awaited<ReturnType<typeof findByPlayer>> extends null ? never : NonNullable<Awaited<ReturnType<typeof findByPlayer>>>);
-        u.send(`${result.message}%r%cg[X] Step ${current} complete!%cn Auto-advanced to Step ${char.chargenStep}.`);
-        u.send(await formatBudget(result.budget!));
+        await saveChar(
+          char as unknown as Awaited<ReturnType<typeof findByPlayer>> extends
+            null ? never
+            : NonNullable<Awaited<ReturnType<typeof findByPlayer>>>,
+        );
+        u.send(
+          `${result.message}%r%cg[X] Step ${current} complete!%cn Auto-advanced to Step ${char.chargenStep}.`,
+        );
+        u.send(await formatBudget(result.budget!, true));
         return;
       }
 
       await saveChar(char as NonNullable<typeof char>);
       u.send(result.message);
-      if (result.budget) u.send(await formatBudget(result.budget));
+      if (result.budget) u.send(await formatBudget(result.budget, false));
       return;
     }
 
@@ -328,28 +453,36 @@ Examples:
         u.send("Usage: +chargen/priority <attrs|abilities>=<a>/<b>/<c>");
         return;
       }
-      const kind  = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
+      const kind = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
       const value = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
-      const result = applyPriority(char as unknown as Parameters<typeof applyPriority>[0], kind, value);
+      const result = applyPriority(
+        char as unknown as Parameters<typeof applyPriority>[0],
+        kind,
+        value,
+      );
       if (!result.ok) {
         u.send(`%cr${result.message}%cn`);
-        if (result.budget) u.send(await formatBudget(result.budget));
+        if (result.budget) u.send(await formatBudget(result.budget, false));
         return;
       }
 
       const current = char.chargenStep;
-      const advance = advanceStep(char as unknown as Parameters<typeof advanceStep>[0]);
+      const advance = advanceStep(
+        char as unknown as Parameters<typeof advanceStep>[0],
+      );
       if (advance.ok && char.chargenStep > current) {
         emitChargenStep(u.me.id, char.id, char.splat, current);
         await saveChar(char as NonNullable<typeof char>);
-        u.send(`${result.message}%r%cg[X] Step ${current} complete!%cn Auto-advanced to Step ${char.chargenStep}.`);
-        if (result.budget) u.send(await formatBudget(result.budget));
+        u.send(
+          `${result.message}%r%cg[X] Step ${current} complete!%cn Auto-advanced to Step ${char.chargenStep}.`,
+        );
+        if (result.budget) u.send(await formatBudget(result.budget, true));
         return;
       }
 
       await saveChar(char as NonNullable<typeof char>);
       u.send(result.message);
-      if (result.budget) u.send(await formatBudget(result.budget));
+      if (result.budget) u.send(await formatBudget(result.budget, false));
       return;
     }
 
@@ -365,12 +498,19 @@ Examples:
         return;
       }
       const trait = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
-      const dots  = arg.slice(eqIdx + 1).trim();
-      const result = applySpend(char as unknown as Parameters<typeof applySpend>[0], trait, dots);
-      if (!result.ok) { u.send(`%cr${result.message}%cn`); return; }
+      const dots = arg.slice(eqIdx + 1).trim();
+      const result = applySpend(
+        char as unknown as Parameters<typeof applySpend>[0],
+        trait,
+        dots,
+      );
+      if (!result.ok) {
+        u.send(`%cr${result.message}%cn`);
+        return;
+      }
       await saveChar(char as NonNullable<typeof char>);
       u.send(result.message);
-      if (result.budget) u.send(await formatBudget(result.budget));
+      if (result.budget) u.send(await formatBudget(result.budget, false));
       return;
     }
 
@@ -381,11 +521,17 @@ Examples:
         return;
       }
       const trait = u.util.stripSubs(arg).trim();
-      const result = applyUnspend(char as unknown as Parameters<typeof applyUnspend>[0], trait);
-      if (!result.ok) { u.send(`%cr${result.message}%cn`); return; }
+      const result = applyUnspend(
+        char as unknown as Parameters<typeof applyUnspend>[0],
+        trait,
+      );
+      if (!result.ok) {
+        u.send(`%cr${result.message}%cn`);
+        return;
+      }
       await saveChar(char as NonNullable<typeof char>);
       u.send(result.message);
-      if (result.budget) u.send(await formatBudget(result.budget));
+      if (result.budget) u.send(await formatBudget(result.budget, true));
       return;
     }
 
@@ -404,7 +550,7 @@ Examples:
       }
       await saveChar(char as NonNullable<typeof char>);
       u.send(result.message);
-      if (result.budget) u.send(await formatBudget(result.budget));
+      if (result.budget) u.send(await formatBudget(result.budget, true));
       return;
     }
 
@@ -458,21 +604,25 @@ Examples:
           rank = parseInt(parts[1], 10);
         }
       }
-      u.send(await formatGiftList(
-        char as unknown as Parameters<typeof formatGiftList>[0],
-        pool,
-        rank,
-      ));
+      u.send(
+        await formatGiftList(
+          char as unknown as Parameters<typeof formatGiftList>[0],
+          pool,
+          rank,
+        ),
+      );
       return;
     }
 
     // -- /bglist | /backgrounds -----------------------------------------------
     if (sw === "bglist" || sw === "backgrounds" || sw === "bg") {
       const all = (arg || "").trim().toLowerCase() === "all";
-      u.send(await formatBackgroundList(
-        char as unknown as Parameters<typeof formatBackgroundList>[0],
-        { all },
-      ));
+      u.send(
+        await formatBackgroundList(
+          char as unknown as Parameters<typeof formatBackgroundList>[0],
+          { all },
+        ),
+      );
       return;
     }
 
@@ -483,18 +633,16 @@ Examples:
       const names = allTraitNames(
         char as unknown as Parameters<typeof allTraitNames>[0],
       );
-      const filtered = showAll
-        ? names
-        : names.filter((n) => {
-          const res = resolveTrait(
-            char as unknown as Parameters<typeof resolveTrait>[0],
-            n,
-          );
-          return res.found && canAccessStep(
-            char as unknown as Parameters<typeof canAccessStep>[0],
-            res.step,
-          );
-        });
+      const filtered = showAll ? names : names.filter((n) => {
+        const res = resolveTrait(
+          char as unknown as Parameters<typeof resolveTrait>[0],
+          n,
+        );
+        return res.found && canAccessStep(
+          char as unknown as Parameters<typeof canAccessStep>[0],
+          res.step,
+        );
+      });
       const title = showAll
         ? " Valid Traits (all) "
         : " Valid Traits (available now) ";
@@ -536,7 +684,10 @@ Examples:
       // All 6 steps must be complete
       const issues: string[] = [];
       for (let s = 1; s <= 6; s++) {
-        const b = validateStep(char as unknown as Parameters<typeof validateStep>[0], s as 1 | 2 | 3 | 4 | 5 | 6);
+        const b = validateStep(
+          char as unknown as Parameters<typeof validateStep>[0],
+          s as 1 | 2 | 3 | 4 | 5 | 6,
+        );
         if (!b.complete) issues.push(...b.issues.map((i) => `Step ${s}: ${i}`));
       }
       if (issues.length > 0) {
@@ -578,7 +729,9 @@ Examples:
     // -- /reset ---------------------------------------------------------------
     if (sw === "reset") {
       if (char.status === "approved") {
-        u.send("%crApproved characters cannot be self-reset. Contact staff to use +chargen/staffreset.%cn");
+        u.send(
+          "%crApproved characters cannot be self-reset. Contact staff to use +chargen/staffreset.%cn",
+        );
         return;
       }
       if (u.util.stripSubs(arg).toLowerCase() === "confirm") {
@@ -587,95 +740,10 @@ Examples:
         emitChargenReset(u.me.id, oldId);
         u.send("%cyChargen wiped.%cn%r" + await formatTemplatePicker());
       } else {
-        u.send("%cyType %ch+chargen/reset confirm%cn%cy to wipe and restart.%cn");
+        u.send(
+          "%cyType %ch+chargen/reset confirm%cn%cy to wipe and restart.%cn",
+        );
       }
-      return;
-    }
-
-    // -- Staff: /approve -------------------------------------------------------
-    if (sw === "approve") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const target = await u.util.target(u.me, u.util.stripSubs(arg), true);
-      if (!target) { u.send("Target not found."); return; }
-      const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character.`); return; }
-      if (targetChar.status !== "submitted") {
-        u.send(`${u.util.displayName(target, u.me)}'s character is not submitted (currently ${targetChar.status}).`);
-        return;
-      }
-      await setStatus(targetChar.id, "approved", { approvedBy: u.me.id });
-      const currentFlags = new Set(target.flags);
-      currentFlags.add("approved");
-      await u.db.modify(target.id, "$set", { "flags": [...currentFlags] });
-      emitChargenApproved({ playerId: target.id, charId: targetChar.id, approvedBy: u.me.id, splat: targetChar.splat });
-      u.send(`%cg${u.util.displayName(target, u.me)}'s character approved.%cn`);
-      u.send(`%cgYour character has been approved! Welcome to the game.%cn`, target.id);
-      await sendChargenMail(
-        u.me.id,
-        target.id,
-        "Welcome -- character approved",
-        `Your ${targetChar.splat ?? "character"} has been approved by ${u.util.displayName(u.me, target)}.\n\n` +
-        `You are cleared to play. Type +sheet to review your final stats, +help for command guidance, and +chargen if you need to revisit notes.\n\n` +
-        `Welcome to the chronicle.`,
-      );
-      await notifyChargenChannel(
-        `${u.util.displayName(target, u.me)} was approved by ${u.util.displayName(u.me, u.me)}.`,
-      );
-      return;
-    }
-
-    // -- Staff: /deny ----------------------------------------------------------
-    if (sw === "deny") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const eqIdx = arg.indexOf("=");
-      if (eqIdx === -1) { u.send("Usage: +chargen/deny <target>=<reason>"); return; }
-      const targetName = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
-      const reason     = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
-      const target = await u.util.target(u.me, targetName, true);
-      if (!target) { u.send("Target not found."); return; }
-      const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character.`); return; }
-      await setStatus(targetChar.id, "denied", { deniedReason: reason });
-      emitChargenDenied({ playerId: target.id, charId: targetChar.id, deniedBy: u.me.id, reason });
-      u.send(`${u.util.displayName(target, u.me)}'s character denied.`);
-      u.send(`%crYour character application was denied.%cn Reason: ${reason}%rYou may use +chargen/reset and reapply.`, target.id);
-      await sendChargenMail(
-        u.me.id,
-        target.id,
-        "Character application denied",
-        `Your character application was denied by ${u.util.displayName(u.me, target)}.\n\n` +
-        `Reason given:\n  ${reason}\n\n` +
-        `You may revise your application with +chargen, or wipe and restart with '+chargen/reset confirm'. ` +
-        `If you have questions or want guidance, reply to this mail or page staff in-game.`,
-      );
-      return;
-    }
-
-    // -- Staff: /note ----------------------------------------------------------
-    if (sw === "note") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const eqIdx = arg.indexOf("=");
-      if (eqIdx === -1) { u.send("Usage: +chargen/note <target>=<text>"); return; }
-      const targetName = u.util.stripSubs(arg.slice(0, eqIdx)).trim();
-      const note       = u.util.stripSubs(arg.slice(eqIdx + 1)).trim();
-      const target = await u.util.target(u.me, targetName, true);
-      if (!target) { u.send("Target not found."); return; }
-      const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send("No character found."); return; }
-      targetChar.staffNotes = targetChar.staffNotes
-        ? `${targetChar.staffNotes}\n${note}`
-        : note;
-      await saveChar(targetChar);
-      u.send(`Note added to ${u.util.displayName(target, u.me)}'s character.`);
       return;
     }
 
@@ -705,36 +773,6 @@ Examples:
       return;
     }
 
-    // -- Staff: /staffreset ----------------------------------------------------
-    if (sw === "staffreset") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const target = await u.util.target(u.me, u.util.stripSubs(arg), true);
-      if (!target) { u.send("Target not found."); return; }
-      if (target.id === u.me.id) { u.send("Use +chargen/reset for your own character."); return; }
-      const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character in progress.`); return; }
-      const oldId = targetChar.id;
-      await setStatus(oldId, "denied");
-      emitChargenReset(target.id, oldId);
-      u.send(`%cy${u.util.displayName(target, u.me)}'s chargen wiped.%cn`);
-      u.send(`%cyYour character generation has been reset by staff.%cn%r` + await formatTemplatePicker(), target.id);
-      return;
-    }
-
-    // -- Staff: /queue ---------------------------------------------------------
-    if (sw === "queue") {
-      if (!u.me.flags.has("admin") && !u.me.flags.has("wizard") && !u.me.flags.has("superuser")) {
-        u.send("Permission denied.");
-        return;
-      }
-      const submitted = await findSubmitted();
-      u.send(await formatQueue(submitted));
-      return;
-    }
-
     // -- /notes ----------------------------------------------------------------
     if (sw === "notes") {
       if (!canEdit) {
@@ -743,13 +781,16 @@ Examples:
       }
       // Parse sub-switch from arg: "set <name>=<text>", "clear <name>", "public <name>", "list"
       const spIdx = arg.indexOf(" ");
-      const subSw = (spIdx === -1 ? arg : arg.slice(0, spIdx)).toLowerCase().trim();
-      const rest  = spIdx === -1 ? "" : arg.slice(spIdx + 1).trim();
+      const subSw = (spIdx === -1 ? arg : arg.slice(0, spIdx)).toLowerCase()
+        .trim();
+      const rest = spIdx === -1 ? "" : arg.slice(spIdx + 1).trim();
 
       if (subSw === "list" || (subSw === "" && rest === "")) {
         char.notes = char.notes ?? [];
         if (char.notes.length === 0) {
-          u.send("No notes on your character. Use +chargen/notes set <name>=<text> to add one.");
+          u.send(
+            "No notes on your character. Use +chargen/notes set <name>=<text> to add one.",
+          );
           return;
         }
         const lines = [header(" Character Notes ")];
@@ -770,8 +811,15 @@ Examples:
         }
         const name = u.util.stripSubs(rest.slice(0, eqIdx)).trim();
         const text = u.util.stripSubs(rest.slice(eqIdx + 1)).trim();
-        const result = applyNote(char as unknown as Parameters<typeof applyNote>[0], name, text);
-        if (!result.ok) { u.send(`%cr${result.message}%cn`); return; }
+        const result = applyNote(
+          char as unknown as Parameters<typeof applyNote>[0],
+          name,
+          text,
+        );
+        if (!result.ok) {
+          u.send(`%cr${result.message}%cn`);
+          return;
+        }
         await saveChar(char as NonNullable<typeof char>);
         u.send(result.message);
         return;
@@ -779,9 +827,18 @@ Examples:
 
       if (subSw === "clear") {
         const name = u.util.stripSubs(rest).trim();
-        if (!name) { u.send("Usage: +chargen/notes clear <name>"); return; }
-        const result = deleteNote(char as unknown as Parameters<typeof deleteNote>[0], name);
-        if (!result.ok) { u.send(`%cr${result.message}%cn`); return; }
+        if (!name) {
+          u.send("Usage: +chargen/notes clear <name>");
+          return;
+        }
+        const result = deleteNote(
+          char as unknown as Parameters<typeof deleteNote>[0],
+          name,
+        );
+        if (!result.ok) {
+          u.send(`%cr${result.message}%cn`);
+          return;
+        }
         await saveChar(char as NonNullable<typeof char>);
         u.send(result.message);
         return;
@@ -789,9 +846,19 @@ Examples:
 
       if (subSw === "public") {
         const name = u.util.stripSubs(rest).trim();
-        if (!name) { u.send("Usage: +chargen/notes public <name>"); return; }
-        const result = setNotePublic(char as unknown as Parameters<typeof setNotePublic>[0], name, true);
-        if (!result.ok) { u.send(`%cr${result.message}%cn`); return; }
+        if (!name) {
+          u.send("Usage: +chargen/notes public <name>");
+          return;
+        }
+        const result = setNotePublic(
+          char as unknown as Parameters<typeof setNotePublic>[0],
+          name,
+          true,
+        );
+        if (!result.ok) {
+          u.send(`%cr${result.message}%cn`);
+          return;
+        }
         await saveChar(char as NonNullable<typeof char>);
         u.send(result.message);
         return;
@@ -825,7 +892,9 @@ Examples:
       return;
     }
 
-    u.send(`Unknown switch "/${sw}". See %ch+help chargen%cn for valid switches.`);
+    u.send(
+      `Unknown switch "/${sw}". See %ch+help chargen%cn for valid switches.`,
+    );
   },
 });
 

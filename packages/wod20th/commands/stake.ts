@@ -3,7 +3,7 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { findByPlayer, saveChar, unsetCharFields } from "../db/charDb.ts";
-import { applyStake, pullStake, isStaked } from "../core/stake.ts";
+import { applyStake, isStaked, pullStake } from "../core/stake.ts";
 import { isKindred } from "../core/kindred.ts";
 import { frame } from "../core/format.ts";
 import { poseRoom } from "../core/poseRoom.ts";

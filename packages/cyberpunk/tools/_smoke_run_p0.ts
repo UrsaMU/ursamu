@@ -2,11 +2,12 @@
  * P0 mission runner smoke — pure ops, no server.
  */
 import {
-  MISSION_PACKS,
   getMissionPack,
   listMissionPackIds,
+  MISSION_PACKS,
 } from "../data/mission-packs.ts";
 import {
+  abortRun,
   activateRun,
   advancePhase,
   allRequiredDone,
@@ -19,7 +20,6 @@ import {
   setThreats,
   startRun,
   tickHeat,
-  abortRun,
 } from "../engine/mission-ops.ts";
 
 let fails = 0;
@@ -172,5 +172,7 @@ if (r2.ok) {
   check("heat fail", runH.status === "failed");
 }
 
-console.log(`\n=== ${fails === 0 ? "SMOKE PASS" : "SMOKE FAIL (" + fails + ")"} ===`);
+console.log(
+  `\n=== ${fails === 0 ? "SMOKE PASS" : "SMOKE FAIL (" + fails + ")"} ===`,
+);
 Deno.exit(fails === 0 ? 0 : 1);

@@ -5,7 +5,11 @@
  * EvalContext) and src/services/Softcode/ursamu-context.ts (UrsaEvalContext)
  * into a single module so stdlib files only need one import.
  */
-import type { EvalContext as LibEvalContext, IEvalEngine, IterFrame } from "@ursamu/mushcode/eval";
+import type {
+  EvalContext as LibEvalContext,
+  IEvalEngine,
+  IterFrame,
+} from "@ursamu/mushcode/eval";
 import type { IDBObj } from "../world/types.ts";
 
 export type { IterFrame };
@@ -23,10 +27,10 @@ export interface DbAccessor {
   getTagById(tagName: string): Promise<string | null>;
   getPlayerTagById(actorId: string, tagName: string): Promise<string | null>;
   lsearch(opts: {
-    type?:    "PLAYER" | "ROOM" | "EXIT" | "THING";
-    owner?:   string;
-    flags?:   string;
-    attr?:    string;
+    type?: "PLAYER" | "ROOM" | "EXIT" | "THING";
+    owner?: string;
+    flags?: string;
+    attr?: string;
     attrVal?: string;
   }): Promise<string[]>;
   children(parentId: string): Promise<IDBObj[]>;
@@ -37,7 +41,11 @@ export interface DbAccessor {
   getIdleSecs(playerId: string): Promise<number>;
   getConnSecs?: (playerId: string) => Promise<number>;
   getUserFn(name: string): Promise<string | null>;
-  createObj?: (name: string, cost: number, actorId: string) => Promise<string | null>;
+  createObj?: (
+    name: string,
+    cost: number,
+    actorId: string,
+  ) => Promise<string | null>;
 }
 
 // ── OutputAccessor ────────────────────────────────────────────────────────────
@@ -51,39 +59,39 @@ export interface OutputAccessor {
 // ── EvalContext ───────────────────────────────────────────────────────────────
 
 export interface EvalContext {
-  actor:     IDBObj;
-  executor:  IDBObj;
-  caller:    IDBObj | null;
-  args:      string[];
+  actor: IDBObj;
+  executor: IDBObj;
+  caller: IDBObj | null;
+  args: string[];
   registers: Map<string, string>;
   iterStack: Array<{ item: string; pos: number }>;
-  depth:     number;
-  deadline:  number;
-  db:        DbAccessor;
-  output:    OutputAccessor;
+  depth: number;
+  deadline: number;
+  db: DbAccessor;
+  output: OutputAccessor;
 }
 
 // ── UrsaEvalContext ───────────────────────────────────────────────────────────
 
 export interface UrsaEvalContext {
-  enactor:      string;
-  executor:     IDBObj;
-  caller:       IDBObj | null;
-  args:         string[];
-  registers:    Map<string, string>;
-  iterStack:    IterFrame[];
-  depth:        number;
-  maxDepth:     number;
+  enactor: string;
+  executor: IDBObj;
+  caller: IDBObj | null;
+  args: string[];
+  registers: Map<string, string>;
+  iterStack: IterFrame[];
+  depth: number;
+  maxDepth: number;
   maxOutputLen: number;
-  signal?:      AbortSignal;
+  signal?: AbortSignal;
   commandContext?: {
     lastCommand?: string;
-    lastArgs?:    string;
+    lastArgs?: string;
     pipedOutput?: string;
   };
-  actor:   IDBObj;
-  db:      DbAccessor;
-  output:  OutputAccessor;
+  actor: IDBObj;
+  db: DbAccessor;
+  output: OutputAccessor;
   deadline: number;
   _engine: IEvalEngine;
 }
@@ -102,13 +110,13 @@ export function makeSubCtx(
 ): UrsaEvalContext {
   return {
     ...ctx,
-    enactor:   ctx.enactor,
-    executor:  newExecutor,
-    caller:    ctx.executor,
+    enactor: ctx.enactor,
+    executor: newExecutor,
+    caller: ctx.executor,
     args,
     registers: local ? new Map(ctx.registers) : ctx.registers,
     iterStack: ctx.iterStack,
-    depth:     ctx.depth + 1,
+    depth: ctx.depth + 1,
   };
 }
 
@@ -116,7 +124,10 @@ export function snapshotRegisters(ctx: UrsaEvalContext): Map<string, string> {
   return new Map(ctx.registers);
 }
 
-export function restoreRegisters(ctx: UrsaEvalContext, snap: Map<string, string>): void {
+export function restoreRegisters(
+  ctx: UrsaEvalContext,
+  snap: Map<string, string>,
+): void {
   ctx.registers.clear();
   for (const [k, v] of snap) ctx.registers.set(k, v);
 }

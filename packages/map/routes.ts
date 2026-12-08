@@ -23,10 +23,7 @@ import {
   getOverlaysInRegion,
   setOverlay,
 } from "./state.ts";
-import {
-  listAllEntities,
-  pruneOrphanEntities,
-} from "./entities.ts";
+import { listAllEntities, pruneOrphanEntities } from "./entities.ts";
 import {
   legendDTO,
   parseLegendBody,
@@ -135,17 +132,23 @@ export async function buildRenderResponse(
   return { realm, centre: { ...centre }, radius, tiles };
 }
 
-function parseRenderQuery(url: URL): { centre: Coord; radius: number } | { error: string } {
+function parseRenderQuery(
+  url: URL,
+): { centre: Coord; radius: number } | { error: string } {
   const center = url.searchParams.get("center");
   const radiusRaw = url.searchParams.get("radius");
   if (!center || !radiusRaw) return { error: "center and radius are required" };
   const parts = center.split(",");
-  if (parts.length < 2 || parts.length > 3) return { error: "center must be x,y[,z]" };
+  if (parts.length < 2 || parts.length > 3) {
+    return { error: "center must be x,y[,z]" };
+  }
   const x = Number(parts[0]);
   const y = Number(parts[1]);
   const z = parts[2] !== undefined ? Number(parts[2]) : 0;
   const radius = Number(radiusRaw);
-  if (![x, y, z, radius].every(Number.isFinite)) return { error: "non-numeric coord" };
+  if (![x, y, z, radius].every(Number.isFinite)) {
+    return { error: "non-numeric coord" };
+  }
   if (!Number.isInteger(radius) || radius < 0 || radius > MAX_RADIUS) {
     return { error: `radius must be 0..${MAX_RADIUS}` };
   }
@@ -155,7 +158,9 @@ function parseRenderQuery(url: URL): { centre: Coord; radius: number } | { error
 // ─── Overlay payload validation ──────────────────────────────────────────────
 
 function parseOverlayBody(body: unknown): TileOverlay | { error: string } {
-  if (!body || typeof body !== "object") return { error: "body must be an object" };
+  if (!body || typeof body !== "object") {
+    return { error: "body must be an object" };
+  }
   const b = body as Record<string, unknown>;
   const x = b.x, y = b.y, z = b.z;
   if (!Number.isInteger(x) || !Number.isInteger(y) || !Number.isInteger(z)) {
@@ -163,7 +168,9 @@ function parseOverlayBody(body: unknown): TileOverlay | { error: string } {
   }
   const o: TileOverlay = {
     key: `${x as number},${y as number},${z as number}`,
-    x: x as number, y: y as number, z: z as number,
+    x: x as number,
+    y: y as number,
+    z: z as number,
   };
   if (typeof b.glyph === "string" && b.glyph.length === 1) o.glyph = b.glyph;
   if (typeof b.biome === "string") o.biome = b.biome;
@@ -180,9 +187,7 @@ function parseOverlayBody(body: unknown): TileOverlay | { error: string } {
   }
   // Rebuild key with realm so storage matches coordKey().
   const realm = o.realm;
-  o.key = realm
-    ? `${realm}:${o.x},${o.y},${o.z}`
-    : `${o.x},${o.y},${o.z}`;
+  o.key = realm ? `${realm}:${o.x},${o.y},${o.z}` : `${o.x},${o.y},${o.z}`;
   return o;
 }
 
@@ -222,7 +227,9 @@ export async function handlePlayerRoute(
   if (!userId) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const url = new URL(req.url);
   const playerId = url.pathname.slice(PLAYER_PREFIX.length).replace(/\/+$/, "");
-  if (!playerId) return Response.json({ error: "playerId required" }, { status: 400 });
+  if (!playerId) {
+    return Response.json({ error: "playerId required" }, { status: 400 });
+  }
   if (req.method !== "GET") {
     return Response.json({ error: "Method not allowed" }, { status: 405 });
   }

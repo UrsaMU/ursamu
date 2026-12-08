@@ -64,7 +64,7 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     "allies",
     "Allies",
     "Mortal (or kinfolk) friends who will come when called -- not employees, " +
-    "not pets; people who trust you and answer the phone.",
+      "not pets; people who trust you and answer the phone.",
     {
       1: "One competent ally with a useful skill or local clout.",
       2: "A small circle, or one ally with real influence.",
@@ -81,7 +81,7 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     "ancestors",
     "Ancestors",
     "A spiritual line back to your forebears. Spend Gnosis to channel an " +
-    "ancestor's Abilities for a scene; rolls difficulty 8.",
+      "ancestor's Abilities for a scene; rolls difficulty 8.",
     {
       1: "One recent ancestor; modest Ability access.",
       2: "Several ancestors; broader Ability pool.",
@@ -91,15 +91,15 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     },
     undefined,
     "Bone Gnawers cannot take Ancestors at character creation (W20 p.158). " +
-    "Silent Striders are forbidden by Wendigo's curse. Glass Walkers are " +
-    "discouraged -- their forebears went into the cities.",
+      "Silent Striders are forbidden by Wendigo's curse. Glass Walkers are " +
+      "discouraged -- their forebears went into the cities.",
   ),
 
   "contacts": bg(
     "contacts",
     "Contacts",
     "Information sources -- people who answer questions but don't take " +
-    "risks. Major contacts are named; minor contacts cover a field of expertise.",
+      "risks. Major contacts are named; minor contacts cover a field of expertise.",
     {
       1: "One major contact.",
       2: "Two major contacts.",
@@ -116,7 +116,7 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     "fetish",
     "Fetish",
     "An object containing a bound spirit. Each dot is one Level of fetish, " +
-    "or rated against Gnosis to bind multiple lesser items.",
+      "or rated against Gnosis to bind multiple lesser items.",
     {
       1: "Level 1 fetish (or one talen).",
       2: "Level 2 fetish.",
@@ -126,14 +126,14 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     },
     undefined,
     "Stargazers are discouraged from Fetish; they prefer to make their own. " +
-    "Use +fetish to manage owned items; this background just gates starting dots.",
+      "Use +fetish to manage owned items; this background just gates starting dots.",
   ),
 
   "kinfolk": bg(
     "kinfolk",
     "Kinfolk",
     "Mortal or wolf relatives who know what you are. They shelter Garou, " +
-    "raise cubs, and breed the next generation.",
+      "raise cubs, and breed the next generation.",
     {
       1: "A handful of trustworthy kin.",
       2: "An extended family; perhaps a small settlement.",
@@ -147,7 +147,7 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     "mentor",
     "Mentor",
     "An older Garou (or rarely, a powerful spirit) who teaches and " +
-    "occasionally intervenes. Mentors expect respect and obedience.",
+      "occasionally intervenes. Mentors expect respect and obedience.",
     {
       1: "A Cliath teacher with a little time for you.",
       2: "A Fostern of moderate standing.",
@@ -157,7 +157,7 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     },
     undefined,
     "Shadow Lords are discouraged from Mentor (their politics make trust " +
-    "expensive). Glass Walkers similarly discouraged.",
+      "expensive). Glass Walkers similarly discouraged.",
     { needsDetail: true, detailLabel: "who" },
   ),
 
@@ -165,7 +165,7 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     "past-life",
     "Past Life",
     "Memories of previous incarnations. Spend Gnosis to draw on a past " +
-    "life's Abilities or knowledge for a scene; some past lives are dangerous.",
+      "life's Abilities or knowledge for a scene; some past lives are dangerous.",
     {
       1: "One recent past life, dimly remembered.",
       2: "Several past lives; clearer recall.",
@@ -175,15 +175,15 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     },
     undefined,
     "M20 / Revised both treat Past Life as 1-5; canon is consistent here. " +
-    "Spending Gnosis to invoke is the standard mechanism (W20 p.163).",
+      "Spending Gnosis to invoke is the standard mechanism (W20 p.163).",
   ),
 
   "pure-breed": bg(
     "pure-breed",
     "Pure Breed",
     "A visible mark of unbroken Garou lineage. Other Garou treat the " +
-    "well-bred with deference; on rank challenges, add Pure Breed dots as " +
-    "bonus dice to Social and Renown rolls.",
+      "well-bred with deference; on rank challenges, add Pure Breed dots as " +
+      "bonus dice to Social and Renown rolls.",
     {
       1: "Noticeably well-bred; +1 die on Social rolls with Garou.",
       2: "Clearly of a respected line; +2 dice.",
@@ -193,14 +193,14 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     },
     ["Silver Fangs"],
     "Silver Fangs require a minimum of 3 dots at chargen (enforced by tribe " +
-    "restrictions). Bone Gnawers and Glass Walkers cannot take Pure Breed.",
+      "restrictions). Bone Gnawers and Glass Walkers cannot take Pure Breed.",
   ),
 
   "resources": bg(
     "resources",
     "Resources",
     "Disposable wealth and standard of living. Each dot multiplies " +
-    "monthly income and improves lodgings; 5 is heir-of-empires territory.",
+      "monthly income and improves lodgings; 5 is heir-of-empires territory.",
     {
       1: "Working-class. Apartment, used car, ~$1,000/month spending.",
       2: "Middle class. Small house or condo, ~$3,000/month.",
@@ -210,15 +210,15 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     },
     undefined,
     "Red Talons cannot take Resources -- they reject human economies. " +
-    "Bone Gnawers, Silent Striders, Stargazers, and Wendigo are " +
-    "discouraged. Glass Walkers thrive on it.",
+      "Bone Gnawers, Silent Striders, Stargazers, and Wendigo are " +
+      "discouraged. Glass Walkers thrive on it.",
   ),
 
   "rites": bg(
     "rites",
     "Rites",
     "Knowledge of formal Garou ceremonies. Each dot is one Level of rite " +
-    "(Level 1 rite, or two minor rites per dot at staff discretion).",
+      "(Level 1 rite, or two minor rites per dot at staff discretion).",
     {
       1: "One Level 1 rite (or two minor rites).",
       2: "Up to Level 2 rites.",
@@ -228,14 +228,14 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     },
     undefined,
     "Use +rite/learn to record specific rites; this background gates the " +
-    "starting pool of known rites at chargen.",
+      "starting pool of known rites at chargen.",
   ),
 
   "totem": bg(
     "totem",
     "Totem",
     "A pack-level background: a totem spirit binds to the whole pack and " +
-    "offers boons in exchange for chiminage. Totem dots are pack-pooled.",
+      "offers boons in exchange for chiminage. Totem dots are pack-pooled.",
     {
       1: "A minor totem; small boons or single-realm influence.",
       2: "A respected totem of a sept's lesser-known spirits.",
@@ -245,8 +245,8 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
     },
     undefined,
     "Totem is pack-priced, not per-character: members pool dots to afford " +
-    "the totem on character creation (W20 p.166). Use +pack/totem to bind " +
-    "the chosen totem to a pack.",
+      "the totem on character creation (W20 p.166). Use +pack/totem to bind " +
+      "the chosen totem to a pack.",
   ),
 };
 
@@ -254,7 +254,9 @@ export const WTA_BACKGROUNDS: Record<string, IBackgroundDef> = {
 export function getBackground(slug: string): IBackgroundDef | undefined {
   const key = (slug ?? "").toLowerCase().trim();
   if (!key) return undefined;
-  if (!Object.prototype.hasOwnProperty.call(WTA_BACKGROUNDS, key)) return undefined;
+  if (!Object.prototype.hasOwnProperty.call(WTA_BACKGROUNDS, key)) {
+    return undefined;
+  }
   return WTA_BACKGROUNDS[key];
 }
 

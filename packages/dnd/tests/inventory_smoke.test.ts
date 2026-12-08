@@ -1,12 +1,8 @@
 /**
  * Inventory stacking + classification smoke.
  */
-import { assertEquals, assert } from "@std/assert";
-import {
-  dndOf,
-  itemKind,
-  uniqueById,
-} from "../src/commands/inventory-show.ts";
+import { assert, assertEquals } from "@std/assert";
+import { dndOf, itemKind, uniqueById } from "../src/commands/inventory-show.ts";
 import type { IDBObj } from "@ursamu/mush";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

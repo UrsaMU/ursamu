@@ -24,9 +24,9 @@ import type { IUrsamuSDK } from "@ursamu/mush";
  *   @dig/teleport Storage Room=To Storage,Back to Lobby
  */
 export default async (u: IUrsamuSDK) => {
-  const actor    = u.me;
+  const actor = u.me;
   const fullArgs = (u.cmd.args[0] || "").trim();
-  const swtch    = (u.cmd.switches?.[0] || "").toLowerCase();
+  const swtch = (u.cmd.switches?.[0] || "").toLowerCase();
 
   const match = fullArgs.match(/^([^=,]+)(?:\s*=\s*([^,]+))?(?:,\s*(.*))?/i);
   if (!match || !match[1].trim()) {
@@ -35,10 +35,11 @@ export default async (u: IUrsamuSDK) => {
   }
 
   const roomName = match[1].trim();
-  const toExit   = match[2] ? match[2].trim() : "";
+  const toExit = match[2] ? match[2].trim() : "";
   const fromExit = match[3] ? match[3].trim() : "";
 
-  const isStaff = actor.flags.has("wizard") || actor.flags.has("admin") || actor.flags.has("superuser");
+  const isStaff = actor.flags.has("wizard") || actor.flags.has("admin") ||
+    actor.flags.has("superuser");
 
   // TinyMUX cost: 10 for room, 2 per linked exit (1 open + 1 link)
   const cost = 10 + (toExit ? 2 : 0) + (fromExit ? 2 : 0);
@@ -61,7 +62,9 @@ export default async (u: IUrsamuSDK) => {
       location: u.here.id,
       state: { name: toExit, destination: room.id, owner: actor.id },
     });
-    u.send(`Exit %ch${toExit.split(";")[0]}%cn created with dbref %ch#${to.id}%cn.`);
+    u.send(
+      `Exit %ch${toExit.split(";")[0]}%cn created with dbref %ch#${to.id}%cn.`,
+    );
   }
 
   if (fromExit) {
@@ -70,7 +73,11 @@ export default async (u: IUrsamuSDK) => {
       location: room.id,
       state: { name: fromExit, destination: u.here.id, owner: actor.id },
     });
-    u.send(`Exit %ch${fromExit.split(";")[0]}%cn created with dbref %ch#${from.id}%cn.`);
+    u.send(
+      `Exit %ch${
+        fromExit.split(";")[0]
+      }%cn created with dbref %ch#${from.id}%cn.`,
+    );
   }
 
   if (!isStaff) {

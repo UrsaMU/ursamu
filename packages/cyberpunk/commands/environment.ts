@@ -6,7 +6,7 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter } from "../db/schemas.ts";
 import { applyDamageToChar } from "../engine/character.ts";
-import { div, lbl, val, acc, dim, ERR, OK, row } from "./chargen.ts";
+import { acc, dim, div, ERR, lbl, OK, row, val } from "./chargen.ts";
 
 // ─── Pure calculation helpers (exported for tests) ───────────────────────────
 
@@ -42,7 +42,9 @@ export const fireDamage = (): number => 3;
  * light = 1d6, heavy = 2d6.
  * Source: CPR Core p.203
  */
-export const rollElectrocutionDamage = (severity: "light" | "heavy"): number => {
+export const rollElectrocutionDamage = (
+  severity: "light" | "heavy",
+): number => {
   const dice = severity === "heavy" ? 2 : 1;
   let total = 0;
   for (let i = 0; i < dice; i++) {
@@ -58,7 +60,8 @@ addCmd({
   pattern: /^\+hazard(?:\/(\S+))?\s*(.*)/i,
   lock: "connected admin+",
   category: "Cyberpunk RED",
-  help: `+hazard/<switch> <target> [args]  -- Apply environmental hazards (GM only).
+  help:
+    `+hazard/<switch> <target> [args]  -- Apply environmental hazards (GM only).
 
 Switches:
   /fire <target>                Apply 3 HP direct fire damage (bypasses SP).
@@ -78,22 +81,40 @@ Examples:
   +hazard/electrocute Rogue heavy  Hit Rogue with industrial current (2d6).`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     if (!sw) {
-      u.send(`${ERR}Usage: ${val("+hazard/<switch> <target> [args]")}. Type ${val("+help +hazard")} for details.`);
+      u.send(
+        `${ERR}Usage: ${val("+hazard/<switch> <target> [args]")}. Type ${
+          val("+help +hazard")
+        } for details.`,
+      );
       return;
     }
 
     switch (sw) {
-      case "fire":        await applyFire(u, arg); break;
-      case "extinguish":  await extinguish(u, arg); break;
-      case "drown":       await applyDrown(u, arg); break;
-      case "fall":        await applyFall(u, arg); break;
-      case "electrocute": await applyElectrocute(u, arg); break;
+      case "fire":
+        await applyFire(u, arg);
+        break;
+      case "extinguish":
+        await extinguish(u, arg);
+        break;
+      case "drown":
+        await applyDrown(u, arg);
+        break;
+      case "fall":
+        await applyFall(u, arg);
+        break;
+      case "electrocute":
+        await applyElectrocute(u, arg);
+        break;
       default:
-        u.send(`${ERR}Unknown switch ${val("/" + sw)}. Type ${val("+help +hazard")} for valid switches.`);
+        u.send(
+          `${ERR}Unknown switch ${val("/" + sw)}. Type ${
+            val("+help +hazard")
+          } for valid switches.`,
+        );
     }
   },
 });
@@ -106,7 +127,10 @@ async function resolveTarget(u: IUrsamuSDK, targetName: string) {
     return null;
   }
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found.`); return null; }
+  if (!target) {
+    u.send(`${ERR}Target not found.`);
+    return null;
+  }
   const cpr = target.state.cpr as ICPRCharacter | undefined;
   if (!cpr?.chargenComplete) {
     u.send(`${ERR}${u.util.displayName(target, u.me)} has no character sheet.`);
@@ -136,18 +160,24 @@ async function applyDirectDamage(
   const gmMsg = [
     div(),
     `  ${lbl(hazardLabel)}`,
-    row("TARGET",  val(name)),
-    row("DETAIL",  acc(detail)),
-    row("DAMAGE",  `${val(String(damage))} ${dim("(bypasses SP)")}`),
-    row("HP",      `${val(String(updated.hp.current))} / ${dim(String(updated.hp.max))}`),
-    row("STATUS",  val(newWoundState.toUpperCase())),
+    row("TARGET", val(name)),
+    row("DETAIL", acc(detail)),
+    row("DAMAGE", `${val(String(damage))} ${dim("(bypasses SP)")}`),
+    row(
+      "HP",
+      `${val(String(updated.hp.current))} / ${dim(String(updated.hp.max))}`,
+    ),
+    row("STATUS", val(newWoundState.toUpperCase())),
     div(),
   ].join("\r\n");
 
   const targetMsg = [
     `  ${ERR}Environmental hazard hits you! ${acc(detail)}`,
     row("DAMAGE", `${val(String(damage))} ${dim("(bypasses SP)")}`),
-    row("HP",     `${val(String(updated.hp.current))} / ${dim(String(updated.hp.max))}`),
+    row(
+      "HP",
+      `${val(String(updated.hp.current))} / ${dim(String(updated.hp.max))}`,
+    ),
     row("STATUS", val(newWoundState.toUpperCase())),
   ].join("\r\n");
 
@@ -162,14 +192,26 @@ async function applyDirectDamage(
 async function applyFire(u: IUrsamuSDK, arg: string): Promise<void> {
   const targetName = arg.trim();
   const damage = fireDamage();
-  await applyDirectDamage(u, targetName, damage, "HAZARD :: FIRE", "3 HP fire / round");
+  await applyDirectDamage(
+    u,
+    targetName,
+    damage,
+    "HAZARD :: FIRE",
+    "3 HP fire / round",
+  );
 }
 
 async function extinguish(u: IUrsamuSDK, arg: string): Promise<void> {
   const targetName = arg.trim();
-  if (!targetName) { u.send(`${ERR}Specify a target.`); return; }
+  if (!targetName) {
+    u.send(`${ERR}Specify a target.`);
+    return;
+  }
   const target = await u.util.target(u.me, targetName || "", true);
-  if (!target) { u.send(`${ERR}Target not found.`); return; }
+  if (!target) {
+    u.send(`${ERR}Target not found.`);
+    return;
+  }
 
   const name = u.util.displayName(target, u.me);
   // Remove onFire flag if present (stored in activeEffects as { type: "onFire" })
@@ -178,7 +220,9 @@ async function extinguish(u: IUrsamuSDK, arg: string): Promise<void> {
     const filtered = (cpr.activeEffects ?? []).filter(
       (e) => (e as unknown as { type: string }).type !== "onFire",
     );
-    await u.db.modify(target.id, "$set", { "state.cpr.activeEffects": filtered });
+    await u.db.modify(target.id, "$set", {
+      "state.cpr.activeEffects": filtered,
+    });
   }
 
   u.send(`${OK}${val(name)} extinguished -- fire status cleared.`);
@@ -192,7 +236,13 @@ async function extinguish(u: IUrsamuSDK, arg: string): Promise<void> {
 async function applyDrown(u: IUrsamuSDK, arg: string): Promise<void> {
   const targetName = arg.trim();
   const damage = 3; // 3 HP direct per round, per simplified rule
-  await applyDirectDamage(u, targetName, damage, "HAZARD :: DROWNING", "3 HP / round submerged");
+  await applyDirectDamage(
+    u,
+    targetName,
+    damage,
+    "HAZARD :: DROWNING",
+    "3 HP / round submerged",
+  );
 }
 
 async function applyFall(u: IUrsamuSDK, arg: string): Promise<void> {
@@ -235,5 +285,11 @@ async function applyElectrocute(u: IUrsamuSDK, arg: string): Promise<void> {
   const damage = rollElectrocutionDamage(severity);
   const diceLabel = severity === "heavy" ? "2d6" : "1d6";
   const detail = `${severity} current (${diceLabel})`;
-  await applyDirectDamage(u, targetName, damage, "HAZARD :: ELECTROCUTION", detail);
+  await applyDirectDamage(
+    u,
+    targetName,
+    damage,
+    "HAZARD :: ELECTROCUTION",
+    detail,
+  );
 }

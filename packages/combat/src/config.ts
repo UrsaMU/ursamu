@@ -31,9 +31,7 @@ export function setCombatConfig(partial: CombatConfig): void {
   _config = {
     ..._config,
     ...partial,
-    brains: partial.brains
-      ? [...partial.brains]
-      : _config.brains,
+    brains: partial.brains ? [...partial.brains] : _config.brains,
   };
 }
 

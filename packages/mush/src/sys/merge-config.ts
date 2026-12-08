@@ -25,19 +25,16 @@ export function ensureGameLayout(
   live: Record<string, unknown>,
   sample: Record<string, unknown>,
 ): boolean {
-  const sampleGame = (
-    sample.game && typeof sample.game === "object" &&
+  const sampleGame = sample.game && typeof sample.game === "object" &&
       !Array.isArray(sample.game)
-      ? sample.game as Record<string, unknown>
-      : null
-  );
+    ? sample.game as Record<string, unknown>
+    : null;
   if (!sampleGame) return false;
-  const sampleLayout = (
+  const sampleLayout =
     sampleGame.layout && typeof sampleGame.layout === "object" &&
       !Array.isArray(sampleGame.layout)
       ? sampleGame.layout as Record<string, unknown>
-      : null
-  );
+      : null;
   if (!sampleLayout) return false;
 
   const liveGame = (
@@ -46,12 +43,10 @@ export function ensureGameLayout(
       : (live.game = {})
   ) as Record<string, unknown>;
 
-  let liveLayout = (
-    liveGame.layout && typeof liveGame.layout === "object" &&
+  let liveLayout = liveGame.layout && typeof liveGame.layout === "object" &&
       !Array.isArray(liveGame.layout)
-      ? liveGame.layout as Record<string, unknown>
-      : null
-  );
+    ? liveGame.layout as Record<string, unknown>
+    : null;
 
   let changed = false;
   if (!liveLayout) {
@@ -62,8 +57,7 @@ export function ensureGameLayout(
 
   for (const slot of LAYOUT_SLOTS) {
     const cur = liveLayout[slot];
-    const has =
-      typeof cur === "string" && cur.trim().length > 0;
+    const has = typeof cur === "string" && cur.trim().length > 0;
     if (has) continue;
     const from = sampleLayout[slot];
     if (typeof from === "string" && from.trim().length > 0) {
@@ -159,11 +153,9 @@ export function mergeConfigFromSample(
       ? live.server as Record<string, unknown>
       : (live.server = {})
   ) as Record<string, unknown>;
-  const sampleSrv = (
-    sample.server && typeof sample.server === "object"
-      ? sample.server as Record<string, unknown>
-      : {}
-  );
+  const sampleSrv = sample.server && typeof sample.server === "object"
+    ? sample.server as Record<string, unknown>
+    : {};
 
   const liveList = Array.isArray(liveSrv.plugins)
     ? (liveSrv.plugins as unknown[]).map(String)
@@ -186,11 +178,9 @@ export function mergeConfigFromSample(
       ? live.plugins as Record<string, unknown>
       : (live.plugins = {})
   ) as Record<string, unknown>;
-  const samplePl = (
-    sample.plugins && typeof sample.plugins === "object"
-      ? sample.plugins as Record<string, unknown>
-      : {}
-  );
+  const samplePl = sample.plugins && typeof sample.plugins === "object"
+    ? sample.plugins as Record<string, unknown>
+    : {};
 
   for (const [key, val] of Object.entries(samplePl)) {
     if (!(key in livePl)) {
@@ -266,9 +256,10 @@ export async function applyConfigSampleMerge(
     sampleRaw = JSON.parse(await Deno.readTextFile(samplePath));
   } catch {
     return {
-      config: (liveRaw && typeof liveRaw === "object"
-        ? liveRaw
-        : {}) as Record<string, unknown>,
+      config: (liveRaw && typeof liveRaw === "object" ? liveRaw : {}) as Record<
+        string,
+        unknown
+      >,
       addedPlugins: [],
       mergedBlocks: [],
       changed: false,

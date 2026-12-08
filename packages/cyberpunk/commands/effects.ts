@@ -6,11 +6,21 @@
  */
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import type { ICPRCharacter, IAmmoEffectState } from "../db/schemas.ts";
-import { extinguishBurn, effectLabel } from "../engine/effects.ts";
+import type { IAmmoEffectState, ICPRCharacter } from "../db/schemas.ts";
+import { effectLabel, extinguishBurn } from "../engine/effects.ts";
 import { rollD10Critical } from "../engine/dice.ts";
 import {
-  bar, div, hdr, row, val, acc, dim, bad, ARR, ERR, OK,
+  acc,
+  ARR,
+  bad,
+  bar,
+  dim,
+  div,
+  ERR,
+  hdr,
+  OK,
+  row,
+  val,
 } from "./chargen.ts";
 
 const SNUFF_DV = 13;
@@ -41,13 +51,20 @@ Examples:
   +effects         Show all ongoing burn / poison / EMP / sleep effects.
   +effects/snuff   Roll Athletics vs. DV13 to extinguish burning.`,
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
-    if (sw === "snuff") { await snuffBurn(u, cpr); return; }
+    if (sw === "snuff") {
+      await snuffBurn(u, cpr);
+      return;
+    }
     if (sw && sw !== "list") {
-      u.send(`${ERR}Unknown switch ${val("/" + sw)}.`); return;
+      u.send(`${ERR}Unknown switch ${val("/" + sw)}.`);
+      return;
     }
     showEffects(u, cpr);
   },
@@ -62,7 +79,11 @@ function showEffects(u: IUrsamuSDK, cpr: ICPRCharacter): void {
     for (const e of active) lines.push(fmtRow(e));
     if (active.some((e) => e.effect === "burn")) {
       lines.push(div());
-      lines.push(`  ${ARR}${val("+effects/snuff")}  ${dim("-- DV13 Athletics to extinguish")}`);
+      lines.push(
+        `  ${ARR}${val("+effects/snuff")}  ${
+          dim("-- DV13 Athletics to extinguish")
+        }`,
+      );
     }
   }
   lines.push(bar());
@@ -72,17 +93,26 @@ function showEffects(u: IUrsamuSDK, cpr: ICPRCharacter): void {
 async function snuffBurn(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
   const active = cpr.activeAmmoEffects ?? [];
   if (!active.some((e) => e.effect === "burn")) {
-    u.send(`${ERR}You are not on fire.`); return;
+    u.send(`${ERR}You are not on fire.`);
+    return;
   }
   const dex = cpr.stats.dex;
   const athletics = cpr.skills.athletics ?? 0;
   const { total: roll } = rollD10Critical();
   const total = dex + athletics + roll;
   if (total < SNUFF_DV) {
-    u.send(`${ERR}Snuff failed: ${val(total)} vs DV${val(SNUFF_DV)}.  ${bad("Still burning!")}`);
+    u.send(
+      `${ERR}Snuff failed: ${val(total)} vs DV${val(SNUFF_DV)}.  ${
+        bad("Still burning!")
+      }`,
+    );
     return;
   }
   const next = extinguishBurn(active);
   await u.db.modify(u.me.id, "$set", { "state.cpr.activeAmmoEffects": next });
-  u.send(`${OK}You pat out the flames. ${val(total)} vs DV${val(SNUFF_DV)} -- ${acc("EXTINGUISHED")}.`);
+  u.send(
+    `${OK}You pat out the flames. ${val(total)} vs DV${val(SNUFF_DV)} -- ${
+      acc("EXTINGUISHED")
+    }.`,
+  );
 }

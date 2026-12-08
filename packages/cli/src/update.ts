@@ -7,10 +7,13 @@
  */
 
 import { parse } from "@std/flags";
-import { join, dirname } from "@std/path";
+import { dirname, fromFileUrl, join } from "@std/path";
 import { existsSync } from "@std/fs";
 import { bold, cyan, dim, green, red, yellow } from "@std/fmt/colors";
-import { GAME_PROJECT_TASKS, DEFAULT_PLUGINS_MANIFEST } from "./game-project-tasks.ts";
+import {
+  DEFAULT_PLUGINS_MANIFEST,
+  GAME_PROJECT_TASKS,
+} from "./game-project-tasks.ts";
 
 const args = parse(Deno.args, {
   boolean: ["help", "dry-run"],
@@ -56,26 +59,36 @@ try {
 
 const imports = denoJson.imports as Record<string, string> | undefined;
 if (!imports) {
-  console.error("Error: deno.json has no 'imports' field — is this a UrsaMU game project?");
+  console.error(
+    "Error: deno.json has no 'imports' field — is this a UrsaMU game project?",
+  );
   Deno.exit(1);
 }
 
-// Accept any of: "jsr:@ursamu/mush", "jsr:@ursamu/mush@x.y.z", local paths (../ursamu/mod.ts)
-const URSAMU_RE = /^jsr:@ursamu\/ursamu(@[^\s]*)?$/;
-const importKey = Object.keys(imports).find((k) => k === "ursamu" || k === "@ursamu/mush");
+// Accept any of: "jsr:@ursamu/mush", "jsr:@ursamu/mush@x.y.z", the legacy
+// "jsr:@ursamu/ursamu@x.y.z" (migrated to mush), local paths (../ursamu/mod.ts)
+const URSAMU_RE = /^jsr:@ursamu\/(mush|ursamu)(@[^\s]*)?$/;
+const importKey = Object.keys(imports).find((k) =>
+  k === "ursamu" || k === "@ursamu/mush"
+);
 
 if (!importKey) {
   console.error("Error: No ursamu import found in deno.json imports.");
-  console.error(`Expected a key "ursamu" or "@ursamu/mush" pointing to jsr:@ursamu/mush`);
+  console.error(
+    `Expected a key "ursamu" or "@ursamu/mush" pointing to jsr:@ursamu/mush`,
+  );
   Deno.exit(1);
 }
 
 const currentSpecifier = imports[importKey];
-const isLocal = currentSpecifier.startsWith(".") || currentSpecifier.startsWith("/");
+const isLocal = currentSpecifier.startsWith(".") ||
+  currentSpecifier.startsWith("/");
 
 if (!isLocal && !URSAMU_RE.test(currentSpecifier)) {
   console.error("Error: No ursamu import found in deno.json imports.");
-  console.error(`Expected a key "ursamu" or "@ursamu/mush" pointing to jsr:@ursamu/mush`);
+  console.error(
+    `Expected a key "ursamu" or "@ursamu/mush" pointing to jsr:@ursamu/mush`,
+  );
   Deno.exit(1);
 }
 
@@ -100,7 +113,9 @@ let denoJsonDirty = false;
 const upstreamTasks: Record<string, string> = GAME_PROJECT_TASKS;
 
 if (isLocal) {
-  console.log(`Local ursamu detected (${currentSpecifier}) — skipping version bump.`);
+  console.log(
+    `Local ursamu detected (${currentSpecifier}) — skipping version bump.`,
+  );
 } else {
   const currentVersionMatch = currentSpecifier.match(/@(\d+\.\d+\.\d+)/);
   const currentVersion = currentVersionMatch ? currentVersionMatch[1] : null;
@@ -141,9 +156,9 @@ const REQUIRED_IMPORTS: Record<string, string> = {
   // Must match the ursamu version exactly — different versions = different module
   // instances = plugins' addCmd calls land on a separate cmds array.
   "@ursamu/mush": imports[importKey] ?? "jsr:@ursamu/mush",
-  "@std/path":      "jsr:@std/path@^0.224.0",
-  "@std/assert":    "jsr:@std/assert@^0.224.0",
-  "@std/fs":        "jsr:@std/fs@^0.224.0",
+  "@std/path": "jsr:@std/path@^0.224.0",
+  "@std/assert": "jsr:@std/assert@^0.224.0",
+  "@std/fs": "jsr:@std/fs@^0.224.0",
 };
 for (const [key, val] of Object.entries(REQUIRED_IMPORTS)) {
   if (!imports[key]) {
@@ -156,7 +171,10 @@ for (const [key, val] of Object.entries(REQUIRED_IMPORTS)) {
 // Always keep @ursamu/mush in sync with ursamu regardless of whether a
 // version bump happened — catches stale values left by older update runs.
 const ursamuSpecifier = imports[importKey];
-if (ursamuSpecifier && imports["@ursamu/mush"] && imports["@ursamu/mush"] !== ursamuSpecifier) {
+if (
+  ursamuSpecifier && imports["@ursamu/mush"] &&
+  imports["@ursamu/mush"] !== ursamuSpecifier
+) {
   imports["@ursamu/mush"] = ursamuSpecifier;
   denoJsonDirty = true;
   console.log(`  ${green("✓")} Synced @ursamu/mush → ${bold(ursamuSpecifier)}`);
@@ -165,7 +183,8 @@ if (ursamuSpecifier && imports["@ursamu/mush"] && imports["@ursamu/mush"] !== ur
 // ── 5. merge tasks ────────────────────────────────────────────────────────────
 
 if (upstreamTasks) {
-  const currentTasks = (denoJson.tasks as Record<string, string> | undefined) ?? {};
+  const currentTasks = (denoJson.tasks as Record<string, string> | undefined) ??
+    {};
   const added: string[] = [];
   const changed: string[] = [];
 
@@ -198,9 +217,12 @@ if (upstreamTasks) {
     }
     console.log(dim("  " + "─".repeat(56)));
     const buf = new Uint8Array(4);
-    await Deno.stdout.write(new TextEncoder().encode(`\n  Overwrite with upstream? ${dim("[y/N]")} `));
+    await Deno.stdout.write(
+      new TextEncoder().encode(`\n  Overwrite with upstream? ${dim("[y/N]")} `),
+    );
     const n = await Deno.stdin.read(buf);
-    const answer = new TextDecoder().decode(buf.subarray(0, n ?? 0)).trim().toLowerCase();
+    const answer = new TextDecoder().decode(buf.subarray(0, n ?? 0)).trim()
+      .toLowerCase();
     if (answer === "y") {
       for (const [key, val] of toChange) {
         currentTasks[key] = val;
@@ -213,23 +235,38 @@ if (upstreamTasks) {
     for (const [key] of toChange) changed.push(key);
   }
 
-  if (added.length)   console.log(`  ${green("✓")} Tasks added   : ${bold(added.join(", "))}`);
-  if (changed.length) console.log(`  ${green("✓")} Tasks updated : ${bold(changed.join(", "))}`);
-  if (!added.length && !changed.length && !toChange.length) console.log(`  ${green("✓")} Tasks already in sync.`);
+  if (added.length) {
+    console.log(`  ${green("✓")} Tasks added   : ${bold(added.join(", "))}`);
+  }
+  if (changed.length) {
+    console.log(`  ${green("✓")} Tasks updated : ${bold(changed.join(", "))}`);
+  }
+  if (!added.length && !changed.length && !toChange.length) {
+    console.log(`  ${green("✓")} Tasks already in sync.`);
+  }
 
   denoJson.tasks = currentTasks;
 }
 
 if (denoJsonDirty) {
   if (!dryRun) {
-    await Deno.writeTextFile(denoJsonPath, JSON.stringify(denoJson, null, 2) + "\n");
+    await Deno.writeTextFile(
+      denoJsonPath,
+      JSON.stringify(denoJson, null, 2) + "\n",
+    );
     console.log("Updated deno.json.");
     if (!isLocal && latestVersion) {
       const currentVersionMatch = currentSpecifier.match(/@(\d+\.\d+\.\d+)/);
-      const currentVersion = currentVersionMatch ? currentVersionMatch[1] : null;
+      const currentVersion = currentVersionMatch
+        ? currentVersionMatch[1]
+        : null;
       if (currentVersion && currentVersion !== latestVersion) {
-        console.log(`\nUpdated @ursamu/mush ${currentVersion} → ${latestVersion}`);
-        console.log(`Changelog: https://github.com/UrsaMU/ursamu/releases/tag/v${latestVersion}`);
+        console.log(
+          `\nUpdated @ursamu/mush ${currentVersion} → ${latestVersion}`,
+        );
+        console.log(
+          `Changelog: https://github.com/UrsaMU/ursamu/releases/tag/v${latestVersion}`,
+        );
       }
     }
   } else {
@@ -291,9 +328,9 @@ try {
     const srv = (live.server && typeof live.server === "object"
       ? live.server as Record<string, unknown>
       : (live.server = {})) as Record<string, unknown>;
-    const sampleSrv = (sample.server && typeof sample.server === "object"
+    const sampleSrv = sample.server && typeof sample.server === "object"
       ? sample.server as Record<string, unknown>
-      : {});
+      : {};
     const livePlugs = Array.isArray(srv.plugins)
       ? (srv.plugins as unknown[]).map(String)
       : [];
@@ -302,7 +339,9 @@ try {
       : [];
     if (samplePlugs.length) {
       const merged = ensurePlugins(livePlugs, samplePlugs);
-      const added = merged.filter((p) => !livePlugs.includes(p));
+      const added = merged.filter((p) =>
+        !livePlugs.includes(p)
+      );
       srv.plugins = merged;
       if (added.length) {
         console.log(
@@ -313,9 +352,9 @@ try {
     const liveBlocks = (live.plugins && typeof live.plugins === "object"
       ? live.plugins as Record<string, unknown>
       : (live.plugins = {})) as Record<string, unknown>;
-    const sampleBlocks = (sample.plugins && typeof sample.plugins === "object"
+    const sampleBlocks = sample.plugins && typeof sample.plugins === "object"
       ? sample.plugins as Record<string, unknown>
-      : {});
+      : {};
     for (const [k, v] of Object.entries(sampleBlocks)) {
       if (!(k in liveBlocks)) {
         liveBlocks[k] = v;
@@ -337,6 +376,25 @@ try {
   }
 } catch (e) {
   console.warn(`Warning: could not merge config sample — ${e}`);
+}
+
+// ── 6c. ensure src/cli/config.ts (backs `deno task config`) ───────────────
+// Never overwrites a game-owned copy; skips silently when unreachable.
+try {
+  const dest = join(cwd, "src", "cli", "config.ts");
+  if (!existsSync(dest)) {
+    const srcUrl = new URL("./config.ts", import.meta.url);
+    const content = srcUrl.protocol === "file:"
+      ? await Deno.readTextFile(fromFileUrl(srcUrl))
+      : await fetch(srcUrl.toString()).then((r) =>
+        r.ok ? r.text() : Promise.reject()
+      );
+    await Deno.mkdir(join(cwd, "src", "cli"), { recursive: true });
+    await Deno.writeTextFile(dest, content);
+    console.log(`${green("✓")} Added src/cli/config.ts (deno task config)`);
+  }
+} catch {
+  // Non-fatal: new scaffolds always ship the file.
 }
 
 if (entryPoints.length > 0) {
@@ -381,7 +439,12 @@ try {
       const importDir = currentSpecifier.endsWith(".ts")
         ? dirname(currentSpecifier)
         : currentSpecifier;
-      const localPath = join(cwd, importDir.replace(/\/$/, ""), "scripts", name);
+      const localPath = join(
+        cwd,
+        importDir.replace(/\/$/, ""),
+        "scripts",
+        name,
+      );
       try {
         content = await Deno.readTextFile(localPath);
       } catch {
@@ -390,17 +453,22 @@ try {
       }
     } else {
       // Fetch from JSR
-      const url = `https://jsr.io/@ursamu/mush/${latestVersion}/scripts/${name}`;
+      const url =
+        `https://jsr.io/@ursamu/mush/${latestVersion}/scripts/${name}`;
       const res = await fetch(url);
       if (!res.ok) {
-        console.warn(`  Warning: could not fetch scripts/${name} (${res.status}) — skipping.`);
+        console.warn(
+          `  Warning: could not fetch scripts/${name} (${res.status}) — skipping.`,
+        );
         continue;
       }
       content = await res.text();
     }
 
     await Deno.writeTextFile(join(scriptsDir, name), content);
-    try { await Deno.chmod(join(scriptsDir, name), 0o755); } catch { /* non-unix */ }
+    try {
+      await Deno.chmod(join(scriptsDir, name), 0o755);
+    } catch { /* non-unix */ }
     synced++;
   }
 
@@ -416,8 +484,13 @@ const manifestPath = join(cwd, "src", "plugins", "plugins.manifest.json");
 if (!existsSync(manifestPath)) {
   if (!dryRun) {
     await Deno.mkdir(join(cwd, "src", "plugins"), { recursive: true });
-    await Deno.writeTextFile(manifestPath, JSON.stringify(DEFAULT_PLUGINS_MANIFEST, null, 2));
-    console.log(`${green("✓")} Created missing src/plugins/plugins.manifest.json`);
+    await Deno.writeTextFile(
+      manifestPath,
+      JSON.stringify(DEFAULT_PLUGINS_MANIFEST, null, 2),
+    );
+    console.log(
+      `${green("✓")} Created missing src/plugins/plugins.manifest.json`,
+    );
   } else {
     console.log(`  Would create src/plugins/plugins.manifest.json`);
   }
@@ -425,18 +498,26 @@ if (!existsSync(manifestPath)) {
   // Sync refs for any plugin whose upstream ref has been bumped.
   // Preserves any plugins the user added that aren't in DEFAULT_PLUGINS_MANIFEST.
   try {
-    const gameManifest = JSON.parse(await Deno.readTextFile(manifestPath)) as { plugins: { name: string; ref?: string; [k: string]: unknown }[] };
-    const upstreamByName = Object.fromEntries(DEFAULT_PLUGINS_MANIFEST.plugins.map(p => [p.name, p]));
+    const gameManifest = JSON.parse(await Deno.readTextFile(manifestPath)) as {
+      plugins: { name: string; ref?: string; [k: string]: unknown }[];
+    };
+    const upstreamByName = Object.fromEntries(
+      DEFAULT_PLUGINS_MANIFEST.plugins.map((p) => [p.name, p]),
+    );
     let manifestDirty = false;
     const refChanges: string[] = [];
 
-    const gamePluginNames = new Set(gameManifest.plugins.map(p => p.name));
+    const gamePluginNames = new Set(gameManifest.plugins.map((p) => p.name));
     const added: string[] = [];
 
     for (const plugin of gameManifest.plugins) {
       const upstream = upstreamByName[plugin.name];
       if (upstream?.ref && plugin.ref !== upstream.ref) {
-        refChanges.push(`  ${bold(cyan(plugin.name))}  ${red(plugin.ref ?? "unpinned")} → ${green(upstream.ref)}`);
+        refChanges.push(
+          `  ${bold(cyan(plugin.name))}  ${red(plugin.ref ?? "unpinned")} → ${
+            green(upstream.ref)
+          }`,
+        );
         plugin.ref = upstream.ref;
         manifestDirty = true;
       }
@@ -446,36 +527,53 @@ if (!existsSync(manifestPath)) {
     for (const upstream of DEFAULT_PLUGINS_MANIFEST.plugins) {
       if (!gamePluginNames.has(upstream.name)) {
         gameManifest.plugins.push({ ...upstream });
-        added.push(`  ${bold(cyan(upstream.name))}  ${green(upstream.ref ?? "unpinned")}`);
+        added.push(
+          `  ${bold(cyan(upstream.name))}  ${
+            green(upstream.ref ?? "unpinned")
+          }`,
+        );
         manifestDirty = true;
       }
     }
 
     if (manifestDirty) {
       if (!dryRun) {
-        await Deno.writeTextFile(manifestPath, JSON.stringify(gameManifest, null, 2));
+        await Deno.writeTextFile(
+          manifestPath,
+          JSON.stringify(gameManifest, null, 2),
+        );
         if (refChanges.length) {
-          console.log(`${green("✓")} Synced plugin refs in src/plugins/plugins.manifest.json:`);
-          refChanges.forEach(l => console.log(l));
+          console.log(
+            `${
+              green("✓")
+            } Synced plugin refs in src/plugins/plugins.manifest.json:`,
+          );
+          refChanges.forEach((l) => console.log(l));
         }
         if (added.length) {
-          console.log(`${green("✓")} Added new default plugins to src/plugins/plugins.manifest.json:`);
-          added.forEach(l => console.log(l));
+          console.log(
+            `${
+              green("✓")
+            } Added new default plugins to src/plugins/plugins.manifest.json:`,
+          );
+          added.forEach((l) => console.log(l));
         }
       } else {
         if (refChanges.length) {
           console.log(`  Would update plugin refs:`);
-          refChanges.forEach(l => console.log(l));
+          refChanges.forEach((l) => console.log(l));
         }
         if (added.length) {
           console.log(`  Would add missing default plugins:`);
-          added.forEach(l => console.log(l));
+          added.forEach((l) => console.log(l));
         }
       }
     } else {
       console.log(`${green("✓")} Plugin refs already up to date.`);
     }
   } catch {
-    console.warn(`  Warning: could not sync plugin refs in plugins.manifest.json`);
+    console.warn(
+      `  Warning: could not sync plugin refs in plugins.manifest.json`,
+    );
   }
 }

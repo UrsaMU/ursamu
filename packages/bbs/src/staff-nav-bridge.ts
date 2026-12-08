@@ -3,11 +3,7 @@
  * In-console only (`route: "bbs"`).
  */
 
-import {
-  BBS_DESCRIPTION,
-  BBS_PLUGIN_ID,
-  BBS_TITLE,
-} from "./version.ts";
+import { BBS_DESCRIPTION, BBS_PLUGIN_ID, BBS_TITLE } from "./version.ts";
 
 const PAGE = {
   id: BBS_PLUGIN_ID,

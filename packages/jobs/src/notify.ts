@@ -1,7 +1,7 @@
 // ─── Staff notification for new jobs ─────────────────────────────────────────
 
 import { jobHooks } from "./hooks.ts";
-import { send, sessions, dbojs } from "@ursamu/mush";
+import { dbojs, send, sessions } from "@ursamu/mush";
 import type { IJob } from "./types.ts";
 
 const STAFF_FLAGS = ["superuser", "admin", "wizard"] as const;
@@ -14,7 +14,9 @@ const onJobCreated = async (job: IJob): Promise<void> => {
   const notified = new Set<string>();
   for (const sess of sessions.list()) {
     const actorId = sess.meta.actorId as string | undefined;
-    if (!actorId || actorId === job.submittedBy || notified.has(actorId)) continue;
+    if (!actorId || actorId === job.submittedBy || notified.has(actorId)) {
+      continue;
+    }
     const playerObj = await dbojs.queryOne({ id: actorId });
     if (!playerObj) continue;
     // Split flag string into a Set — prevents substring bypass (e.g. "notsuperuser")

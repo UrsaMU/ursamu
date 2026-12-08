@@ -3,6 +3,6 @@ export type LogSink = (level: LogLevel, event: string, data: unknown) => void;
 export interface ILogEntry {
   level: LogLevel;
   event: string;
-  data:  unknown;
-  ts:    number;
+  data: unknown;
+  ts: number;
 }

@@ -69,7 +69,9 @@ describe("+shift audit (exploit vectors)", () => {
 
   it("E-2d: prototype/keyword tokens rejected", () => {
     const c = mkChar();
-    for (const bogus of ["__proto__", "constructor", "toString", "hasOwnProperty"]) {
+    for (
+      const bogus of ["__proto__", "constructor", "toString", "hasOwnProperty"]
+    ) {
       const r = shiftTo(c, bogus);
       assertEquals(r.ok, false, `should reject ${bogus}`);
     }
@@ -79,7 +81,13 @@ describe("+shift audit (exploit vectors)", () => {
     // Strength 10 (9 dots over base 1) + Crinos +4 would be 14 without clamp.
     const c = mkChar({
       currentForm: "crinos",
-      attributes: { Strength: 9, Dexterity: 9, Stamina: 9, Manipulation: 9, Appearance: 9 },
+      attributes: {
+        Strength: 9,
+        Dexterity: 9,
+        Stamina: 9,
+        Manipulation: 9,
+        Appearance: 9,
+      },
     });
     const eff = applyFormModifiers(c);
     assert(eff.Strength <= 10, `Strength clamp: ${eff.Strength}`);
@@ -91,7 +99,13 @@ describe("+shift audit (exploit vectors)", () => {
     // Manipulation 1 (0 dots over base 1) + Crinos -3 would be -2 without clamp.
     const c = mkChar({
       currentForm: "crinos",
-      attributes: { Strength: 0, Dexterity: 0, Stamina: 0, Manipulation: 0, Appearance: 0 },
+      attributes: {
+        Strength: 0,
+        Dexterity: 0,
+        Stamina: 0,
+        Manipulation: 0,
+        Appearance: 0,
+      },
     });
     const eff = applyFormModifiers(c);
     assert(eff.Manipulation >= 1, `Manipulation clamp: ${eff.Manipulation}`);

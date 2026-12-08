@@ -1,7 +1,7 @@
 // Job mail helper — delivers via @ursamu/mail when installed.
 // Failures are swallowed so job ops never break on mail errors.
 
-import { mailDb, type IMail } from "@ursamu/mail";
+import { type IMail, mailDb } from "@ursamu/mail";
 
 /**
  * Creates a mail entry so a player receives an in-game notification
@@ -22,9 +22,7 @@ export async function sendJobMail(
 ): Promise<void> {
   try {
     const mail: IMail = {
-      id: `mail-${Date.now()}-${
-        Math.random().toString(36).slice(2, 7)
-      }`,
+      id: `mail-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       from: `#${fromId}`,
       to: [`#${toId}`],
       subject,

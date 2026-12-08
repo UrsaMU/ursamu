@@ -21,9 +21,15 @@
         "tribe": "Get of Fenris",
         "attributePriority": ["physical", "mental", "social"],
         "attributes": {
-          "Strength": 4, "Dexterity": 3, "Stamina": 4,
-          "Perception": 3, "Intelligence": 2, "Wits": 3,
-          "Charisma": 2, "Manipulation": 2, "Appearance": 2
+          "Strength": 4,
+          "Dexterity": 3,
+          "Stamina": 4,
+          "Perception": 3,
+          "Intelligence": 2,
+          "Wits": 3,
+          "Charisma": 2,
+          "Manipulation": 2,
+          "Appearance": 2
         },
         "attributeSpecialties": {},
         "abilityPriority": ["talents", "skills", "knowledges"],
@@ -31,15 +37,22 @@
         "abilitySpecialties": {},
         "backgrounds": { "Pure Breed": 2 },
         "willpower": 5,
-        "rage": 6, "rageCurrent": 6,
-        "gnosis": 4, "gnosisCurrent": 4,
+        "rage": 6,
+        "rageCurrent": 6,
+        "gnosis": 4,
+        "gnosisCurrent": 4,
         "rank": 1,
         "renown": { "glory": 3, "honor": 0, "wisdom": 0 },
         "renownTemp": { "glory": 0, "honor": 0, "wisdom": 0 },
-        "freebiesRemaining": 0, "freebiesLog": [],
-        "xpTotal": 0, "xpSpent": 0,
-        "staffNotes": "", "statLog": [], "notes": [],
-        "createdAt": 1700000000000, "updatedAt": 1700000000000
+        "freebiesRemaining": 0,
+        "freebiesLog": [],
+        "xpTotal": 0,
+        "xpSpent": 0,
+        "staffNotes": "",
+        "statLog": [],
+        "notes": [],
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000000
       }
     },
     "targets": {
@@ -51,12 +64,20 @@
           "chargenStep": 6,
           "concept": "Wandering Theurge",
           "fullName": "Maya Whitehorse",
-          "breed": "homid", "auspice": "theurge", "tribe": "Wendigo",
+          "breed": "homid",
+          "auspice": "theurge",
+          "tribe": "Wendigo",
           "attributePriority": ["physical", "mental", "social"],
           "attributes": {
-            "Strength": 3, "Dexterity": 4, "Stamina": 3,
-            "Perception": 3, "Intelligence": 2, "Wits": 3,
-            "Charisma": 2, "Manipulation": 2, "Appearance": 2
+            "Strength": 3,
+            "Dexterity": 4,
+            "Stamina": 3,
+            "Perception": 3,
+            "Intelligence": 2,
+            "Wits": 3,
+            "Charisma": 2,
+            "Manipulation": 2,
+            "Appearance": 2
           },
           "attributeSpecialties": {},
           "abilityPriority": ["talents", "skills", "knowledges"],
@@ -64,15 +85,22 @@
           "abilitySpecialties": {},
           "backgrounds": { "Mentor": 1 },
           "willpower": 6,
-          "rage": 3, "rageCurrent": 3,
-          "gnosis": 5, "gnosisCurrent": 5,
+          "rage": 3,
+          "rageCurrent": 3,
+          "gnosis": 5,
+          "gnosisCurrent": 5,
           "rank": 1,
           "renown": { "glory": 0, "honor": 0, "wisdom": 3 },
           "renownTemp": { "glory": 0, "honor": 0, "wisdom": 0 },
-          "freebiesRemaining": 0, "freebiesLog": [],
-          "xpTotal": 0, "xpSpent": 0,
-          "staffNotes": "", "statLog": [], "notes": [],
-          "createdAt": 1700000000000, "updatedAt": 1700000000000
+          "freebiesRemaining": 0,
+          "freebiesLog": [],
+          "xpTotal": 0,
+          "xpSpent": 0,
+          "staffNotes": "",
+          "statLog": [],
+          "notes": [],
+          "createdAt": 1700000000000,
+          "updatedAt": 1700000000000
         }
       }
     }
@@ -85,13 +113,25 @@
     { "cmd": "+rage", "label": "now 4/6", "as": "player" },
     { "cmd": "+rage/regain 1", "label": "regain 1 Rage", "as": "player" },
     { "cmd": "+gnosis/spend 2", "label": "spend 2 Gnosis", "as": "player" },
-    { "cmd": "+gnosis/spend 10", "label": "error -- insufficient Gnosis", "as": "player" },
+    {
+      "cmd": "+gnosis/spend 10",
+      "label": "error -- insufficient Gnosis",
+      "as": "player"
+    },
 
     { "sub": "Staff Set (audit-logged)" },
-    { "cmd": "+rage/set 8 Storms", "label": "staff sets Storms permanent Rage = 8", "as": "admin" },
+    {
+      "cmd": "+rage/set 8 Storms",
+      "label": "staff sets Storms permanent Rage = 8",
+      "as": "admin"
+    },
 
     { "sub": "Validation" },
-    { "cmd": "+gnosis/spend 0", "label": "error -- positive integer required", "as": "player" },
+    {
+      "cmd": "+gnosis/spend 0",
+      "label": "error -- positive integer required",
+      "as": "player"
+    },
     { "reset": true }
   ]
 }

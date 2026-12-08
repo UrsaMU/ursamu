@@ -7,8 +7,8 @@ import {
   bucketLabel,
   formatCreatedBody,
   formatCreatedSubject,
-  jobTag,
   type IBridgeJob,
+  jobTag,
 } from "../src/job-format.ts";
 
 function makeJob(over: Partial<IBridgeJob> = {}): IBridgeJob {

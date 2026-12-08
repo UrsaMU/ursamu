@@ -13,6 +13,7 @@ logs/
 **/ursamu.db
 *.db-wal
 *.db-shm
+*.sqlite3
 
 # Runtime secrets — never commit
 .jwt_secret
@@ -26,12 +27,13 @@ config/*.json
 !config/README.md
 !config/.gitkeep
 
-# Ignore skills repository
-.agent/skills
-.agents/skills
-
-# Claude Code local settings and agent worktrees
+# Agent & local tooling directories
+.agent/
+.agents/
 .claude/
+.opencode/
+.senior-craft/
+.tdd-audit.json
 
 # Fresh build directory
 _fresh/
@@ -39,3 +41,7 @@ games/
 scratch/
 types/deno.d.ts
 types/@std/
+.DS_Store
+docs/_site/
+.senior-craft/
+.opencode/

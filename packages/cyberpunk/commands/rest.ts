@@ -4,11 +4,25 @@
  */
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row, wrap, grid } from "./chargen.ts";
+import {
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  grid,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+  wrap,
+} from "./chargen.ts";
 import type { ICPRCharacter } from "../db/schemas.ts";
 import {
-  isRestComplete,
   calcRestHeal,
+  isRestComplete,
   msRemaining,
   msToDisplay,
   type RestType,
@@ -39,30 +53,59 @@ Examples:
   +rest/cancel          Cancel your current rest.`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "status").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "status").toLowerCase().trim();
     const arg = (u.cmd.args[1] ?? "short").toLowerCase().trim() as RestType;
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
-    if (sw === "start")  { await startRest(u, cpr, arg);  return; }
-    if (sw === "status") { await checkRest(u, cpr);        return; }
-    if (sw === "cancel") { await cancelRest(u, cpr);       return; }
-    u.send(`${ERR}Unknown switch ${val("/" + sw)}. Valid: ${val("/start")} ${val("/status")} ${val("/cancel")}`);
+    if (sw === "start") {
+      await startRest(u, cpr, arg);
+      return;
+    }
+    if (sw === "status") {
+      await checkRest(u, cpr);
+      return;
+    }
+    if (sw === "cancel") {
+      await cancelRest(u, cpr);
+      return;
+    }
+    u.send(
+      `${ERR}Unknown switch ${val("/" + sw)}. Valid: ${val("/start")} ${
+        val("/status")
+      } ${val("/cancel")}`,
+    );
   },
 });
 
-async function startRest(u: IUrsamuSDK, cpr: ICPRCharacter, type: RestType): Promise<void> {
+async function startRest(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  type: RestType,
+): Promise<void> {
   if (cpr.restTimer) {
     const remaining = msToDisplay(msRemaining(cpr.restTimer));
     u.send([
-      `${ERR}Already in downtime (${val(cpr.restTimer.type)}, ${val(remaining)} left).`,
+      `${ERR}Already in downtime (${val(cpr.restTimer.type)}, ${
+        val(remaining)
+      } left).`,
       `  ${dim("Use")} ${val("+rest/cancel")} ${dim("to stop.")}`,
     ].join("\r\n"));
     return;
   }
-  if (cpr.woundState === "dead") { u.send(`${ERR}The dead do not recover.`); return; }
+  if (cpr.woundState === "dead") {
+    u.send(`${ERR}The dead do not recover.`);
+    return;
+  }
   if (cpr.woundState === "healthy" && type === "short") {
-    u.send(`${ERR}You are not wounded. Use ${val("+rest/start long")} for a full recovery rest.`);
+    u.send(
+      `${ERR}You are not wounded. Use ${
+        val("+rest/start long")
+      } for a full recovery rest.`,
+    );
     return;
   }
   const durationLabel = type === "short" ? "8 hours" : "24 hours";
@@ -71,9 +114,11 @@ async function startRest(u: IUrsamuSDK, cpr: ICPRCharacter, type: RestType): Pro
   });
   u.send([
     div(),
-    `  ${OK}${val(u.util.displayName(u.me, u.me))} begins ${acc(type)} downtime.`,
+    `  ${OK}${val(u.util.displayName(u.me, u.me))} begins ${
+      acc(type)
+    } downtime.`,
     row("Duration", val(durationLabel)),
-    row("Check in",  dim("+rest/status to collect healing when complete")),
+    row("Check in", dim("+rest/status to collect healing when complete")),
     div(),
   ].join("\r\n"));
 }
@@ -82,7 +127,7 @@ async function checkRest(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
   if (!cpr.restTimer) {
     u.send([
       `${ARR}Not in downtime.`,
-      row("HP",     `${val(cpr.hp.current)}/${val(cpr.hp.max)}`),
+      row("HP", `${val(cpr.hp.current)}/${val(cpr.hp.max)}`),
       row("Status", val(cpr.woundState.toUpperCase())),
     ].join("\r\n"));
     return;
@@ -98,23 +143,31 @@ async function checkRest(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
   await applyRestHealing(u, cpr);
 }
 
-async function applyRestHealing(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
-  const { amount, newHp, newWoundState } = calcRestHeal(cpr.restTimer!.type, cpr);
+async function applyRestHealing(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+): Promise<void> {
+  const { amount, newHp, newWoundState } = calcRestHeal(
+    cpr.restTimer!.type,
+    cpr,
+  );
   const restType = cpr.restTimer!.type;
   const restored = recoverStun(cpr);
   await u.db.modify(u.me.id, "$set", {
-    "state.cpr.hp.current":  newHp,
-    "state.cpr.woundState":  newWoundState,
-    "state.cpr.restTimer":   null,
-    "state.cpr.stun":        restored.stun,
+    "state.cpr.hp.current": newHp,
+    "state.cpr.woundState": newWoundState,
+    "state.cpr.restTimer": null,
+    "state.cpr.stun": restored.stun,
     "state.cpr.impressedBy": null,
   });
   const name = u.util.displayName(u.me, u.me);
-  const healLabel = restType === "long" ? "Full recovery." : `2d6 = ${val(amount)} HP restored.`;
+  const healLabel = restType === "long"
+    ? "Full recovery."
+    : `2d6 = ${val(amount)} HP restored.`;
   u.send([
     div(),
     `  ${OK}Downtime complete -- ${healLabel}`,
-    row("HP",     `${val(newHp)}/${val(cpr.hp.max)}`),
+    row("HP", `${val(newHp)}/${val(cpr.hp.max)}`),
     row("Status", val(newWoundState.toUpperCase())),
     div(),
   ].join("\r\n"));
@@ -132,7 +185,10 @@ async function applyRestHealing(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void
 }
 
 async function cancelRest(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
-  if (!cpr.restTimer) { u.send(`${ERR}You are not currently in downtime.`); return; }
+  if (!cpr.restTimer) {
+    u.send(`${ERR}You are not currently in downtime.`);
+    return;
+  }
   await u.db.modify(u.me.id, "$set", { "state.cpr.restTimer": null });
   u.send(`${OK}Downtime cancelled. No healing applied.`);
 }

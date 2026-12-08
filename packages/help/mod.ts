@@ -39,18 +39,14 @@
 export { plugin } from "./src/index.ts";
 
 // Registry — for advanced use (custom providers, direct lookup)
-export {
-  helpRegistry,
-  registerHelpEntry,
-  slugify,
-} from "./src/registry.ts";
+export { helpRegistry, registerHelpEntry, slugify } from "./src/registry.ts";
 export type { HelpEntry, HelpProvider, HelpSource } from "./src/registry.ts";
 
 // File provider registration — for per-plugin help directories
-export { registerHelpDir, bustCache } from "./src/providers/file.ts";
+export { bustCache, registerHelpDir } from "./src/providers/file.ts";
 
 // DB operations — for programmatic help entry management
-export { upsertEntry, deleteEntry } from "./src/providers/database.ts";
+export { deleteEntry, upsertEntry } from "./src/providers/database.ts";
 export type { IHelpDbEntry } from "./src/providers/database.ts";
 
 // Providers — for custom provider implementations

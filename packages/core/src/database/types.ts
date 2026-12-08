@@ -1,6 +1,15 @@
 export type QueryCondition = {
   // deno-lint-ignore no-explicit-any
-  [key: string]: string | number | boolean | RegExp | QueryCondition | QueryCondition[] | string[] | number[] | any[];
+  [key: string]:
+    | string
+    | number
+    | boolean
+    | RegExp
+    | QueryCondition
+    | QueryCondition[]
+    | string[]
+    | number[]
+    | any[];
 };
 
 export type QueryOperator<T> = {
@@ -27,9 +36,17 @@ export interface IDatabase<T> {
   query(query?: Query<T>): Promise<T[]>;
   queryOne(query?: Query<T>): Promise<T | undefined>;
   all(): Promise<T[]>;
-  modify(query: Query<T>, operator: string, data: DottedSetData<T>): Promise<T[]>;
+  modify(
+    query: Query<T>,
+    operator: string,
+    data: DottedSetData<T>,
+  ): Promise<T[]>;
   delete(query: Query<T>): Promise<T[]>;
   clear(): Promise<void>;
-  atomicModify(id: string, transform: (current: T) => T, retries?: number): Promise<T>;
+  atomicModify(
+    id: string,
+    transform: (current: T) => T,
+    retries?: number,
+  ): Promise<T>;
   atomicIncrement(id: string): Promise<number>;
 }

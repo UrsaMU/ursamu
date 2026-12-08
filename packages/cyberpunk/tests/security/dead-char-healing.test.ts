@@ -15,7 +15,10 @@
 import { assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import { canReceiveHealing } from "../../engine/validation.ts";
-import { applyHealingToChar, buildNewCharacter } from "../../engine/character.ts";
+import {
+  applyHealingToChar,
+  buildNewCharacter,
+} from "../../engine/character.ts";
 
 describe("canReceiveHealing() — dead character guard", () => {
   it("returns false for a dead character", () => {

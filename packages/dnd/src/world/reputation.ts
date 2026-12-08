@@ -12,8 +12,10 @@ export interface FactionDef {
   book?: string;
 }
 
-export const FACTIONS: Record<string, FactionDef> =
-  factionsJson as Record<string, FactionDef>;
+export const FACTIONS: Record<string, FactionDef> = factionsJson as Record<
+  string,
+  FactionDef
+>;
 
 export type RepMap = Record<string, number>;
 
@@ -71,5 +73,3 @@ export function formatRepLine(rep: RepMap): string {
     })
     .join(" · ");
 }
-
-

@@ -1,6 +1,6 @@
 // core/eqMove.ts -- Clear live eq flags when items leave inventory.
 // Listens for engine object:moved (get/drop/give/put).
-import { gameHooks, dbojs } from "@ursamu/mush";
+import { dbojs, gameHooks } from "@ursamu/mush";
 
 interface MovedPayload {
   objectId: string;

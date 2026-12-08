@@ -1,12 +1,12 @@
 import { assertEquals } from "@std/assert";
 import {
-  isPrivateHost,
-  execAvatar,
-  chooseFetchTarget,
   buildPinnedFetchUrl,
+  chooseFetchTarget,
+  execAvatar,
+  isPrivateHost,
 } from "../src/verbs/avatar.ts";
 import type { IUrsamuSDK } from "../src/commands/types.ts";
-import { dbojs, DBO } from "../mod.ts";
+import { DBO, dbojs } from "../mod.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -98,8 +98,7 @@ Deno.test("execAvatar pins resolved IP for HTTP fetch", OPTS, async () => {
     },
     util: {
       target: () => Promise.resolve(null),
-      displayName: (o: Record<string, unknown>) =>
-        String(o.name ?? "Unknown"),
+      displayName: (o: Record<string, unknown>) => String(o.name ?? "Unknown"),
       stripSubs: (s: string) => s,
       parseDesc: (s: string) => s,
       center: (s: string) => s,

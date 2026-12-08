@@ -1,22 +1,29 @@
 // core/chargen.ts -- ChargenEngine: processes +chargen/set mutations,
 // manages step transitions, and returns budget feedback.
-import type { IWoDChar, IStepBudget, IWtaSplatExt, IVtmSplatExt, INoteEntry } from "./types.ts";
+import type {
+  INoteEntry,
+  IStepBudget,
+  IVtmSplatExt,
+  IWoDChar,
+  IWtaSplatExt,
+} from "./types.ts";
 import { SplatRegistry } from "./registry.ts";
 import {
-  generationFromBgDots,
   applyGenerationPools,
+  generationFromBgDots,
 } from "../splats/vtm/data/generation.ts";
-import { resolveTrait, didYouMean } from "./resolver.ts";
-import { validateStep, freebiesCost } from "./validator.ts";
+import { didYouMean, resolveTrait } from "./resolver.ts";
+import { freebiesCost, validateStep } from "./validator.ts";
+import { chargenDisciplineGate } from "./xp.ts";
 import {
+  ABIL_CATEGORY_NAMES,
   ATTR_BASE,
   ATTR_CATEGORY_NAMES,
-  ABIL_CATEGORY_NAMES,
-  canonicalAttr,
   canonicalAbil,
+  canonicalAttr,
   SPECIALTY_OVERRIDE_LIST,
 } from "./attributes.ts";
-import type { AttributeGroup, AbilityGroup } from "./attributes.ts";
+import type { AbilityGroup, AttributeGroup } from "./attributes.ts";
 
 export interface SetResult {
   ok: boolean;
@@ -31,6 +38,18 @@ const MAX_NOTE_LEN = 2000;
 /** Maximum length for note name slugs. */
 const MAX_NOTE_NAME_LEN = 40;
 
+/**
+ * Step-1 keywords the merit-as-trait prefix matcher must never steal
+ * ("clan=Brujah" is a sub-template pick, not "Clan Friendship").
+ */
+const RESERVED_STEP1_KEYWORDS = new Set([
+  "breed",
+  "auspice",
+  "tribe",
+  "clan",
+  "deformity",
+]);
+
 /** Strip MUSH color/formatting codes from a string before storing. */
 function stripMushCodes(s: string): string {
   return s.replace(/%c[a-zA-Z]/g, "").replace(/%[rntbR]/g, "");
@@ -43,7 +62,11 @@ function stripMushCodes(s: string): string {
  * validation or step-gating fails. On success, mutates `char` in place and
  * returns the affected step's budget.
  */
-export function applySet(char: IWoDChar, rawTrait: string, rawValue: string): SetResult {
+export function applySet(
+  char: IWoDChar,
+  rawTrait: string,
+  rawValue: string,
+): SetResult {
   // Trait-side qualifier: Contacts(Street Cops)=3  or  Language(Spanish)=1
   const strippedTrait = stripMushCodes(rawTrait).trim();
   const { base: traitBase, detail: traitDetail } = splitNameDetail(
@@ -58,21 +81,27 @@ export function applySet(char: IWoDChar, rawTrait: string, rawValue: string): Se
   if (lowerTrait === "attrs.priority" || lowerTrait === "attributes.priority") {
     return {
       ok: false,
-      message: "Attribute priority now uses +chargen/priority attrs=physical/social/mental.",
+      message:
+        "Attribute priority now uses +chargen/priority attrs=physical/social/mental.",
     };
   }
   if (lowerTrait === "abilities.priority") {
     return {
       ok: false,
-      message: "Ability priority now uses +chargen/priority abilities=talents/skills/knowledges.",
+      message:
+        "Ability priority now uses +chargen/priority abilities=talents/skills/knowledges.",
     };
   }
 
   // Merit-as-trait: Language(Spanish)=1  or  Language=Spanish
   // Do NOT steal pure-dot sets (Pure Breed=2, Kinfolk=3) -- those are bgs.
+  // Do NOT steal reserved step-1 keywords (clan=, breed=, ...) -- prefix
+  // matching would otherwise hijack them ("clan" -> "Clan Friendship").
   {
     const splat = SplatRegistry.get(char.splat);
-    const mdef = findMeritDef(splat?.merits, traitName);
+    const mdef = RESERVED_STEP1_KEYWORDS.has(traitName.trim().toLowerCase())
+      ? undefined
+      : findMeritDef(splat?.merits, traitName);
     const pureDots = /^\d+$/.test(value);
     if (mdef && (!pureDots || traitDetail)) {
       const prev = validateStep(char, 4);
@@ -104,8 +133,7 @@ export function applySet(char: IWoDChar, rawTrait: string, rawValue: string): Se
     const hintStr = hint ? ` ${hint}` : "";
     return {
       ok: false,
-      message:
-        `Unknown trait "${traitName}".${hintStr} ` +
+      message: `Unknown trait "${traitName}".${hintStr} ` +
         `Type +chargen/traits for valid names.`,
     };
   }
@@ -161,13 +189,12 @@ export function applySet(char: IWoDChar, rawTrait: string, rawValue: string): Se
     }
     const enumValues = res.enumValues ?? [];
     const matched = enumValues.find(
-      (v) => v.toLowerCase() === value.toLowerCase()
+      (v) => v.toLowerCase() === value.toLowerCase(),
     );
     if (!matched) {
       return {
         ok: false,
-        message:
-          `"${value}" is not valid for ${traitName}. ` +
+        message: `"${value}" is not valid for ${traitName}. ` +
           `Valid values: ${enumValues.join(", ")}`,
       };
     }
@@ -189,9 +216,7 @@ export function applySet(char: IWoDChar, rawTrait: string, rawValue: string): Se
 
   if (res.category === "merit") {
     // merit=Language(Spanish)  OR  Language(Spanish)=1 (bare gift-style)
-    const meritRaw = traitDetail
-      ? `${value}(${traitDetail})`
-      : value;
+    const meritRaw = traitDetail ? `${value}(${traitDetail})` : value;
     return applyMerit(char, meritRaw);
   }
 
@@ -200,12 +225,22 @@ export function applySet(char: IWoDChar, rawTrait: string, rawValue: string): Se
   }
 
   if (res.category === "number") {
+    // VtM clan-Discipline gate (Caitiff pick freely, flagged for ST).
+    if (res.field.startsWith("disciplines.")) {
+      const discName = res.field.slice("disciplines.".length);
+      if (isBaseDiscipline(discName)) {
+        const gate = chargenDisciplineGate(char, discName);
+        if (!gate.ok) return { ok: false, message: gate.message! };
+      }
+    }
     // Pool traits (rage/gnosis/willpower) are seeded from tables; use +chargen/spend to increase.
-    if (res.field === "rage" || res.field === "gnosis" || res.field === "willpower") {
+    if (
+      res.field === "rage" || res.field === "gnosis" ||
+      res.field === "willpower"
+    ) {
       return {
         ok: false,
-        message:
-          `Use %ch+chargen/spend ${traitName}=<dots>%cn to raise ` +
+        message: `Use %ch+chargen/spend ${traitName}=<dots>%cn to raise ` +
           `${traitName} with freebie points.`,
       };
     }
@@ -246,6 +281,11 @@ export function applySet(char: IWoDChar, rawTrait: string, rawValue: string): Se
       stored = n - ATTR_BASE;
     }
     setNestedField(char, res.field, stored);
+
+    // Caitiff free-pick: flag ST review once.
+    if (res.field.startsWith("disciplines.") && isCaitiff(char)) {
+      noteCaitiffPick(char, res.field.slice("disciplines.".length));
+    }
 
     // Optional background focus: Contacts(Street Cops)=3
     let detailMsg = "";
@@ -304,13 +344,21 @@ export function applySet(char: IWoDChar, rawTrait: string, rawValue: string): Se
  * or "abilities". Value is three unique category names separated by "/" "," or
  * whitespace. Replaces the old `+chargen/set attrs.priority=...` composite.
  */
-export function applyPriority(char: IWoDChar, kind: string, value: string): SetResult {
+export function applyPriority(
+  char: IWoDChar,
+  kind: string,
+  value: string,
+): SetResult {
   const k = kind.toLowerCase().trim();
   if (k === "attrs" || k === "attributes") {
     // Gate: Step 2 must be complete to set attribute priority (Step 3).
     const prev = validateStep(char, 2);
     if (!prev.complete) {
-      return { ok: false, message: "Step 2 is not complete. Finish it first.", budget: prev };
+      return {
+        ok: false,
+        message: "Step 2 is not complete. Finish it first.",
+        budget: prev,
+      };
     }
     return applyComposite(char, "attributePriority", value);
   }
@@ -318,7 +366,11 @@ export function applyPriority(char: IWoDChar, kind: string, value: string): SetR
     // Gate: Step 3 must be complete to set ability priority (Step 4).
     const prev = validateStep(char, 3);
     if (!prev.complete) {
-      return { ok: false, message: "Step 3 is not complete. Finish it first.", budget: prev };
+      return {
+        ok: false,
+        message: "Step 3 is not complete. Finish it first.",
+        budget: prev,
+      };
     }
     return applyComposite(char, "abilityPriority", value);
   }
@@ -330,9 +382,16 @@ export function applyPriority(char: IWoDChar, kind: string, value: string): SetR
 
 // -- Spend freebie points (+chargen/spend <trait>=<dots>) ------------------
 
-export function applySpend(char: IWoDChar, rawTrait: string, rawDots: string): SetResult {
+export function applySpend(
+  char: IWoDChar,
+  rawTrait: string,
+  rawDots: string,
+): SetResult {
   if (char.chargenStep < 6) {
-    return { ok: false, message: "Freebie spending is only available in Step 6." };
+    return {
+      ok: false,
+      message: "Freebie spending is only available in Step 6.",
+    };
   }
 
   const res = resolveTrait(char, rawTrait);
@@ -349,9 +408,24 @@ export function applySpend(char: IWoDChar, rawTrait: string, rawDots: string): S
   if (!splat) return { ok: false, message: "Splat not found." };
 
   const cost = freebiesCost(splat, res.field, dots);
-  if (cost === 0) return { ok: false, message: `Cannot spend freebies on "${rawTrait}".` };
+  if (cost === 0) {
+    return { ok: false, message: `Cannot spend freebies on "${rawTrait}".` };
+  }
   if (cost > char.freebiesRemaining) {
-    return { ok: false, message: `Not enough freebies (need ${cost}, have ${char.freebiesRemaining}).` };
+    return {
+      ok: false,
+      message:
+        `Not enough freebies (need ${cost}, have ${char.freebiesRemaining}).`,
+    };
+  }
+
+  // VtM clan-Discipline gate (Caitiff pick freely, flagged for ST).
+  if (res.field.startsWith("disciplines.")) {
+    const discName = res.field.slice("disciplines.".length);
+    if (isBaseDiscipline(discName)) {
+      const gate = chargenDisciplineGate(char, discName);
+      if (!gate.ok) return { ok: false, message: gate.message! };
+    }
   }
 
   // Apply the dot increase. Attributes store extras above ATTR_BASE;
@@ -372,18 +446,25 @@ export function applySpend(char: IWoDChar, rawTrait: string, rawDots: string): S
   setNestedField(char, res.field, next);
   char.freebiesRemaining -= cost;
   // Store the canonical field path as the trait identifier (bounded, unambiguous).
-  const canonicalTrait = res.field.length <= 64 ? res.field : res.field.slice(0, 64);
+  const canonicalTrait = res.field.length <= 64
+    ? res.field
+    : res.field.slice(0, 64);
   char.freebiesLog.push({
     trait: canonicalTrait,
     dots,
     cost,
     timestamp: Date.now(),
   });
+  // Caitiff free-pick: flag ST review once.
+  if (res.field.startsWith("disciplines.") && isCaitiff(char)) {
+    noteCaitiffPick(char, res.field.slice("disciplines.".length));
+  }
   syncFreebiesDone(char);
 
   return {
     ok: true,
-    message: `Spent ${cost} freebies on ${rawTrait} (+${dots} dots). ${char.freebiesRemaining} remaining.`,
+    message:
+      `Spent ${cost} freebies on ${rawTrait} (+${dots} dots). ${char.freebiesRemaining} remaining.`,
     budget: validateStep(char, 6),
   };
 }
@@ -395,8 +476,15 @@ export function applyUnspend(char: IWoDChar, rawTrait: string): SetResult {
 
   // Entries are now keyed by canonical field path (e.g. "attributes.Strength");
   // match against the resolved field so lookup works regardless of input case.
-  const idx = [...char.freebiesLog].reverse().findIndex((e) => e.trait === res.field || e.trait.toLowerCase() === rawTrait.toLowerCase());
-  if (idx === -1) return { ok: false, message: `No freebie entries found for "${rawTrait}".` };
+  const idx = [...char.freebiesLog].reverse().findIndex((e) =>
+    e.trait === res.field || e.trait.toLowerCase() === rawTrait.toLowerCase()
+  );
+  if (idx === -1) {
+    return {
+      ok: false,
+      message: `No freebie entries found for "${rawTrait}".`,
+    };
+  }
 
   const realIdx = char.freebiesLog.length - 1 - idx;
   const entry = char.freebiesLog[realIdx];
@@ -409,7 +497,8 @@ export function applyUnspend(char: IWoDChar, rawTrait: string): SetResult {
 
   return {
     ok: true,
-    message: `Removed ${entry.cost} freebie spend on ${rawTrait}. ${char.freebiesRemaining} remaining.`,
+    message:
+      `Removed ${entry.cost} freebie spend on ${rawTrait}. ${char.freebiesRemaining} remaining.`,
     budget: validateStep(char, 6),
   };
 }
@@ -433,13 +522,10 @@ export function applyFreebiesDone(char: IWoDChar): SetResult {
   }
   char.freebiesDone = true;
   const left = char.freebiesRemaining;
-  const tip = left > 0
-    ? ` Leaving ${left} unspent (ok).`
-    : " Bank is empty.";
+  const tip = left > 0 ? ` Leaving ${left} unspent (ok).` : " Bank is empty.";
   return {
     ok: true,
-    message:
-      `Freebies closed.${tip}%r` +
+    message: `Freebies closed.${tip}%r` +
       `This is NOT a staff submit.%r` +
       `Next: %ch+sheet%cn to review, then ` +
       `%ch+chargen/submit%cn to send to staff.`,
@@ -468,18 +554,29 @@ export function advanceStep(char: IWoDChar): SetResult {
 
   const budget = validateStep(char, current);
   if (!budget.complete) {
-    return { ok: false, message: `Step ${current} is not complete yet.`, budget };
+    return {
+      ok: false,
+      message: `Step ${current} is not complete yet.`,
+      budget,
+    };
   }
 
   const newStep = (current + 1) as 1 | 2 | 3 | 4 | 5 | 6;
   char.chargenStep = newStep;
   if (newStep === 6 && current < 6) seedPools(char);
 
-  return { ok: true, message: `Advanced to Step ${char.chargenStep}.`, budget: validateStep(char, char.chargenStep) };
+  return {
+    ok: true,
+    message: `Advanced to Step ${char.chargenStep}.`,
+    budget: validateStep(char, char.chargenStep),
+  };
 }
 
 /** Returns the budget for any step without mutating. */
-export function getBudget(char: IWoDChar, step: 1 | 2 | 3 | 4 | 5 | 6): IStepBudget {
+export function getBudget(
+  char: IWoDChar,
+  step: 1 | 2 | 3 | 4 | 5 | 6,
+): IStepBudget {
   return validateStep(char, step);
 }
 
@@ -509,6 +606,31 @@ export function seedVtmDerived(char: IWoDChar): void {
   if (char.bloodPool === undefined || char.bloodPool > pools.bloodMax) {
     char.bloodPool = pools.bloodMax;
   }
+}
+
+/** True for base-catalog Disciplines (not blood-magic secondary paths). */
+function isBaseDiscipline(discName: string): boolean {
+  const ext = SplatRegistry.get("vtm")?.ext as IVtmSplatExt | undefined;
+  return !!ext && Object.values(ext.disciplines).some(
+    (d) => d.name.toLowerCase() === discName.toLowerCase(),
+  );
+}
+
+/** True when the character is clanless (Caitiff picks Disciplines freely). */
+function isCaitiff(char: IWoDChar): boolean {
+  return char.splat === "vtm" && char.clan?.toLowerCase() === "caitiff";
+}
+
+/**
+ * Flag Caitiff free-pick Disciplines for ST review (V20 p.83).
+ * Appends once; staff see it on the approval sheet.
+ */
+function noteCaitiffPick(char: IWoDChar, discName: string): void {
+  const MARK = "Caitiff free-pick";
+  if (char.staffNotes?.includes(MARK)) return;
+  const line =
+    `${MARK} Discipline (${discName}) -- ST approval required at review.`;
+  char.staffNotes = char.staffNotes ? `${char.staffNotes}\n${line}` : line;
 }
 
 /** Seed VtM defaults when a clan is chosen. */
@@ -566,20 +688,26 @@ function applyTribe(char: IWoDChar, value: string): SetResult {
   }
   // Fuzzy match: exact -> display name prefix -> id -> Levenshtein
   const lower = value.toLowerCase();
-  const tribe =
-    ext.tribes.find((t) => t.displayName.toLowerCase() === lower) ??
+  const tribe = ext.tribes.find((t) => t.displayName.toLowerCase() === lower) ??
     ext.tribes.find((t) => t.id === lower) ??
     ext.tribes.find((t) => t.displayName.toLowerCase().startsWith(lower)) ??
     ext.tribes.find((t) => t.id.startsWith(lower));
 
   if (!tribe) {
     const names = ext.tribes.map((t) => t.displayName).join(", ");
-    return { ok: false, message: `Unknown tribe "${value}". Valid tribes: ${names}` };
+    return {
+      ok: false,
+      message: `Unknown tribe "${value}". Valid tribes: ${names}`,
+    };
   }
 
   char.tribe = tribe.id;
   seedPools(char);
-  return { ok: true, message: `Set tribe to "${tribe.displayName}".`, budget: validateStep(char, 1) };
+  return {
+    ok: true,
+    message: `Set tribe to "${tribe.displayName}".`,
+    budget: validateStep(char, 1),
+  };
 }
 
 /** Values that mean "take this gift" when the trait itself is the gift name. */
@@ -615,11 +743,12 @@ function applyGiftAuto(char: IWoDChar, rawName: string): SetResult {
   const breedDef = ext.breeds?.find((b) => b.id === char.breed);
   const auspiceDef = ext.auspices?.find((a) => a.id === char.auspice);
   const tribeDef = ext.tribes?.find((t) => t.id === char.tribe);
-  const pools: Array<{ slot: "breed" | "auspice" | "tribe"; list: string[] }> = [
-    { slot: "breed", list: breedDef?.beginningGifts ?? [] },
-    { slot: "auspice", list: auspiceDef?.beginningGifts ?? [] },
-    { slot: "tribe", list: tribeDef?.beginningGifts ?? [] },
-  ];
+  const pools: Array<{ slot: "breed" | "auspice" | "tribe"; list: string[] }> =
+    [
+      { slot: "breed", list: breedDef?.beginningGifts ?? [] },
+      { slot: "auspice", list: auspiceDef?.beginningGifts ?? [] },
+      { slot: "tribe", list: tribeDef?.beginningGifts ?? [] },
+    ];
 
   const lower = name.toLowerCase();
   // Exact match first, then unique prefix across all three pools.
@@ -648,15 +777,12 @@ function applyGiftAuto(char: IWoDChar, rawName: string): SetResult {
     const avail = pools.flatMap((p) => p.list).join(", ");
     return {
       ok: false,
-      message:
-        `"${name}" is not in your starting gift pools. ` +
+      message: `"${name}" is not in your starting gift pools. ` +
         `Available: ${avail}. See %ch+chargen/giftlist%cn.`,
     };
   }
   if (byName.size > 1) {
-    const names = [...byName.keys()].map((k) =>
-      byName.get(k)![0].gift
-    );
+    const names = [...byName.keys()].map((k) => byName.get(k)![0].gift);
     return {
       ok: false,
       message: `Ambiguous gift "${name}". Try: ${names.join(", ")}`,
@@ -742,50 +868,88 @@ function applySpecialty(
   if (isAttr) {
     const total = ATTR_BASE + (char.attributes[parent] ?? 0);
     if (total < 4) {
-      return { ok: false, message: `${parent} must be at least 4 to assign a specialty (currently ${total}).` };
+      return {
+        ok: false,
+        message:
+          `${parent} must be at least 4 to assign a specialty (currently ${total}).`,
+      };
     }
     char.attributeSpecialties[parent] = value;
-    return { ok: true, message: `Set ${parent} specialty to "${value}".`, budget: validateStep(char, 2) };
+    return {
+      ok: true,
+      message: `Set ${parent} specialty to "${value}".`,
+      budget: validateStep(char, 2),
+    };
   }
 
   if (isAbil) {
     const dots = char.abilities[parent] ?? 0;
-    const isOverride = (SPECIALTY_OVERRIDE_LIST as readonly string[]).includes(parent);
+    const isOverride = (SPECIALTY_OVERRIDE_LIST as readonly string[]).includes(
+      parent,
+    );
     if (dots < 4 && !isOverride) {
-      return { ok: false, message: `${parent} must be at least 4 to assign a specialty (currently ${dots}).` };
+      return {
+        ok: false,
+        message:
+          `${parent} must be at least 4 to assign a specialty (currently ${dots}).`,
+      };
     }
     char.abilitySpecialties[parent] = value;
-    return { ok: true, message: `Set ${parent} specialty to "${value}".`, budget: validateStep(char, 3) };
+    return {
+      ok: true,
+      message: `Set ${parent} specialty to "${value}".`,
+      budget: validateStep(char, 3),
+    };
   }
 
   return { ok: false, message: `Cannot set specialty on "${rawTrait}".` };
 }
 
-function applyComposite(char: IWoDChar, field: string, value: string): SetResult {
+function applyComposite(
+  char: IWoDChar,
+  field: string,
+  value: string,
+): SetResult {
   if (field === "attributePriority") {
     const parts = value.toLowerCase().split(/[\/,\s]+/).filter(Boolean);
-    if (parts.length !== 3 || new Set(parts).size !== 3 ||
-      !parts.every((p) => ATTR_CATEGORY_NAMES.includes(p as AttributeGroup))) {
+    if (
+      parts.length !== 3 || new Set(parts).size !== 3 ||
+      !parts.every((p) => ATTR_CATEGORY_NAMES.includes(p as AttributeGroup))
+    ) {
       return {
         ok: false,
-        message: `Attribute priority must be 3 unique values from: ${ATTR_CATEGORY_NAMES.join(", ")}. Example: +chargen/priority attrs=physical/social/mental`,
+        message: `Attribute priority must be 3 unique values from: ${
+          ATTR_CATEGORY_NAMES.join(", ")
+        }. Example: +chargen/priority attrs=physical/social/mental`,
       };
     }
     char.attributePriority = parts as [string, string, string];
-    return { ok: true, message: `Attribute priority: ${parts.join(" > ")}.`, budget: validateStep(char, 2) };
+    return {
+      ok: true,
+      message: `Attribute priority: ${parts.join(" > ")}.`,
+      budget: validateStep(char, 2),
+    };
   }
 
   if (field === "abilityPriority") {
     const parts = value.toLowerCase().split(/[\/,\s]+/).filter(Boolean);
-    if (parts.length !== 3 || new Set(parts).size !== 3 ||
-      !parts.every((p) => ABIL_CATEGORY_NAMES.includes(p as AbilityGroup))) {
+    if (
+      parts.length !== 3 || new Set(parts).size !== 3 ||
+      !parts.every((p) => ABIL_CATEGORY_NAMES.includes(p as AbilityGroup))
+    ) {
       return {
         ok: false,
-        message: `Ability priority must be 3 unique values from: ${ABIL_CATEGORY_NAMES.join(", ")}. Example: +chargen/priority abilities=talents/skills/knowledges`,
+        message: `Ability priority must be 3 unique values from: ${
+          ABIL_CATEGORY_NAMES.join(", ")
+        }. Example: +chargen/priority abilities=talents/skills/knowledges`,
       };
     }
     char.abilityPriority = parts as [string, string, string];
-    return { ok: true, message: `Ability priority: ${parts.join(" > ")}.`, budget: validateStep(char, 3) };
+    return {
+      ok: true,
+      message: `Ability priority: ${parts.join(" > ")}.`,
+      budget: validateStep(char, 3),
+    };
   }
 
   return { ok: false, message: `Unknown composite field "${field}".` };
@@ -806,8 +970,7 @@ function applyMerit(char: IWoDChar, rawName: string): SetResult {
   if (!splat?.merits?.length) {
     return {
       ok: false,
-      message:
-        `No merit list defined for ${splat?.name ?? char.splat}. ` +
+      message: `No merit list defined for ${splat?.name ?? char.splat}. ` +
         `See staff for custom merits.`,
     };
   }
@@ -828,8 +991,7 @@ function applyMerit(char: IWoDChar, rawName: string): SetResult {
   if (!def) {
     return {
       ok: false,
-      message:
-        `Unknown merit "${base}". See %ch+chargen/meritlist%cn.`,
+      message: `Unknown merit "${base}". See %ch+chargen/meritlist%cn.`,
     };
   }
 
@@ -848,15 +1010,13 @@ function applyMerit(char: IWoDChar, rawName: string): SetResult {
     if (ownedKeys.length > 1) {
       return {
         ok: false,
-        message:
-          `Which ${def.name}? Owned: ${ownedKeys.join(", ")}. ` +
+        message: `Which ${def.name}? Owned: ${ownedKeys.join(", ")}. ` +
           `Remove with merit=${def.name}: <${label}>`,
       };
     }
     return {
       ok: false,
-      message:
-        `${def.name} needs a ${label}. ` +
+      message: `${def.name} needs a ${label}. ` +
         `Example: %ch+chargen/set merit=${def.name}: <${label}>%cn`,
     };
   }
@@ -888,16 +1048,14 @@ function applyMerit(char: IWoDChar, rawName: string): SetResult {
   if (def.cost < 1) {
     return {
       ok: false,
-      message:
-        `Merit "${def.name}" has an invalid cost (${def.cost}). ` +
+      message: `Merit "${def.name}" has an invalid cost (${def.cost}). ` +
         `Contact staff.`,
     };
   }
   if (def.cost > char.freebiesRemaining) {
     return {
       ok: false,
-      message:
-        `"${def.name}" costs ${def.cost} freebie pts -- ` +
+      message: `"${def.name}" costs ${def.cost} freebie pts -- ` +
         `you have ${char.freebiesRemaining}.`,
     };
   }
@@ -913,8 +1071,7 @@ function applyMerit(char: IWoDChar, rawName: string): SetResult {
   syncFreebiesDone(char);
   return {
     ok: true,
-    message:
-      `Added merit "${key}" (${def.cost} pt). ` +
+    message: `Added merit "${key}" (${def.cost} pt). ` +
       `${char.freebiesRemaining} freebies remaining.`,
     budget: validateStep(char, 5),
   };
@@ -936,8 +1093,7 @@ function removeMeritKey(char: IWoDChar, key: string): SetResult {
   syncFreebiesDone(char);
   return {
     ok: true,
-    message:
-      `Removed merit "${key}". ` +
+    message: `Removed merit "${key}". ` +
       `${char.freebiesRemaining} freebies remaining.`,
     budget: validateStep(char, 5),
   };
@@ -1020,7 +1176,12 @@ function splitDotsDetail(raw: string): { dots: string; detail?: string } {
 function applyFlaw(char: IWoDChar, rawName: string): SetResult {
   const splat = SplatRegistry.get(char.splat);
   if (!splat?.flaws?.length) {
-    return { ok: false, message: `No flaw list defined for ${splat?.name ?? char.splat}. See staff for custom flaws.` };
+    return {
+      ok: false,
+      message: `No flaw list defined for ${
+        splat?.name ?? char.splat
+      }. See staff for custom flaws.`,
+    };
   }
   const name = stripMushCodes(rawName).trim();
   const lower = name.toLowerCase();
@@ -1028,14 +1189,21 @@ function applyFlaw(char: IWoDChar, rawName: string): SetResult {
     splat.flaws.find((f) => f.name.toLowerCase().startsWith(lower));
   if (!def) {
     const names = splat.flaws.map((f) => `${f.name} (${f.bonus}pt)`).join(", ");
-    return { ok: false, message: `Unknown flaw "${name}". Available: ${names}` };
+    return {
+      ok: false,
+      message: `Unknown flaw "${name}". Available: ${names}`,
+    };
   }
 
   char.flaws = char.flaws ?? {};
 
   // Guard: data integrity -- flaw bonus must be positive
   if (def.bonus < 1) {
-    return { ok: false, message: `Flaw "${def.name}" has an invalid bonus (${def.bonus}). Contact staff.` };
+    return {
+      ok: false,
+      message:
+        `Flaw "${def.name}" has an invalid bonus (${def.bonus}). Contact staff.`,
+    };
   }
 
   // Toggle: if already present, remove and deduct bonus
@@ -1046,11 +1214,21 @@ function applyFlaw(char: IWoDChar, rawName: string): SetResult {
       // Freebies already spent down -- deduct what we can, warn player
       char.freebiesRemaining = 0;
       syncFreebiesDone(char);
-      return { ok: true, message: `Removed flaw "${def.name}". Warning: freebie bonus already spent; remaining clamped to 0.`, budget: validateStep(char, 5) };
+      return {
+        ok: true,
+        message:
+          `Removed flaw "${def.name}". Warning: freebie bonus already spent; remaining clamped to 0.`,
+        budget: validateStep(char, 5),
+      };
     }
     char.freebiesRemaining -= bonus;
     syncFreebiesDone(char);
-    return { ok: true, message: `Removed flaw "${def.name}". ${char.freebiesRemaining} freebies remaining.`, budget: validateStep(char, 5) };
+    return {
+      ok: true,
+      message:
+        `Removed flaw "${def.name}". ${char.freebiesRemaining} freebies remaining.`,
+      budget: validateStep(char, 5),
+    };
   }
 
   // Add: check total flaw bonus cap
@@ -1058,13 +1236,21 @@ function applyFlaw(char: IWoDChar, rawName: string): SetResult {
   if (currentFlawTotal + def.bonus > MAX_FLAW_BONUS) {
     return {
       ok: false,
-      message: `Cannot add "${def.name}" -- total flaw bonus would be ${currentFlawTotal + def.bonus}, exceeding the ${MAX_FLAW_BONUS}-point cap.`,
+      message: `Cannot add "${def.name}" -- total flaw bonus would be ${
+        currentFlawTotal + def.bonus
+      }, exceeding the ${MAX_FLAW_BONUS}-point cap.`,
     };
   }
   char.flaws[def.name] = def.bonus;
   char.freebiesRemaining += def.bonus;
   syncFreebiesDone(char);
-  return { ok: true, message: `Added flaw "${def.name}" (+${def.bonus} freebie pt${def.bonus !== 1 ? "s" : ""}). ${char.freebiesRemaining} freebies remaining.`, budget: validateStep(char, 5) };
+  return {
+    ok: true,
+    message: `Added flaw "${def.name}" (+${def.bonus} freebie pt${
+      def.bonus !== 1 ? "s" : ""
+    }). ${char.freebiesRemaining} freebies remaining.`,
+    budget: validateStep(char, 5),
+  };
 }
 
 // -- Notes (+notes/set, +notes/del, +notes/public, +notes/private) ---------
@@ -1074,20 +1260,32 @@ function applyFlaw(char: IWoDChar, rawName: string): SetResult {
  * Note names are case-insensitive for lookup; the original casing is preserved
  * on first write and kept on update.
  */
-export function applyNote(char: IWoDChar, rawName: string, rawText: string): SetResult {
+export function applyNote(
+  char: IWoDChar,
+  rawName: string,
+  rawText: string,
+): SetResult {
   const name = stripMushCodes(rawName).trim();
   if (!name) return { ok: false, message: "Note name cannot be empty." };
   if (name.length > MAX_NOTE_NAME_LEN) {
-    return { ok: false, message: `Note name is too long (max ${MAX_NOTE_NAME_LEN} characters).` };
+    return {
+      ok: false,
+      message: `Note name is too long (max ${MAX_NOTE_NAME_LEN} characters).`,
+    };
   }
   const text = stripMushCodes(rawText).trim();
   if (!text) return { ok: false, message: "Note text cannot be empty." };
   if (text.length > MAX_NOTE_LEN) {
-    return { ok: false, message: `Note text is too long (max ${MAX_NOTE_LEN} characters).` };
+    return {
+      ok: false,
+      message: `Note text is too long (max ${MAX_NOTE_LEN} characters).`,
+    };
   }
 
   char.notes = char.notes ?? [];
-  const existing = char.notes.find((n) => n.name.toLowerCase() === name.toLowerCase());
+  const existing = char.notes.find((n) =>
+    n.name.toLowerCase() === name.toLowerCase()
+  );
   if (existing) {
     existing.text = text;
     existing.updatedAt = Date.now();
@@ -1104,7 +1302,9 @@ export function applyNote(char: IWoDChar, rawName: string, rawText: string): Set
 export function deleteNote(char: IWoDChar, rawName: string): SetResult {
   const name = rawName.trim();
   char.notes = char.notes ?? [];
-  const idx = char.notes.findIndex((n) => n.name.toLowerCase() === name.toLowerCase());
+  const idx = char.notes.findIndex((n) =>
+    n.name.toLowerCase() === name.toLowerCase()
+  );
   if (idx === -1) return { ok: false, message: `No note named "${name}".` };
   const removed = char.notes.splice(idx, 1)[0];
   return { ok: true, message: `Deleted note "${removed.name}".` };
@@ -1113,13 +1313,22 @@ export function deleteNote(char: IWoDChar, rawName: string): SetResult {
 /**
  * Set the public/private visibility of a named note.
  */
-export function setNotePublic(char: IWoDChar, rawName: string, isPublic: boolean): SetResult {
+export function setNotePublic(
+  char: IWoDChar,
+  rawName: string,
+  isPublic: boolean,
+): SetResult {
   const name = rawName.trim();
   char.notes = char.notes ?? [];
-  const note = char.notes.find((n) => n.name.toLowerCase() === name.toLowerCase());
+  const note = char.notes.find((n) =>
+    n.name.toLowerCase() === name.toLowerCase()
+  );
   if (!note) return { ok: false, message: `No note named "${name}".` };
   note.isPublic = isPublic;
-  return { ok: true, message: `Note "${note.name}" is now ${isPublic ? "public" : "private"}.` };
+  return {
+    ok: true,
+    message: `Note "${note.name}" is now ${isPublic ? "public" : "private"}.`,
+  };
 }
 
 // -- Nested field accessor/setter -------------------------------------------
@@ -1138,7 +1347,9 @@ function setNestedField(obj: object, path: string, value: unknown): void {
 
 function getNestedField(obj: object, path: string): unknown {
   return path.split(".").reduce<unknown>((acc, key) => {
-    if (acc && typeof acc === "object") return (acc as Record<string, unknown>)[key];
+    if (acc && typeof acc === "object") {
+      return (acc as Record<string, unknown>)[key];
+    }
     return undefined;
   }, obj);
 }

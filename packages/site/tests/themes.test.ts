@@ -1,11 +1,7 @@
 /**
  * FE theme zip install + registry.
  */
-import {
-  assertEquals,
-  assertExists,
-  assertStringIncludes,
-} from "@std/assert";
+import { assertEquals, assertExists, assertStringIncludes } from "@std/assert";
 import { dirname, fromFileUrl, join } from "@std/path";
 import { zipSync } from "npm:fflate@0.8.2";
 import {
@@ -107,8 +103,7 @@ Deno.test(
           bannerImage: "imgs/header.png",
           title: "Demo",
         }),
-        "site.css":
-          "/* demo */\n:root{--x:url(\"imgs/bg.png\")}\n",
+        "site.css": '/* demo */\n:root{--x:url("imgs/bg.png")}\n',
         "imgs/header.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
       });
 

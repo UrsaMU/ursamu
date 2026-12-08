@@ -4,14 +4,9 @@
  */
 import { addCmd } from "../../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../../commands/types.ts";
-import { header, divider, footer } from "../../format/handlers.ts";
+import { divider, footer, header } from "../../format/handlers.ts";
 import { isStaffFlags } from "./time-fmt.ts";
-import {
-  byScope,
-  motdSet,
-  motdDel,
-  motdReset,
-} from "./motd-admin.ts";
+import { byScope, motdDel, motdReset, motdSet } from "./motd-admin.ts";
 
 function isAdmin(u: IUrsamuSDK): boolean {
   return isStaffFlags(u.me.flags) &&

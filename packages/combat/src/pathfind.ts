@@ -79,8 +79,7 @@ export async function nextHopToward(
 
   while (open.length > 0) {
     open.sort(
-      (a, b) =>
-        (dist.get(a) ?? Infinity) - (dist.get(b) ?? Infinity),
+      (a, b) => (dist.get(a) ?? Infinity) - (dist.get(b) ?? Infinity),
     );
     const cur = open.shift()!;
     if (closed.has(cur)) continue;

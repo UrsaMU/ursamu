@@ -13,14 +13,22 @@
 import type { IPronounSet, IWoDChar } from "./types.ts";
 
 export const DEFAULT_PRONOUNS: IPronounSet = {
-  subject: "they", object: "them", possessive: "their", absolute: "theirs",
+  subject: "they",
+  object: "them",
+  possessive: "their",
+  absolute: "theirs",
 };
 
 export const PRONOUN_PRESETS: Record<string, IPronounSet> = {
-  he:   { subject: "he",   object: "him",  possessive: "his",   absolute: "his"    },
-  she:  { subject: "she",  object: "her",  possessive: "her",   absolute: "hers"   },
-  they: { subject: "they", object: "them", possessive: "their", absolute: "theirs" },
-  it:   { subject: "it",   object: "it",   possessive: "its",   absolute: "its"    },
+  he: { subject: "he", object: "him", possessive: "his", absolute: "his" },
+  she: { subject: "she", object: "her", possessive: "her", absolute: "hers" },
+  they: {
+    subject: "they",
+    object: "them",
+    possessive: "their",
+    absolute: "theirs",
+  },
+  it: { subject: "it", object: "it", possessive: "its", absolute: "its" },
 };
 
 export function pronounsFor(char: IWoDChar | null | undefined): IPronounSet {

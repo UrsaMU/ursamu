@@ -7,11 +7,11 @@
  *   text:read, text:set
  */
 import {
-  sessions,
-  send as coreSend,
   broadcastAll,
-  setConfig,
   DBO,
+  send as coreSend,
+  sessions,
+  setConfig,
 } from "@ursamu/core";
 import type { SDKContext } from "../sdk-service.ts";
 import { dbojs } from "../../world/dbobjs.ts";
@@ -26,7 +26,7 @@ function scheduleExit(code: number): void {
     // Soft-reboot: suppress connect/disconnect channel spam.
     import("../../sys/reboot-flag.ts").then(({ markSoftReboot }) => {
       markSoftReboot();
-    }).catch(() => { /* ignore */ });
+    }).catch(() => {/* ignore */});
   }
   setTimeout(async () => {
     try {
@@ -48,7 +48,7 @@ async function actorIsAdmin(context: SDKContext | undefined): Promise<boolean> {
     f.includes("superuser");
 }
 
-type Msg    = Record<string, unknown>;
+type Msg = Record<string, unknown>;
 type Worker = globalThis.Worker;
 
 function respond(worker: Worker, msgId: unknown, data: unknown): void {
@@ -56,22 +56,33 @@ function respond(worker: Worker, msgId: unknown, data: unknown): void {
 }
 
 const ALLOWED_CONFIG_KEYS = new Set([
-  "server.name", "server.description", "server.banner",
-  "server.corsOrigins", "server.maxConnections",
-  "game.maxPlayers", "game.description", "game.loginMessage", "game.welcomeMessage",
+  "server.name",
+  "server.description",
+  "server.banner",
+  "server.corsOrigins",
+  "server.maxConnections",
+  "server.apiRateLimit",
+  "server.apiRateWindowMs",
+  "game.maxPlayers",
+  "game.description",
+  "game.loginMessage",
+  "game.welcomeMessage",
 ]);
 
 const texts = new DBO<{ id: string; content: string }>("server.texts");
 
 export async function handleSysMessage(
-  msg:     Msg,
-  worker:  Worker,
+  msg: Msg,
+  worker: Worker,
   context: SDKContext | undefined,
 ): Promise<void> {
   const { type, msgId } = msg;
 
   if (type === "sys:setConfig") {
-    if (msg.key && msg.value !== undefined && ALLOWED_CONFIG_KEYS.has(msg.key as string)) {
+    if (
+      msg.key && msg.value !== undefined &&
+      ALLOWED_CONFIG_KEYS.has(msg.key as string)
+    ) {
       setConfig(msg.key as string, msg.value);
     }
     respond(worker, msgId, null);
@@ -89,9 +100,7 @@ export async function handleSysMessage(
 
   if (type === "sys:update") {
     respond(worker, msgId, null);
-    const socketTargets = context?.socketId
-      ? [context.socketId as string]
-      : [];
+    const socketTargets = context?.socketId ? [context.socketId as string] : [];
     const branch = String(msg.branch || "");
     const skipReboot = msg.reboot === false;
 
@@ -104,8 +113,7 @@ export async function handleSysMessage(
       try {
         const result = await runCodebaseUpdate({
           branch,
-          log: (line) =>
-            coreSend(socketTargets, `%chGame>%cn ${line}`),
+          log: (line) => coreSend(socketTargets, `%chGame>%cn ${line}`),
         });
         if (!result.ok || !result.cached) {
           coreSend(
@@ -136,17 +144,14 @@ export async function handleSysMessage(
     respond(worker, msgId, null);
     const withUpdate = msg.update !== false;
     const branch = String(msg.branch || "");
-    const socketTargets = context?.socketId
-      ? [context.socketId as string]
-      : [];
+    const socketTargets = context?.socketId ? [context.socketId as string] : [];
 
     (async () => {
       if (withUpdate) {
         try {
           const result = await runCodebaseUpdate({
             branch,
-            log: (line) =>
-              coreSend(socketTargets, `%chGame>%cn ${line}`),
+            log: (line) => coreSend(socketTargets, `%chGame>%cn ${line}`),
           });
           if (!result.ok || !result.cached) {
             coreSend(
@@ -200,25 +205,36 @@ export async function handleSysMessage(
 }
 
 export async function handleTextMessage(
-  msg:    Msg,
+  msg: Msg,
   worker: Worker,
 ): Promise<void> {
   const { type, msgId } = msg;
 
   if (type === "text:read") {
-    if (!msg.id) { respond(worker, msgId, ""); return; }
+    if (!msg.id) {
+      respond(worker, msgId, "");
+      return;
+    }
     const entry = await texts.queryOne({ id: msg.id as string });
     respond(worker, msgId, entry ? entry.content : "");
     return;
   }
 
   if (type === "text:set") {
-    if (msg.id === undefined || msg.content === undefined) { respond(worker, msgId, null); return; }
+    if (msg.id === undefined || msg.content === undefined) {
+      respond(worker, msgId, null);
+      return;
+    }
     const existing = await texts.queryOne({ id: msg.id as string });
     if (existing) {
-      await texts.modify({ id: msg.id as string }, "$set", { content: msg.content as string });
+      await texts.modify({ id: msg.id as string }, "$set", {
+        content: msg.content as string,
+      });
     } else {
-      await texts.create({ id: msg.id as string, content: msg.content as string });
+      await texts.create({
+        id: msg.id as string,
+        content: msg.content as string,
+      });
     }
     respond(worker, msgId, null);
     return;

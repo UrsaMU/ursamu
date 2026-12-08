@@ -98,9 +98,7 @@ function makeSystem(label: string, store: EncounterStore) {
         kind: a.kind,
         isOut: a.hp <= 0,
         healthFrac: a.maxHp > 0 ? a.hp / a.maxHp : 0,
-        aiKey: a.kind === "npc"
-          ? (a.aiKey ?? "aggressive")
-          : undefined,
+        aiKey: a.kind === "npc" ? (a.aiKey ?? "aggressive") : undefined,
       };
       return Promise.resolve(view);
     },

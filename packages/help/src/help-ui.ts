@@ -151,8 +151,7 @@ export function sendHelpIndexUi(
     { type: "header", title: "Help" },
     {
       type: "text",
-      content:
-        "Choose a section or topic. " +
+      content: "Choose a section or topic. " +
         "Type %chhelp <name>%cn anytime.",
     },
   ];
@@ -160,9 +159,7 @@ export function sendHelpIndexUi(
   if (sectionNames.length) {
     components.push(columnActions(
       "Sections",
-      sectionNames.map((sec) =>
-        topicChip(sec.toUpperCase(), `help ${sec}`)
-      ),
+      sectionNames.map((sec) => topicChip(sec.toUpperCase(), `help ${sec}`)),
       4,
     ));
   }
@@ -170,9 +167,7 @@ export function sendHelpIndexUi(
   if (general.length) {
     components.push(columnActions(
       "Topics",
-      general.map((e) =>
-        topicChip(e.name.toUpperCase(), `help ${e.name}`)
-      ),
+      general.map((e) => topicChip(e.name.toUpperCase(), `help ${e.name}`)),
       4,
     ));
   }
@@ -188,7 +183,4 @@ export function sendHelpIndexUi(
   return true;
 }
 
-export {
-  sendHelpSectionUi,
-  sendHelpTopicUi,
-} from "./help-ui-views.ts";
+export { sendHelpSectionUi, sendHelpTopicUi } from "./help-ui-views.ts";

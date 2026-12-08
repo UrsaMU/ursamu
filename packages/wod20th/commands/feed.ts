@@ -3,9 +3,9 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
-import { feedFromVessel, feedFromHerd } from "../core/feed.ts";
+import { feedFromHerd, feedFromVessel } from "../core/feed.ts";
 import { isKindred } from "../core/kindred.ts";
-import { emitPoolRegained, emitHealthChanged } from "../hooks.ts";
+import { emitHealthChanged, emitPoolRegained } from "../hooks.ts";
 import { frame } from "../core/format.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 
@@ -148,9 +148,7 @@ SEE ALSO: +help blood, +help bond, +help humanity`,
     if (r.bondNote) u.send(`%cy${r.bondNote}%cn`);
     u.send(
       `%cr${u.util.displayName(u.me, u.me)} feeds from you` +
-        (r.vesselDamage
-          ? ` (${r.vesselDamage} lethal)`
-          : "") +
+        (r.vesselDamage ? ` (${r.vesselDamage} lethal)` : "") +
         `.%cn`,
       tgt.id,
     );

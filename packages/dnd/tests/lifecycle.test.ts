@@ -1,8 +1,8 @@
 /**
  * Plugin lifecycle: init wires hooks/guards; remove tears them down.
  */
-import { assertEquals, assert } from "@std/assert";
-import { gameHooks, cmds, addCmd } from "@ursamu/mush";
+import { assert, assertEquals } from "@std/assert";
+import { addCmd, cmds, gameHooks } from "@ursamu/mush";
 import {
   initVendorHooks,
   removeVendorHooks,
@@ -12,14 +12,8 @@ import {
   initEquippedGuards,
   removeEquippedGuards,
 } from "../src/integrations/equipped.ts";
-import {
-  initDndCombat,
-  removeDndCombat,
-} from "../src/combat/ports.ts";
-import {
-  getCombatPorts,
-  getEncounterStore,
-} from "@ursamu/combat";
+import { initDndCombat, removeDndCombat } from "../src/combat/ports.ts";
+import { getCombatPorts, getEncounterStore } from "@ursamu/combat";
 import { dndEncounterStore } from "../src/combat/ports.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
@@ -51,18 +45,28 @@ Deno.test("vendor hooks register and unregister", OPTS, () => {
               class: "Fighter",
               level: 1,
               abilities: {
-                strength: 10, dexterity: 10, constitution: 10,
-                intelligence: 10, wisdom: 10, charisma: 10,
+                strength: 10,
+                dexterity: 10,
+                constitution: 10,
+                intelligence: 10,
+                wisdom: 10,
+                charisma: 10,
               },
               skillProficiency: {},
               savingThrowProficiency: [],
               hp: { max: 10, current: 10, temp: 0 },
               hitDice: { max: 1, current: 1 },
-              ac: 10, speed: 30, equipment: [],
-              spellSlotsMax: {}, spellSlotsCurrent: {},
-              feats: [], spells: [], xp: 0,
+              ac: 10,
+              speed: 30,
+              equipment: [],
+              spellSlotsMax: {},
+              spellSlotsCurrent: {},
+              feats: [],
+              spells: [],
+              xp: 0,
               classes: { Fighter: 1 },
-              species: "Human", background: "Soldier",
+              species: "Human",
+              background: "Soldier",
               subclass: "",
             },
           },

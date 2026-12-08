@@ -6,7 +6,12 @@
 import { gameHooks } from "ursamu";
 import type { IUrsamuSDK } from "ursamu";
 
-import type { BiomeDefinition, Coord, MapBounds, MapEntity } from "./schemas.ts";
+import type {
+  BiomeDefinition,
+  Coord,
+  MapBounds,
+  MapEntity,
+} from "./schemas.ts";
 import { coordKey } from "./schemas.ts";
 import { defaultMapConfig } from "./config.default.ts";
 import { createTopologyEngine, type TopologyEngine } from "./topology.ts";
@@ -64,7 +69,10 @@ export const NW: DirectionDelta = { dx: -1, dy: -1 };
 
 // ─── Cost table ──────────────────────────────────────────────────────────────
 
-const TRAVERSAL_COST: Record<NonNullable<BiomeDefinition["traversal"]>, number> = {
+const TRAVERSAL_COST: Record<
+  NonNullable<BiomeDefinition["traversal"]>,
+  number
+> = {
   trivial: 1,
   easy: 1,
   rough: 2,
@@ -199,18 +207,40 @@ export async function moveCoord(
   // Impassable terrain — short-circuit BEFORE any DB write or guard run.
   if (!Number.isFinite(baseCost)) {
     const result: MoveFailure = {
-      ok: false, blocked: "impassable", cost: baseCost, biome, from, to,
+      ok: false,
+      blocked: "impassable",
+      cost: baseCost,
+      biome,
+      from,
+      to,
     };
-    emit("map:player:blocked", { playerId, from, to, reason: "impassable", biome });
+    emit("map:player:blocked", {
+      playerId,
+      from,
+      to,
+      reason: "impassable",
+      biome,
+    });
     return result;
   }
 
   // Overlay-level hard block (walls, doors).
   if (overlay?.blocksMovement === true) {
     const result: MoveFailure = {
-      ok: false, blocked: "overlay", cost: baseCost, biome, from, to,
+      ok: false,
+      blocked: "overlay",
+      cost: baseCost,
+      biome,
+      from,
+      to,
     };
-    emit("map:player:blocked", { playerId, from, to, reason: "overlay", biome });
+    emit("map:player:blocked", {
+      playerId,
+      from,
+      to,
+      reason: "overlay",
+      biome,
+    });
     return result;
   }
 
@@ -225,7 +255,13 @@ export async function moveCoord(
       continue;
     }
     if (!r.allow) {
-      emit("map:player:blocked", { playerId, from, to, reason: r.reason, biome });
+      emit("map:player:blocked", {
+        playerId,
+        from,
+        to,
+        reason: r.reason,
+        biome,
+      });
       return { ok: false, blocked: r.reason, cost: baseCost, biome, from, to };
     }
   }
@@ -288,14 +324,22 @@ function emit<K extends keyof MoveHookPayloads>(
  * RING_OFFSETS. Use STEP_DIRECTIONS for user-facing direction parsing.
  */
 export const STEP_DIRECTIONS: Record<string, DirectionDelta> = {
-  n: { dx: 0, dy: 1 }, north: { dx: 0, dy: 1 },
-  s: { dx: 0, dy: -1 }, south: { dx: 0, dy: -1 },
-  e: { dx: 1, dy: 0 }, east: { dx: 1, dy: 0 },
-  w: { dx: -1, dy: 0 }, west: { dx: -1, dy: 0 },
-  ne: { dx: 1, dy: 1 }, northeast: { dx: 1, dy: 1 },
-  nw: { dx: -1, dy: 1 }, northwest: { dx: -1, dy: 1 },
-  se: { dx: 1, dy: -1 }, southeast: { dx: 1, dy: -1 },
-  sw: { dx: -1, dy: -1 }, southwest: { dx: -1, dy: -1 },
+  n: { dx: 0, dy: 1 },
+  north: { dx: 0, dy: 1 },
+  s: { dx: 0, dy: -1 },
+  south: { dx: 0, dy: -1 },
+  e: { dx: 1, dy: 0 },
+  east: { dx: 1, dy: 0 },
+  w: { dx: -1, dy: 0 },
+  west: { dx: -1, dy: 0 },
+  ne: { dx: 1, dy: 1 },
+  northeast: { dx: 1, dy: 1 },
+  nw: { dx: -1, dy: 1 },
+  northwest: { dx: -1, dy: 1 },
+  se: { dx: 1, dy: -1 },
+  southeast: { dx: 1, dy: -1 },
+  sw: { dx: -1, dy: -1 },
+  southwest: { dx: -1, dy: -1 },
 };
 
 export interface EntityStepOptions {
@@ -308,8 +352,23 @@ export interface EntityStepOptions {
 }
 
 export type EntityStepResult =
-  | { ok: true; entity: MapEntity; from: Coord; to: Coord; cost: number; biome: BiomeDefinition }
-  | { ok: false; blocked: string; reason?: string; from: Coord; to: Coord; biome: BiomeDefinition; cost: number };
+  | {
+    ok: true;
+    entity: MapEntity;
+    from: Coord;
+    to: Coord;
+    cost: number;
+    biome: BiomeDefinition;
+  }
+  | {
+    ok: false;
+    blocked: string;
+    reason?: string;
+    from: Coord;
+    to: Coord;
+    biome: BiomeDefinition;
+    cost: number;
+  };
 
 /**
  * Single-step entity movement with full validation pipeline:
@@ -331,36 +390,66 @@ export async function entityStep(
   opts: EntityStepOptions = {},
 ): Promise<EntityStepResult> {
   const from = entity.coord;
-  const to: Coord = "x" in deltaOrCoord
-    ? { ...deltaOrCoord }
-    : ((): Coord => {
-      const next: Coord = { x: from.x + deltaOrCoord.dx, y: from.y + deltaOrCoord.dy, z: from.z };
-      if (from.realm !== undefined) next.realm = from.realm;
-      return next;
-    })();
+  const to: Coord = "x" in deltaOrCoord ? { ...deltaOrCoord } : ((): Coord => {
+    const next: Coord = {
+      x: from.x + deltaOrCoord.dx,
+      y: from.y + deltaOrCoord.dy,
+      z: from.z,
+    };
+    if (from.realm !== undefined) next.realm = from.realm;
+    return next;
+  })();
 
   const topo = opts.topology ?? createTopologyEngine(defaultMapConfig);
   const overlay = await getOverlay(to);
   let biome: BiomeDefinition;
   if (overlay?.biome) {
-    biome = defaultMapConfig.biomes.find((b) => b.id === overlay.biome) ?? topo.sample(to).biome;
+    biome = defaultMapConfig.biomes.find((b) => b.id === overlay.biome) ??
+      topo.sample(to).biome;
   } else {
     biome = topo.sample(to).biome;
   }
   const traversal = biome.traversal;
   const baseCost = traversal ? TRAVERSAL_COST[traversal] : 1;
 
-  const bounds = opts.bounds === undefined ? defaultMapConfig.bounds : (opts.bounds ?? undefined);
+  const bounds = opts.bounds === undefined
+    ? defaultMapConfig.bounds
+    : (opts.bounds ?? undefined);
   if (!isInBounds(to, bounds)) {
-    emit("map:player:blocked", { playerId: entity.controllerId ?? entity.id, from, to, reason: "bounds", biome });
+    emit("map:player:blocked", {
+      playerId: entity.controllerId ?? entity.id,
+      from,
+      to,
+      reason: "bounds",
+      biome,
+    });
     return { ok: false, blocked: "bounds", from, to, biome, cost: baseCost };
   }
   if (!Number.isFinite(baseCost)) {
-    emit("map:player:blocked", { playerId: entity.controllerId ?? entity.id, from, to, reason: "impassable", biome });
-    return { ok: false, blocked: "impassable", from, to, biome, cost: baseCost };
+    emit("map:player:blocked", {
+      playerId: entity.controllerId ?? entity.id,
+      from,
+      to,
+      reason: "impassable",
+      biome,
+    });
+    return {
+      ok: false,
+      blocked: "impassable",
+      from,
+      to,
+      biome,
+      cost: baseCost,
+    };
   }
   if (overlay?.blocksMovement === true) {
-    emit("map:player:blocked", { playerId: entity.controllerId ?? entity.id, from, to, reason: "overlay", biome });
+    emit("map:player:blocked", {
+      playerId: entity.controllerId ?? entity.id,
+      from,
+      to,
+      reason: "overlay",
+      biome,
+    });
     return { ok: false, blocked: "overlay", from, to, biome, cost: baseCost };
   }
 

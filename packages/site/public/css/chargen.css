@@ -1530,14 +1530,28 @@
   order: 0;
 }
 
-.cg-live__block[data-cg-sec="identity"] { order: 1; }
-.cg-live__block[data-cg-sec="stats"] { order: 2; }
-.cg-live__block[data-cg-sec="specialties"] { order: 3; }
-.cg-live__block[data-cg-sec="merits"] { order: 4; }
-.cg-live__block[data-cg-sec="contracts"] { order: 5; }
-.cg-live__block[data-cg-sec="powers"] { order: 6; }
+.cg-live__block[data-cg-sec="identity"] {
+  order: 1;
+}
+.cg-live__block[data-cg-sec="stats"] {
+  order: 2;
+}
+.cg-live__block[data-cg-sec="specialties"] {
+  order: 3;
+}
+.cg-live__block[data-cg-sec="merits"] {
+  order: 4;
+}
+.cg-live__block[data-cg-sec="contracts"] {
+  order: 5;
+}
+.cg-live__block[data-cg-sec="powers"] {
+  order: 6;
+}
 /* Advantages (health boxes) always last */
-.cg-live__block[data-cg-sec="advantages"] { order: 9; }
+.cg-live__block[data-cg-sec="advantages"] {
+  order: 9;
+}
 
 .cg-live__id {
   margin: 0 0 1rem;
@@ -1644,7 +1658,8 @@
   width: 1.2rem;
   height: 1.2rem;
   box-sizing: border-box;
-  border: 1.5px solid var(--site-border-strong, var(--site-accent-border, var(--site-border)));
+  border: 1.5px solid var(--site-border-strong, var(--site-accent-border,
+    var(--site-border)));
   border-radius: 2px;
   background: var(--site-bg-surface, transparent);
   color: var(--site-text);
@@ -1743,9 +1758,15 @@
   order: 0;
 }
 
-.cg-live__col[data-cg-cat="mental"] { order: 1; }
-.cg-live__col[data-cg-cat="physical"] { order: 2; }
-.cg-live__col[data-cg-cat="social"] { order: 3; }
+.cg-live__col[data-cg-cat="mental"] {
+  order: 1;
+}
+.cg-live__col[data-cg-cat="physical"] {
+  order: 2;
+}
+.cg-live__col[data-cg-cat="social"] {
+  order: 3;
+}
 
 .cg-live__col-title {
   font-family: var(--site-font-display);
@@ -1894,9 +1915,15 @@
     width: 100%;
   }
 
-  .cg-live__col[data-cg-cat="mental"] { order: 1; }
-  .cg-live__col[data-cg-cat="physical"] { order: 2; }
-  .cg-live__col[data-cg-cat="social"] { order: 3; }
+  .cg-live__col[data-cg-cat="mental"] {
+    order: 1;
+  }
+  .cg-live__col[data-cg-cat="physical"] {
+    order: 2;
+  }
+  .cg-live__col[data-cg-cat="social"] {
+    order: 3;
+  }
 
   .cg-live__concept {
     font-size: 1.25rem;
@@ -2663,8 +2690,7 @@
     justify-content: center;
   }
 
-  .cg-stepper--phases .cg-stepper__item.is-current
-    .cg-stepper__label {
+  .cg-stepper--phases .cg-stepper__item.is-current .cg-stepper__label {
     display: inline;
     max-width: 5rem;
   }
@@ -2866,7 +2892,6 @@
 .cg-runner__skill-sum > div.is-bad dd {
   color: var(--site-error, #f87171);
 }
-
 
 .cg-runner__foot {
   margin: 0;
@@ -3253,15 +3278,15 @@
     var(--site-bg-elevated, #12101c)
   );
   background-image: linear-gradient(
-      45deg,
-      transparent 50%,
-      var(--site-text-muted, #a39bb8) 50%
-    ),
+    45deg,
+    transparent 50%,
+    var(--site-text-muted, #a39bb8) 50%
+  ),
     linear-gradient(
-      135deg,
-      var(--site-text-muted, #a39bb8) 50%,
-      transparent 50%
-    );
+    135deg,
+    var(--site-text-muted, #a39bb8) 50%,
+    transparent 50%
+  );
   background-position:
     calc(100% - 0.85rem) 50%,
     calc(100% - 0.55rem) 50%;
@@ -3415,7 +3440,8 @@
 /* Equal-height control cells — label row + control row */
 .cg-lp-bar__row {
   display: grid;
-  grid-template-columns: minmax(7.5rem, 1fr) minmax(12rem, 2.2fr) minmax(7.5rem, 1fr);
+  grid-template-columns: minmax(7.5rem, 1fr) minmax(12rem, 2.2fr) minmax(7.5rem,
+    1fr);
   gap: 0.55rem 0.65rem;
   align-items: end;
   width: 100%;

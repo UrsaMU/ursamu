@@ -51,7 +51,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "Charisma+Intimidation",
     difficulty: 7,
     victoryReward: { track: "honor", amount: 1 },
-    declineCost:   { track: "honor", amount: 1 },
+    declineCost: { track: "honor", amount: 1 },
   },
   howling: {
     slug: "howling",
@@ -61,7 +61,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "Stamina+Performance",
     difficulty: 6,
     victoryReward: { track: "glory", amount: 1 },
-    declineCost:   { track: "honor", amount: 1 },
+    declineCost: { track: "honor", amount: 1 },
   },
   words: {
     slug: "words",
@@ -71,7 +71,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "Manipulation+Expression",
     difficulty: 7,
     victoryReward: { track: "wisdom", amount: 1 },
-    declineCost:   { track: "honor", amount: 1 },
+    declineCost: { track: "honor", amount: 1 },
   },
   wits: {
     slug: "wits",
@@ -81,7 +81,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "Wits+Enigmas",
     difficulty: 7,
     victoryReward: { track: "wisdom", amount: 1 },
-    declineCost:   { track: "honor", amount: 1 },
+    declineCost: { track: "honor", amount: 1 },
   },
   stories: {
     slug: "stories",
@@ -91,7 +91,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "Charisma+Performance",
     difficulty: 7,
     victoryReward: { track: "glory", amount: 1 },
-    declineCost:   { track: "honor", amount: 1 },
+    declineCost: { track: "honor", amount: 1 },
     bonusAuspice: "galliard",
   },
   spirits: {
@@ -102,7 +102,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "Wits+Occult",
     difficulty: 8,
     victoryReward: { track: "wisdom", amount: 1 },
-    declineCost:   { track: "honor", amount: 1 },
+    declineCost: { track: "honor", amount: 1 },
     bonusAuspice: "theurge",
   },
   "single-combat": {
@@ -113,7 +113,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "",
     difficulty: 6,
     victoryReward: { track: "glory", amount: 2 },
-    declineCost:   { track: "honor", amount: 1 },
+    declineCost: { track: "honor", amount: 1 },
     isCombat: true,
   },
   "klaive-duel": {
@@ -124,7 +124,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "",
     difficulty: 6,
     victoryReward: { track: "glory", amount: 2 },
-    declineCost:   { track: "honor", amount: 2 },
+    declineCost: { track: "honor", amount: 2 },
     isCombat: true,
     requiresKlaive: true,
   },
@@ -137,7 +137,7 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
     pool: "",
     difficulty: 6,
     victoryReward: { track: "glory", amount: 3 },
-    declineCost:   { track: "honor", amount: 2 },
+    declineCost: { track: "honor", amount: 2 },
     isCombat: true,
     requiresSeptConsent: true,
   },
@@ -147,6 +147,8 @@ export const CHALLENGE_TYPES: Record<string, IChallengeType> = {
 export function getChallengeType(slug: string): IChallengeType | undefined {
   const key = (slug ?? "").toLowerCase().trim();
   if (!key) return undefined;
-  if (!Object.prototype.hasOwnProperty.call(CHALLENGE_TYPES, key)) return undefined;
+  if (!Object.prototype.hasOwnProperty.call(CHALLENGE_TYPES, key)) {
+    return undefined;
+  }
   return CHALLENGE_TYPES[key];
 }

@@ -3,6 +3,7 @@
  *
  * Registered commands:
  *   help [<topic>]             connected  — browse or look up a topic
+ *   +help [<topic>] / @help [<topic>]    — same (MUX muscle memory)
  *   help/section [<name>]      connected  — list topics in a section
  *   +help/set <topic>=<text>   admin+     — create/update a DB help entry
  *   +help/del <topic>          admin+     — delete a DB help entry
@@ -13,13 +14,9 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { emitHelp } from "./hooks.ts";
 import { helpRegistry, slugify } from "./registry.ts";
-import { upsertEntry, deleteEntry } from "./providers/database.ts";
+import { deleteEntry, upsertEntry } from "./providers/database.ts";
 import { bustCache } from "./providers/file.ts";
-import {
-  renderEntry,
-  renderIndex,
-  renderSection,
-} from "./renderer.ts";
+import { renderEntry, renderIndex, renderSection } from "./renderer.ts";
 import {
   sendHelpIndexUi,
   sendHelpSectionUi,
@@ -27,24 +24,39 @@ import {
 } from "./help-ui.ts";
 import { filterTopicsForViewer } from "./visibility.ts";
 
+/**
+ * Matches `help` / `+help` / `@help` (optional /section). The negative
+ * lookahead keeps +help/set|del|reload routing to the admin commands
+ * registered below (they would otherwise be shadowed — this command
+ * registers first). Exported for tests.
+ */
+export const HELP_PATTERN =
+  /^(?:help|@help|\+help)(?!\/(?:set|del|reload)\b)(?:\/(section))?\s*(.*)/i;
+
 // ── help ────────────────────────────────────────────────────────────────────
 
 addCmd({
   name: "help",
-  pattern: /^help(?:\/(section))?\s*(.*)/i,
+  // Accept MUX-style +help / @help bare forms. The negative lookahead
+  // keeps +help/set|del|reload routing to the admin commands below
+  // (they're registered after this one and would otherwise be shadowed).
+  pattern: HELP_PATTERN,
   lock: "connected",
   category: "General",
   help: `help [<topic>]           — Show help for a topic.
 help/section [<name>]    — List all topics in a section.
 
+Aliases: +help [<topic>], @help [<topic>].
+
 Examples:
   help              Show the top-level section index.
+  +help             Same as help.
   help mail         Show help for the "mail" topic or section.
   help mail/send    Show help for the sub-topic "mail/send".
   help/section mail List all topics in the "mail" section.`,
   exec: async (u: IUrsamuSDK) => {
-    const sw    = (u.cmd.args[0] ?? "").toLowerCase().trim();
-    const raw   = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const raw = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
     const topic = slugify(raw);
 
     if (sw === "section") {
@@ -138,27 +150,33 @@ Examples:
   +help/set combat/dodge=Dodge reduces incoming damage by 50%.`,
   exec: async (u: IUrsamuSDK) => {
     const rawTopic = u.util.stripSubs(u.cmd.args[0]).trim();
-    const content  = u.util.stripSubs(u.cmd.args[1]).trim();
+    const content = u.util.stripSubs(u.cmd.args[1]).trim();
 
     if (!rawTopic) {
       u.send("Usage: +help/set <topic>=<text>");
       return;
     }
 
-    const topic   = slugify(rawTopic);
+    const topic = slugify(rawTopic);
     const section = topic.includes("/") ? topic.split("/")[0] : "general";
 
     const entry = await upsertEntry({
-      name:      topic,
+      name: topic,
       section,
       content,
-      tags:      [],
-      source:    "database",
+      tags: [],
+      source: "database",
       createdBy: u.me.id,
     });
 
     emitHelp("help:register", {
-      entry: { name: entry.name, section: entry.section, content: entry.content, source: "database", tags: entry.tags },
+      entry: {
+        name: entry.name,
+        section: entry.section,
+        content: entry.content,
+        source: "database",
+        tags: entry.tags,
+      },
     });
 
     u.send(`%chHelp entry '%cn${topic}%ch' saved.%cn`);
@@ -172,7 +190,8 @@ addCmd({
   pattern: /^\+help\/del\s+(.*)/i,
   lock: "connected admin+",
   category: "Admin",
-  help: `+help/del <topic>  — Delete a runtime help entry (database entries only).
+  help:
+    `+help/del <topic>  — Delete a runtime help entry (database entries only).
 
 Examples:
   +help/del house-rules     Remove the "house-rules" DB entry.
@@ -202,7 +221,8 @@ addCmd({
   pattern: /^\+help\/reload$/i,
   lock: "connected admin+",
   category: "Admin",
-  help: `+help/reload  — Clear the file provider cache and rescan all help directories.
+  help:
+    `+help/reload  — Clear the file provider cache and rescan all help directories.
 
 Use this after adding or editing .md files in ./help/ or any registered
 plugin help directory without restarting the server.
@@ -211,6 +231,8 @@ Examples:
   +help/reload    Rescan all help directories.`,
   exec: (u: IUrsamuSDK) => {
     bustCache();
-    u.send("%chHelp file cache cleared. Topics will be rescanned on next lookup.%cn");
+    u.send(
+      "%chHelp file cache cleared. Topics will be rescanned on next lookup.%cn",
+    );
   },
 });

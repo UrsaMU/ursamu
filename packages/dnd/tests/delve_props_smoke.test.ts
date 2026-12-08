@@ -1,15 +1,11 @@
 /**
  * Live-style smoke: open chest, use altar/campfire, no TAG>>.
  */
-import { assertEquals, assert } from "@std/assert";
-import { defaultSheet, migrateSheet } from
-  "../src/stats/dnd_sheet.ts";
+import { assert, assertEquals } from "@std/assert";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 import { openDndChest } from "../src/commands/chest-open.ts";
 import { useDndProp } from "../src/commands/prop-use.ts";
-import {
-  descCue,
-  useAction,
-} from "../src/world/interact.ts";
+import { descCue, useAction } from "../src/world/interact.ts";
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
@@ -97,8 +93,7 @@ function mockWorld() {
       sent.push(m);
     },
     util: {
-      displayName: (o: IDBObj) =>
-        (o.name || "?").split(";")[0],
+      displayName: (o: IDBObj) => (o.name || "?").split(";")[0],
       stripSubs: (s: string) => s,
       target: async (_me: IDBObj, q: string) => {
         const low = q.toLowerCase().replace(/^#/, "");
@@ -136,9 +131,7 @@ function mockWorld() {
         const o = {
           id,
           name: String(d.name || "thing"),
-          flags: d.flags instanceof Set
-            ? d.flags
-            : new Set(["thing"]),
+          flags: d.flags instanceof Set ? d.flags : new Set(["thing"]),
           location: String(d.location || ""),
           contents: [],
           state: (d.state as Record<string, unknown>) || {},
@@ -228,8 +221,10 @@ Deno.test("delve smoke: use altar then spent", OPTS, async () => {
 
   const out = sent.join("\n");
   assert(!out.includes(">>"));
-  assert(out.toLowerCase().includes("heal") ||
-    out.toLowerCase().includes("warmth"));
+  assert(
+    out.toLowerCase().includes("heal") ||
+      out.toLowerCase().includes("warmth"),
+  );
 
   const r2 = await useDndProp(u, altar);
   assertEquals(r2.ok, false);

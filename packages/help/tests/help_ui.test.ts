@@ -1,15 +1,15 @@
 /**
  * Web help UI — multi-column clickable topics + SEE ALSO.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
+  columnActions,
+  parseSeeAlso,
   prefersWebUi,
   sendHelpIndexUi,
   sendHelpSectionUi,
   sendHelpTopicUi,
   topicChip,
-  columnActions,
-  parseSeeAlso,
 } from "../src/help-ui.ts";
 import type { HelpEntry } from "../src/registry.ts";
 import type { IUrsamuSDK } from "@ursamu/mush";

@@ -3,16 +3,12 @@
  * Wraps engine math; does not own encounter lifecycle.
  */
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
-import type { ICPRCharacter, ICPRNpc, WoundState } from
-  "../../db/schemas.ts";
+import type { ICPRCharacter, ICPRNpc, WoundState } from "../../db/schemas.ts";
 import {
   applyDamageToChar,
   woundActionPenalty,
 } from "../../engine/character.ts";
-import {
-  effectiveSP,
-  resolveAttack,
-} from "../../engine/combat.ts";
+import { effectiveSP, resolveAttack } from "../../engine/combat.ts";
 import { applyDamageToNpc } from "../../engine/npc.ts";
 import { getWeapon } from "../../data/weapons.ts";
 
@@ -104,9 +100,7 @@ function attackerParts(actor: IDBObj): {
       npc.skills?.handgun ??
       npc.skills?.brawling ?? 4;
     const melee = /melee|brawl/i.test(skName);
-    const stat = melee
-      ? (npc.stats?.dex ?? 5)
-      : (npc.stats?.ref ?? 5);
+    const stat = melee ? (npc.stats?.dex ?? 5) : (npc.stats?.ref ?? 5);
     return { stat, skill };
   }
   return { stat: 5, skill: 0 };
@@ -159,8 +153,7 @@ export async function executeCprAttack(
     location: "body",
   }, sp);
 
-  const hitLine =
-    `%ch${nameA}%cn attacks %ch${nameT}%cn: ` +
+  const hitLine = `%ch${nameA}%cn attacks %ch${nameT}%cn: ` +
     `${resolved.attackTotal} vs DV ${resolved.defenseTotal}`;
 
   if (!resolved.hit) {
@@ -173,8 +166,7 @@ export async function executeCprAttack(
   }
 
   let targetOut = false;
-  let message =
-    `${hitLine} — %chhit%cn for %ch${resolved.netDamage}%cn ` +
+  let message = `${hitLine} — %chhit%cn for %ch${resolved.netDamage}%cn ` +
     `(raw ${resolved.rawDamage}, SP ${sp}).`;
 
   if (cprT) {
@@ -188,8 +180,7 @@ export async function executeCprAttack(
     targetOut = next.woundState === "mortally" ||
       next.woundState === "dead" ||
       next.hp.current <= 0;
-    message +=
-      ` HP ${next.hp.current}/${next.hp.max}` +
+    message += ` HP ${next.hp.current}/${next.hp.max}` +
       ` (${next.woundState}).`;
   } else if (npcT) {
     const { npc: next } = applyDamageToNpc(
@@ -204,8 +195,7 @@ export async function executeCprAttack(
     targetOut = next.woundState === "mortally" ||
       next.woundState === "dead" ||
       next.hp.current <= 0;
-    message +=
-      ` HP ${next.hp.current}/${next.hp.max}` +
+    message += ` HP ${next.hp.current}/${next.hp.max}` +
       ` (${next.woundState}).`;
   }
 

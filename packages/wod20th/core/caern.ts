@@ -41,12 +41,18 @@ export function caernBonus(
   if (!char || !caern) return {};
   if (char.splat !== "wta") return {};
   switch (caern.level) {
-    case 1: return { gnosisRate: 1.25, ritualDieBonus: 0 };
-    case 2: return { gnosisRate: 1.25, ritualDieBonus: 1 };
-    case 3: return { gnosisRate: 1.5,  ritualDieBonus: 1 };
-    case 4: return { gnosisRate: 1.5,  ritualDieBonus: 2 };
-    case 5: return { gnosisRate: 2.0,  ritualDieBonus: 2 };
-    default: return {};
+    case 1:
+      return { gnosisRate: 1.25, ritualDieBonus: 0 };
+    case 2:
+      return { gnosisRate: 1.25, ritualDieBonus: 1 };
+    case 3:
+      return { gnosisRate: 1.5, ritualDieBonus: 1 };
+    case 4:
+      return { gnosisRate: 1.5, ritualDieBonus: 2 };
+    case 5:
+      return { gnosisRate: 2.0, ritualDieBonus: 2 };
+    default:
+      return {};
   }
 }
 
@@ -54,6 +60,8 @@ export function caernBonus(
  * Convenience: pull the caern id out of a room's state, if any. Returns
  * undefined when the room isn't bound to a caern.
  */
-export function caernIdForRoom(here: IRoomLike | null | undefined): string | undefined {
+export function caernIdForRoom(
+  here: IRoomLike | null | undefined,
+): string | undefined {
   return here?.state?.caernId;
 }

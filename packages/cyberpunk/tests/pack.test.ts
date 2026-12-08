@@ -1,15 +1,19 @@
 /**
  * Tests — Nomad Pack Support Utilities (lib/pack.ts)
  */
-import { assertEquals, assertGreaterOrEqual, assertLessOrEqual } from "@std/assert";
+import {
+  assertEquals,
+  assertGreaterOrEqual,
+  assertLessOrEqual,
+} from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
+  canRequestPack,
+  isPackOnCooldown,
   PACK_COOLDOWN_MS,
   PACK_MIN_RANK,
   PACK_REQUEST_TYPES,
-  isPackOnCooldown,
   packCooldownRemaining,
-  canRequestPack,
   type PackRequestType,
 } from "../engine/pack.ts";
 
@@ -25,18 +29,18 @@ describe("PACK_REQUEST_TYPES", () => {
   it("contains all four types", () => {
     const types = [...PACK_REQUEST_TYPES];
     assertEquals(types.includes("supplies"), true);
-    assertEquals(types.includes("backup"),   true);
-    assertEquals(types.includes("medical"),  true);
-    assertEquals(types.includes("haven"),    true);
+    assertEquals(types.includes("backup"), true);
+    assertEquals(types.includes("medical"), true);
+    assertEquals(types.includes("haven"), true);
     assertEquals(types.length, 4);
   });
 });
 
 describe("PACK_MIN_RANK", () => {
   it("supplies requires rank 1", () => assertEquals(PACK_MIN_RANK.supplies, 1));
-  it("backup requires rank 4",   () => assertEquals(PACK_MIN_RANK.backup, 4));
-  it("medical requires rank 4",  () => assertEquals(PACK_MIN_RANK.medical, 4));
-  it("haven requires rank 7",    () => assertEquals(PACK_MIN_RANK.haven, 7));
+  it("backup requires rank 4", () => assertEquals(PACK_MIN_RANK.backup, 4));
+  it("medical requires rank 4", () => assertEquals(PACK_MIN_RANK.medical, 4));
+  it("haven requires rank 7", () => assertEquals(PACK_MIN_RANK.haven, 7));
 });
 
 // ── isPackOnCooldown ──────────────────────────────────────────────────────────

@@ -1,24 +1,21 @@
 /**
  * Per-page wiki media (_assets) helpers.
  */
-import {
-  assertEquals,
-  assertExists,
-} from "@std/assert";
+import { assertEquals, assertExists } from "@std/assert";
 import { join } from "@std/path";
 import { ensureDir } from "@std/fs";
 import {
-  safeAssetName,
-  publicAssetUrl,
   assetRelPath,
-  assetsRelDir,
-  nameFromUrl,
-  listPageMedia,
-  savePageMedia,
-  deletePageMedia,
-  resolveImageSrc,
-  shortImageMarkdown,
   ASSETS_DIR,
+  assetsRelDir,
+  deletePageMedia,
+  listPageMedia,
+  nameFromUrl,
+  publicAssetUrl,
+  resolveImageSrc,
+  safeAssetName,
+  savePageMedia,
+  shortImageMarkdown,
 } from "../src/media.ts";
 import { serializePage, WIKI_DIR } from "../src/fs.ts";
 
@@ -112,7 +109,14 @@ Deno.test(
       );
 
       const png = new Uint8Array([
-        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+        0x89,
+        0x50,
+        0x4e,
+        0x47,
+        0x0d,
+        0x0a,
+        0x1a,
+        0x0a,
       ]);
       const saved = await savePageMedia(
         pagePath,
@@ -188,7 +192,7 @@ Deno.test(
       const img = new Image(1200, 1200);
       for (let y = 1; y <= img.height; y++) {
         for (let x = 1; x <= img.width; x++) {
-          const n = ((x * 73 + y * 31) & 0xff);
+          const n = (x * 73 + y * 31) & 0xff;
           img.setPixelAt(
             x,
             y,

@@ -154,11 +154,9 @@ function loadAll(): {
 
 const _loaded = loadAll();
 
-export const AI_STRATEGY_ERRORS: readonly StrategyLoadError[] =
-  _loaded.errors;
+export const AI_STRATEGY_ERRORS: readonly StrategyLoadError[] = _loaded.errors;
 
-export const AI_STRATEGIES: ReadonlyMap<string, AiStrategy> =
-  _loaded.bySlug;
+export const AI_STRATEGIES: ReadonlyMap<string, AiStrategy> = _loaded.bySlug;
 
 export function getAiStrategy(slug: string): AiStrategy | null {
   if (!slug) return null;

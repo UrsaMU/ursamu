@@ -13,7 +13,19 @@
         "shortdesc": "Tall woman, chrome arm, eyes that price everything.",
         "desc": "Rogue hasn't gotten where she is by being careless. The chrome arm is old but functional — custom work, not street-grade. She keeps her back to the wall and her options open. You get the impression every item on her table was liberated from somewhere it didn't belong."
       },
-      "stats": { "int": 8, "ref": 7, "dex": 6, "tech": 5, "cool": 9, "will": 8, "luck": 5, "move": 6, "body": 6, "emp": 6, "empBase": 7 },
+      "stats": {
+        "int": 8,
+        "ref": 7,
+        "dex": 6,
+        "tech": 5,
+        "cool": 9,
+        "will": 8,
+        "luck": 5,
+        "move": 6,
+        "body": 6,
+        "emp": 6,
+        "empBase": 7
+      },
       "hp": { "max": 40, "current": 40 },
       "swThreshold": 20,
       "deathSave": 6,
@@ -21,14 +33,38 @@
       "role": "fixer",
       "roleRank": 9,
       "roleData": {},
-      "skills": { "athletics": 4, "brawling": 3, "handgun": 5, "evasion": 4, "perception": 5, "persuasion": 7, "streetwise": 8, "trading": 7, "black_market_contacts": 6 },
+      "skills": {
+        "athletics": 4,
+        "brawling": 3,
+        "handgun": 5,
+        "evasion": 4,
+        "perception": 5,
+        "persuasion": 7,
+        "streetwise": 8,
+        "trading": 7,
+        "black_market_contacts": 6
+      },
       "luckRemaining": 5,
       "woundState": "healthy",
       "criticalInjuries": [],
-      "armorBody": { "name": "Armored Jacket", "sp": 13, "currentSp": 13, "penalty": 0 },
+      "armorBody": {
+        "name": "Armored Jacket",
+        "sp": 13,
+        "currentSp": 13,
+        "penalty": 0
+      },
       "armorHead": null,
       "cyberware": [
-        { "id": "r_cw1", "name": "Cyberarm", "category": "cyberlimb", "location": "right arm", "hl": 4, "slots": 4, "installType": "hospital", "installedAt": 0 }
+        {
+          "id": "r_cw1",
+          "name": "Cyberarm",
+          "category": "cyberlimb",
+          "location": "right arm",
+          "hl": 4,
+          "slots": 4,
+          "installType": "hospital",
+          "installedAt": 0
+        }
       ],
       "humanityLoss": 4,
       "bodysculpt": [],
@@ -51,7 +87,19 @@
           "shortdesc": "Edgerunner in a scuffed jacket, eyes moving.",
           "desc": "V circles the stalls without touching anything — the universal sign of someone who knows how markets like this work. She's got eddies and a list. The question is whether the fixer has what she needs."
         },
-        "stats": { "int": 7, "ref": 8, "dex": 7, "tech": 5, "cool": 8, "will": 6, "luck": 7, "move": 6, "body": 7, "emp": 7, "empBase": 8 },
+        "stats": {
+          "int": 7,
+          "ref": 8,
+          "dex": 7,
+          "tech": 5,
+          "cool": 8,
+          "will": 6,
+          "luck": 7,
+          "move": 6,
+          "body": 7,
+          "emp": 7,
+          "empBase": 8
+        },
         "hp": { "max": 45, "current": 45 },
         "swThreshold": 23,
         "deathSave": 7,
@@ -59,11 +107,24 @@
         "role": "fixer",
         "roleRank": 5,
         "roleData": {},
-        "skills": { "athletics": 6, "brawling": 4, "handgun": 7, "evasion": 6, "perception": 6, "streetwise": 5, "trading": 5 },
+        "skills": {
+          "athletics": 6,
+          "brawling": 4,
+          "handgun": 7,
+          "evasion": 6,
+          "perception": 6,
+          "streetwise": 5,
+          "trading": 5
+        },
         "luckRemaining": 7,
         "woundState": "healthy",
         "criticalInjuries": [],
-        "armorBody": { "name": "Light Armorjack", "sp": 11, "currentSp": 11, "penalty": 0 },
+        "armorBody": {
+          "name": "Light Armorjack",
+          "sp": 11,
+          "currentSp": 11,
+          "penalty": 0
+        },
         "armorHead": null,
         "cyberware": [],
         "humanityLoss": 0,
@@ -73,7 +134,10 @@
         "reputationDeeds": [],
         "eurodollars": 8500,
         "lifestyle": { "tier": "streetrat", "nextDueDate": 9999999999999 },
-        "lifepath": { "culturalOrigin": "North American", "language": "English" },
+        "lifepath": {
+          "culturalOrigin": "North American",
+          "language": "English"
+        },
         "chargenComplete": true,
         "chargenStage": "complete",
         "chargenMethod": "complete",
@@ -88,19 +152,43 @@
     {
       "note": "Rogue (Fixer rank 9) opens a named Night Market and posts three items. The 8-char listing IDs appear after each sell."
     },
-    { "cmd": "+market/open Rogue's Stand", "label": "Rogue opens a named Night Market" },
-    { "cmd": "+market/sell Lexington 10mm=450=costly", "label": "post a pistol — costly tier" },
-    { "cmd": "+market/sell Trauma Team Card=1200=premium", "label": "post a Trauma Team card — premium tier" },
-    { "cmd": "+market/sell Militech Cred Chip=3500=expensive", "label": "post a cred chip — expensive tier" },
+    {
+      "cmd": "+market/open Rogue's Stand",
+      "label": "Rogue opens a named Night Market"
+    },
+    {
+      "cmd": "+market/sell Lexington 10mm=450=costly",
+      "label": "post a pistol — costly tier"
+    },
+    {
+      "cmd": "+market/sell Trauma Team Card=1200=premium",
+      "label": "post a Trauma Team card — premium tier"
+    },
+    {
+      "cmd": "+market/sell Militech Cred Chip=3500=expensive",
+      "label": "post a cred chip — expensive tier"
+    },
     { "cmd": "+market/list", "label": "Rogue reviews her active listings" },
 
     { "sub": "V Opens a Competing Stand" },
     {
       "note": "V (Fixer rank 5) opens her own stall in the same room. Two vendors competing side-by-side — both stalls visible in the area browse."
     },
-    { "cmd": "+market/open V's Corner", "as": "V", "label": "V opens her own Night Market (rank 5 req)" },
-    { "cmd": "+market/sell Trauma Rippers=800=costly", "as": "V", "label": "V posts melee cyberware" },
-    { "cmd": "+market/sell Kevlar Vest=200=everyday", "as": "V", "label": "V posts light armor" },
+    {
+      "cmd": "+market/open V's Corner",
+      "as": "V",
+      "label": "V opens her own Night Market (rank 5 req)"
+    },
+    {
+      "cmd": "+market/sell Trauma Rippers=800=costly",
+      "as": "V",
+      "label": "V posts melee cyberware"
+    },
+    {
+      "cmd": "+market/sell Kevlar Vest=200=everyday",
+      "as": "V",
+      "label": "V posts light armor"
+    },
 
     { "sub": "Browse the Area — Two Stalls" },
     {
@@ -108,25 +196,40 @@
     },
     { "cmd": "+market/browse", "label": "area overview — both stalls visible" },
     { "cmd": "+market/browse Rogue", "label": "enter Rogue's Stand by name" },
-    { "cmd": "+market/browse V", "as": "V", "label": "V browses her own stand" },
+    {
+      "cmd": "+market/browse V",
+      "as": "V",
+      "label": "V browses her own stand"
+    },
 
     { "sub": "Compare All Listings Across Stalls" },
     {
       "note": "+market/all shows every listing from every active stall in the room, sorted alphabetically by item name. Same item from different vendors appears together for easy price comparison."
     },
-    { "cmd": "+market/all", "label": "all 5 listings from both stalls — sorted by name" },
+    {
+      "cmd": "+market/all",
+      "label": "all 5 listings from both stalls — sorted by name"
+    },
 
     { "sub": "Haggle on Price (Live Play)" },
     {
       "note": "In live play: copy a listing ID from +market/browse and use +market/haggle <id>. V (rank 5) gets 15% off on success; Rogue (rank 9) would get 20%. The updated price persists in the listing. The error below shows what happens with a bad ID."
     },
-    { "cmd": "+market/haggle badid", "as": "V", "label": "error — bad listing ID shows clean feedback" },
+    {
+      "cmd": "+market/haggle badid",
+      "as": "V",
+      "label": "error — bad listing ID shows clean feedback"
+    },
 
     { "sub": "Buy an Item (Live Play)" },
     {
       "note": "In live play: +market/buy <id> deducts EB from buyer and credits seller immediately. Listing is removed. The error below shows what happens with a bad ID."
     },
-    { "cmd": "+market/buy badid", "as": "V", "label": "error — bad listing ID shows clean feedback" },
+    {
+      "cmd": "+market/buy badid",
+      "as": "V",
+      "label": "error — bad listing ID shows clean feedback"
+    },
 
     { "sub": "Close Markets" },
     {
@@ -139,17 +242,33 @@
     {
       "note": "Midnight Market requires Fixer rank 9+. Signals access to premium and very_expensive inventory unavailable at a standard Night Market."
     },
-    { "cmd": "+market/open midnight Black Site", "label": "Rogue opens a named Midnight Market (rank 9 req)" },
-    { "cmd": "+market/browse", "label": "browse the Midnight Market — auto-stocked with high-tier items" },
+    {
+      "cmd": "+market/open midnight Black Site",
+      "label": "Rogue opens a named Midnight Market (rank 9 req)"
+    },
+    {
+      "cmd": "+market/browse",
+      "label": "browse the Midnight Market — auto-stocked with high-tier items"
+    },
     { "cmd": "+market/close", "label": "Rogue closes the Midnight Market" },
 
     { "sub": "Stall Locks" },
     {
       "note": "Rogue locks her stand to fixer-rank+ players. V (rank 5 fixer) can enter since she passes 'connected fixer+'. A non-fixer would see the stall hidden or as <dark> if staff. +market/lock open clears it."
     },
-    { "cmd": "+market/open Rogue's Stand", "label": "Rogue opens her stand again" },
-    { "cmd": "+market/lock connected fixer+", "label": "Rogue restricts to Fixers only" },
-    { "cmd": "+market/browse Rogue", "as": "V", "label": "V (fixer) can still enter — passes lock" },
+    {
+      "cmd": "+market/open Rogue's Stand",
+      "label": "Rogue opens her stand again"
+    },
+    {
+      "cmd": "+market/lock connected fixer+",
+      "label": "Rogue restricts to Fixers only"
+    },
+    {
+      "cmd": "+market/browse Rogue",
+      "as": "V",
+      "label": "V (fixer) can still enter — passes lock"
+    },
     { "cmd": "+market/lock open", "label": "Rogue removes the lock" },
     { "cmd": "+market/close", "label": "Rogue closes" },
 
@@ -157,10 +276,25 @@
     {
       "note": "Double-open attempt, browsing with no active market, and V trying Midnight Market without rank 9 all return clean errors."
     },
-    { "cmd": "+market/open V's Second Stand", "as": "V", "label": "V opens a stand" },
-    { "cmd": "+market/open V's Third Stand", "as": "V", "label": "V tries to open a second stall — error: already have one open" },
+    {
+      "cmd": "+market/open V's Second Stand",
+      "as": "V",
+      "label": "V opens a stand"
+    },
+    {
+      "cmd": "+market/open V's Third Stand",
+      "as": "V",
+      "label": "V tries to open a second stall — error: already have one open"
+    },
     { "cmd": "+market/close", "as": "V", "label": "V closes her stand" },
-    { "cmd": "+market/browse", "label": "no active market in this room — error" },
-    { "cmd": "+market/open midnight Restricted Access", "as": "V", "label": "V (rank 5) tries Midnight Market — error: rank 9 required" }
+    {
+      "cmd": "+market/browse",
+      "label": "no active market in this room — error"
+    },
+    {
+      "cmd": "+market/open midnight Restricted Access",
+      "as": "V",
+      "label": "V (rank 5) tries Midnight Market — error: rank 9 required"
+    }
   ]
 }

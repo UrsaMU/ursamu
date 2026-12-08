@@ -1,6 +1,9 @@
 // tests/merits_audit.test.ts -- audit catalog coverage and integrity for WtA merits/flaws.
-import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { WTA_MERITS, WTA_FLAWS } from "../splats/wta/data/merits.ts";
+import {
+  assert,
+  assertEquals,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { WTA_FLAWS, WTA_MERITS } from "../splats/wta/data/merits.ts";
 
 Deno.test("WTA_MERITS catalog: minimum coverage", () => {
   assert(
@@ -18,14 +21,23 @@ Deno.test("WTA_FLAWS catalog: minimum coverage", () => {
 
 Deno.test("WTA_MERITS: every entry has non-empty name and notes", () => {
   for (const m of WTA_MERITS) {
-    assert(m.name && m.name.trim().length > 0, `Empty merit name: ${JSON.stringify(m)}`);
-    assert(m.notes && m.notes.trim().length > 0, `Empty merit notes: ${m.name}`);
+    assert(
+      m.name && m.name.trim().length > 0,
+      `Empty merit name: ${JSON.stringify(m)}`,
+    );
+    assert(
+      m.notes && m.notes.trim().length > 0,
+      `Empty merit notes: ${m.name}`,
+    );
   }
 });
 
 Deno.test("WTA_FLAWS: every entry has non-empty name and notes", () => {
   for (const f of WTA_FLAWS) {
-    assert(f.name && f.name.trim().length > 0, `Empty flaw name: ${JSON.stringify(f)}`);
+    assert(
+      f.name && f.name.trim().length > 0,
+      `Empty flaw name: ${JSON.stringify(f)}`,
+    );
     assert(f.notes && f.notes.trim().length > 0, `Empty flaw notes: ${f.name}`);
   }
 });
@@ -67,16 +79,34 @@ Deno.test("WTA_FLAWS: bonus values within W20 range (1-7)", () => {
 });
 
 Deno.test("WTA_MERITS: categories restricted to allowed set", () => {
-  const allowed = new Set(["Physical", "Mental", "Social", "Supernatural", "WtA"]);
+  const allowed = new Set([
+    "Physical",
+    "Mental",
+    "Social",
+    "Supernatural",
+    "WtA",
+  ]);
   for (const m of WTA_MERITS) {
-    assert(allowed.has(m.category), `Merit ${m.name} has bad category ${m.category}`);
+    assert(
+      allowed.has(m.category),
+      `Merit ${m.name} has bad category ${m.category}`,
+    );
   }
 });
 
 Deno.test("WTA_FLAWS: categories restricted to allowed set", () => {
-  const allowed = new Set(["Physical", "Mental", "Social", "Supernatural", "WtA"]);
+  const allowed = new Set([
+    "Physical",
+    "Mental",
+    "Social",
+    "Supernatural",
+    "WtA",
+  ]);
   for (const f of WTA_FLAWS) {
-    assert(allowed.has(f.category), `Flaw ${f.name} has bad category ${f.category}`);
+    assert(
+      allowed.has(f.category),
+      `Flaw ${f.name} has bad category ${f.category}`,
+    );
   }
 });
 

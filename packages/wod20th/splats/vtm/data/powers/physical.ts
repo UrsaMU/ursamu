@@ -1,6 +1,6 @@
 // Physical trio -- combat passives + Celerity.
 
-import { p, type IPowerDef } from "./types.ts";
+import { type IPowerDef, p } from "./types.ts";
 
 export const PHYSICAL_POWERS: readonly IPowerDef[] = [
   p({
@@ -30,8 +30,7 @@ export const PHYSICAL_POWERS: readonly IPowerDef[] = [
     name: "Celerity",
     bloodCost: 1,
     effect: "celerity",
-    blurb:
-      "Spend 1 Blood per extra action (up to Celerity dots). " +
+    blurb: "Spend 1 Blood per extra action (up to Celerity dots). " +
       "Extra actions ignore split penalty this turn.",
     book: "V20 p.142",
   }),

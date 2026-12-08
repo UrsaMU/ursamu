@@ -1,10 +1,7 @@
 /**
  * who — layout chrome (header/divider/footer) + web entity list.
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@std/assert";
 import { execWho } from "../src/verbs/social.ts";
 import type { IDBObj, IUrsamuSDK } from "../src/commands/types.ts";
 
@@ -66,8 +63,7 @@ function mockU(opts: {
       search: async () => players,
     },
     util: {
-      displayName: (o: IDBObj) =>
-        String(o.state?.name || o.name || "Unknown"),
+      displayName: (o: IDBObj) => String(o.state?.name || o.name || "Unknown"),
       stripSubs: (s: string) => s,
     },
     ui: {

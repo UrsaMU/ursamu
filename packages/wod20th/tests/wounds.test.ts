@@ -3,14 +3,14 @@ import { assertEquals } from "@std/assert";
 import { describe, it } from "jsr:@std/testing@^1.0.0/bdd";
 
 import {
-  WOUND_PENALTIES,
-  INCAP_INDEX,
-  woundPenalty,
-  isIncapacitated,
   appliedPool,
+  INCAP_INDEX,
+  isIncapacitated,
+  WOUND_PENALTIES,
+  woundPenalty,
 } from "../core/wounds.ts";
 import { HEALTH_TRACK_SIZE } from "../core/health.ts";
-import type { IWoDChar, DamageMark } from "../core/types.ts";
+import type { DamageMark, IWoDChar } from "../core/types.ts";
 
 function mkChar(track?: DamageMark[]): IWoDChar {
   return {
@@ -75,11 +75,16 @@ describe("woundPenalty", () => {
   it("returns 0 when only Bruised(0) is filled", () => {
     assertEquals(woundPenalty(mkChar(trackWith(1))), 0);
   });
-  it("returns -1 at Hurt(1)",     () => assertEquals(woundPenalty(mkChar(trackWith(2))), 1));
-  it("returns -1 at Injured(2)",  () => assertEquals(woundPenalty(mkChar(trackWith(3))), 1));
-  it("returns -2 at Wounded(3)",  () => assertEquals(woundPenalty(mkChar(trackWith(4))), 2));
-  it("returns -2 at Mauled(4)",   () => assertEquals(woundPenalty(mkChar(trackWith(5))), 2));
-  it("returns -5 at Crippled(5)", () => assertEquals(woundPenalty(mkChar(trackWith(6))), 5));
+  it("returns -1 at Hurt(1)", () =>
+    assertEquals(woundPenalty(mkChar(trackWith(2))), 1));
+  it("returns -1 at Injured(2)", () =>
+    assertEquals(woundPenalty(mkChar(trackWith(3))), 1));
+  it("returns -2 at Wounded(3)", () =>
+    assertEquals(woundPenalty(mkChar(trackWith(4))), 2));
+  it("returns -2 at Mauled(4)", () =>
+    assertEquals(woundPenalty(mkChar(trackWith(5))), 2));
+  it("returns -5 at Crippled(5)", () =>
+    assertEquals(woundPenalty(mkChar(trackWith(6))), 5));
   it("clamps Incap(6) to the Crippled penalty", () => {
     assertEquals(woundPenalty(mkChar(trackWith(7))), 5);
   });
@@ -98,7 +103,7 @@ describe("woundPenalty", () => {
 describe("isIncapacitated", () => {
   it("is false for an empty/undefined track", () => {
     assertEquals(isIncapacitated(mkChar(undefined)), false);
-    assertEquals(isIncapacitated(mkChar([])),        false);
+    assertEquals(isIncapacitated(mkChar([])), false);
   });
   it("is false when only Crippled is filled", () => {
     assertEquals(isIncapacitated(mkChar(trackWith(6))), false);

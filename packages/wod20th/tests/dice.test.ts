@@ -55,7 +55,7 @@ describe("evaluateRoll", () => {
   });
 
   it("difficulty clamped to 2-10", () => {
-    const low  = evaluateRoll([5], 1);
+    const low = evaluateRoll([5], 1);
     const high = evaluateRoll([5], 11);
     assertStrictEquals(low.difficulty, 2);
     assertStrictEquals(high.difficulty, 10);
@@ -72,17 +72,29 @@ describe("evaluateRoll", () => {
 
 function makeChar(): IWoDChar {
   return {
-    id: "t1", playerId: "p1", splat: "wta", status: "draft", chargenStep: 1,
-    concept: "", attributePriority: ["","",""] as [string,string,string],
+    id: "t1",
+    playerId: "p1",
+    splat: "wta",
+    status: "draft",
+    chargenStep: 1,
+    concept: "",
+    attributePriority: ["", "", ""] as [string, string, string],
     attributes: { Strength: 2, Dexterity: 1, Brawl: 3 },
     attributeSpecialties: {},
-    abilityPriority: ["","",""] as [string,string,string],
+    abilityPriority: ["", "", ""] as [string, string, string],
     abilities: { Brawl: 3, Melee: 2 },
     abilitySpecialties: {},
-    backgrounds: {}, willpower: 3,
-    freebiesRemaining: 15, freebiesLog: [],
-    xpTotal: 0, xpSpent: 0, notes: [],
-    staffNotes: "", statLog: [], createdAt: 0, updatedAt: 0,
+    backgrounds: {},
+    willpower: 3,
+    freebiesRemaining: 15,
+    freebiesLog: [],
+    xpTotal: 0,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
   };
 }
 
@@ -121,7 +133,7 @@ describe("resolvePoolExpr", () => {
 
   it("pubLabel has no values, privLabel has values", () => {
     const r = resolvePoolExpr(makeChar(), "Strength+Brawl");
-    assertEquals(r?.pubLabel,  "Strength + Brawl");
+    assertEquals(r?.pubLabel, "Strength + Brawl");
     assertEquals(r?.privLabel, "Strength(3) + Brawl(3)");
   });
 

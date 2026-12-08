@@ -18,12 +18,22 @@ interface IDBObj {
 type IUrsamuSDK = any;
 
 const RESET = "\x1b[0m", BOLD = "\x1b[1m", DIM = "\x1b[2m";
-const CYAN = "\x1b[36m", GREEN = "\x1b[32m", YELLOW = "\x1b[33m", RED = "\x1b[31m";
+const CYAN = "\x1b[36m",
+  GREEN = "\x1b[32m",
+  YELLOW = "\x1b[33m",
+  RED = "\x1b[31m";
 const MUSH: Record<string, string> = {
-  "%ch": BOLD, "%cn": RESET,
-  "%cr": RED, "%cg": GREEN, "%cb": "\x1b[34m",
-  "%cy": YELLOW, "%cw": "\x1b[37m", "%cc": CYAN, "%cm": "\x1b[35m",
-  "%r": "\n", "%t": "\t",
+  "%ch": BOLD,
+  "%cn": RESET,
+  "%cr": RED,
+  "%cg": GREEN,
+  "%cb": "\x1b[34m",
+  "%cy": YELLOW,
+  "%cw": "\x1b[37m",
+  "%cc": CYAN,
+  "%cm": "\x1b[35m",
+  "%r": "\n",
+  "%t": "\t",
 };
 const mush = (s: string) => s.replace(/%c[a-z]|%[rtnb]/g, (m) => MUSH[m] ?? "");
 const itrp = (s: string, v: Record<string, string>) =>
@@ -44,7 +54,10 @@ interface ShowcaseRoom {
   gauntlet?: number;
 }
 
-interface ShowcaseAttr { name: string; value: string }
+interface ShowcaseAttr {
+  name: string;
+  value: string;
+}
 
 interface ShowcaseThing {
   name: string;
@@ -111,7 +124,9 @@ function dotSet(obj: Record<string, any>, path: string, value: unknown): void {
   // deno-lint-ignore no-explicit-any
   let cur: Record<string, any> = obj;
   for (let i = 0; i < parts.length - 1; i++) {
-    if (cur[parts[i]] == null || typeof cur[parts[i]] !== "object") cur[parts[i]] = {};
+    if (cur[parts[i]] == null || typeof cur[parts[i]] !== "object") {
+      cur[parts[i]] = {};
+    }
     cur = cur[parts[i]];
   }
   cur[parts[parts.length - 1]] = value;
@@ -138,19 +153,25 @@ function buildMockDb(player: IDBObj): Record<string, any> {
       if (op === "$set") {
         for (const [k, v] of Object.entries(fields)) {
           dotSet(existing, k, v);
-          if (id === player.id) dotSet(player as unknown as Record<string, unknown>, k, v);
+          if (id === player.id) {
+            dotSet(player as unknown as Record<string, unknown>, k, v);
+          }
         }
       } else if (op === "$inc") {
         for (const [k, v] of Object.entries(fields)) {
           const cur = (existing[k] as number) ?? 0;
           const next = cur + (v as number);
           existing[k] = next;
-          if (id === player.id) dotSet(player as unknown as Record<string, unknown>, k, next);
+          if (id === player.id) {
+            dotSet(player as unknown as Record<string, unknown>, k, next);
+          }
         }
       } else if (op === "$unset") {
         for (const k of Object.keys(fields)) {
           dotDelete(existing, k);
-          if (id === player.id) dotDelete(player as unknown as Record<string, unknown>, k);
+          if (id === player.id) {
+            dotDelete(player as unknown as Record<string, unknown>, k);
+          }
         }
       }
       _store.set(id, existing);
@@ -163,8 +184,12 @@ function buildMockDb(player: IDBObj): Record<string, any> {
       _store.set(id, rec);
       return rec;
     },
-    delete: async (id: string) => { _store.delete(id); },
-    destroy: async (id: string) => { _store.delete(id); },
+    delete: async (id: string) => {
+      _store.delete(id);
+    },
+    destroy: async (id: string) => {
+      _store.delete(id);
+    },
     // deno-lint-ignore no-explicit-any
     find: async (_query: Record<string, any>) => [] as Record<string, any>[],
   };
@@ -191,9 +216,13 @@ function buildMockSDK(
     roomState.description = roomDesc;
   }
   if (roomCfg?.descriptions) roomState.descriptions = roomCfg.descriptions;
-  if (roomCfg?.penumbraDescription) roomState.penumbraDescription = roomCfg.penumbraDescription;
-  if (typeof roomCfg?.gauntlet === "number") roomState.gauntlet = roomCfg.gauntlet;
-  if (roomCfg?.zone)  roomState.zone  = roomCfg.zone;
+  if (roomCfg?.penumbraDescription) {
+    roomState.penumbraDescription = roomCfg.penumbraDescription;
+  }
+  if (typeof roomCfg?.gauntlet === "number") {
+    roomState.gauntlet = roomCfg.gauntlet;
+  }
+  if (roomCfg?.zone) roomState.zone = roomCfg.zone;
   const here: IDBObj = {
     id: "mock-room",
     name: roomCfg?.name ?? "Showcase Room",
@@ -211,7 +240,9 @@ function buildMockSDK(
     me: player,
     here,
     cmd: { name: cmdName, original: "", args: args as string[] },
-    send(msg: string) { output.push(msg); },
+    send(msg: string) {
+      output.push(msg);
+    },
     db: {
       ...buildMockDb(player),
       search: async (query: Record<string, unknown>) => {
@@ -225,7 +256,8 @@ function buildMockSDK(
       },
     },
     util: {
-      stripSubs: (s: string) => s.replace(/\x1b\[[^m]*m/g, "").replace(/%c[a-z]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/\x1b\[[^m]*m/g, "").replace(/%c[a-z]/gi, ""),
       center: (s: string, len: number, filler = " ") => {
         const plain = s.replace(/%c[a-z]/gi, "").replace(/%[rtnb]/gi, "");
         const pad = Math.max(0, len - plain.length);
@@ -246,7 +278,10 @@ function buildMockSDK(
         return raw.split(";")[0] || raw;
       },
       search: async () => [],
-      create: async (t: Partial<IDBObj>) => ({ ...buildMockPlayer(t.name ?? "obj"), ...t }),
+      create: async (t: Partial<IDBObj>) => ({
+        ...buildMockPlayer(t.name ?? "obj"),
+        ...t,
+      }),
       resolveFormat: async () => null,
       getMapData: () => null,
     },
@@ -323,7 +358,10 @@ async function loadProcessedLookScript(): Promise<(u: any) => Promise<void>> {
     /from\s+"\.\.\/src\/([^"]+)"/g,
     (_m, rel) => `from "${sgpSrcDir}${rel}"`,
   );
-  const tmp = await Deno.makeTempFile({ prefix: "wod20th-look-", suffix: ".ts" });
+  const tmp = await Deno.makeTempFile({
+    prefix: "wod20th-look-",
+    suffix: ".ts",
+  });
   await Deno.writeTextFile(tmp, src);
   const mod = await import("file://" + tmp);
   _lookScriptCache = mod.default;
@@ -334,6 +372,8 @@ let _cmdsLoaded = false;
 async function ensureCmdsLoaded() {
   if (_cmdsLoaded) return;
   _cmdsLoaded = true;
+  const { loadDefaultCommands } = await import("@ursamu/ursamu");
+  await loadDefaultCommands();
   await import("../commands.ts");
   // Run plugin init() so registerFormatHandler() calls fire.
   try {
@@ -350,7 +390,11 @@ async function ensureCmdsLoaded() {
   }
 }
 
-async function execCmd(raw: string, player: IDBObj, roomCfg?: ShowcaseRoom): Promise<string[]> {
+async function execCmd(
+  raw: string,
+  player: IDBObj,
+  roomCfg?: ShowcaseRoom,
+): Promise<string[]> {
   await ensureCmdsLoaded();
   const output: string[] = [];
 
@@ -365,9 +409,16 @@ async function execCmd(raw: string, player: IDBObj, roomCfg?: ShowcaseRoom): Pro
       if (!target) {
         const q = arg.toLowerCase();
         for (const obj of _store.values()) {
-          const raw = String((obj as IDBObj).state?.name ?? (obj as IDBObj).name ?? "");
-          if (raw.split(";").map((p: string) => p.trim().toLowerCase()).includes(q)) {
-            target = obj as IDBObj; break;
+          const raw = String(
+            (obj as IDBObj).state?.name ?? (obj as IDBObj).name ?? "",
+          );
+          if (
+            raw.split(";").map((p: string) => p.trim().toLowerCase()).includes(
+              q,
+            )
+          ) {
+            target = obj as IDBObj;
+            break;
           }
         }
       }
@@ -411,7 +462,10 @@ async function renderStep(
   state: RunState,
 ): Promise<void> {
   if ("sub" in step && step.sub != null) {
-    console.log("\n" + DIM + "-- " + step.sub + " " + "-".repeat(Math.max(0, 66 - step.sub.length)) + RESET);
+    console.log(
+      "\n" + DIM + "-- " + step.sub + " " +
+        "-".repeat(Math.max(0, 66 - step.sub.length)) + RESET,
+    );
     return;
   }
   if ("note" in step && step.note != null) {
@@ -425,8 +479,10 @@ async function renderStep(
     return;
   }
   if ("emit" in step && step.emit != null) {
-    console.log("  " + BOLD + "emit " + RESET + mush(itrp(step.emit, vars)) +
-      (step.label ? "  " + DIM + "# " + step.label + RESET : ""));
+    console.log(
+      "  " + BOLD + "emit " + RESET + mush(itrp(step.emit, vars)) +
+        (step.label ? "  " + DIM + "# " + step.label + RESET : ""),
+    );
     return;
   }
   if ("expect" in step && step.expect != null) {
@@ -438,8 +494,12 @@ async function renderStep(
     const lbl = step.label ? "  " + DIM + "# " + step.label + RESET : "";
     const actor = step.as === "admin"
       ? state.adminPlayer
-      : (step.as ? state.targetPlayers.get(step.as) ?? state.player : state.player);
-    const roleNote = step.as ? "  " + DIM + "[as: " + step.as + "]" + RESET : "";
+      : (step.as
+        ? state.targetPlayers.get(step.as) ?? state.player
+        : state.player);
+    const roleNote = step.as
+      ? "  " + DIM + "[as: " + step.as + "]" + RESET
+      : "";
     console.log("  " + BOLD + "> " + raw + RESET + roleNote + lbl);
     const lines = await execCmd(raw, actor, state.setup?.room);
     for (const line of lines) {
@@ -450,27 +510,41 @@ async function renderStep(
   }
 }
 
-async function pickInteractive(files: ShowcaseFile[]): Promise<ShowcaseFile | null> {
+async function pickInteractive(
+  files: ShowcaseFile[],
+): Promise<ShowcaseFile | null> {
   const sorted = [...files].sort((a, b) => a.key.localeCompare(b.key));
   let idx = 0;
-  const hideCursor = () => Deno.stdout.writeSync(new TextEncoder().encode("\x1b[?25l"));
-  const showCursor = () => Deno.stdout.writeSync(new TextEncoder().encode("\x1b[?25h"));
+  const hideCursor = () =>
+    Deno.stdout.writeSync(new TextEncoder().encode("\x1b[?25l"));
+  const showCursor = () =>
+    Deno.stdout.writeSync(new TextEncoder().encode("\x1b[?25h"));
   const draw = () => {
     const lines = sorted.length + 3;
     Deno.stdout.writeSync(new TextEncoder().encode(`\x1b[${lines}A\x1b[0J`));
-    console.log(BOLD + CYAN + "  WoD20th Showcases" + RESET + DIM + "  -- ^v navigate  Enter select  q quit" + RESET);
+    console.log(
+      BOLD + CYAN + "  WoD20th Showcases" + RESET + DIM +
+        "  -- ^v navigate  Enter select  q quit" + RESET,
+    );
     console.log(DIM + "  " + "-".repeat(50) + RESET);
     for (let i = 0; i < sorted.length; i++) {
       const sel = i === idx;
-      console.log((sel ? GREEN + "  > " + BOLD : "    " + DIM) + sorted[i].label + RESET);
+      console.log(
+        (sel ? GREEN + "  > " + BOLD : "    " + DIM) + sorted[i].label + RESET,
+      );
     }
     console.log(DIM + "  " + "-".repeat(50) + RESET);
   };
-  console.log(BOLD + CYAN + "  WoD20th Showcases" + RESET + DIM + "  -- ^v navigate  Enter select  q quit" + RESET);
+  console.log(
+    BOLD + CYAN + "  WoD20th Showcases" + RESET + DIM +
+      "  -- ^v navigate  Enter select  q quit" + RESET,
+  );
   console.log(DIM + "  " + "-".repeat(50) + RESET);
   for (let i = 0; i < sorted.length; i++) {
     const sel = i === idx;
-    console.log((sel ? GREEN + "  > " + BOLD : "    " + DIM) + sorted[i].label + RESET);
+    console.log(
+      (sel ? GREEN + "  > " + BOLD : "    " + DIM) + sorted[i].label + RESET,
+    );
   }
   console.log(DIM + "  " + "-".repeat(50) + RESET);
   hideCursor();
@@ -481,10 +555,21 @@ async function pickInteractive(files: ShowcaseFile[]): Promise<ShowcaseFile | nu
       const n = await Deno.stdin.read(buf);
       if (!n) break;
       const b = buf.slice(0, n);
-      if (b[0] === 13) { draw(); return sorted[idx]; }
-      if (b[0] === 113 || b[0] === 3 || (b[0] === 27 && n === 1)) { return null; }
-      if (b[0] === 27 && b[1] === 91 && b[2] === 65) { idx = (idx - 1 + sorted.length) % sorted.length; draw(); continue; }
-      if (b[0] === 27 && b[1] === 91 && b[2] === 66) { idx = (idx + 1) % sorted.length; draw(); continue; }
+      if (b[0] === 13) {
+        draw();
+        return sorted[idx];
+      }
+      if (b[0] === 113 || b[0] === 3 || (b[0] === 27 && n === 1)) return null;
+      if (b[0] === 27 && b[1] === 91 && b[2] === 65) {
+        idx = (idx - 1 + sorted.length) % sorted.length;
+        draw();
+        continue;
+      }
+      if (b[0] === 27 && b[1] === 91 && b[2] === 66) {
+        idx = (idx + 1) % sorted.length;
+        draw();
+        continue;
+      }
     }
   } finally {
     Deno.stdin.setRaw(false);
@@ -496,18 +581,17 @@ async function pickInteractive(files: ShowcaseFile[]): Promise<ShowcaseFile | nu
 // Seed through the plugin's own charDb DBO (same TypeGraph adapter the
 // commands read). Previously this wrote raw Deno KV while findByPlayer
 // queried TypeGraph/PGlite, so showcases saw "No character on file."
-import {
-  createChar,
-  deleteChar,
-  saveChar,
-} from "../db/charDb.ts";
+import { createChar, deleteChar, saveChar } from "../db/charDb.ts";
 import { deletePack, findAllPacks } from "../db/packDb.ts";
 import { deleteCaern, findAllCaerns } from "../db/caernDb.ts";
 import { deleteSept, findAllSepts } from "../db/septDb.ts";
 import { deleteMoot, findAllMoots } from "../db/mootDb.ts";
 import type { IWoDChar } from "../core/types.ts";
 
-async function seedKvChar(id: string, char: Record<string, unknown>): Promise<void> {
+async function seedKvChar(
+  id: string,
+  char: Record<string, unknown>,
+): Promise<void> {
   try {
     const splat = (char.splat as string | undefined) ?? "wta";
     const playerId = (char.playerId as string | undefined) ?? id;
@@ -517,7 +601,9 @@ async function seedKvChar(id: string, char: Record<string, unknown>): Promise<vo
     Object.assign(rec, char, { id: rec.id, playerId });
     await saveChar(rec);
   } catch (e) {
-    console.warn("  [showcase] could not seed char " + id + ": " + (e as Error).message);
+    console.warn(
+      "  [showcase] could not seed char " + id + ": " + (e as Error).message,
+    );
   }
 }
 
@@ -560,34 +646,60 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
   state.player.flags.add("player");
   state.player.location = "mock-room";
   const playerRec: Record<string, unknown> = {
-    id: state.player.id, name: state.player.name,
-    flags: state.player.flags, state: {}, contents: [],
+    id: state.player.id,
+    name: state.player.name,
+    flags: state.player.flags,
+    state: {},
+    contents: [],
     location: "mock-room",
   };
   if (sf.setup?.character) {
-    const { _state: metaState, _char: charRec, _flags: charFlags, _carrying: charCarrying, ...wodData } = sf.setup.character;
+    const {
+      _state: metaState,
+      _char: charRec,
+      _flags: charFlags,
+      _carrying: charCarrying,
+      ...wodData
+    } = sf.setup.character;
     if (Array.isArray(charFlags)) {
       for (const fl of charFlags as string[]) {
         state.player.flags.add(fl);
       }
     }
     dotSet(playerRec, "state.wod20th", wodData);
-    dotSet(state.player as unknown as Record<string, unknown>, "state.wod20th", wodData);
+    dotSet(
+      state.player as unknown as Record<string, unknown>,
+      "state.wod20th",
+      wodData,
+    );
     if (metaState && typeof metaState === "object") {
-      for (const [k, v] of Object.entries(metaState as Record<string, unknown>)) {
+      for (
+        const [k, v] of Object.entries(metaState as Record<string, unknown>)
+      ) {
         dotSet(playerRec, `state.${k}`, v);
-        dotSet(state.player as unknown as Record<string, unknown>, `state.${k}`, v);
+        dotSet(
+          state.player as unknown as Record<string, unknown>,
+          `state.${k}`,
+          v,
+        );
       }
     }
     if (Array.isArray(charCarrying)) {
       const refs: unknown[] = [];
-      for (const item of charCarrying as Array<{ name: string; desc?: string; state?: Record<string, unknown> }>) {
-        const iid = `mock-carry-${state.player.id}-${item.name.toLowerCase().replace(/\s+/g, "-")}`;
+      for (
+        const item of charCarrying as Array<
+          { name: string; desc?: string; state?: Record<string, unknown> }
+        >
+      ) {
+        const iid = `mock-carry-${state.player.id}-${
+          item.name.toLowerCase().replace(/\s+/g, "-")
+        }`;
         const istate: Record<string, unknown> = { name: item.name };
         if (item.desc) istate.description = item.desc;
         if (item.state) Object.assign(istate, item.state);
         const irec = {
-          id: iid, name: item.name,
+          id: iid,
+          name: item.name,
           flags: new Set(["thing"]),
           state: istate,
           contents: [],
@@ -600,30 +712,43 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
       (state.player as unknown as { contents: unknown[] }).contents = refs;
     }
     if (charRec && typeof charRec === "object") {
-      const seeded = { ...charRec, playerId: state.player.id } as Record<string, unknown>;
+      const seeded = { ...charRec, playerId: state.player.id } as Record<
+        string,
+        unknown
+      >;
       if (!seeded.id) seeded.id = crypto.randomUUID();
       await seedKvChar(seeded.id as string, seeded);
     }
   }
   _store.set(state.player.id, playerRec);
   _store.set(state.adminPlayer.id, {
-    id: state.adminPlayer.id, name: state.adminPlayer.name,
-    flags: state.adminPlayer.flags, state: {}, contents: [],
+    id: state.adminPlayer.id,
+    name: state.adminPlayer.name,
+    flags: state.adminPlayer.flags,
+    state: {},
+    contents: [],
   });
 
   if (sf.setup?.targets) {
     for (const [targetName, charData] of Object.entries(sf.setup.targets)) {
       const targetId = `mock-${targetName.toLowerCase().replace(/\s+/g, "-")}`;
       const rec: Record<string, unknown> = {
-        id: targetId, name: targetName,
-        flags: new Set(["connected", "player"]), state: {}, contents: [],
+        id: targetId,
+        name: targetName,
+        flags: new Set(["connected", "player"]),
+        state: {},
+        contents: [],
         location: "mock-room",
       };
       if (charData) {
         const { _state: metaState, _char: _ignored, ...wodData } = charData;
-        if (Object.keys(wodData).length > 0) dotSet(rec, "state.wod20th", wodData);
+        if (Object.keys(wodData).length > 0) {
+          dotSet(rec, "state.wod20th", wodData);
+        }
         if (metaState && typeof metaState === "object") {
-          for (const [k, v] of Object.entries(metaState as Record<string, unknown>)) {
+          for (
+            const [k, v] of Object.entries(metaState as Record<string, unknown>)
+          ) {
             dotSet(rec, `state.${k}`, v);
           }
         }
@@ -635,13 +760,20 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
       }
       if (charData?._carrying && Array.isArray(charData._carrying)) {
         const refs: unknown[] = [];
-        for (const item of charData._carrying as Array<{ name: string; desc?: string; state?: Record<string, unknown> }>) {
-          const iid = `mock-carry-${targetId}-${item.name.toLowerCase().replace(/\s+/g, "-")}`;
+        for (
+          const item of charData._carrying as Array<
+            { name: string; desc?: string; state?: Record<string, unknown> }
+          >
+        ) {
+          const iid = `mock-carry-${targetId}-${
+            item.name.toLowerCase().replace(/\s+/g, "-")
+          }`;
           const istate: Record<string, unknown> = { name: item.name };
           if (item.desc) istate.description = item.desc;
           if (item.state) Object.assign(istate, item.state);
           const irec = {
-            id: iid, name: item.name,
+            id: iid,
+            name: item.name,
             flags: new Set(["thing"]),
             state: istate,
             contents: [],
@@ -655,7 +787,10 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
       _store.set(targetId, rec);
 
       if (charData?._char && typeof charData._char === "object") {
-        const seeded = { ...charData._char, playerId: targetId } as Record<string, unknown>;
+        const seeded = { ...charData._char, playerId: targetId } as Record<
+          string,
+          unknown
+        >;
         if (!seeded.id) seeded.id = crypto.randomUUID();
         await seedKvChar(seeded.id as string, seeded);
       }
@@ -664,10 +799,20 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
       targetPlayer.location = "mock-room";
       if (charData) {
         const { _state: metaState, _char: _ignored2, ...wodData } = charData;
-        dotSet(targetPlayer as unknown as Record<string, unknown>, "state.wod20th", wodData);
+        dotSet(
+          targetPlayer as unknown as Record<string, unknown>,
+          "state.wod20th",
+          wodData,
+        );
         if (metaState && typeof metaState === "object") {
-          for (const [k, v] of Object.entries(metaState as Record<string, unknown>)) {
-            dotSet(targetPlayer as unknown as Record<string, unknown>, `state.${k}`, v);
+          for (
+            const [k, v] of Object.entries(metaState as Record<string, unknown>)
+          ) {
+            dotSet(
+              targetPlayer as unknown as Record<string, unknown>,
+              `state.${k}`,
+              v,
+            );
           }
         }
       }
@@ -678,14 +823,18 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
   // Seed things and exits as IDBObj-shaped records in the mock room.
   if (sf.setup?.things) {
     for (const t of sf.setup.things) {
-      const first = t.name.split(";")[0].trim().toLowerCase().replace(/\s+/g, "-");
+      const first = t.name.split(";")[0].trim().toLowerCase().replace(
+        /\s+/g,
+        "-",
+      );
       const id = `mock-thing-${first}`;
       const state: Record<string, unknown> = { name: t.name };
       const thingDesc = t.description ?? t.desc;
       if (thingDesc) state.description = thingDesc;
       if (t.attributes) state.attributes = t.attributes;
       _store.set(id, {
-        id, name: t.name.split(";")[0].trim(),
+        id,
+        name: t.name.split(";")[0].trim(),
         flags: new Set(["thing"]),
         state,
         contents: [],
@@ -695,7 +844,9 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
     // Resolve thing.contents (names) into IDBObj refs and stash on parent.
     for (const t of sf.setup.things) {
       if (!t.contents?.length) continue;
-      const pid = `mock-thing-${t.name.split(";")[0].trim().toLowerCase().replace(/\s+/g, "-")}`;
+      const pid = `mock-thing-${
+        t.name.split(";")[0].trim().toLowerCase().replace(/\s+/g, "-")
+      }`;
       const parent = _store.get(pid);
       if (!parent) continue;
       const refs: unknown[] = [];
@@ -709,7 +860,10 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
   }
   if (sf.setup?.exits) {
     for (const e of sf.setup.exits) {
-      const first = e.name.split(";")[0].trim().toLowerCase().replace(/\s+/g, "-");
+      const first = e.name.split(";")[0].trim().toLowerCase().replace(
+        /\s+/g,
+        "-",
+      );
       const id = `mock-exit-${first}`;
       const attrs = e.attributes ? [...e.attributes] : [];
       if (e.type && !attrs.find((a) => a.name?.toUpperCase() === "TYPE")) {
@@ -720,7 +874,8 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
       if (exitDesc) state.description = exitDesc;
       if (attrs.length) state.attributes = attrs;
       _store.set(id, {
-        id, name: e.name.split(";")[0].trim(),
+        id,
+        name: e.name.split(";")[0].trim(),
         flags: new Set(["exit"]),
         state,
         contents: [],
@@ -740,32 +895,55 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const args = parse(Deno.args, { boolean: ["list", "help"], alias: { h: "help", l: "list" } });
+  const args = parse(Deno.args, {
+    boolean: ["list", "help"],
+    alias: { h: "help", l: "list" },
+  });
   if (args.help) {
-    console.log("Usage: deno task showcase [key] [--list]\n\n  --list   List all sections\n  --help   Show help");
+    console.log(
+      "Usage: deno task showcase [key] [--list]\n\n  --list   List all sections\n  --help   Show help",
+    );
     return;
   }
   const files: ShowcaseFile[] = [];
-  for await (const entry of expandGlob(join(Deno.cwd(), "showcases", "*.json"))) {
-    try { files.push(JSON.parse(await Deno.readTextFile(entry.path)) as ShowcaseFile); }
-    catch { /* skip */ }
+  for await (
+    const entry of expandGlob(join(Deno.cwd(), "showcases", "*.json"))
+  ) {
+    try {
+      files.push(
+        JSON.parse(await Deno.readTextFile(entry.path)) as ShowcaseFile,
+      );
+    } catch { /* skip */ }
   }
-  if (files.length === 0) { console.log("No showcase files found in showcases/"); return; }
+  if (files.length === 0) {
+    console.log("No showcase files found in showcases/");
+    return;
+  }
   if (args.list) {
     console.log("\nAvailable showcases:\n");
-    for (const f of files) console.log("  " + BOLD + f.key + RESET + "  " + DIM + f.label + RESET);
+    for (const f of files) {
+      console.log("  " + BOLD + f.key + RESET + "  " + DIM + f.label + RESET);
+    }
     return;
   }
   const key = args._[0]?.toString();
   if (key) {
     const chosen = files.find((f) => f.key === key);
-    if (!chosen) { console.error("Showcase '" + key + "' not found. Run --list to see keys."); return; }
+    if (!chosen) {
+      console.error(
+        "Showcase '" + key + "' not found. Run --list to see keys.",
+      );
+      return;
+    }
     await runShowcase(chosen);
     return;
   }
   while (true) {
     const picked = await pickInteractive(files);
-    if (!picked) { console.log("\n" + DIM + "Cancelled." + RESET); Deno.exit(0); }
+    if (!picked) {
+      console.log("\n" + DIM + "Cancelled." + RESET);
+      Deno.exit(0);
+    }
     await runShowcase(picked);
     console.log(DIM + "  Press any key to return to menu..." + RESET);
     Deno.stdin.setRaw(true);

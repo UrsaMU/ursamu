@@ -11,8 +11,7 @@
 
 import { join } from "@std/path";
 
-const sleep = (ms: number) =>
-  new Promise<void>((r) => setTimeout(r, ms));
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 import { checkAndCreateSuperuser } from "jsr:@ursamu/mush@^1.0.40";
 import { initConfig } from "jsr:@ursamu/core@^1.0.6";
 import { DBO } from "jsr:@ursamu/core@^1.0.6";
@@ -44,7 +43,9 @@ try {
   await DBO.close();
 } catch (e) {
   console.error("Error during startup check:", e);
-  try { await DBO.close(); } catch { /* ignore close errors */ }
+  try {
+    await DBO.close();
+  } catch { /* ignore close errors */ }
   Deno.exit(1);
 }
 
@@ -55,18 +56,18 @@ console.log("\n🚀 Starting UrsaMU Servers...");
 const spawnInherit = (script: string) => {
   const cmd = new Deno.Command(Deno.execPath(), {
     args: [
-      "run", 
-      "-A", 
+      "run",
+      "-A",
       "--unstable-detect-cjs",
       "--unstable-kv",
       "--unstable-net",
-      join(Deno.cwd(), script)
+      join(Deno.cwd(), script),
     ],
     stdout: "inherit",
     stderr: "inherit",
   });
   return cmd.spawn();
-}
+};
 
 let telnetScript = "packages/mush/src/telnet.ts";
 let mainScript = "packages/mush/src/main.ts";
@@ -99,7 +100,6 @@ try {
 } catch {
   // No web client directory — skip silently
 }
-
 
 const REBOOT_CODE = 75;
 
@@ -135,8 +135,12 @@ const runMain = async () => {
 
 const cleanup = async () => {
   console.log("\nShutting down servers...");
-  try { telnetProc.kill(); } catch { /* ignore */ }
-  try { webProc?.kill(); } catch { /* ignore */ }
+  try {
+    telnetProc.kill();
+  } catch { /* ignore */ }
+  try {
+    webProc?.kill();
+  } catch { /* ignore */ }
   if (currentMain) {
     try {
       currentMain.kill("SIGTERM");
@@ -158,7 +162,9 @@ Deno.addSignalListener("SIGTERM", async () => {
 
 // SIGUSR2 = no-disconnect restart. Equivalent to in-game @reboot.
 Deno.addSignalListener("SIGUSR2", async () => {
-  console.log("\n🛰  SIGUSR2 received — restarting main without dropping telnet.");
+  console.log(
+    "\n🛰  SIGUSR2 received — restarting main without dropping telnet.",
+  );
   rebootRequested = true;
   if (currentMain) {
     try {

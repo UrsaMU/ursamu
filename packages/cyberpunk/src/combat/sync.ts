@@ -9,8 +9,7 @@
  * match combat.queue so currentIndex === turnIdx.
  */
 import type { Encounter, Participant } from "@ursamu/combat";
-import type { ICombatActor, ICombatState } from
-  "../../db/schemas.ts";
+import type { ICombatActor, ICombatState } from "../../db/schemas.ts";
 import {
   cprEncounterDb,
   cprEncounterStore,
@@ -154,9 +153,7 @@ export async function ensureEncounterParticipant(
       participants: [],
     };
   }
-  if (enc.participants.some((p) =>
-    p.actorId === actor.actorId
-  )) {
+  if (enc.participants.some((p) => p.actorId === actor.actorId)) {
     if (enc.status !== "active") {
       const act = { ...enc, status: "active" as const };
       await cprEncounterDb.update({ id: enc.id } as Q, act);

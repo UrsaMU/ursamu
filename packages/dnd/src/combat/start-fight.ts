@@ -14,7 +14,7 @@ import {
   roomIdOf,
   walkIfNpc,
 } from "./session.ts";
-import { sheetOf, isIncapacitated } from "./resolve.ts";
+import { isIncapacitated, sheetOf } from "./resolve.ts";
 
 function flagHas(o: IDBObj, name: string): boolean {
   const f = o.flags as unknown;
@@ -128,9 +128,7 @@ export async function hostileRoomTip(
     .slice(0, 4)
     .map((h) => (h.name ?? "?").split(";")[0])
     .join(", ");
-  const more = hostiles.length > 4
-    ? ` +${hostiles.length - 4}`
-    : "";
+  const more = hostiles.length > 4 ? ` +${hostiles.length - 4}` : "";
   return (
     `%ch%cr${hostiles.length} foe(s)%cn here: ` +
     `${names}${more}. Try %ch+combat/start%cn to fight ` +

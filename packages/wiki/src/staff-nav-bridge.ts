@@ -3,11 +3,7 @@
  * In-console only (`route: "wiki"`).
  */
 
-import {
-  WIKI_DESCRIPTION,
-  WIKI_PLUGIN_ID,
-  WIKI_TITLE,
-} from "./version.ts";
+import { WIKI_DESCRIPTION, WIKI_PLUGIN_ID, WIKI_TITLE } from "./version.ts";
 
 const PAGE = {
   id: WIKI_PLUGIN_ID,

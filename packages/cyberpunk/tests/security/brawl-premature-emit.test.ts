@@ -20,7 +20,9 @@ import { describe, it } from "@std/testing/bdd";
 describe("H-5 — emitGMBrawlResolved must not fire on rejected moves", () => {
   it("EXPLOIT: void-returning doBrawlMove allows emit to always fire", async () => {
     let emitCount = 0;
-    const mockEmit = () => { emitCount++; };
+    const mockEmit = () => {
+      emitCount++;
+    };
 
     async function doBrawlMoveVoid(move: string): Promise<void> {
       if (move === "pin") {
@@ -42,7 +44,9 @@ describe("H-5 — emitGMBrawlResolved must not fire on rejected moves", () => {
 
   it("FIXED: boolean-returning doBrawlMove gates the emit", () => {
     let emitCount = 0;
-    const mockEmit = () => { emitCount++; };
+    const mockEmit = () => {
+      emitCount++;
+    };
 
     async function doBrawlMoveFixed(move: string): Promise<boolean> {
       if (move === "pin") {
@@ -65,7 +69,9 @@ describe("H-5 — emitGMBrawlResolved must not fire on rejected moves", () => {
 
   it("FIXED: emit fires when grab succeeds", async () => {
     let emitCount = 0;
-    const mockEmit = () => { emitCount++; };
+    const mockEmit = () => {
+      emitCount++;
+    };
 
     async function doBrawlMoveFixed(move: string): Promise<boolean> {
       if (move === "pin") return false;
@@ -78,14 +84,23 @@ describe("H-5 — emitGMBrawlResolved must not fire on rejected moves", () => {
     }
 
     await execFixed("grab");
-    assertEquals(emitCount, 1, "FIXED: emit fires for a legitimate grab attempt");
+    assertEquals(
+      emitCount,
+      1,
+      "FIXED: emit fires for a legitimate grab attempt",
+    );
   });
 
   it("FIXED: choke is rejected without grab precondition, emit suppressed", async () => {
     let emitCount = 0;
-    const mockEmit = () => { emitCount++; };
+    const mockEmit = () => {
+      emitCount++;
+    };
 
-    async function doBrawlMoveFixed(move: string, hasGrab: boolean): Promise<boolean> {
+    async function doBrawlMoveFixed(
+      move: string,
+      hasGrab: boolean,
+    ): Promise<boolean> {
       if ((move === "pin" || move === "choke") && !hasGrab) return false;
       return true;
     }

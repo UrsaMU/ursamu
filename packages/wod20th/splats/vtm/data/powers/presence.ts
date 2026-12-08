@@ -1,6 +1,6 @@
 // Presence L1-5.
 
-import { p, type IPowerDef } from "./types.ts";
+import { type IPowerDef, p } from "./types.ts";
 
 export const PRESENCE_POWERS: readonly IPowerDef[] = [
   p({

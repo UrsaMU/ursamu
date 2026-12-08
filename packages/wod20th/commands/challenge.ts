@@ -19,8 +19,8 @@ import {
   findChallenge,
   findOpenByChar,
   findOpenByPair,
-  saveChallenge,
   type IChallenge,
+  saveChallenge,
 } from "../db/challengeDb.ts";
 import { findPackById } from "../db/packDb.ts";
 import { findSeptByPack } from "../db/septDb.ts";
@@ -29,20 +29,15 @@ import { resolvePoolExpr, rollDice } from "../core/dice.ts";
 import { appliedPool } from "../core/wounds.ts";
 import { awardRenown, loseRenown } from "../core/renown.ts";
 import { divider, footer, frame, header } from "../core/format.ts";
-import { wieldedWeapons, getEqMeta } from "../core/eq.ts";
+import { getEqMeta, wieldedWeapons } from "../core/eq.ts";
 import { normaliseAuspice } from "../core/renownThresholds.ts";
 import type { IWoDChar } from "../core/types.ts";
+import { isStaff } from "../core/isStaff.ts";
 
 // deno-lint-ignore no-explicit-any
 type AnyObj = any;
 
 const MIN_REASON_LEN = 10;
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
 
 function charLabel(c: IWoDChar | null): string {
   if (!c) return "(missing)";
@@ -90,7 +85,7 @@ async function isSeptLeaderFor(
   challenge: IChallenge,
 ): Promise<boolean> {
   const init = await findById(challenge.initiatorCharId);
-  const tgt  = await findById(challenge.targetCharId);
+  const tgt = await findById(challenge.targetCharId);
   const packIds = [init?.packId, tgt?.packId].filter((x): x is string => !!x);
   if (packIds.length === 0) return false;
   for (const pid of packIds) {
@@ -127,9 +122,13 @@ async function renderInfo(def: IChallengeType): Promise<string> {
     `  Victory:    +${def.victoryReward.amount} ${def.victoryReward.track}`,
     `  Decline:    -${def.declineCost.amount} ${def.declineCost.track}`,
   ];
-  if (def.requiresKlaive) lines.push("  Requires:   fetish weapon wielded by both");
+  if (def.requiresKlaive) {
+    lines.push("  Requires:   fetish weapon wielded by both");
+  }
   if (def.requiresSeptConsent) lines.push("  Requires:   sept-leader consent");
-  if (def.bonusAuspice) lines.push(`  Bonus:      +1 die for ${def.bonusAuspice}`);
+  if (def.bonusAuspice) {
+    lines.push(`  Bonus:      +1 die for ${def.bonusAuspice}`);
+  }
   lines.push(divider("Description"));
   lines.push(`  ${def.description}`);
   lines.push(footer());
@@ -145,10 +144,12 @@ async function renderList(char: IWoDChar): Promise<string> {
     for (const c of open) {
       const def = getChallengeType(c.typeSlug);
       const init = await findById(c.initiatorCharId);
-      const tgt  = await findById(c.targetCharId);
+      const tgt = await findById(c.targetCharId);
       const arrow = c.initiatorCharId === char.id ? "->" : "<-";
       lines.push(
-        `  %cw[${shortId(c.id)}]%cn  ${charLabel(init)} ${arrow} ${charLabel(tgt)}  ` +
+        `  %cw[${shortId(c.id)}]%cn  ${charLabel(init)} ${arrow} ${
+          charLabel(tgt)
+        }  ` +
           `(${def?.name ?? c.typeSlug}, ${c.status})`,
       );
     }
@@ -162,7 +163,11 @@ async function renderList(char: IWoDChar): Promise<string> {
  * Applies wound penalty and the bonusAuspice +1 die when applicable.
  */
 function rollChallenge(char: IWoDChar, def: IChallengeType): {
-  pool: number; netSuccesses: number; botch: boolean; dice: number[]; expr: string;
+  pool: number;
+  netSuccesses: number;
+  botch: boolean;
+  dice: number[];
+  expr: string;
 } {
   const r = resolvePoolExpr(char, def.pool);
   if (!r) {
@@ -195,10 +200,16 @@ SYNTAX
   +challenge/withdraw <id>                Initiator withdraws.
   +challenge/consent <id>                 Sept leader/staff -- death-duel only.
 
+EXAMPLES
+  +challenge
+  +challenge/info 1
+  +challenge/open duel=Marcus
+  +challenge/accept 1
+
 SEE ALSO: +help challenge, +help sept`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     const char = await findByPlayer(u.me.id);
@@ -212,41 +223,75 @@ SEE ALSO: +help challenge, +help sept`,
 
     if (sw === "info") {
       const def = getChallengeType(arg);
-      if (!def) { u.send(`Unknown challenge type: ${arg}`); return; }
+      if (!def) {
+        u.send(`Unknown challenge type: ${arg}`);
+        return;
+      }
       u.send(await renderInfo(def));
       return;
     }
 
     // From here every switch needs a char on file.
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
 
     // ----- issue ------------------------------------------------------------
     if (sw === "issue") {
-      if (char.splat !== "wta") { u.send("Only Garou may issue formal challenges."); return; }
-      if ((char.rank ?? 0) < 1) { u.send("You must be at least Rank 1 (Cliath) to issue a formal challenge."); return; }
-      if (isFrenzied(char)) { u.send("%crYou cannot call a formal challenge while frenzied.%cn"); return; }
+      if (char.splat !== "wta") {
+        u.send("Only Garou may issue formal challenges.");
+        return;
+      }
+      if ((char.rank ?? 0) < 1) {
+        u.send(
+          "You must be at least Rank 1 (Cliath) to issue a formal challenge.",
+        );
+        return;
+      }
+      if (isFrenzied(char)) {
+        u.send("%crYou cannot call a formal challenge while frenzied.%cn");
+        return;
+      }
 
       // Parse: <target>=<type>/<reason>
       const eq = arg.indexOf("=");
-      if (eq < 0) { u.send("Usage: +challenge/issue <target>=<type>/<reason>"); return; }
+      if (eq < 0) {
+        u.send("Usage: +challenge/issue <target>=<type>/<reason>");
+        return;
+      }
       const targetName = arg.slice(0, eq).trim();
       const rhs = arg.slice(eq + 1).trim();
       const slash = rhs.indexOf("/");
-      if (slash < 0) { u.send("Usage: +challenge/issue <target>=<type>/<reason>"); return; }
+      if (slash < 0) {
+        u.send("Usage: +challenge/issue <target>=<type>/<reason>");
+        return;
+      }
       const typeSlug = rhs.slice(0, slash).trim().toLowerCase();
-      const reason   = rhs.slice(slash + 1).trim();
+      const reason = rhs.slice(slash + 1).trim();
       if (!targetName || !typeSlug || !reason) {
-        u.send("Usage: +challenge/issue <target>=<type>/<reason>"); return;
+        u.send("Usage: +challenge/issue <target>=<type>/<reason>");
+        return;
       }
       if (reason.length < MIN_REASON_LEN) {
-        u.send(`Reason must be at least ${MIN_REASON_LEN} characters.`); return;
+        u.send(`Reason must be at least ${MIN_REASON_LEN} characters.`);
+        return;
       }
       const def = getChallengeType(typeSlug);
-      if (!def) { u.send(`Unknown challenge type: ${typeSlug}`); return; }
+      if (!def) {
+        u.send(`Unknown challenge type: ${typeSlug}`);
+        return;
+      }
 
       const tgtObj = await u.util.target(u.me, targetName, true);
-      if (!tgtObj) { u.send(`Target not found: ${targetName}`); return; }
-      if (tgtObj.id === u.me.id) { u.send("You cannot challenge yourself."); return; }
+      if (!tgtObj) {
+        u.send(`Target not found: ${targetName}`);
+        return;
+      }
+      if (tgtObj.id === u.me.id) {
+        u.send("You cannot challenge yourself.");
+        return;
+      }
 
       // SAME-ROOM enforcement.
       const hereId = (u.here as AnyObj)?.id;
@@ -257,8 +302,14 @@ SEE ALSO: +help challenge, +help sept`,
       }
 
       const tgtChar = await findByPlayer(tgtObj.id);
-      if (!tgtChar) { u.send("Target has no character on file."); return; }
-      if (tgtChar.splat !== "wta") { u.send("Only Garou may be formally challenged."); return; }
+      if (!tgtChar) {
+        u.send("Target has no character on file.");
+        return;
+      }
+      if (tgtChar.splat !== "wta") {
+        u.send("Only Garou may be formally challenged.");
+        return;
+      }
 
       // No duplicate (initiator, target, type) while still open/accepted.
       const dupes = await findOpenByPair(char.id, tgtChar.id);
@@ -271,14 +322,24 @@ SEE ALSO: +help challenge, +help sept`,
       if (def.requiresKlaive) {
         const has = (h: AnyObj) =>
           wieldedWeapons(h).some((w) => getEqMeta(w).fetish === true);
-        if (!has(u.me))   { u.send("You must wield a fetish weapon to issue a klaive-duel."); return; }
-        if (!has(tgtObj)) { u.send("Your target must wield a fetish weapon for a klaive-duel."); return; }
+        if (!has(u.me)) {
+          u.send("You must wield a fetish weapon to issue a klaive-duel.");
+          return;
+        }
+        if (!has(tgtObj)) {
+          u.send("Your target must wield a fetish weapon for a klaive-duel.");
+          return;
+        }
       }
 
       const ch = await createChallenge(char.id, tgtChar.id, def.slug, reason);
-      u.send(`%cgChallenge issued (${def.name}, id %cw${shortId(ch.id)}%cn%cg).%cn`);
       u.send(
-        `%cy${charLabel(char)} formally challenges you to ${def.name}: ${reason} ` +
+        `%cgChallenge issued (${def.name}, id %cw${shortId(ch.id)}%cn%cg).%cn`,
+      );
+      u.send(
+        `%cy${
+          charLabel(char)
+        } formally challenges you to ${def.name}: ${reason} ` +
           `(%cw${shortId(ch.id)}%cn%cy -- /accept or /decline).%cn`,
         tgtObj.id,
       );
@@ -288,9 +349,18 @@ SEE ALSO: +help challenge, +help sept`,
     // ----- accept ------------------------------------------------------------
     if (sw === "accept") {
       const ch = await resolveChallengeArg(char.id, arg);
-      if (!ch) { u.send("Challenge not found."); return; }
-      if (ch.targetCharId !== char.id) { u.send("Only the target may accept."); return; }
-      if (ch.status !== "open") { u.send(`Challenge is ${ch.status}.`); return; }
+      if (!ch) {
+        u.send("Challenge not found.");
+        return;
+      }
+      if (ch.targetCharId !== char.id) {
+        u.send("Only the target may accept.");
+        return;
+      }
+      if (ch.status !== "open") {
+        u.send(`Challenge is ${ch.status}.`);
+        return;
+      }
       ch.status = "accepted";
       ch.acceptedAt = Date.now();
       await saveChallenge(ch);
@@ -302,9 +372,18 @@ SEE ALSO: +help challenge, +help sept`,
     // ----- decline -----------------------------------------------------------
     if (sw === "decline") {
       const ch = await resolveChallengeArg(char.id, arg);
-      if (!ch) { u.send("Challenge not found."); return; }
-      if (ch.targetCharId !== char.id) { u.send("Only the target may decline."); return; }
-      if (ch.status !== "open") { u.send(`Challenge is ${ch.status}.`); return; }
+      if (!ch) {
+        u.send("Challenge not found.");
+        return;
+      }
+      if (ch.targetCharId !== char.id) {
+        u.send("Only the target may decline.");
+        return;
+      }
+      if (ch.status !== "open") {
+        u.send(`Challenge is ${ch.status}.`);
+        return;
+      }
       const def = getChallengeType(ch.typeSlug);
       if (def) {
         loseRenown(char, def.declineCost.track, def.declineCost.amount);
@@ -314,7 +393,9 @@ SEE ALSO: +help challenge, +help sept`,
       await saveChallenge(ch);
       u.send(
         `%cyYou decline the challenge.` +
-          (def ? ` -${def.declineCost.amount} temp ${def.declineCost.track} renown.` : "") +
+          (def
+            ? ` -${def.declineCost.amount} temp ${def.declineCost.track} renown.`
+            : "") +
           `%cn`,
       );
       return;
@@ -323,10 +404,17 @@ SEE ALSO: +help challenge, +help sept`,
     // ----- withdraw ----------------------------------------------------------
     if (sw === "withdraw") {
       const ch = await resolveChallengeArg(char.id, arg);
-      if (!ch) { u.send("Challenge not found."); return; }
-      if (ch.initiatorCharId !== char.id) { u.send("Only the initiator may withdraw."); return; }
+      if (!ch) {
+        u.send("Challenge not found.");
+        return;
+      }
+      if (ch.initiatorCharId !== char.id) {
+        u.send("Only the initiator may withdraw.");
+        return;
+      }
       if (ch.status !== "open" && ch.status !== "accepted") {
-        u.send(`Challenge is ${ch.status}.`); return;
+        u.send(`Challenge is ${ch.status}.`);
+        return;
       }
       const wasAccepted = ch.status === "accepted";
       ch.status = "withdrawn";
@@ -338,7 +426,9 @@ SEE ALSO: +help challenge, +help sept`,
         t.honor = Math.max(0, t.honor - 0.5);
         char.renownTemp = t;
         await saveChar(char);
-        u.send("%cyYou withdraw the challenge after it was accepted -- cowardice (-0.5 temp Honor).%cn");
+        u.send(
+          "%cyYou withdraw the challenge after it was accepted -- cowardice (-0.5 temp Honor).%cn",
+        );
       } else {
         u.send("%cyYou withdraw the challenge.%cn");
       }
@@ -348,39 +438,67 @@ SEE ALSO: +help challenge, +help sept`,
     // ----- consent (death-duel) ---------------------------------------------
     if (sw === "consent") {
       const ch = await resolveChallengeArg(char.id, arg);
-      if (!ch) { u.send("Challenge not found."); return; }
+      if (!ch) {
+        u.send("Challenge not found.");
+        return;
+      }
       const def = getChallengeType(ch.typeSlug);
       if (!def?.requiresSeptConsent) {
-        u.send("Sept consent is only required for death-duels."); return;
+        u.send("Sept consent is only required for death-duels.");
+        return;
       }
       if (ch.status !== "open" && ch.status !== "accepted") {
-        u.send(`Challenge is ${ch.status}.`); return;
+        u.send(`Challenge is ${ch.status}.`);
+        return;
       }
       const allowed = isStaff(u) || await isSeptLeaderFor(char, ch);
-      if (!allowed) { u.send("Only staff or a sept leader may consent."); return; }
+      if (!allowed) {
+        u.send("Only staff or a sept leader may consent.");
+        return;
+      }
       ch.septConsentBy = char.id;
       await saveChallenge(ch);
-      u.send(`%cgConsent recorded for challenge %cw${shortId(ch.id)}%cn%cg.%cn`);
+      u.send(
+        `%cgConsent recorded for challenge %cw${shortId(ch.id)}%cn%cg.%cn`,
+      );
       return;
     }
 
     // ----- resolve -----------------------------------------------------------
     if (sw === "resolve") {
       const ch = await resolveChallengeArg(char.id, arg);
-      if (!ch) { u.send("Challenge not found."); return; }
-      if (ch.status !== "accepted") { u.send(`Challenge must be accepted first (currently ${ch.status}).`); return; }
-      if (ch.initiatorCharId !== char.id && ch.targetCharId !== char.id && !isStaff(u)) {
-        u.send("Only a participant or staff may resolve."); return;
+      if (!ch) {
+        u.send("Challenge not found.");
+        return;
+      }
+      if (ch.status !== "accepted") {
+        u.send(`Challenge must be accepted first (currently ${ch.status}).`);
+        return;
+      }
+      if (
+        ch.initiatorCharId !== char.id && ch.targetCharId !== char.id &&
+        !isStaff(u)
+      ) {
+        u.send("Only a participant or staff may resolve.");
+        return;
       }
       const def = getChallengeType(ch.typeSlug);
-      if (!def) { u.send("Unknown challenge type."); return; }
+      if (!def) {
+        u.send("Unknown challenge type.");
+        return;
+      }
       const initChar = await findById(ch.initiatorCharId);
-      const tgtChar  = await findById(ch.targetCharId);
-      if (!initChar || !tgtChar) { u.send("Participants missing."); return; }
+      const tgtChar = await findById(ch.targetCharId);
+      if (!initChar || !tgtChar) {
+        u.send("Participants missing.");
+        return;
+      }
 
       // Death-duel sept consent gate.
       if (def.requiresSeptConsent && !ch.septConsentBy) {
-        u.send("%crThis death-duel needs sept consent. A sept leader must run +challenge/consent first.%cn");
+        u.send(
+          "%crThis death-duel needs sept consent. A sept leader must run +challenge/consent first.%cn",
+        );
         return;
       }
 
@@ -389,17 +507,23 @@ SEE ALSO: +help challenge, +help sept`,
         const setAt = Date.now();
         // deno-lint-ignore no-explicit-any
         (initChar as any).pendingChallengeDuel = {
-          challengeId: ch.id, opponentCharId: tgtChar.id, setAt,
+          challengeId: ch.id,
+          opponentCharId: tgtChar.id,
+          setAt,
         } as IPendingChallengeDuel;
         // deno-lint-ignore no-explicit-any
         (tgtChar as any).pendingChallengeDuel = {
-          challengeId: ch.id, opponentCharId: initChar.id, setAt,
+          challengeId: ch.id,
+          opponentCharId: initChar.id,
+          setAt,
         } as IPendingChallengeDuel;
         await saveChar(initChar);
         await saveChar(tgtChar);
         u.send(
           `%cyThe duel is armed. The next landed +attack between ` +
-            `${charLabel(initChar)} and ${charLabel(tgtChar)} resolves the ${def.name}.%cn`,
+            `${charLabel(initChar)} and ${
+              charLabel(tgtChar)
+            } resolves the ${def.name}.%cn`,
         );
         return;
       }
@@ -411,7 +535,7 @@ SEE ALSO: +help challenge, +help sept`,
       const bNet = b.netSuccesses;
       // Defender's burden: ties go to the initiator.
       const winner = aNet >= bNet ? initChar : tgtChar;
-      const loser  = winner === initChar ? tgtChar : initChar;
+      const loser = winner === initChar ? tgtChar : initChar;
 
       awardRenown(winner, def.victoryReward.track, def.victoryReward.amount);
       ch.status = "resolved";
@@ -421,13 +545,20 @@ SEE ALSO: +help challenge, +help sept`,
       await saveChallenge(ch);
 
       const summary = frame(`Challenge: ${def.name}`, [
-        `  ${charLabel(initChar).padEnd(20)} ${a.pool}d -> ${aNet} net  (${a.expr})`,
-        `  ${charLabel(tgtChar).padEnd(20)} ${b.pool}d -> ${bNet} net  (${b.expr})`,
-        `  %cgWinner: ${charLabel(winner)}%cn (+${def.victoryReward.amount} ${def.victoryReward.track})`,
+        `  ${
+          charLabel(initChar).padEnd(20)
+        } ${a.pool}d -> ${aNet} net  (${a.expr})`,
+        `  ${
+          charLabel(tgtChar).padEnd(20)
+        } ${b.pool}d -> ${bNet} net  (${b.expr})`,
+        `  %cgWinner: ${
+          charLabel(winner)
+        }%cn (+${def.victoryReward.amount} ${def.victoryReward.track})`,
       ]);
       u.send(summary);
       // Best-effort notify the other side
-      const _loser = loser; void _loser;
+      const _loser = loser;
+      void _loser;
       return;
     }
 

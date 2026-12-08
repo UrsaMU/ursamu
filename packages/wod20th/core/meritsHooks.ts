@@ -1,4 +1,4 @@
-// core/meritsHooks.ts -- Mechanical hooks for VtM merits/flaws.
+// core/meritsHooks.ts -- Mechanical hooks for merits/flaws.
 
 import type { IWoDChar } from "./types.ts";
 
@@ -81,4 +81,18 @@ export function meritFlawSummary(char: IWoDChar): string[] {
   return lines;
 }
 
-export { hasMerit, hasFlaw };
+/**
+ * Silver Tolerance (WtA, 5-pt): reduce silver Lethal final damage by 1
+ * health level per attack. Never auto-aggravated. Mutates result in place.
+ * Caller must gate on opts.silver before calling; this still re-checks L + merit.
+ */
+export function silverToleranceDiscount(
+  result: { finalDamage: number; damageType: string },
+  defenderChar: IWoDChar,
+): void {
+  if (result.damageType !== "L") return;
+  if (!hasMerit(defenderChar, "Silver Tolerance")) return;
+  result.finalDamage = Math.max(0, result.finalDamage - 1);
+}
+
+export { hasFlaw, hasMerit };

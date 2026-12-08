@@ -2,8 +2,8 @@
 
 Installable public FE theme for the Utopia pinned deck.
 
-Hot pink / purple / navy mapped onto `--site-*`. Glow stays on
-the masthead, SEND, and ruling packets — not every surface.
+Hot pink / purple / navy mapped onto `--site-*`. Glow stays on the masthead,
+SEND, and ruling packets — not every surface.
 
 ## Commands
 

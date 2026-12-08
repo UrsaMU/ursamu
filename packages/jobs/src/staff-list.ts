@@ -4,17 +4,10 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { jobs } from "./db.ts";
-import {
-  isStaffFlags,
-  formatJobList,
-} from "./format.ts";
+import { formatJobList, isStaffFlags } from "./format.ts";
 import { canStaffSeeBucket } from "./job-utils.ts";
 import { filterJobs } from "./filter.ts";
-import {
-  getJobsPrefs,
-  setJobsPrefs,
-  toggleNum,
-} from "./prefs.ts";
+import { getJobsPrefs, setJobsPrefs, toggleNum } from "./prefs.ts";
 import type { IJob } from "./types.ts";
 import { runSelect } from "./select.ts";
 import { listReports, runReport } from "./reports.ts";
@@ -194,9 +187,7 @@ async function doSelect(
     const named = p.jobSelectNamed ?? {};
     const keys = Object.keys(named);
     u.send(
-      keys.length
-        ? ">JOBS: " + keys.join(", ")
-        : ">JOBS: No named selects.",
+      keys.length ? ">JOBS: " + keys.join(", ") : ">JOBS: No named selects.",
     );
     return;
   }
@@ -239,9 +230,8 @@ async function doSummary(
     (j) => (j.bucket || j.category || "").toUpperCase() === b,
   );
   const od = list.filter((j) => isOverdue(j)).length;
-  const nw = list.filter((j) =>
-    j.status === "new" || j.progress === "new"
-  ).length;
+  const nw =
+    list.filter((j) => j.status === "new" || j.progress === "new").length;
   u.send(
     `>JOBS: ${b} — open ${list.length}, new ${nw}, ` +
       `overdue ${od}`,

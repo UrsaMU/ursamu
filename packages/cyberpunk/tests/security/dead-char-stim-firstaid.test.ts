@@ -20,7 +20,10 @@
 import { assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import { canReceiveHealing } from "../../engine/validation.ts";
-import { applyHealingToChar, buildNewCharacter } from "../../engine/character.ts";
+import {
+  applyHealingToChar,
+  buildNewCharacter,
+} from "../../engine/character.ts";
 
 // ── Prove the exploit in isolated function model ───────────────────────────
 
@@ -28,7 +31,11 @@ import { applyHealingToChar, buildNewCharacter } from "../../engine/character.ts
  * Simulates the UNPATCHED +stim exec path — no canReceiveHealing guard.
  * Returns the HP that the dead character would end up with.
  */
-function stimExecUnpatched(targetWoundState: string, currentHp: number, maxHp: number): number | "BLOCKED" {
+function stimExecUnpatched(
+  targetWoundState: string,
+  currentHp: number,
+  maxHp: number,
+): number | "BLOCKED" {
   // No canReceiveHealing() check — straight to applyHealingToChar
   const cpr = buildNewCharacter("solo");
   cpr.woundState = targetWoundState as "dead";
@@ -41,7 +48,11 @@ function stimExecUnpatched(targetWoundState: string, currentHp: number, maxHp: n
 /**
  * Simulates the PATCHED +stim exec path — canReceiveHealing guard present.
  */
-function stimExecPatched(targetWoundState: string, currentHp: number, maxHp: number): number | "BLOCKED" {
+function stimExecPatched(
+  targetWoundState: string,
+  currentHp: number,
+  maxHp: number,
+): number | "BLOCKED" {
   const cpr = buildNewCharacter("solo");
   cpr.woundState = targetWoundState as "dead";
   cpr.hp = { current: currentHp, max: maxHp };
@@ -57,12 +68,20 @@ describe("Dead-char stim exploit — unpatched vs patched model", () => {
   it("DCH-1 (RED): unpatched stim heals dead character to 10 HP (exploit confirmed)", () => {
     const result = stimExecUnpatched("dead", 0, 30);
     // Exploit: dead character is resurrected to 10 HP without any guard
-    assertEquals(result, 10, "EXPLOIT: dead char brought to 10 HP by unpatched stim");
+    assertEquals(
+      result,
+      10,
+      "EXPLOIT: dead char brought to 10 HP by unpatched stim",
+    );
   });
 
   it("DCH-2 (GREEN): patched stim blocks dead character", () => {
     const result = stimExecPatched("dead", 0, 30);
-    assertEquals(result, "BLOCKED", "FIXED: dead char blocked by canReceiveHealing guard");
+    assertEquals(
+      result,
+      "BLOCKED",
+      "FIXED: dead char blocked by canReceiveHealing guard",
+    );
   });
 
   it("DCH-3 (GREEN): patched stim heals seriously wounded character normally", () => {
@@ -116,7 +135,11 @@ describe("Dead-char heal exploit — +heal command model", () => {
     const cpr = buildNewCharacter("solo");
     cpr.woundState = "dead";
     const blocked = !canReceiveHealing(cpr);
-    assertEquals(blocked, true, "FIXED: canReceiveHealing returns false for dead char");
+    assertEquals(
+      blocked,
+      true,
+      "FIXED: canReceiveHealing returns false for dead char",
+    );
   });
 });
 

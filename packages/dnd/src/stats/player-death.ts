@@ -3,12 +3,8 @@
  * Resurrection restores body, gear, and clears death.
  */
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
-import { migrateSheet, type DndSheet } from "./dnd_sheet.ts";
-import {
-  deathOf,
-  defaultDeath,
-  isDead,
-} from "./death.ts";
+import { type DndSheet, migrateSheet } from "./dnd_sheet.ts";
+import { deathOf, defaultDeath, isDead } from "./death.ts";
 import { ensureUnderworld } from "../world/underworld.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -28,9 +24,7 @@ function deathTravelOf(sheet: DndSheet): DeathTravel {
   const d = (sheet.death ?? {}) as Any;
   return {
     corpseId: d.corpseId ? String(d.corpseId) : undefined,
-    deathRoomId: d.deathRoomId
-      ? String(d.deathRoomId)
-      : undefined,
+    deathRoomId: d.deathRoomId ? String(d.deathRoomId) : undefined,
     spirit: !!d.spirit,
   };
 }
@@ -158,8 +152,7 @@ export async function processPlayerDeath(
     }
   }
   if (!opts.quiet) {
-    const roomMsg =
-      `%ch%cr${name}%cn dies! A corpse is left behind.`;
+    const roomMsg = `%ch%cr${name}%cn dies! A corpse is left behind.`;
     if (typeof u.broadcast === "function") {
       u.broadcast(roomMsg);
     } else if (player.id !== u.me.id) {
@@ -179,13 +172,11 @@ async function spawnPlayerCorpse(
   const corpse = await u.db.create({
     flags: new Set(["thing"]),
     location: deathRoomId,
-    name:
-      `Corpse of ${name};corpse;body of ${name};` +
+    name: `Corpse of ${name};corpse;body of ${name};` +
       `${name} corpse;remains of ${name}`,
     state: {
       name: `Corpse of ${name}`,
-      description:
-        `The still body of ${name}. Gear clings to cold flesh. ` +
+      description: `The still body of ${name}. Gear clings to cold flesh. ` +
         `A body awaits %chres%cnurrection — or scavenging.`,
       dnd: {
         type: "player_corpse",

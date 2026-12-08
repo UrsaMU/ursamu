@@ -92,17 +92,13 @@ const createTitleError = $("create-title-error");
 const createBody = /** @type {HTMLTextAreaElement} */ ($("create-body"));
 const createBodyPreview = $("create-body-preview");
 const createBodyError = $("create-body-error");
-const createTagInput =
-  /** @type {HTMLInputElement} */ ($("create-tag-input"));
+const createTagInput = /** @type {HTMLInputElement} */ ($("create-tag-input"));
 const createTags = $("create-tags");
-const createDraft =
-  /** @type {HTMLInputElement} */ ($("create-draft"));
-const createLock =
-  /** @type {HTMLSelectElement} */ ($("create-lock"));
+const createDraft = /** @type {HTMLInputElement} */ ($("create-draft"));
+const createLock = /** @type {HTMLSelectElement} */ ($("create-lock"));
 const createFormError = $("create-form-error");
 const createExistsHint = $("create-exists-hint");
-const createSubmit =
-  /** @type {HTMLButtonElement} */ ($("create-submit"));
+const createSubmit = /** @type {HTMLButtonElement} */ ($("create-submit"));
 
 // Edit pane
 const editForm = /** @type {HTMLFormElement} */ ($("edit-form"));
@@ -117,17 +113,13 @@ const editTitleError = $("edit-title-error");
 const editBody = /** @type {HTMLTextAreaElement} */ ($("edit-body"));
 const editBodyPreview = $("edit-body-preview");
 const editBodyError = $("edit-body-error");
-const editTagInput =
-  /** @type {HTMLInputElement} */ ($("edit-tag-input"));
+const editTagInput = /** @type {HTMLInputElement} */ ($("edit-tag-input"));
 const editTagsEl = $("edit-tags");
-const editDraft =
-  /** @type {HTMLInputElement} */ ($("edit-draft"));
-const editLock =
-  /** @type {HTMLSelectElement} */ ($("edit-lock"));
+const editDraft = /** @type {HTMLInputElement} */ ($("edit-draft"));
+const editLock = /** @type {HTMLSelectElement} */ ($("edit-lock"));
 const editFormError = $("edit-form-error");
 const editSave = /** @type {HTMLButtonElement} */ ($("edit-save"));
-const editDiscard =
-  /** @type {HTMLButtonElement} */ ($("edit-discard"));
+const editDiscard = /** @type {HTMLButtonElement} */ ($("edit-discard"));
 
 // ── Validation ───────────────────────────────────────────────────
 
@@ -751,9 +743,7 @@ function renderPagesScreen() {
   renderTagCloud();
 
   let rows = filteredPages();
-  rows = [...rows].sort((a, b) =>
-    String(a.path).localeCompare(String(b.path))
-  );
+  rows = [...rows].sort((a, b) => String(a.path).localeCompare(String(b.path)));
 
   if (dashPageCount) {
     dashPageCount.textContent = total
@@ -1151,8 +1141,8 @@ async function selectPage(path, opts = {}) {
   }
   if (!res.ok) {
     editLoadError.hidden = false;
-    editLoadError.textContent =
-      data?.error || `Could not load page (${res.status}).`;
+    editLoadError.textContent = data?.error ||
+      `Could not load page (${res.status}).`;
     editHeading.textContent = "Error";
     return;
   }
@@ -1160,8 +1150,7 @@ async function selectPage(path, opts = {}) {
   // Directory listing — not editable as a page
   if (data?.type === "directory") {
     editLoadError.hidden = false;
-    editLoadError.textContent =
-      "That path is a directory. Pick a page file.";
+    editLoadError.textContent = "That path is a directory. Pick a page file.";
     editHeading.textContent = path;
     return;
   }
@@ -1305,8 +1294,7 @@ async function saveEdit() {
     }
     if (!res.ok) {
       editFormError.hidden = false;
-      editFormError.textContent =
-        data?.error || `Save failed (${res.status}).`;
+      editFormError.textContent = data?.error || `Save failed (${res.status}).`;
       return;
     }
 
@@ -1570,7 +1558,9 @@ for (const id of ["chip-all", "chip-drafts", "chip-published"]) {
   });
 }
 
-for (const id of ["stat-card-pages", "stat-card-drafts", "stat-card-published"]) {
+for (
+  const id of ["stat-card-pages", "stat-card-drafts", "stat-card-published"]
+) {
   $(id)?.addEventListener("click", () => {
     const f = $(id)?.getAttribute("data-filter") || "all";
     if (f === "all" || f === "drafts" || f === "published") {
@@ -1669,14 +1659,13 @@ createForm.addEventListener("submit", async (ev) => {
       conflictPath = path;
       createExistsHint.hidden = false;
       createFormError.hidden = false;
-      createFormError.textContent =
-        data?.error || "Page already exists.";
+      createFormError.textContent = data?.error || "Page already exists.";
       return;
     }
     if (!res.ok) {
       createFormError.hidden = false;
-      createFormError.textContent =
-        data?.error || `Create failed (${res.status}).`;
+      createFormError.textContent = data?.error ||
+        `Create failed (${res.status}).`;
       return;
     }
 
@@ -1704,8 +1693,7 @@ createForm.addEventListener("submit", async (ev) => {
 document.addEventListener("keydown", (ev) => {
   if (views.app.hidden) return;
   const tag = document.activeElement?.tagName;
-  const typing =
-    tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 
   if (
     (ev.key === "s" || ev.key === "S") &&

@@ -128,8 +128,16 @@ const SOFT_MOVES = [
 // --- System registration payload ---------------------------------------------
 
 const CPR_STATS = [
-  "INT", "REF", "DEX", "TECH", "COOL",
-  "WILL", "LUCK", "MOVE", "BODY", "EMP",
+  "INT",
+  "REF",
+  "DEX",
+  "TECH",
+  "COOL",
+  "WILL",
+  "LUCK",
+  "MOVE",
+  "BODY",
+  "EMP",
 ] as const;
 
 /** Full IGameSystem-shaped payload for ai-gm (no ai-gm import). */
@@ -179,9 +187,11 @@ const CPR_SYSTEM = {
     await Promise.resolve();
   },
   validate: (stat: string, value: unknown) => {
-    if (!CPR_STATS.map((s) => s.toLowerCase()).includes(
-      stat.toLowerCase(),
-    )) {
+    if (
+      !CPR_STATS.map((s) => s.toLowerCase()).includes(
+        stat.toLowerCase(),
+      )
+    ) {
       return false;
     }
     return typeof value === "number" && value >= 1 && value <= 10;
@@ -194,11 +204,7 @@ const CPR_SYSTEM = {
     roll: [number, number],
   ): string {
     const d10 = roll[0] || roll[1] || 0;
-    const tag = d10 === 10
-      ? " [CRIT!]"
-      : d10 === 1
-      ? " [FUMBLE!]"
-      : "";
+    const tag = d10 === 10 ? " [CRIT!]" : d10 === 1 ? " [FUMBLE!]" : "";
     return (
       `CPR check: ${moveName} (${stat}) total ${total}` +
       `${tag} — compare to DV`
@@ -251,10 +257,10 @@ const CPR_SYSTEM = {
 // Listed events must emit ICPRGMPayload (roomId, playerId, playerName, summary).
 
 const CPR_GM_EVENTS = [
-  { name: "cpr:roll",            cue: "CPR skill check result" },
-  { name: "cpr:attack:hit",      cue: "CPR attack landed" },
-  { name: "cpr:brawl:resolved",  cue: "CPR brawl move" },
-  { name: "cpr:rest:completed",  cue: "CPR rest completed" },
+  { name: "cpr:roll", cue: "CPR skill check result" },
+  { name: "cpr:attack:hit", cue: "CPR attack landed" },
+  { name: "cpr:brawl:resolved", cue: "CPR brawl move" },
+  { name: "cpr:rest:completed", cue: "CPR rest completed" },
   { name: "cpr:humanity:gained", cue: "CPR humanity regained" },
 ];
 

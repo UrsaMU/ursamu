@@ -38,8 +38,10 @@ export function offEventSceneHint(handler: HintHandler): void {
 }
 
 async function publishHint(ev: IGameEvent): Promise<void> {
-  if (ev.status !== "cancelled" && ev.status !== "completed" &&
-    ev.status !== "active") {
+  if (
+    ev.status !== "cancelled" && ev.status !== "completed" &&
+    ev.status !== "active"
+  ) {
     return;
   }
   const hint: EventSceneHint = {

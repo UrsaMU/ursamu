@@ -7,9 +7,9 @@ import {
   migrateSheet,
 } from "../src/stats/dnd_sheet.ts";
 import {
-  initCgState,
+  calculateSpellSlots,
   getXpRequired,
-  calculateSpellSlots
+  initCgState,
 } from "../src/commands/cg.ts";
 
 describe("Ability Modifier Math", () => {
@@ -101,16 +101,31 @@ describe("Guided Character Gen", () => {
   });
 
   it("finalizes sheet with background feats and spell slots for caster classes", () => {
-    const ab = { strength: 10, dexterity: 14, constitution: 13, intelligence: 15, wisdom: 12, charisma: 8 };
+    const ab = {
+      strength: 10,
+      dexterity: 14,
+      constitution: 13,
+      intelligence: 15,
+      wisdom: 12,
+      charisma: 8,
+    };
     const sheet = migrateSheet({
       class: "Wizard",
       species: "Elf",
       background: "Sage",
       abilities: ab,
       feats: ["Magic Initiate (Wizard)"],
-      spells: ["fire_bolt", "light", "mage_hand", "magic_missile", "shield", "sleep", "thunderwave"],
+      spells: [
+        "fire_bolt",
+        "light",
+        "mage_hand",
+        "magic_missile",
+        "shield",
+        "sleep",
+        "thunderwave",
+      ],
       spellSlotsMax: { 1: 2 },
-      spellSlotsCurrent: { 1: 2 }
+      spellSlotsCurrent: { 1: 2 },
     });
 
     assertEquals(sheet.feats, ["Magic Initiate (Wizard)"]);
@@ -128,7 +143,14 @@ import { validateAbilityScores } from "../src/commands/cg.ts";
 
 describe("Ability Score Validation", () => {
   it("approves a valid 27-point assignment matching default scores", () => {
-    const ab = { strength: 15, dexterity: 14, constitution: 13, intelligence: 12, wisdom: 10, charisma: 8 };
+    const ab = {
+      strength: 15,
+      dexterity: 14,
+      constitution: 13,
+      intelligence: 12,
+      wisdom: 10,
+      charisma: 8,
+    };
     assertEquals(validateAbilityScores(ab).valid, true);
   });
 
@@ -136,21 +158,49 @@ describe("Ability Score Validation", () => {
     // 6 x 10 = cost of 2 x 6 = 12? No, cost of 10 is 2. So 2 * 6 = 12 points. Not 27 points.
     // Let's make a valid 27-point buy:
     // e.g. 15 (9 pts), 15 (9 pts), 15 (9 pts), 8 (0 pts), 8 (0 pts), 8 (0 pts) -> 27 pts
-    const ab1 = { strength: 15, dexterity: 15, constitution: 15, intelligence: 8, wisdom: 8, charisma: 8 };
+    const ab1 = {
+      strength: 15,
+      dexterity: 15,
+      constitution: 15,
+      intelligence: 8,
+      wisdom: 8,
+      charisma: 8,
+    };
     assertEquals(validateAbilityScores(ab1).valid, true);
 
     // Another example: 14 (7 pts), 14 (7 pts), 12 (4 pts), 12 (4 pts), 11 (3 pts), 10 (2 pts) -> 27 pts
-    const ab2 = { strength: 14, dexterity: 14, constitution: 12, intelligence: 12, wisdom: 11, charisma: 10 };
+    const ab2 = {
+      strength: 14,
+      dexterity: 14,
+      constitution: 12,
+      intelligence: 12,
+      wisdom: 11,
+      charisma: 10,
+    };
     assertEquals(validateAbilityScores(ab2).valid, true);
   });
 
   it("rejects invalid point buy totals", () => {
     // All 10s: cost is 2 * 6 = 12 points (too low)
-    const ab1 = { strength: 10, dexterity: 10, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10 };
+    const ab1 = {
+      strength: 10,
+      dexterity: 10,
+      constitution: 10,
+      intelligence: 10,
+      wisdom: 10,
+      charisma: 10,
+    };
     assertEquals(validateAbilityScores(ab1).valid, false);
 
     // Too high: 6 x 15 = 54 points
-    const ab2 = { strength: 15, dexterity: 15, constitution: 15, intelligence: 15, wisdom: 15, charisma: 15 };
+    const ab2 = {
+      strength: 15,
+      dexterity: 15,
+      constitution: 15,
+      intelligence: 15,
+      wisdom: 15,
+      charisma: 15,
+    };
     assertEquals(validateAbilityScores(ab2).valid, false);
   });
 });
@@ -189,7 +239,7 @@ describe("Leveling and Multiclassing", () => {
     const legacySheet = {
       class: "Fighter",
       level: 1,
-      xp: 100
+      xp: 100,
     };
     const migrated = migrateSheet(legacySheet);
     assertEquals(migrated.classes, { Fighter: 1 });
@@ -213,7 +263,7 @@ describe("Resting and Hit Dice", () => {
     const hdToRestore = Math.max(1, Math.floor(sheet.hitDice.max / 2));
     sheet.hitDice.current = Math.min(
       sheet.hitDice.max,
-      sheet.hitDice.current + hdToRestore
+      sheet.hitDice.current + hdToRestore,
     );
 
     assertEquals(sheet.hp.current, 30);

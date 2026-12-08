@@ -1,13 +1,13 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import {
-  getDiscordConfig,
-  getBotCredentials,
-  setWebhook,
-  clearWebhook,
-  setPublicUrl,
-  setChannelLink,
   clearChannelLink,
+  clearWebhook,
+  getBotCredentials,
+  getDiscordConfig,
+  setChannelLink,
+  setPublicUrl,
+  setWebhook,
 } from "./config.ts";
 import { postWebhook } from "./webhook.ts";
 import { registerSlashCommands } from "./register-commands.ts";
@@ -31,7 +31,7 @@ Examples:
   @discord/set jobs=    (clears the jobs webhook)`,
     exec: async (u: IUrsamuSDK) => {
       const topic = u.util.stripSubs(u.cmd.args[0] || "").trim().toLowerCase();
-      const url   = u.util.stripSubs(u.cmd.args[1] || "").trim();
+      const url = u.util.stripSubs(u.cmd.args[1] || "").trim();
 
       if (!topic) {
         u.send("Usage: @discord/set <topic>=<webhook-url>");
@@ -115,9 +115,7 @@ Examples:
         lines.push("Webhooks (game → Discord):");
         for (const t of topics) {
           const raw = cfg.webhooks[t];
-          const truncated = raw.length > 52
-            ? raw.slice(0, 49) + "..."
-            : raw;
+          const truncated = raw.length > 52 ? raw.slice(0, 49) + "..." : raw;
           lines.push(`  ${t}: ${truncated}`);
         }
       }
@@ -156,8 +154,7 @@ Examples:
 
       postWebhook(url, {
         username: "UrsaMU",
-        content:
-          `**Test** from topic \`${topic}\` — webhook is working!`,
+        content: `**Test** from topic \`${topic}\` — webhook is working!`,
       });
       u.send(`Test message sent to "${topic}".`);
     },
@@ -234,7 +231,8 @@ Examples:
     pattern: /^[@+]?discord\/register$/i,
     lock: "connected",
     category: "General",
-    help: `@discord/register  — Link your in-game character to your Discord account.
+    help:
+      `@discord/register  — Link your in-game character to your Discord account.
   Generates a one-time PIN to verify your Discord ID.
 
 Examples:
@@ -255,8 +253,8 @@ Examples:
 
       u.send(
         `%cgDiscord Registration PIN:%cn %ch${pin}%cn\r\n` +
-        `This PIN is valid for 15 minutes.\r\n` +
-        `Send a DM to the Discord bot saying: %ch+register ${pin}%cn`,
+          `This PIN is valid for 15 minutes.\r\n` +
+          `Send a DM to the Discord bot saying: %ch+register ${pin}%cn`,
       );
     },
   });

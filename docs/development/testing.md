@@ -7,11 +7,13 @@ description: How to run the UrsaMU test suite and write tests for commands, scri
 # Testing
 
 UrsaMU uses [Deno's built-in test runner](https://docs.deno.com/runtime/fundamentals/testing/).
-The v2.6.0 suite is **1464 passing, 0 failing** across 480 lint-clean files —
-covering authentication, command parsing, sandbox scripting, softcode evaluation,
-plugin lifecycle, WebSocket rate limiting, scene export, format handlers,
-plugin install atomicity, and security regression tests.
----
+The suite covers authentication, command parsing, sandbox scripting,
+softcode evaluation, plugin lifecycle, WebSocket rate limiting, scene
+export, format handlers, plugin install atomicity, and security
+regression tests. It must stay green before every commit
+([Contributing](./contributing.md)).
+
+Monorepo orientation: [Repo map](./repo-map.md).
 
 ## Running Tests
 
@@ -136,7 +138,8 @@ or `u.ui.layout()`), use `wrapScript` to strip the `import`/`export` declaration
 and run the script as a legacy block inside the Sandbox service:
 
 ```typescript
-import { sandboxService } from "../src/services/Sandbox/SandboxService.ts";
+import { sandboxService } from "jsr:@ursamu/mush";
+// from packages/mush/tests/: also `from "../mod.ts"`
 
 function wrapScript(content: string): string {
   return content
@@ -181,7 +184,8 @@ For commands registered via `addCmd()`, import the command module directly,
 call the `exec` function, and inspect the mock SDK:
 
 ```typescript
-import { addCmd, cmds } from "../src/services/commands/cmdParser.ts";
+import { addCmd, cmds } from "jsr:@ursamu/mush";
+// monorepo: packages/mush/mod.ts re-exports these
 
 Deno.test({ name: "greet command", ...OPTS, fn: async () => {
   // Register the command
@@ -216,8 +220,9 @@ Test a plugin's `init()` and `remove()` in isolation by calling them directly.
 Use a shared DB prefix that won't collide with other tests.
 
 ```typescript
+// Game plugin under test, or monorepo packages/<name>/
 import myPlugin from "../src/plugins/my-feature/index.ts";
-import { DBO } from "../src/services/Database/index.ts";
+import { DBO } from "jsr:@ursamu/mush";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 const db = new DBO<{ title: string }>("test.my-feature");
@@ -255,7 +260,7 @@ const actor = { id: "actor1", … };
 Close the DB in the last test of the file:
 
 ```typescript
-import { DBO as _DBO } from "../src/services/Database/index.ts";
+import { DBO as _DBO } from "jsr:@ursamu/mush";
 
 // Last test in the file:
 Deno.test({ name: "cleanup", ...OPTS, fn: async () => {
@@ -330,7 +335,7 @@ Tests must pass before a PR can be merged.
 These four steps mirror CI and must pass before every commit:
 
 ```bash
-deno check --unstable-kv mod.ts
+deno check --unstable-kv packages/mush/mod.ts packages/core/mod.ts
 deno lint
 deno test tests/ --allow-all --unstable-kv --no-check
 deno test tests/security_*.test.ts --allow-all --unstable-kv --no-check

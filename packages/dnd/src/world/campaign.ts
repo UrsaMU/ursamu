@@ -1,22 +1,21 @@
 /**
  * Multi-town campaign seed: Havenbrook + Millhaven + roads.
  */
-import millhavenJson from
-  "../../resources/towns/millhaven.json" with { type: "json" };
-import ashfordJson from
-  "../../resources/towns/ashford.json" with { type: "json" };
+import millhavenJson from "../../resources/towns/millhaven.json" with {
+  type: "json",
+};
+import ashfordJson from "../../resources/towns/ashford.json" with {
+  type: "json",
+};
 import type { TownDef } from "./types.ts";
 import {
-  WORLD,
   listTownSeeds,
+  type SeedResult,
   seedStarterWorld,
   seedTown,
-  type SeedResult,
+  WORLD,
 } from "./seed.ts";
-import {
-  routeStatusLines,
-  seedRoutes,
-} from "./routes-seed.ts";
+import { routeStatusLines, seedRoutes } from "./routes-seed.ts";
 
 export const EXTRA_TOWNS: TownDef[] = [
   millhavenJson as TownDef,

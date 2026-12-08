@@ -70,8 +70,7 @@ export const checkSmartgunLink = (
     allowed: true,
     penalty: -2,
     fallbackAmmo: "basic",
-    reason:
-      "Smart ammo requires a Smartgun Link cyberware. " +
+    reason: "Smart ammo requires a Smartgun Link cyberware. " +
       "Treating as Basic; -2 to hit.",
   };
 };

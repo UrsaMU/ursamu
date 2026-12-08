@@ -14,14 +14,19 @@
 import { gameHooks } from "@ursamu/mush";
 import type { HelpEntry } from "./registry.ts";
 
-
 /**
  * Typed emit wrapper for help system events.
  * Uses `as any` internally to avoid fighting the strict external-package emit typings;
  * the payload shapes are enforced by the overload signatures below.
  */
-export function emitHelp(event: "help:lookup" | "help:miss", payload: { topic: string }): void;
-export function emitHelp(event: "help:register", payload: { entry: HelpEntry }): void;
+export function emitHelp(
+  event: "help:lookup" | "help:miss",
+  payload: { topic: string },
+): void;
+export function emitHelp(
+  event: "help:register",
+  payload: { entry: HelpEntry },
+): void;
 export function emitHelp(event: string, payload: unknown): void {
   // deno-lint-ignore no-explicit-any
   (gameHooks as any).emit(event, payload);

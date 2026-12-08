@@ -5,27 +5,27 @@ import { dbojs } from "@ursamu/mush";
 import {
   DND_ABILITIES,
   DND_SKILLS,
-  SKILL_ABILITY_MAP,
+  type DndSheet,
   getAbilityMod,
   getProficiencyBonus,
   migrateSheet,
-  type DndSheet,
+  SKILL_ABILITY_MAP,
 } from "../stats/dnd_sheet.ts";
 import {
   BACKGROUND_METADATA,
   CLASS_METADATA,
   ORIGIN_FEATS,
-  SPECIES,
   SKILL_ENTRIES,
+  SPECIES,
   spellBySlug,
   spellsByLevel,
 } from "../data/catalog.ts";
 import {
-  initCgState,
-  readCg,
-  hasLiveSheet,
-  isApprovedFlag,
   type DndCgState,
+  hasLiveSheet,
+  initCgState,
+  isApprovedFlag,
+  readCg,
 } from "./state.ts";
 import { buildSheetFromCg } from "./build_sheet.ts";
 import { submitCgDraft } from "./submit.ts";
@@ -244,32 +244,30 @@ function sheetText(name: string, sheet: DndSheet): string {
     .sort((a, b) => a - b)
     .map((n) =>
       `L${n} ${s.spellSlotsCurrent[n] ?? 0}/` +
-        `${s.spellSlotsMax[n]}`
+      `${s.spellSlotsMax[n]}`
     )
     .join("  ");
-  return stripMush([
-    name,
-    `${s.class}${s.subclass ? ` (${s.subclass})` : ""} ` +
+  return stripMush(
+    [
+      name,
+      `${s.class}${s.subclass ? ` (${s.subclass})` : ""} ` +
       `Lv ${s.level} · ${s.species} · ${s.background}`,
-    `HP ${s.hp.current}/${s.hp.max}` +
+      `HP ${s.hp.current}/${s.hp.max}` +
       (s.hp.temp ? ` (+${s.hp.temp} temp)` : "") +
       `  AC ${s.ac}  Speed ${s.speed} ft  Prof +${prof}`,
-    `Init ${mod("dexterity")}  HD ${s.hitDice.current}/` +
+      `Init ${mod("dexterity")}  HD ${s.hitDice.current}/` +
       `${s.hitDice.max}  XP ${s.xp}  Gold ${s.gold} gp`,
-    abs,
-    `Saves: ${saves}`,
-    `Skills: ${skills}`,
-    `Feats: ${s.feats.join(", ") || "—"}`,
-    s.spells.length
-      ? `Spells: ${
-        s.spells.map((x) => x.replace(/_/g, " ")).join(", ")
-      }`
-      : "",
-    slots ? `Slots: ${slots}` : "",
-    s.equipment?.length
-      ? `Gear: ${s.equipment.join(", ")}`
-      : "",
-  ].filter(Boolean).join("\n"));
+      abs,
+      `Saves: ${saves}`,
+      `Skills: ${skills}`,
+      `Feats: ${s.feats.join(", ") || "—"}`,
+      s.spells.length
+        ? `Spells: ${s.spells.map((x) => x.replace(/_/g, " ")).join(", ")}`
+        : "",
+      slots ? `Slots: ${slots}` : "",
+      s.equipment?.length ? `Gear: ${s.equipment.join(", ")}` : "",
+    ].filter(Boolean).join("\n"),
+  );
 }
 
 /** GET /api/v1/dnd/meta — discovery for site FE. */
@@ -335,9 +333,8 @@ export function chargenOptions(
       topic: "feats",
       items: ORIGIN_FEATS.map((slug) => ({
         slug,
-        name: slug.split("_").map((w) =>
-          w.charAt(0).toUpperCase() + w.slice(1)
-        ).join(" "),
+        name: slug.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" "),
       })),
     });
   }
@@ -356,9 +353,8 @@ export function chargenOptions(
         items: cls.skillOptions.map((slug) => ({
           slug,
           name: bySlug[slug]?.name ??
-            slug.split("_").map((w) =>
-              w.charAt(0).toUpperCase() + w.slice(1)
-            ).join(" "),
+            slug.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+              .join(" "),
         })),
       });
     }

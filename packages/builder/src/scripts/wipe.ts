@@ -24,7 +24,7 @@ import type { IUrsamuSDK } from "@ursamu/mush";
 /** Convert a TinyMUX-style wildcard pattern to a case-insensitive RegExp. */
 function wildcardToRegex(pattern: string): RegExp {
   const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&");
-  const regStr  = escaped.replace(/\*/g, ".*").replace(/\?/g, ".");
+  const regStr = escaped.replace(/\*/g, ".*").replace(/\?/g, ".");
   return new RegExp("^" + regStr + "$", "i");
 }
 
@@ -37,34 +37,42 @@ export default async (u: IUrsamuSDK) => {
   }
 
   // Split target from optional wildcard pattern: "widget/C*" → "widget", "C*"
-  const slashIdx   = rawArg.indexOf("/");
+  const slashIdx = rawArg.indexOf("/");
   const targetName = slashIdx >= 0 ? rawArg.slice(0, slashIdx).trim() : rawArg;
-  const wildcard   = slashIdx >= 0 ? rawArg.slice(slashIdx + 1).trim() : "";
+  const wildcard = slashIdx >= 0 ? rawArg.slice(slashIdx + 1).trim() : "";
 
   const results = await u.db.search(targetName);
-  const target  = results[0];
-  if (!target) { u.send(`I can't find '${targetName}'.`); return; }
-  if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+  const target = results[0];
+  if (!target) {
+    u.send(`I can't find '${targetName}'.`);
+    return;
+  }
+  if (!(await u.canEdit(u.me, target))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   // deno-lint-ignore no-explicit-any
-  const attrs = ((target.state.attributes as any[]) || []);
+  const attrs = (target.state.attributes as any[]) || [];
 
   // Filter by wildcard (if given)
   let toWipe: typeof attrs;
   let remaining: typeof attrs;
 
   if (wildcard) {
-    const re  = wildcardToRegex(wildcard);
-    toWipe    = attrs.filter((a: { name: string }) => re.test(a.name));
+    const re = wildcardToRegex(wildcard);
+    toWipe = attrs.filter((a: { name: string }) => re.test(a.name));
     remaining = attrs.filter((a: { name: string }) => !re.test(a.name));
   } else {
-    toWipe    = attrs;
+    toWipe = attrs;
     remaining = [];
   }
 
   if (toWipe.length === 0) {
     const msg = wildcard
-      ? `No attributes matching '${wildcard}' on ${u.util.displayName(target, u.me)}.`
+      ? `No attributes matching '${wildcard}' on ${
+        u.util.displayName(target, u.me)
+      }.`
       : `${u.util.displayName(target, u.me)} has no attributes to wipe.`;
     u.send(msg);
     return;
@@ -72,6 +80,8 @@ export default async (u: IUrsamuSDK) => {
 
   await u.db.modify(target.id, "$set", { "data.attributes": remaining });
   u.send(
-    `Wiped ${toWipe.length} attribute${toWipe.length === 1 ? "" : "s"} from ${u.util.displayName(target, u.me)}.`,
+    `Wiped ${toWipe.length} attribute${toWipe.length === 1 ? "" : "s"} from ${
+      u.util.displayName(target, u.me)
+    }.`,
   );
 };

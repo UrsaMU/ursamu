@@ -1,7 +1,8 @@
 import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import type { BaseChatModel } from
-  "@langchain/core/language_models/chat_models";
+import type {
+  BaseChatModel,
+} from "@langchain/core/language_models/chat_models";
 import type { GMProvider, IGMConfig } from "./schema.ts";
 
 // ─── Provider factory ─────────────────────────────────────────────────────────

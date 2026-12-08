@@ -12,8 +12,8 @@ Use in-game `+chargen` or the web chargen flow when enabled.
 
 ## Why is this grey?
 
-This package is the **wireframe skeleton** — structure only.
-Recolor `site.css` when you leave the greyscale stage.
+This package is the **wireframe skeleton** — structure only. Recolor `site.css`
+when you leave the greyscale stage.
 
 ### Deep link target
 

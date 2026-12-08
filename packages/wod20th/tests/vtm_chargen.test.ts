@@ -1,16 +1,12 @@
 // tests/vtm_chargen.test.ts -- VtM splat chargen core
-import {
-  assertEquals,
-  assertExists,
-  assert,
-} from "jsr:@std/assert";
+import { assert, assertEquals, assertExists } from "jsr:@std/assert";
 
 import "../splats/vtm/index.ts";
 import { SplatRegistry } from "../core/registry.ts";
 import {
+  applyPriority,
   applySet,
   applySpend,
-  applyPriority,
   seedVtmDerived,
 } from "../core/chargen.ts";
 import { validateStep } from "../core/validator.ts";
@@ -18,8 +14,8 @@ import { resolveTrait } from "../core/resolver.ts";
 import { formatSheet } from "../core/renderer.ts";
 import type { IWoDChar } from "../core/types.ts";
 import {
-  generationFromBgDots,
   applyGenerationPools,
+  generationFromBgDots,
 } from "../splats/vtm/data/generation.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
@@ -65,15 +61,15 @@ function prepThroughAbilities(c: IWoDChar): void {
     applyPriority(c, "attrs", "social/physical/mental").ok,
     true,
   );
-  applySet(c, "Charisma", "3");
-  applySet(c, "Manipulation", "2");
-  applySet(c, "Appearance", "2");
-  applySet(c, "Strength", "2");
-  applySet(c, "Dexterity", "2");
-  applySet(c, "Stamina", "1");
-  applySet(c, "Perception", "1");
-  applySet(c, "Intelligence", "1");
-  applySet(c, "Wits", "1");
+  applySet(c, "Charisma", "4");
+  applySet(c, "Manipulation", "3");
+  applySet(c, "Appearance", "3");
+  applySet(c, "Strength", "3");
+  applySet(c, "Dexterity", "3");
+  applySet(c, "Stamina", "2");
+  applySet(c, "Perception", "2");
+  applySet(c, "Intelligence", "2");
+  applySet(c, "Wits", "2");
   assertEquals(validateStep(c, 3).complete, true, "attrs");
   assertEquals(
     applyPriority(c, "abilities", "talents/skills/knowledges").ok,

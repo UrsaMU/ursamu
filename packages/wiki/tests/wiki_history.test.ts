@@ -2,9 +2,14 @@
  * Tests for history.ts — saveSnapshot, listHistory, readSnapshot, migrateHistory
  */
 import { assertEquals } from "@std/assert";
-import { describe, it, afterEach } from "@std/testing/bdd";
+import { afterEach, describe, it } from "@std/testing/bdd";
 import { join, resolve } from "@std/path";
-import { saveSnapshot, listHistory, readSnapshot, migrateHistory } from "../src/history.ts";
+import {
+  listHistory,
+  migrateHistory,
+  readSnapshot,
+  saveSnapshot,
+} from "../src/history.ts";
 
 // Override WIKI_DIR for tests via env or stub
 // We redirect by patching the module's resolve calls via a tmp dir strategy:
@@ -77,8 +82,12 @@ describe("history snapshots", () => {
       assertEquals(afterSrc.length, 0);
       assertEquals(afterDst.length >= 1, true);
     } finally {
-      await Deno.remove(join(REAL_HISTORY, dst), { recursive: true }).catch(() => {});
-      await Deno.remove(join(REAL_HISTORY, src), { recursive: true }).catch(() => {});
+      await Deno.remove(join(REAL_HISTORY, dst), { recursive: true }).catch(
+        () => {},
+      );
+      await Deno.remove(join(REAL_HISTORY, src), { recursive: true }).catch(
+        () => {},
+      );
     }
   });
 });

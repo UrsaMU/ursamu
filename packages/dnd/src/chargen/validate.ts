@@ -1,10 +1,7 @@
 /**
  * Point-buy and stage validation for chargen (shared telnet + HTTP).
  */
-import {
-  type DndAbility,
-  DND_ABILITIES,
-} from "../stats/dnd_sheet.ts";
+import { DND_ABILITIES, type DndAbility } from "../stats/dnd_sheet.ts";
 
 export const POINT_BUY_COSTS: Record<number, number> = {
   8: 0,
@@ -26,8 +23,7 @@ export function validateAbilityScores(
     if (val < 8 || val > 15) {
       return {
         valid: false,
-        error:
-          `Ability scores under Point Buy must be between ` +
+        error: `Ability scores under Point Buy must be between ` +
           `8 and 15 (got ${ab}=${val}).`,
       };
     }
@@ -36,7 +32,6 @@ export function validateAbilityScores(
   if (totalCost === 27) return { valid: true };
   return {
     valid: false,
-    error:
-      `Point Buy total must be exactly 27 (current: ${totalCost}).`,
+    error: `Point Buy total must be exactly 27 (current: ${totalCost}).`,
   };
 }

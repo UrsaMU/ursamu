@@ -3,12 +3,12 @@
  */
 import { assertEquals } from "@std/assert";
 import {
-  clampTermWidth,
-  clampTermHeight,
   applySessionTermSize,
-  wordWrap,
+  clampTermHeight,
+  clampTermWidth,
   resolveWrapWidth,
   sessions,
+  wordWrap,
 } from "../mod.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

@@ -4,9 +4,9 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { join } from "@std/path";
 import {
-  DEFAULT_TYPEGRAPH_DB,
-  DEFAULT_DENOKV_DB,
   absolutizeDbPath,
+  DEFAULT_DENOKV_DB,
+  DEFAULT_TYPEGRAPH_DB,
   ensureTypegraphDataDir,
   isDenoTestMain,
   pickTypegraphDbRaw,

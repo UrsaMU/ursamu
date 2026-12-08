@@ -15,21 +15,21 @@ function truthy(s: string): boolean {
 
 // ── boolean ───────────────────────────────────────────────────────────────
 
-register("t",       async (a) => truthy(a[0] ?? "") ? "1" : "0");
-register("not",     async (a) => truthy(a[0]) ? "0" : "1");
-register("and",     async (a) => a.every(truthy) ? "1" : "0");
-register("or",      async (a) => a.some(truthy) ? "1" : "0");
+register("t", async (a) => truthy(a[0] ?? "") ? "1" : "0");
+register("not", async (a) => truthy(a[0]) ? "0" : "1");
+register("and", async (a) => a.every(truthy) ? "1" : "0");
+register("or", async (a) => a.some(truthy) ? "1" : "0");
 register("andbool", async (a) => a.every(truthy) ? "1" : "0");
-register("orbool",  async (a) => a.some(truthy) ? "1" : "0");
-register("xor",     async (a) => (truthy(a[0]) !== truthy(a[1])) ? "1" : "0");
+register("orbool", async (a) => a.some(truthy) ? "1" : "0");
+register("xor", async (a) => (truthy(a[0]) !== truthy(a[1])) ? "1" : "0");
 
 // ── short-circuit (args already evaluated by the caller — TinyMUX compat) ─
 // Note: true short-circuit would require unevaluated args. For now these are
 // functionally identical to and/or since the evaluator pre-evaluates.
 
-register("cand",    async (a) => a.every(truthy) ? "1" : "0");
-register("cor",     async (a) => a.some(truthy) ? "1" : "0");
-register("candbool",async (a) => a.every(truthy) ? "1" : "0");
+register("cand", async (a) => a.every(truthy) ? "1" : "0");
+register("cor", async (a) => a.some(truthy) ? "1" : "0");
+register("candbool", async (a) => a.every(truthy) ? "1" : "0");
 register("corbool", async (a) => a.some(truthy) ? "1" : "0");
 
 // ── flag logic ────────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ register("corbool", async (a) => a.some(truthy) ? "1" : "0");
 register("andflags", async (_a, ctx: EvalContext) => {
   // andflags(obj, flaglist) — all flags present?
   const uctx = ctx as unknown as UrsaEvalContext;
-  const obj = await uctx.db.queryById(_a[0]?.replace(/^#/,"") ?? "");
+  const obj = await uctx.db.queryById(_a[0]?.replace(/^#/, "") ?? "");
   if (!obj) return "0";
   const flags = _a[1] ?? "";
   for (const f of flags.split("")) {
@@ -47,7 +47,7 @@ register("andflags", async (_a, ctx: EvalContext) => {
 });
 register("orflags", async (_a, ctx: EvalContext) => {
   const uctx = ctx as unknown as UrsaEvalContext;
-  const obj = await uctx.db.queryById(_a[0]?.replace(/^#/,"") ?? "");
+  const obj = await uctx.db.queryById(_a[0]?.replace(/^#/, "") ?? "");
   if (!obj) return "0";
   const flags = _a[1] ?? "";
   for (const f of flags.split("")) {
@@ -58,7 +58,7 @@ register("orflags", async (_a, ctx: EvalContext) => {
 
 // ── control flow ──────────────────────────────────────────────────────────
 
-register("if",     async (a) => truthy(a[0]) ? (a[1] ?? "") : "");
+register("if", async (a) => truthy(a[0]) ? (a[1] ?? "") : "");
 register("ifelse", async (a) => truthy(a[0]) ? (a[1] ?? "") : (a[2] ?? ""));
 
 /**
@@ -93,7 +93,7 @@ register("case", async (a) => {
 // ── miscellaneous ─────────────────────────────────────────────────────────
 
 /** null(...) — evaluates args for side effects, returns empty string. */
-register("null",    async () => "");
+register("null", async () => "");
 
 /** s(string) / eval(string) / subeval(string) — re-evaluate a string as softcode. */
 async function reeval(str: string, ctx: EvalContext): Promise<string> {
@@ -109,10 +109,10 @@ async function reeval(str: string, ctx: EvalContext): Promise<string> {
 register(["s", "eval", "subeval"], async (a, ctx) => reeval(a[0] ?? "", ctx));
 
 /** lit(string) — return string literally without evaluation (already done). */
-register("lit",     async (a) => a[0] ?? "");
+register("lit", async (a) => a[0] ?? "");
 
 /** @@(anything) — inline comment, always returns empty string. */
-register("@@",      async () => "");
+register("@@", async () => "");
 
 // ── wildcard matching (also used by switch()) ─────────────────────────────
 
@@ -122,13 +122,18 @@ register("@@",      async () => "");
  */
 function wildcardMatch(str: string, pattern: string): boolean {
   // Numeric comparisons: < > operators
-  if (pattern.startsWith("<")) return parseFloat(str) < parseFloat(pattern.slice(1));
-  if (pattern.startsWith(">")) return parseFloat(str) > parseFloat(pattern.slice(1));
+  if (pattern.startsWith("<")) {
+    return parseFloat(str) < parseFloat(pattern.slice(1));
+  }
+  if (pattern.startsWith(">")) {
+    return parseFloat(str) > parseFloat(pattern.slice(1));
+  }
 
   // Convert glob to regex
   const re = "^" + pattern
     .replace(/[.+^${}()|[\]\\]/g, "\\$&")
     .replace(/\*/g, ".*")
-    .replace(/\?/g, ".") + "$";
+    .replace(/\?/g, ".") +
+    "$";
   return new RegExp(re, "i").test(str);
 }

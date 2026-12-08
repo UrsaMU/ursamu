@@ -1,12 +1,12 @@
 // VtM splat -- Vampire: the Masquerade 20th Anniversary.
 import type { ISplat, IVtmSplatExt } from "../../core/types.ts";
 import { SplatRegistry } from "../../core/registry.ts";
-import { ATTR_ALLOC, ABIL_ALLOC } from "../../core/attributes.ts";
+import { ABIL_ALLOC, ATTR_ALLOC } from "../../core/attributes.ts";
 import { VTM_CLANS } from "./data/clans.ts";
 import { VTM_DISCIPLINES } from "./data/disciplines.ts";
 import { VTM_BACKGROUNDS } from "./data/backgrounds.ts";
 import { VTM_GENERATION_TABLE } from "./data/generation.ts";
-import { VTM_MERITS, VTM_FLAWS } from "./data/merits.ts";
+import { VTM_FLAWS, VTM_MERITS } from "./data/merits.ts";
 
 const vtmExt: IVtmSplatExt = {
   clans: [...VTM_CLANS],

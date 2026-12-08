@@ -18,10 +18,12 @@ export function isWebhookUrlSafe(url: string): boolean {
   if (!url.startsWith("https://")) return false;
   try {
     const parsed = new URL(url);
-    const host   = parsed.hostname.toLowerCase();
+    const host = parsed.hostname.toLowerCase();
 
     // Loopback
-    if (host === "localhost" || host === "127.0.0.1" || host === "::1") return false;
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1") {
+      return false;
+    }
     // Link-local
     if (host.startsWith("169.254.")) return false;
     // RFC-1918 private ranges

@@ -6,25 +6,37 @@ description: How to contribute to UrsaMU — branching, PRs, commits, and the pr
 # Contributing to UrsaMU
 
 Thanks for your interest in contributing to UrsaMU. This page captures the
-ground rules for v2.6.0.
+ground rules.
+
+**Lost in the tree?** Start with the [Repo map](./repo-map.md). The monorepo
+has no root `src/` — engine code is under `packages/mush/` and
+`packages/core/`. Root clone entry points: `MAP.md`, `CONTRIBUTING.md`.
 
 ## Prerequisites
 
-- [Deno](https://deno.land/) 1.45+ (for `--unstable-kv`)
+- [Deno](https://deno.land/) 2.x (see `.github/workflows/ci.yml` for the pinned line)
 - [Git](https://git-scm.com/)
 - An editor with the Deno extension (VS Code recommended)
 
 ## Initial Setup
 
 ```bash
-git clone https://github.com/lcanady/ursamu.git
+git clone https://github.com/ursamu/ursamu.git
 cd ursamu
 deno task test   # confirm clean baseline
 ```
 
 If you plan to send PRs, fork on GitHub and add your fork as `origin`,
-keeping `upstream` pointed at `lcanady/ursamu`.
+keeping `upstream` pointed at `ursamu/ursamu`.
 
+To exercise the stack against this checkout, scaffold a local game:
+
+```bash
+deno run -A packages/cli/src/create.ts my-game --local
+cd my-game && deno task start
+```
+
+See [Project layout](../guides/project-layout.md) for monorepo vs game.
 ## Branching
 
 Always work on a topic branch off `main`:
@@ -41,7 +53,7 @@ There is no long-lived `develop` branch — `main` is the release line.
 Run these four steps in order before every commit. They mirror CI:
 
 ```bash
-deno check --unstable-kv mod.ts
+deno check --unstable-kv packages/mush/mod.ts packages/core/mod.ts
 deno lint
 deno test tests/ --allow-all --unstable-kv --no-check
 deno test tests/security_*.test.ts --allow-all --unstable-kv --no-check
@@ -67,7 +79,7 @@ same commit. Stale docs ship as broken docs.
 ## Pull Requests
 
 1. Push your branch to your fork.
-2. Open a PR against `lcanady/ursamu:main`.
+2. Open a PR against `ursamu/ursamu:main`.
 3. Keep PRs scoped — one feature or fix per PR.
 4. Fill in the description: what changed, why, and how it was tested.
 5. Make sure CI is green.
@@ -93,7 +105,8 @@ No AI attribution in PR titles or bodies either.
 
 ## Testing
 
-- All new commands need tests in `tests/`.
+- All new commands need tests: engine commands in `tests/`,
+  plugin commands in `packages/<plugin>/tests/`.
 - See [Testing](./testing.md) for `mockPlayer` / `mockU` helpers and DB
   cleanup conventions.
 

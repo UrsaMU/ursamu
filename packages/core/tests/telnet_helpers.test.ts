@@ -3,13 +3,13 @@
  */
 import { assertEquals } from "@std/assert";
 import {
+  accumulateNaws,
   IAC,
-  SB,
-  SE,
   NAWS_OPTION,
   parseNawsBytes,
+  SB,
+  SE,
   stripIacBytes,
-  accumulateNaws,
 } from "../mod.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

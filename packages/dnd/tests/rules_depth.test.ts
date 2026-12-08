@@ -1,45 +1,42 @@
 /**
  * Conditions, concentration, currency, inspiration, XP.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 import {
-  defaultSheet,
-  migrateSheet,
-} from "../src/stats/dnd_sheet.ts";
-import {
-  addCondition,
-  removeCondition,
-  attackRollAdv,
   abilityCheckAdv,
-  expandEffects,
+  addCondition,
+  attackRollAdv,
   effectiveSpeed,
+  expandEffects,
+  removeCondition,
 } from "../src/stats/conditions.ts";
 import {
-  startConcentration,
   checkConcentration,
   clearConcentration,
+  startConcentration,
 } from "../src/stats/concentration.ts";
 import {
   addCoins,
-  spendCoins,
-  totalCp,
   formatPurse,
+  spendCoins,
   syncGoldField,
+  totalCp,
 } from "../src/stats/currency.ts";
 import {
-  rollD20Adv,
-  maybeSpendInspiration,
-  setInspiration,
-  setExhaustion,
-  getXpRequired,
   addXp,
+  getXpRequired,
+  maybeSpendInspiration,
+  rollD20Adv,
+  setExhaustion,
+  setInspiration,
   spellcastingAbility,
 } from "../src/stats/rules.ts";
 import { longRest } from "../src/stats/vitality.ts";
 import {
   conditionBySlug,
-  spellBySlug,
   CONDITIONS,
+  spellBySlug,
   SPELLS,
 } from "../src/data/catalog.ts";
 
@@ -170,8 +167,10 @@ Deno.test("currency add spend convert", OPTS, () => {
   const spent = spendCoins(s, 1, "gp");
   assert(spent);
   assertEquals(totalCp(spent!), totalCp(s) - 100);
-  assert(formatPurse(spent!).includes("gp") ||
-    formatPurse(spent!).includes("sp"));
+  assert(
+    formatPurse(spent!).includes("gp") ||
+      formatPurse(spent!).includes("sp"),
+  );
   const broke = spendCoins(base(), 9999, "gp");
   assertEquals(broke, null);
 });

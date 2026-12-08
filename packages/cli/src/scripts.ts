@@ -22,7 +22,7 @@
  */
 
 import { parse } from "@std/flags";
-import { join, fromFileUrl } from "@std/path";
+import { fromFileUrl, join } from "@std/path";
 import { existsSync } from "@std/fs";
 import { bold, cyan, dim, green, red, yellow } from "@std/fmt/colors";
 
@@ -30,7 +30,7 @@ import { bold, cyan, dim, green, red, yellow } from "@std/fmt/colors";
 
 const args = parse(Deno.args, {
   boolean: ["help", "dry-run"],
-  alias:   { h: "help" },
+  alias: { h: "help" },
 });
 
 if (args.help || args._.length === 0) {
@@ -39,8 +39,8 @@ if (args.help || args._.length === 0) {
 }
 
 const subcommand = String(args._[0]);
-const names      = args._.slice(1).map(String);
-const dryRun     = args["dry-run"] as boolean;
+const names = args._.slice(1).map(String);
+const dryRun = args["dry-run"] as boolean;
 
 // ── Engine script source ──────────────────────────────────────────────────────
 
@@ -113,30 +113,43 @@ function hasLocalCopy(name: string): boolean {
 
 async function confirm(question: string): Promise<boolean> {
   const buf = new Uint8Array(4);
-  await Deno.stdout.write(new TextEncoder().encode(`${question} ${dim("[y/N]")} `));
+  await Deno.stdout.write(
+    new TextEncoder().encode(`${question} ${dim("[y/N]")} `),
+  );
   const n = await Deno.stdin.read(buf);
-  const answer = new TextDecoder().decode(buf.subarray(0, n ?? 0)).trim().toLowerCase();
+  const answer = new TextDecoder().decode(buf.subarray(0, n ?? 0)).trim()
+    .toLowerCase();
   return answer === "y";
 }
 
 // ── Commands ──────────────────────────────────────────────────────────────────
 
 function cmdList() {
-  console.log(`\n${bold("Game shell scripts")}  (${GAME_SCRIPTS.length} available)\n`);
+  console.log(
+    `\n${bold("Game shell scripts")}  (${GAME_SCRIPTS.length} available)\n`,
+  );
   console.log(dim("  Name".padEnd(22)) + dim("Local copy"));
   console.log(dim("  " + "─".repeat(40)));
 
   for (const name of GAME_SCRIPTS) {
-    const local  = hasLocalCopy(name);
+    const local = hasLocalCopy(name);
     const marker = local ? cyan("  present") : yellow("  missing");
     console.log(`  ${bold(name.padEnd(20))}${marker}`);
   }
 
-  const missing = GAME_SCRIPTS.filter(n => !hasLocalCopy(n));
+  const missing = GAME_SCRIPTS.filter((n) => !hasLocalCopy(n));
   if (missing.length) {
-    console.log(`\n  ${missing.length} missing.  Run ${bold(`ursamu scripts update ${missing[0]}`)} to add.`);
+    console.log(
+      `\n  ${missing.length} missing.  Run ${
+        bold(`ursamu scripts update ${missing[0]}`)
+      } to add.`,
+    );
   } else {
-    console.log(`\n  All scripts present.  Use ${bold("ursamu scripts update <name>")} to refresh one.`);
+    console.log(
+      `\n  All scripts present.  Use ${
+        bold("ursamu scripts update <name>")
+      } to refresh one.`,
+    );
   }
   console.log();
 }
@@ -155,7 +168,11 @@ async function cmdUpdate(scriptNames: string[]) {
 
   for (const name of scriptNames) {
     if (!available.has(name)) {
-      console.error(`${red("✗")} ${bold(name)} is not a known game script. Run 'ursamu scripts list' to see valid names.`);
+      console.error(
+        `${red("✗")} ${
+          bold(name)
+        } is not a known game script. Run 'ursamu scripts list' to see valid names.`,
+      );
       skipped++;
       continue;
     }
@@ -181,14 +198,18 @@ async function cmdUpdate(scriptNames: string[]) {
 
     const content = await fetchEngineScript(name);
     if (content === null) {
-      console.error(`${red("✗")} Could not fetch ${bold(name)} from the engine package.`);
+      console.error(
+        `${red("✗")} Could not fetch ${bold(name)} from the engine package.`,
+      );
       skipped++;
       continue;
     }
 
     await Deno.mkdir(localScriptsDir, { recursive: true });
     await Deno.writeTextFile(localPath(name), content);
-    try { await Deno.chmod(localPath(name), 0o755); } catch { /* non-unix */ }
+    try {
+      await Deno.chmod(localPath(name), 0o755);
+    } catch { /* non-unix */ }
 
     const tag = isPresent ? "Updated" : "Added";
     console.log(`${green("✓")} ${tag} ${bold(name)}`);

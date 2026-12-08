@@ -368,18 +368,15 @@ function findWiki(path: string): WikiPage | undefined {
 
 function siteConfigBody() {
   const cssName = (manifest.css || "site.css").replace(/^\/+/, "");
-  const skinCss =
-    `/site/theme/installed/${themeId}/${cssName}`;
+  const skinCss = `/site/theme/installed/${themeId}/${cssName}`;
   let bannerImage = "";
   if (manifest.bannerImage) {
-    bannerImage =
-      `/site/theme/installed/${themeId}/` +
+    bannerImage = `/site/theme/installed/${themeId}/` +
       manifest.bannerImage.replace(/^\/+/, "");
   }
   let logoImage = "";
   if (manifest.logoImage) {
-    logoImage =
-      `/site/theme/installed/${themeId}/` +
+    logoImage = `/site/theme/installed/${themeId}/` +
       manifest.logoImage.replace(/^\/+/, "");
   }
   return {
@@ -477,8 +474,7 @@ async function shellHtml(): Promise<string> {
     ? `\n    <script src="/site/theme/installed/${themeId}/fixtures/preview-bar.js" defer></script>`
     : "";
 
-  const playPrev =
-    `\n    <script>window.__SITE_PLAY_PREVIEW__=true;</script>`;
+  const playPrev = `\n    <script>window.__SITE_PLAY_PREVIEW__=true;</script>`;
   html = html.replace(
     "</head>",
     `${playPrev}${barCss}${barJs}\n  </head>`,
@@ -491,7 +487,7 @@ async function shellHtml(): Promise<string> {
       `class="site-shell${plain}"`,
     );
     html = html.replace(
-      "class=\"site-shell\"",
+      'class="site-shell"',
       `class="site-shell${plain}"`,
     );
   }
@@ -521,9 +517,7 @@ async function fileResponse(
   return new Response(bytes.slice(), {
     headers: {
       "content-type": contentType(file),
-      "cache-control": immutable
-        ? "public, max-age=3600"
-        : "no-store",
+      "cache-control": immutable ? "public, max-age=3600" : "no-store",
     },
   });
 }

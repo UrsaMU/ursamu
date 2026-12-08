@@ -29,12 +29,19 @@
   },
   "steps": [
     { "sub": "Stage 1: Creating a Shop Vendor" },
-    { "note": "Spawn a Blacksmith vendor selling a Longsword (15 gp) and Scale Mail (50 gp)." },
-    { "cmd": "+vendor/create Blacksmith=Longsword:15:weapon:1d8:slashing|Scale Mail:50:armor:14:medium", "label": "Create Blacksmith" },
+    {
+      "note": "Spawn a Blacksmith vendor selling a Longsword (15 gp) and Scale Mail (50 gp)."
+    },
+    {
+      "cmd": "+vendor/create Blacksmith=Longsword:15:weapon:1d8:slashing|Scale Mail:50:armor:14:medium",
+      "label": "Create Blacksmith"
+    },
     { "expect": "Created vendor Blacksmith" },
 
     { "sub": "Stage 2: Listing Shop Stock" },
-    { "note": "Use +list or +shop to see what wares are available in the room." },
+    {
+      "note": "Use +list or +shop to see what wares are available in the room."
+    },
     { "cmd": "+list", "label": "View shop wares" },
     { "expect": "BLACKSMITH'S SHOP" },
     { "expect": "Longsword" },
@@ -43,7 +50,9 @@
     { "expect": "50 gp" },
 
     { "sub": "Stage 3: Purchasing an Item" },
-    { "note": "Purchase the Longsword for 15 gp. Character starting gold is 100 gp." },
+    {
+      "note": "Purchase the Longsword for 15 gp. Character starting gold is 100 gp."
+    },
     { "cmd": "+buy Longsword", "label": "Buy Longsword" },
     { "expect": "You buy Longsword from Blacksmith for 15 gp" },
     { "expect": "Remaining: 85 gp" },
@@ -53,7 +62,9 @@
     { "expect": "Gold: 85 gp" },
 
     { "sub": "Stage 4: Selling an Item" },
-    { "note": "Sell the Longsword back to the Blacksmith for half its price (15 gp * 0.5 = 7 gp)." },
+    {
+      "note": "Sell the Longsword back to the Blacksmith for half its price (15 gp * 0.5 = 7 gp)."
+    },
     { "cmd": "+sell Longsword", "label": "Sell Longsword" },
     { "expect": "You sell Longsword to Blacksmith for 7 gp" },
     { "expect": "New Total: 92 gp" },

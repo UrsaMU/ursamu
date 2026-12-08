@@ -3,22 +3,16 @@
  */
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import {
+  type DndAbility,
+  type DndSheet,
   getAbilityMod,
   getProficiencyBonus,
   migrateSheet,
-  type DndAbility,
-  type DndSheet,
 } from "../stats/dnd_sheet.ts";
 import { applyDamage, applyHeal } from "../stats/vitality.ts";
 import { checkConcentration } from "../stats/concentration.ts";
-import {
-  addCondition,
-  attackRollAdv,
-} from "../stats/conditions.ts";
-import {
-  rollD20Adv,
-  spellcastingAbility,
-} from "../stats/rules.ts";
+import { addCondition, attackRollAdv } from "../stats/conditions.ts";
+import { rollD20Adv, spellcastingAbility } from "../stats/rules.ts";
 import type { SpellEntry } from "../data/catalog.ts";
 import { dndEncounterStore } from "../combat/ports.ts";
 import { computeAc } from "../combat/resolve.ts";
@@ -30,9 +24,7 @@ function parseDie(
     /^(\d+)[dD](\d+)(?:\s*([+-])\s*(\d+))?$/,
   );
   if (!m) return null;
-  const bonus = m[4]
-    ? (m[3] === "-" ? -1 : 1) * parseInt(m[4], 10)
-    : 0;
+  const bonus = m[4] ? (m[3] === "-" ? -1 : 1) * parseInt(m[4], 10) : 0;
   return {
     count: parseInt(m[1], 10),
     sides: parseInt(m[2], 10),
@@ -193,16 +185,33 @@ export async function resolveSpell(
 
   if (spell.attack && spell.damage) {
     await castAttackSpell(
-      u, spell, caster, targetObj, targetSheet,
-      nameA, nameT, mod, prof, abLabel, encId,
+      u,
+      spell,
+      caster,
+      targetObj,
+      targetSheet,
+      nameA,
+      nameT,
+      mod,
+      prof,
+      abLabel,
+      encId,
     );
     return;
   }
 
   if (spell.save) {
     await castSaveSpell(
-      u, spell, caster, targetObj, targetSheet,
-      nameA, nameT, mod, prof, encId,
+      u,
+      spell,
+      caster,
+      targetObj,
+      targetSheet,
+      nameA,
+      nameT,
+      mod,
+      prof,
+      encId,
     );
     return;
   }
@@ -255,9 +264,7 @@ async function castAttackSpell(
   const conc = checkConcentration(dmg.sheet, dmgRoll);
   await saveTarget(u, targetObj, conc.sheet);
 
-  const hitLabel = isCrit
-    ? "%ch%crCRITICAL HIT!%cn"
-    : "%ch%cgHIT%cn!";
+  const hitLabel = isCrit ? "%ch%crCRITICAL HIT!%cn" : "%ch%cgHIT%cn!";
   let hpState = "";
   if (conc.sheet.death?.dead) hpState = " -- %crDEAD%cn!";
   else if (conc.sheet.hp.current === 0) {
@@ -299,9 +306,7 @@ async function castSaveSpell(
   );
   const isProf = (targetSheet.savingThrowProficiency ?? [])
     .includes(saveAb);
-  const saveProf = isProf
-    ? getProficiencyBonus(targetSheet.level ?? 1)
-    : 0;
+  const saveProf = isProf ? getProficiencyBonus(targetSheet.level ?? 1) : 0;
   const dc = 8 + mod + prof;
   const { roll, detail } = rollD20Adv("normal");
   const saveTotal = roll + saveMod + saveProf;

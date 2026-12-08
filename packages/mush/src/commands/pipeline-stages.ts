@@ -8,7 +8,7 @@
 import type { ICmd, IDBObj } from "./types.ts";
 import { dbojs, hydrate } from "../world/dbobjs.ts";
 import { evaluateLock } from "../world/locks.ts";
-import { send, sendPayload, sessions, getConfig } from "@ursamu/core";
+import { getConfig, send, sendPayload, sessions } from "@ursamu/core";
 import { createNativeSDK } from "./sdk.ts";
 import { InterceptorService } from "../world/interceptor-service.ts";
 import type { Intent as InterceptIntent } from "../world/interceptor-service.ts";
@@ -40,7 +40,10 @@ export interface Intent {
   raw: string;
 }
 
-export function parseIntent(msg: string, _actorId: string): { intentName: string; intent: Intent } {
+export function parseIntent(
+  msg: string,
+  _actorId: string,
+): { intentName: string; intent: Intent } {
   const trimmed = msg.trim();
   const spaceIdx = trimmed.indexOf(" ");
   const name = spaceIdx === -1 ? trimmed : trimmed.slice(0, spaceIdx);
@@ -68,31 +71,41 @@ export function parseIntent(msg: string, _actorId: string): { intentName: string
  * script calls `u.intercept(intent)` and returns `false` blocks the command.
  */
 export async function checkInterceptors(
-  roomId:  string | null,
+  roomId: string | null,
   actorId: string,
-  intent:  { name: string; args: string[]; targetId?: string },
+  intent: { name: string; args: string[]; targetId?: string },
 ): Promise<boolean> {
   if (!roomId) return true;
 
   const contents = await dbojs.query({ location: roomId });
   const candidates = contents
     .filter((obj) => {
-      const attrs = obj.data?.attributes as Array<{ name: string; value: string }> | undefined;
+      const attrs = obj.data?.attributes as
+        | Array<{ name: string; value: string }>
+        | undefined;
       return attrs?.some((a) => a.name.toUpperCase() === "SCRIPT");
     })
     .map((obj) => {
-      const attrs = obj.data?.attributes as Array<{ name: string; value: string }> | undefined;
-      const script = attrs?.find((a) => a.name.toUpperCase() === "SCRIPT")?.value ?? "";
-      return { id: obj.id, script, state: (obj.data?.state as Record<string, unknown>) ?? {} };
+      const attrs = obj.data?.attributes as
+        | Array<{ name: string; value: string }>
+        | undefined;
+      const script = attrs?.find((a) =>
+        a.name.toUpperCase() === "SCRIPT"
+      )?.value ?? "";
+      return {
+        id: obj.id,
+        script,
+        state: (obj.data?.state as Record<string, unknown>) ?? {},
+      };
     });
 
   if (candidates.length === 0) return true;
 
   const interceptIntent: InterceptIntent = {
-    name:     intent.name,
+    name: intent.name,
     actorId,
     targetId: intent.targetId,
-    args:     intent.args,
+    args: intent.args,
   };
 
   return InterceptorService.intercept(interceptIntent, candidates);
@@ -105,7 +118,6 @@ export async function checkInterceptors(
 /**
  * Handle SCRIPT_NODE objects.
  * Returns true if a matching script ran.
- *
  */
 export async function runScriptNode(
   socketId: string,
@@ -115,8 +127,12 @@ export async function runScriptNode(
   const char = actorId ? await dbojs.queryOne({ id: actorId }) : null;
   if (!char || !char.flags.includes("SCRIPT_NODE")) return false;
 
-  const attrs = (char.data?.attributes as Array<{ name: string; value: string }> | undefined) || [];
-  const scriptAttr = attrs.find((a) => a.name.toLowerCase() === `cmd:${intentName}`);
+  const attrs = (char.data?.attributes as
+    | Array<{ name: string; value: string }>
+    | undefined) || [];
+  const scriptAttr = attrs.find((a) =>
+    a.name.toLowerCase() === `cmd:${intentName}`
+  );
   if (!scriptAttr?.value) return false;
 
   try {
@@ -156,8 +172,7 @@ export async function matchNativeCmd(
   const strippedMsg = rawMsg.replace(/^[@+]/, "");
 
   for (const cmd of cmds) {
-    const match =
-      rawMsg.match(cmd.pattern) ??
+    const match = rawMsg.match(cmd.pattern) ??
       (strippedMsg !== rawMsg ? strippedMsg.match(cmd.pattern) : null);
     if (!match) continue;
     if (!(await evaluateLock(cmd.lock || "", actor, actor))) continue;
@@ -238,7 +253,9 @@ export async function matchSoftcodePattern(
   const trimmedMsg = msg.trim();
 
   for (const obj of candidates.values()) {
-    const attrs = (obj.data?.attributes as Array<{ name: string; value: string }> | undefined) || [];
+    const attrs = (obj.data?.attributes as
+      | Array<{ name: string; value: string }>
+      | undefined) || [];
     const dollarAttrs = attrs.filter((a) => a.value.startsWith("$"));
 
     for (const attr of dollarAttrs) {
@@ -247,7 +264,8 @@ export async function matchSoftcodePattern(
 
       let regex: RegExp;
       try {
-        const escaped = rawPattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\*/g, "(.*)");
+        const escaped = rawPattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          .replace(/\\\*/g, "(.*)");
         regex = new RegExp(`^${escaped}$`, "i");
       } catch (_e: unknown) {
         continue;

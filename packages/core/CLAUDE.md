@@ -2,29 +2,38 @@
 
 ## What this package IS and IS NOT
 
-**IS**: WebSocket server, Telnet server, HTTP+SSE server, generic `DBO<T>` database, `gameHooks` event bus, `IPlugin` system, JWT+sessions, rate limiting, input dispatch (`addHandler`), input middleware, output transport abstraction, named socket rooms, queue (delayed execution), config, structured logging, text asset registry, graceful shutdown/hot-reload.
+**IS**: WebSocket server, Telnet server, HTTP+SSE server, generic `DBO<T>`
+database, `gameHooks` event bus, `IPlugin` system, JWT+sessions, rate limiting,
+input dispatch (`addHandler`), input middleware, output transport abstraction,
+named socket rooms, queue (delayed execution), config, structured logging, text
+asset registry, graceful shutdown/hot-reload.
 
-**IS NOT and NEVER WILL BE**: `IDBObj`, MUSH flags, MUSH locks, softcode/sandbox, `addCmd`, `IUrsamuSDK`, rooms/exits/players/things as concepts, MUSH color codes. If a concept belongs to a text-adventure world model, it belongs in `@ursamu/mush`, not here.
+**IS NOT and NEVER WILL BE**: `IDBObj`, MUSH flags, MUSH locks,
+softcode/sandbox, `addCmd`, `IUrsamuSDK`, rooms/exits/players/things as
+concepts, MUSH color codes. If a concept belongs to a text-adventure world
+model, it belongs in `@ursamu/mush`, not here.
 
 ## Hard boundary rule
 
-`packages/core/` must **never** import from `packages/mush/` or reference `@ursamu/mush`. CI enforces this with `tools/check-boundaries.ts`. A violation breaks the entire architecture — treat it as a build failure.
+`packages/core/` must **never** import from `packages/mush/` or reference
+`@ursamu/mush`. CI enforces this with `tools/check-boundaries.ts`. A violation
+breaks the entire architecture — treat it as a build failure.
 
 ## Key types (canonical; source of truth once implemented)
 
 ```typescript
 interface ICoreHandler {
-  name:    string;
+  name: string;
   pattern: RegExp | string;
-  exec:    (ctx: ICoreContext) => void | Promise<void>;
+  exec: (ctx: ICoreContext) => void | Promise<void>;
 }
 
 interface ICoreContext {
-  socketId:  string;
-  sessionId: string | null;   // null = unauthenticated
-  input:     string;
-  args:      string[];        // regex capture groups
-  send:      (msg: string) => void;
+  socketId: string;
+  sessionId: string | null; // null = unauthenticated
+  input: string;
+  args: string[]; // regex capture groups
+  send: (msg: string) => void;
 }
 
 interface IMiddlewareFn {
@@ -32,22 +41,25 @@ interface IMiddlewareFn {
 }
 
 interface IPlugin {
-  name:          string;
-  version:       string;
-  description?:  string;
+  name: string;
+  version: string;
+  description?: string;
   dependencies?: IPluginDep[];
-  init:          () => boolean | Promise<boolean>;
-  remove:        () => void | Promise<void>;
+  init: () => boolean | Promise<boolean>;
+  remove: () => void | Promise<void>;
 }
 
-interface IPluginDep { name: string; version: string; }
+interface IPluginDep {
+  name: string;
+  version: string;
+}
 
 interface ISession {
-  socketId:    string;
-  sessionId:   string;
+  socketId: string;
+  sessionId: string;
   connectedAt: number;
   lastInputAt: number;
-  meta:        Record<string, unknown>; // world layers hang actor ID here
+  meta: Record<string, unknown>; // world layers hang actor ID here
 }
 ```
 
@@ -72,15 +84,22 @@ packages/core/
 └── tests/
 ```
 
-Every public export goes through `mod.ts`. Never import from `src/` paths directly — consumers and internal cross-module imports both use the public surface.
+Every public export goes through `mod.ts`. Never import from `src/` paths
+directly — consumers and internal cross-module imports both use the public
+surface.
 
 ## Transport abstraction
 
-Each transport (WebSocket, Telnet, SSE) implements `ITransport`. Core fires the same output pipeline regardless of transport. Adding a new transport = registering an `ITransport` — zero core changes required.
+Each transport (WebSocket, Telnet, SSE) implements `ITransport`. Core fires the
+same output pipeline regardless of transport. Adding a new transport =
+registering an `ITransport` — zero core changes required.
 
 ## addHandler vs addCmd
 
-`addHandler` is core — pattern match on raw input, receive `ICoreContext`. `addCmd` (in `@ursamu/mush`) is a MUSH-flavored wrapper that adds lock evaluation and `IUrsamuSDK` construction on top of `addHandler`. Core has no concept of locks, flags, or the SDK object.
+`addHandler` is core — pattern match on raw input, receive `ICoreContext`.
+`addCmd` (in `@ursamu/mush`) is a MUSH-flavored wrapper that adds lock
+evaluation and `IUrsamuSDK` construction on top of `addHandler`. Core has no
+concept of locks, flags, or the SDK object.
 
 ## Pre-commit checklist
 

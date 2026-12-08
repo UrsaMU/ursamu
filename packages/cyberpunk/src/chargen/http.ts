@@ -31,13 +31,13 @@ import {
   installChrome,
   listChromeCatalog,
   listGearCatalog,
+  type OpResult,
   rejectDraft,
   removeChrome,
   removeGear,
   rollLifepath,
   stepDraft,
   submitDraft,
-  type OpResult,
 } from "../../engine/chargen-ops.ts";
 import { openCgenJob } from "./cgen_job.ts";
 import { completeCgenJob } from "./complete_cgen_job.ts";
@@ -261,8 +261,14 @@ export function chargenOptions(
       topic: "chrome",
       items: listChromeCatalog(),
       categories: [
-        "fashionware", "neuralware", "chipware", "cyberoptics",
-        "cyberaudio", "internal", "external", "cyberlimb",
+        "fashionware",
+        "neuralware",
+        "chipware",
+        "cyberoptics",
+        "cyberaudio",
+        "internal",
+        "external",
+        "cyberlimb",
         "borgware",
       ],
     });
@@ -270,8 +276,14 @@ export function chargenOptions(
   return json({
     topic: t || "catalog",
     topics: [
-      "roles", "methods", "stages", "stats", "skills",
-      "lifestyles", "lifepath", "chrome",
+      "roles",
+      "methods",
+      "stages",
+      "stats",
+      "skills",
+      "lifestyles",
+      "lifepath",
+      "chrome",
     ],
   });
 }
@@ -409,8 +421,16 @@ export async function setChargenTrait(
     return json({
       error: "Unknown field",
       fields: [
-        "method", "role", "stat", "skill", "lifestyle",
-        "lifepath", "stage", "chrome", "gear", "notes",
+        "method",
+        "role",
+        "stat",
+        "skill",
+        "lifestyle",
+        "lifepath",
+        "stage",
+        "chrome",
+        "gear",
+        "notes",
       ],
     }, 400);
   }
@@ -529,9 +549,7 @@ export async function approveHttp(
     try {
       const { jobs } = await import("@ursamu/jobs");
       const all = await jobs.find({});
-      const job = all.find((j) =>
-        Number(j.number) === Number(jobNumber)
-      );
+      const job = all.find((j) => Number(j.number) === Number(jobNumber));
       if (job?.submittedBy) {
         targetId = String(job.submittedBy).replace(/^#/, "");
       }

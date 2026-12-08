@@ -2,21 +2,9 @@
  * +dnd/world — multi-town campaign / map status.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  getSeedRecord,
-  getTownSeed,
-  WORLD,
-} from "./seed.ts";
-import {
-  campaignStatus,
-  listCampaignTowns,
-  seedCampaign,
-} from "./campaign.ts";
-import {
-  formatMapSummary,
-  loadMapApi,
-  resolveMapTiles,
-} from "./map-seed.ts";
+import { getSeedRecord, getTownSeed, WORLD } from "./seed.ts";
+import { campaignStatus, listCampaignTowns, seedCampaign } from "./campaign.ts";
+import { formatMapSummary, loadMapApi, resolveMapTiles } from "./map-seed.ts";
 
 function isStaff(u: IUrsamuSDK): boolean {
   return u.me.flags.has("admin") ||
@@ -29,8 +17,7 @@ addCmd({
   pattern: /^\+dnd\/world(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+dnd/world — Campaign towns + roads.\n` +
+  help: `+dnd/world — Campaign towns + roads.\n` +
     `+dnd/world/seed — Seed all towns+roads (staff).\n` +
     `+dnd/world/goto [town] — Teleport to square (staff).\n` +
     `+dnd/world/map — Havenbrook map footprint.\n` +

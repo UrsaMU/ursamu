@@ -1,8 +1,11 @@
-import { parse as parseSemver, parseRange, satisfies, type Range, type SemVer } from "@std/semver";
 import {
-  PluginSemverError,
-  PluginVersionError,
-} from "./pluginErrors.ts";
+  parse as parseSemver,
+  parseRange,
+  type Range,
+  satisfies,
+  type SemVer,
+} from "@std/semver";
+import { PluginSemverError, PluginVersionError } from "./pluginErrors.ts";
 
 /** Parse a semver range, throwing PluginSemverError with the dep name on failure. */
 export function parseRangeOrThrow(depName: string, range: string): Range {
@@ -35,7 +38,11 @@ export function parseVersionOrThrow(depName: string, version: string): SemVer {
 }
 
 /** Throws PluginSemverError if `version` does not satisfy `range`. */
-export function checkSatisfies(depName: string, version: string, range: string): void {
+export function checkSatisfies(
+  depName: string,
+  version: string,
+  range: string,
+): void {
   const ver = parseVersionOrThrow(depName, version);
   const rng = parseRangeOrThrow(depName, range);
   if (!satisfies(ver, rng)) {

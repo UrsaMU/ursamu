@@ -30,7 +30,11 @@ Deno.test("setSkill — writes via u.db.modify with $set on language sub-path", 
   await setSkill(u, u.me, "Shyriiwook", 75);
   const calls = (u as unknown as { _dbCalls: unknown[][] })._dbCalls;
   assertEquals(calls.length, 1);
-  const [id, op, payload] = calls[0] as [string, string, Record<string, unknown>];
+  const [id, op, payload] = calls[0] as [
+    string,
+    string,
+    Record<string, unknown>,
+  ];
   assertEquals(id, u.me.id);
   assertEquals(op, "$set");
   assertEquals(payload["data.languages.known.shyriiwook"], 75);
@@ -44,7 +48,14 @@ Deno.test("getPlayerLangs — ignores non-numeric and out-of-range entries safel
       flags: new Set(["player", "connected"]),
       state: {
         languages: {
-          known: { goodlang: 50, badstr: "100", badnan: NaN, badinf: Infinity, neg: -10, over: 9999 },
+          known: {
+            goodlang: 50,
+            badstr: "100",
+            badnan: NaN,
+            badinf: Infinity,
+            neg: -10,
+            over: 9999,
+          },
           active: 42,
         },
       },

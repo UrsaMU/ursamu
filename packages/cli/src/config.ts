@@ -57,14 +57,18 @@ Examples:
 
 // Reset the configuration
 if (args.reset) {
-  const answer = prompt("Are you sure? This will delete config/config.json. (y/N)");
+  const answer = prompt(
+    "Are you sure? This will delete config/config.json. (y/N)",
+  );
   if (answer?.trim().toLowerCase() !== "y") {
     console.log("Reset cancelled.");
     Deno.exit(0);
   }
   try {
     await Deno.remove(CONFIG_PATH);
-    console.log("Configuration reset to default values (deleted config/config.json).");
+    console.log(
+      "Configuration reset to default values (deleted config/config.json).",
+    );
   } catch {
     console.log("No custom configuration file to delete.");
   }

@@ -2,7 +2,11 @@ import type { ITransport } from "./types.ts";
 import type { ICoreContext } from "../dispatch/types.ts";
 import { runPipeline } from "../dispatch/pipeline.ts";
 import { sessions } from "../session/store.ts";
-import { trackSocket, untrackSocket, registerSender } from "../broadcast/send.ts";
+import {
+  registerSender,
+  trackSocket,
+  untrackSocket,
+} from "../broadcast/send.ts";
 import { gameHooks } from "../events/hooks.ts";
 import { getConfig } from "../config/mod.ts";
 import { log } from "../logging/index.ts";
@@ -18,13 +22,16 @@ export const NAWS_OPTION = 31;
 
 const _senders = new Map<string, (msg: string) => void>();
 
-const TELNET_RATE_LIMIT  = 10;
+const TELNET_RATE_LIMIT = 10;
 const TELNET_RATE_WINDOW = 1000;
-interface TRateEntry { count: number; resetAt: number; }
+interface TRateEntry {
+  count: number;
+  resetAt: number;
+}
 const _rateLimits = new Map<string, TRateEntry>();
 
 function isRateLimited(socketId: string): boolean {
-  const now   = Date.now();
+  const now = Date.now();
   const entry = _rateLimits.get(socketId);
   if (!entry || now >= entry.resetAt) {
     _rateLimits.set(socketId, { count: 1, resetAt: now + TELNET_RATE_WINDOW });
@@ -34,10 +41,16 @@ function isRateLimited(socketId: string): boolean {
   return entry.count > TELNET_RATE_LIMIT;
 }
 
-export function parseNawsBytes(bytes: Uint8Array): { width: number; height: number } | null {
+export function parseNawsBytes(
+  bytes: Uint8Array,
+): { width: number; height: number } | null {
   if (bytes.length < 9) return null;
-  if (bytes[0] !== IAC || bytes[1] !== SB || bytes[2] !== NAWS_OPTION) return null;
-  if (bytes[bytes.length - 2] !== IAC || bytes[bytes.length - 1] !== SE) return null;
+  if (bytes[0] !== IAC || bytes[1] !== SB || bytes[2] !== NAWS_OPTION) {
+    return null;
+  }
+  if (bytes[bytes.length - 2] !== IAC || bytes[bytes.length - 1] !== SE) {
+    return null;
+  }
   const width = (bytes[3] << 8) | bytes[4];
   const height = (bytes[5] << 8) | bytes[6];
   if (width < 40 || width > 250) return null;
@@ -50,17 +63,29 @@ export function stripIacBytes(chunk: Uint8Array): Uint8Array {
   let w = 0;
   for (let i = 0; i < chunk.length; i++) {
     const b = chunk[i];
-    if (b !== IAC) { out[w++] = b; continue; }
+    if (b !== IAC) {
+      out[w++] = b;
+      continue;
+    }
     const next = chunk[i + 1];
     if (next === undefined) break;
-    if (next === IAC) { out[w++] = IAC; i += 1; continue; }
+    if (next === IAC) {
+      out[w++] = IAC;
+      i += 1;
+      continue;
+    }
     if (next === SB) {
       let j = i + 2;
-      while (j < chunk.length - 1 && !(chunk[j] === IAC && chunk[j + 1] === SE)) j++;
+      while (
+        j < chunk.length - 1 && !(chunk[j] === IAC && chunk[j + 1] === SE)
+      ) j++;
       i = j + 1;
       continue;
     }
-    if (next >= 0xFB && next <= 0xFE) { i += 2; continue; }
+    if (next >= 0xFB && next <= 0xFE) {
+      i += 2;
+      continue;
+    }
     i += 1;
   }
   return out.subarray(0, w);
@@ -74,7 +99,9 @@ export function accumulateNaws(
   merged.set(carry);
   merged.set(chunk, carry.length);
   for (let i = 0; i < merged.length; i++) {
-    if (merged[i] === IAC && merged[i + 1] === SB && merged[i + 2] === NAWS_OPTION) {
+    if (
+      merged[i] === IAC && merged[i + 1] === SB && merged[i + 2] === NAWS_OPTION
+    ) {
       for (let j = i + 3; j < merged.length - 1; j++) {
         if (merged[j] === IAC && merged[j + 1] === SE) {
           return { naws: merged.slice(i, j + 2), carry: new Uint8Array(0) };
@@ -105,7 +132,18 @@ async function handleTelnetConnection(conn: Deno.TcpConn): Promise<void> {
   await gameHooks.emit("session:open", { socketId });
   log("info", "telnet:open", { socketId });
 
-  await conn.write(new Uint8Array([IAC, DO, NAWS_OPTION]));
+  try {
+    await conn.write(new Uint8Array([IAC, DO, NAWS_OPTION]));
+  } catch {
+    _senders.delete(socketId);
+    _rateLimits.delete(socketId);
+    untrackSocket(socketId);
+    sessions.close(socketId);
+    try {
+      conn.close();
+    } catch { /* already closed */ }
+    return;
+  }
 
   const buf = new Uint8Array(16384);
   let nawsCarry: Uint8Array<ArrayBuffer> = new Uint8Array(0);
@@ -137,7 +175,10 @@ async function handleTelnetConnection(conn: Deno.TcpConn): Promise<void> {
       if (n === null) break;
       const chunk = buf.subarray(0, n);
 
-      const { naws: nawsSeq, carry } = accumulateNaws(nawsCarry, chunk as Uint8Array<ArrayBuffer>);
+      const { naws: nawsSeq, carry } = accumulateNaws(
+        nawsCarry,
+        chunk as Uint8Array<ArrayBuffer>,
+      );
       nawsCarry = carry as Uint8Array<ArrayBuffer>;
       if (nawsSeq !== null) {
         const parsed = parseNawsBytes(nawsSeq);
@@ -180,7 +221,9 @@ async function handleTelnetConnection(conn: Deno.TcpConn): Promise<void> {
     await gameHooks.emit("session:close", { socketId, sessionId, actorId });
     sessions.close(socketId);
     log("info", "telnet:close", { socketId });
-    try { conn.close(); } catch { /* already closed */ }
+    try {
+      conn.close();
+    } catch { /* already closed */ }
   }
 }
 

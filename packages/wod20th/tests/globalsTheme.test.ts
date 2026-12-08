@@ -12,8 +12,8 @@ describe("wod20thGlobalsOverlay", () => {
   it("defines the expected token shape", () => {
     const t = wod20thGlobalsOverlay.tokens!;
     assert(t, "tokens block present");
-    assert("sep" in t,     "tokens.sep present");
-    assert("title" in t,   "tokens.title present");
+    assert("sep" in t, "tokens.sep present");
+    assert("title" in t, "tokens.title present");
     assert("section" in t, "tokens.section present");
   });
 
@@ -21,7 +21,7 @@ describe("wod20thGlobalsOverlay", () => {
     const look = wod20thGlobalsOverlay.look!;
     assert(look, "look block present");
     assertEquals(look.showShortDesc, true);
-    assertEquals(look.showIdle,      true);
+    assertEquals(look.showIdle, true);
   });
 
   it("defines roleTags for admin/wizard/staff/superuser with %c codes", () => {

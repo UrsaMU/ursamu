@@ -4,6 +4,8 @@
 import { parse } from "@std/flags";
 import { expandGlob } from "@std/fs";
 import { join } from "@std/path";
+import { cmds } from "@ursamu/mush/commands/addCmd";
+import { parseIntent } from "@ursamu/mush/commands/pipeline-stages";
 
 interface IDBObj {
   id: string;
@@ -18,12 +20,22 @@ interface IDBObj {
 type IUrsamuSDK = any;
 
 const RESET = "\x1b[0m", BOLD = "\x1b[1m", DIM = "\x1b[2m";
-const CYAN = "\x1b[36m", GREEN = "\x1b[32m", YELLOW = "\x1b[33m", RED = "\x1b[31m";
+const CYAN = "\x1b[36m",
+  GREEN = "\x1b[32m",
+  YELLOW = "\x1b[33m",
+  RED = "\x1b[31m";
 const MUSH: Record<string, string> = {
-  "%ch": BOLD, "%cn": RESET,
-  "%cr": RED, "%cg": GREEN, "%cb": "\x1b[34m",
-  "%cy": YELLOW, "%cw": "\x1b[37m", "%cc": CYAN, "%cm": "\x1b[35m",
-  "%r": "\n", "%t": "\t",
+  "%ch": BOLD,
+  "%cn": RESET,
+  "%cr": RED,
+  "%cg": GREEN,
+  "%cb": "\x1b[34m",
+  "%cy": YELLOW,
+  "%cw": "\x1b[37m",
+  "%cc": CYAN,
+  "%cm": "\x1b[35m",
+  "%r": "\n",
+  "%t": "\t",
 };
 const mush = (s: string) => s.replace(/%c[a-z]|%[rtnb]/g, (m) => MUSH[m] ?? "");
 const itrp = (s: string, v: Record<string, string>) =>
@@ -86,7 +98,9 @@ function dotSet(obj: Record<string, any>, path: string, value: unknown): void {
   // deno-lint-ignore no-explicit-any
   let cur: Record<string, any> = obj;
   for (let i = 0; i < parts.length - 1; i++) {
-    if (cur[parts[i]] == null || typeof cur[parts[i]] !== "object") cur[parts[i]] = {};
+    if (cur[parts[i]] == null || typeof cur[parts[i]] !== "object") {
+      cur[parts[i]] = {};
+    }
     cur = cur[parts[i]];
   }
   cur[parts[parts.length - 1]] = value;
@@ -115,19 +129,25 @@ function buildMockDb(player: IDBObj): Record<string, any> {
         for (const [k, v] of Object.entries(fields)) {
           dotSet(existing, k, v);
           // Mirror onto the live player object so commands see updates immediately
-          if (id === player.id) dotSet(player as unknown as Record<string, unknown>, k, v);
+          if (id === player.id) {
+            dotSet(player as unknown as Record<string, unknown>, k, v);
+          }
         }
       } else if (op === "$inc") {
         for (const [k, v] of Object.entries(fields)) {
           const cur = (existing[k] as number) ?? 0;
           const next = cur + (v as number);
           existing[k] = next;
-          if (id === player.id) dotSet(player as unknown as Record<string, unknown>, k, next);
+          if (id === player.id) {
+            dotSet(player as unknown as Record<string, unknown>, k, next);
+          }
         }
       } else if (op === "$unset") {
         for (const k of Object.keys(fields)) {
           dotDelete(existing, k);
-          if (id === player.id) dotDelete(player as unknown as Record<string, unknown>, k);
+          if (id === player.id) {
+            dotDelete(player as unknown as Record<string, unknown>, k);
+          }
         }
       }
       _store.set(id, existing);
@@ -140,8 +160,12 @@ function buildMockDb(player: IDBObj): Record<string, any> {
       _store.set(id, rec);
       return rec;
     },
-    delete: async (id: string) => { _store.delete(id); },
-    destroy: async (id: string) => { _store.delete(id); },
+    delete: async (id: string) => {
+      _store.delete(id);
+    },
+    destroy: async (id: string) => {
+      _store.delete(id);
+    },
     // deno-lint-ignore no-explicit-any
     find: async (_query: Record<string, any>) => [] as Record<string, any>[],
   };
@@ -157,8 +181,8 @@ function buildMockSDK(
   const noop = async () => {};
   const noopSync = () => {};
   const roomState: Record<string, unknown> = {};
-  if (roomCfg?.desc)  roomState.desc  = roomCfg.desc;
-  if (roomCfg?.zone)  roomState.zone  = roomCfg.zone;
+  if (roomCfg?.desc) roomState.desc = roomCfg.desc;
+  if (roomCfg?.zone) roomState.zone = roomCfg.zone;
   const here: IDBObj = {
     id: "mock-room",
     name: roomCfg?.name ?? "Showcase Room",
@@ -171,7 +195,9 @@ function buildMockSDK(
     me: player,
     here,
     cmd: { name: cmdName, original: "", args: args as string[] },
-    send(msg: string) { output.push(msg); },
+    send(msg: string) {
+      output.push(msg);
+    },
     db: {
       ...buildMockDb(player),
       // Return all players in _store for occupant lists
@@ -186,7 +212,8 @@ function buildMockSDK(
       },
     },
     util: {
-      stripSubs: (s: string) => s.replace(/\x1b\[[^m]*m/g, "").replace(/%c[a-z]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/\x1b\[[^m]*m/g, "").replace(/%c[a-z]/gi, ""),
       center: (s: string, len: number, filler = " ") => {
         const plain = s.replace(/%c[a-z]/gi, "").replace(/%[rtnb]/gi, "");
         const pad = Math.max(0, len - plain.length);
@@ -196,20 +223,24 @@ function buildMockSDK(
       target: async (_actor: IDBObj, query: string) => {
         const q = query.toLowerCase().trim();
         for (const obj of _store.values()) {
-          if (obj.name != null && String(obj.name).toLowerCase() === q) return obj as IDBObj;
+          if (obj.name != null && String(obj.name).toLowerCase() === q) {
+            return obj as IDBObj;
+          }
         }
         return undefined;
       },
       displayName: (obj: IDBObj) => obj.name ?? obj.id,
       search: async () => [],
-      create: async (t: Partial<IDBObj>) => ({ ...buildMockPlayer(t.name ?? "obj"), ...t }),
+      create: async (t: Partial<IDBObj>) => ({
+        ...buildMockPlayer(t.name ?? "obj"),
+        ...t,
+      }),
     },
     canEdit: async () => true,
     checkLock: async () => true,
     auth: { verify: async () => false, whoami: async () => null },
     sys: { restart: noop, shutdown: noop, reload: noop, uptime: async () => 0 },
     chan: { create: noop, destroy: noop, set: noop, history: async () => [] },
-    bb: { get: async () => null, set: noop, clear: async () => false },
     setFlags: noop,
     events: { emit: noopSync, on: noopSync, off: noopSync },
   } as unknown as IUrsamuSDK;
@@ -222,14 +253,18 @@ async function ensureCmdsLoaded() {
   await import("../commands.ts");
 }
 
-async function execCmd(raw: string, player: IDBObj, roomCfg?: ShowcaseRoom): Promise<string[]> {
+async function execCmd(
+  raw: string,
+  player: IDBObj,
+  roomCfg?: ShowcaseRoom,
+): Promise<string[]> {
   await ensureCmdsLoaded();
-  const { cmds } = await import(
-    "https://jsr.io/@ursamu/mush/2.0.0/src/services/commands/cmdParser.ts"
-  );
   const output: string[] = [];
+  const trimmed = raw.trim();
+  const { intent } = parseIntent(trimmed);
+
   for (const cmd of cmds) {
-    const match = raw.trim().match(cmd.pattern);
+    const match = trimmed.match(cmd.pattern);
     if (!match) continue;
     const u = buildMockSDK(player, cmd.name, match.slice(1), output, roomCfg);
     try {
@@ -256,7 +291,10 @@ async function renderStep(
   state: RunState,
 ): Promise<void> {
   if ("sub" in step && step.sub != null) {
-    console.log("\n" + DIM + "── " + step.sub + " " + "─".repeat(Math.max(0, 66 - step.sub.length)) + RESET);
+    console.log(
+      "\n" + DIM + "── " + step.sub + " " +
+        "─".repeat(Math.max(0, 66 - step.sub.length)) + RESET,
+    );
     return;
   }
   if ("note" in step && step.note != null) {
@@ -269,8 +307,10 @@ async function renderStep(
     return;
   }
   if ("emit" in step && step.emit != null) {
-    console.log("  " + BOLD + "emit " + RESET + mush(itrp(step.emit, vars)) +
-      (step.label ? "  " + DIM + "# " + step.label + RESET : ""));
+    console.log(
+      "  " + BOLD + "emit " + RESET + mush(itrp(step.emit, vars)) +
+        (step.label ? "  " + DIM + "# " + step.label + RESET : ""),
+    );
     return;
   }
   if ("expect" in step && step.expect != null) {
@@ -282,8 +322,12 @@ async function renderStep(
     const lbl = step.label ? "  " + DIM + "# " + step.label + RESET : "";
     const actor = step.as === "admin"
       ? state.adminPlayer
-      : (step.as ? state.targetPlayers.get(step.as) ?? state.player : state.player);
-    const roleNote = step.as ? "  " + DIM + "[as: " + step.as + "]" + RESET : "";
+      : (step.as
+        ? state.targetPlayers.get(step.as) ?? state.player
+        : state.player);
+    const roleNote = step.as
+      ? "  " + DIM + "[as: " + step.as + "]" + RESET
+      : "";
     console.log("  " + BOLD + "> " + raw + RESET + roleNote + lbl);
     const lines = await execCmd(raw, actor, state.setup?.room);
     for (const line of lines) {
@@ -294,27 +338,41 @@ async function renderStep(
   }
 }
 
-async function pickInteractive(files: ShowcaseFile[]): Promise<ShowcaseFile | null> {
+async function pickInteractive(
+  files: ShowcaseFile[],
+): Promise<ShowcaseFile | null> {
   const sorted = [...files].sort((a, b) => a.key.localeCompare(b.key));
   let idx = 0;
-  const hideCursor = () => Deno.stdout.writeSync(new TextEncoder().encode("\x1b[?25l"));
-  const showCursor = () => Deno.stdout.writeSync(new TextEncoder().encode("\x1b[?25h"));
+  const hideCursor = () =>
+    Deno.stdout.writeSync(new TextEncoder().encode("\x1b[?25l"));
+  const showCursor = () =>
+    Deno.stdout.writeSync(new TextEncoder().encode("\x1b[?25h"));
   const draw = () => {
     const lines = sorted.length + 3;
     Deno.stdout.writeSync(new TextEncoder().encode(`\x1b[${lines}A\x1b[0J`));
-    console.log(BOLD + CYAN + "  CPR Showcases" + RESET + DIM + "  — ↑↓ navigate  Enter select  q quit" + RESET);
+    console.log(
+      BOLD + CYAN + "  CPR Showcases" + RESET + DIM +
+        "  — ↑↓ navigate  Enter select  q quit" + RESET,
+    );
     console.log(DIM + "  " + "─".repeat(50) + RESET);
     for (let i = 0; i < sorted.length; i++) {
       const sel = i === idx;
-      console.log((sel ? GREEN + "  ▶ " + BOLD : "    " + DIM) + sorted[i].label + RESET);
+      console.log(
+        (sel ? GREEN + "  ▶ " + BOLD : "    " + DIM) + sorted[i].label + RESET,
+      );
     }
     console.log(DIM + "  " + "─".repeat(50) + RESET);
   };
-  console.log(BOLD + CYAN + "  CPR Showcases" + RESET + DIM + "  — ↑↓ navigate  Enter select  q quit" + RESET);
+  console.log(
+    BOLD + CYAN + "  CPR Showcases" + RESET + DIM +
+      "  — ↑↓ navigate  Enter select  q quit" + RESET,
+  );
   console.log(DIM + "  " + "─".repeat(50) + RESET);
   for (let i = 0; i < sorted.length; i++) {
     const sel = i === idx;
-    console.log((sel ? GREEN + "  ▶ " + BOLD : "    " + DIM) + sorted[i].label + RESET);
+    console.log(
+      (sel ? GREEN + "  ▶ " + BOLD : "    " + DIM) + sorted[i].label + RESET,
+    );
   }
   console.log(DIM + "  " + "─".repeat(50) + RESET);
   hideCursor();
@@ -325,10 +383,21 @@ async function pickInteractive(files: ShowcaseFile[]): Promise<ShowcaseFile | nu
       const n = await Deno.stdin.read(buf);
       if (!n) break;
       const b = buf.slice(0, n);
-      if (b[0] === 13) { draw(); return sorted[idx]; }
-      if (b[0] === 113 || b[0] === 3 || (b[0] === 27 && n === 1)) { return null; }
-      if (b[0] === 27 && b[1] === 91 && b[2] === 65) { idx = (idx - 1 + sorted.length) % sorted.length; draw(); continue; }
-      if (b[0] === 27 && b[1] === 91 && b[2] === 66) { idx = (idx + 1) % sorted.length; draw(); continue; }
+      if (b[0] === 13) {
+        draw();
+        return sorted[idx];
+      }
+      if (b[0] === 113 || b[0] === 3 || (b[0] === 27 && n === 1)) return null;
+      if (b[0] === 27 && b[1] === 91 && b[2] === 65) {
+        idx = (idx - 1 + sorted.length) % sorted.length;
+        draw();
+        continue;
+      }
+      if (b[0] === 27 && b[1] === 91 && b[2] === 66) {
+        idx = (idx + 1) % sorted.length;
+        draw();
+        continue;
+      }
     }
   } finally {
     Deno.stdin.setRaw(false);
@@ -362,24 +431,40 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
   // Register players in store so util.target can resolve them by name
   state.player.flags.add("player");
   const playerRec: Record<string, unknown> = {
-    id: state.player.id, name: state.player.name,
-    flags: state.player.flags, state: {}, contents: [],
+    id: state.player.id,
+    name: state.player.name,
+    flags: state.player.flags,
+    state: {},
+    contents: [],
   };
   if (sf.setup?.character) {
     const { _state: metaState, ...cprData } = sf.setup.character;
     dotSet(playerRec, "state.cpr", cprData);
-    dotSet(state.player as unknown as Record<string, unknown>, "state.cpr", cprData);
+    dotSet(
+      state.player as unknown as Record<string, unknown>,
+      "state.cpr",
+      cprData,
+    );
     if (metaState && typeof metaState === "object") {
-      for (const [k, v] of Object.entries(metaState as Record<string, unknown>)) {
+      for (
+        const [k, v] of Object.entries(metaState as Record<string, unknown>)
+      ) {
         dotSet(playerRec, `state.${k}`, v);
-        dotSet(state.player as unknown as Record<string, unknown>, `state.${k}`, v);
+        dotSet(
+          state.player as unknown as Record<string, unknown>,
+          `state.${k}`,
+          v,
+        );
       }
     }
   }
   _store.set(state.player.id, playerRec);
   _store.set(state.adminPlayer.id, {
-    id: state.adminPlayer.id, name: state.adminPlayer.name,
-    flags: state.adminPlayer.flags, state: {}, contents: [],
+    id: state.adminPlayer.id,
+    name: state.adminPlayer.name,
+    flags: state.adminPlayer.flags,
+    state: {},
+    contents: [],
   });
 
   // Seed additional named targets (NPCs, secondary players, etc.)
@@ -387,14 +472,19 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
     for (const [targetName, charData] of Object.entries(sf.setup.targets)) {
       const targetId = `mock-${targetName.toLowerCase().replace(/\s+/g, "-")}`;
       const rec: Record<string, unknown> = {
-        id: targetId, name: targetName,
-        flags: new Set(["connected", "player"]), state: {}, contents: [],
+        id: targetId,
+        name: targetName,
+        flags: new Set(["connected", "player"]),
+        state: {},
+        contents: [],
       };
       if (charData) {
         const { _state: metaState, ...cprData } = charData;
         if (Object.keys(cprData).length > 0) dotSet(rec, "state.cpr", cprData);
         if (metaState && typeof metaState === "object") {
-          for (const [k, v] of Object.entries(metaState as Record<string, unknown>)) {
+          for (
+            const [k, v] of Object.entries(metaState as Record<string, unknown>)
+          ) {
             dotSet(rec, `state.${k}`, v);
           }
         }
@@ -406,10 +496,20 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
       targetPlayer.location = "mock-room";
       if (charData) {
         const { _state: metaState, ...cprData } = charData;
-        dotSet(targetPlayer as unknown as Record<string, unknown>, "state.cpr", cprData);
+        dotSet(
+          targetPlayer as unknown as Record<string, unknown>,
+          "state.cpr",
+          cprData,
+        );
         if (metaState && typeof metaState === "object") {
-          for (const [k, v] of Object.entries(metaState as Record<string, unknown>)) {
-            dotSet(targetPlayer as unknown as Record<string, unknown>, `state.${k}`, v);
+          for (
+            const [k, v] of Object.entries(metaState as Record<string, unknown>)
+          ) {
+            dotSet(
+              targetPlayer as unknown as Record<string, unknown>,
+              `state.${k}`,
+              v,
+            );
           }
         }
       }
@@ -427,32 +527,55 @@ async function runShowcase(sf: ShowcaseFile): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const args = parse(Deno.args, { boolean: ["list", "help"], alias: { h: "help", l: "list" } });
+  const args = parse(Deno.args, {
+    boolean: ["list", "help"],
+    alias: { h: "help", l: "list" },
+  });
   if (args.help) {
-    console.log("Usage: deno task showcase [key] [--list]\n\n  --list   List all sections\n  --help   Show help");
+    console.log(
+      "Usage: deno task showcase [key] [--list]\n\n  --list   List all sections\n  --help   Show help",
+    );
     return;
   }
   const files: ShowcaseFile[] = [];
-  for await (const entry of expandGlob(join(Deno.cwd(), "showcases", "*.json"))) {
-    try { files.push(JSON.parse(await Deno.readTextFile(entry.path)) as ShowcaseFile); }
-    catch { /* skip */ }
+  for await (
+    const entry of expandGlob(join(Deno.cwd(), "showcases", "*.json"))
+  ) {
+    try {
+      files.push(
+        JSON.parse(await Deno.readTextFile(entry.path)) as ShowcaseFile,
+      );
+    } catch { /* skip */ }
   }
-  if (files.length === 0) { console.log("No showcase files found in showcases/"); return; }
+  if (files.length === 0) {
+    console.log("No showcase files found in showcases/");
+    return;
+  }
   if (args.list) {
     console.log("\nAvailable showcases:\n");
-    for (const f of files) console.log("  " + BOLD + f.key + RESET + "  " + DIM + f.label + RESET);
+    for (const f of files) {
+      console.log("  " + BOLD + f.key + RESET + "  " + DIM + f.label + RESET);
+    }
     return;
   }
   const key = args._[0]?.toString();
   if (key) {
     const chosen = files.find((f) => f.key === key);
-    if (!chosen) { console.error("Showcase '" + key + "' not found. Run --list to see keys."); return; }
+    if (!chosen) {
+      console.error(
+        "Showcase '" + key + "' not found. Run --list to see keys.",
+      );
+      return;
+    }
     await runShowcase(chosen);
     return;
   }
   while (true) {
     const picked = await pickInteractive(files);
-    if (!picked) { console.log("\n" + DIM + "Cancelled." + RESET); Deno.exit(0); }
+    if (!picked) {
+      console.log("\n" + DIM + "Cancelled." + RESET);
+      Deno.exit(0);
+    }
     await runShowcase(picked);
     console.log(DIM + "  Press any key to return to menu..." + RESET);
     Deno.stdin.setRaw(true);

@@ -20,14 +20,14 @@ export function isPrivateIp(ip: string): boolean {
 
   const [a, b] = parts;
   return (
-    a === 10 ||                            // 10.0.0.0/8
-    a === 127 ||                           // 127.0.0.0/8  loopback
-    a === 0 ||                             // 0.0.0.0/8
-    (a === 172 && b >= 16 && b <= 31) ||   // 172.16.0.0/12
-    (a === 192 && b === 168) ||            // 192.168.0.0/16
-    (a === 169 && b === 254) ||            // 169.254.0.0/16 link-local
-    (a === 100 && b >= 64 && b <= 127) ||  // 100.64.0.0/10 shared
-    a >= 240                               // 240.0.0.0/4   reserved
+    a === 10 || // 10.0.0.0/8
+    a === 127 || // 127.0.0.0/8  loopback
+    a === 0 || // 0.0.0.0/8
+    (a === 172 && b >= 16 && b <= 31) || // 172.16.0.0/12
+    (a === 192 && b === 168) || // 192.168.0.0/16
+    (a === 169 && b === 254) || // 169.254.0.0/16 link-local
+    (a === 100 && b >= 64 && b <= 127) || // 100.64.0.0/10 shared
+    a >= 240 // 240.0.0.0/4   reserved
   );
 }
 
@@ -40,7 +40,10 @@ export function isPrivateIp(ip: string): boolean {
  *
  * IPv6 addresses are automatically wrapped in brackets per RFC 3986.
  */
-export function buildPinnedFetchUrl(originalUrl: string, resolvedIp: string): string {
+export function buildPinnedFetchUrl(
+  originalUrl: string,
+  resolvedIp: string,
+): string {
   const parsed = new URL(originalUrl);
   if (resolvedIp.includes(":")) {
     // IPv6: the URL `host` property includes port, so preserve it manually.
@@ -66,7 +69,9 @@ export function isWebhookUrlSafe(url: string): boolean {
     const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
     if (host === "localhost") return false;
     return !isPrivateIp(host);
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -87,4 +92,3 @@ export function chooseFetchTarget(
   }
   return { fetchUrl: url.toString() };
 }
-

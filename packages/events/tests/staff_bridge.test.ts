@@ -1,9 +1,9 @@
 import { assertEquals } from "@std/assert";
 import {
-  UPCOMING_KEY,
   publishEventsUpcomingBadge,
   registerEventsBadgeHooks,
   removeEventsBadgeHooks,
+  UPCOMING_KEY,
 } from "../src/staff-badge-bridge.ts";
 import { hasStaffConsole } from "../src/staff-nav-bridge.ts";
 import { OPTS } from "./harness.ts";

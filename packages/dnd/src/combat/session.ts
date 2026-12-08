@@ -4,27 +4,27 @@
 import {
   beginEncounter,
   currentActor,
+  type Encounter,
   endFight,
   formatInitiativeLines,
   joinEncounter,
   leaveEncounter,
+  type Participant,
   passTurn,
   startEncounter,
-  type Encounter,
-  type Participant,
 } from "@ursamu/combat";
 import {
-  header,
   divider,
   footer,
+  header,
   type IDBObj,
   type IUrsamuSDK,
 } from "@ursamu/mush";
 import {
   dndEncounterStore,
   initDndCombat,
-  makeDndPorts,
   kindOfActor,
+  makeDndPorts,
 } from "./ports.ts";
 import { advanceTurnSmart } from "./walker.ts";
 import { isIncapacitated, sheetOf } from "./resolve.ts";
@@ -129,10 +129,12 @@ export function formatStartBanner(enc: Encounter): string {
     `Round: ${enc.round || 1}`,
     divider("Initiative Order"),
   ];
-  for (const line of formatInitiativeLines(enc, {
-    currentMarker: " > ",
-    otherMarker: "   ",
-  })) {
+  for (
+    const line of formatInitiativeLines(enc, {
+      currentMarker: " > ",
+      otherMarker: "   ",
+    })
+  ) {
     lines.push(line);
   }
   lines.push(footer());

@@ -5,41 +5,63 @@
 import type { PriceCategory } from "../db/schemas.ts";
 
 export type WeaponType =
-  | "pistol" | "shotgun" | "smg" | "rifle" | "sniper"
-  | "bow" | "grenade" | "melee_light" | "melee_medium"
-  | "melee_heavy" | "melee_v_heavy" | "exotic" | "explosive";
+  | "pistol"
+  | "shotgun"
+  | "smg"
+  | "rifle"
+  | "sniper"
+  | "bow"
+  | "grenade"
+  | "melee_light"
+  | "melee_medium"
+  | "melee_heavy"
+  | "melee_v_heavy"
+  | "exotic"
+  | "explosive";
 
 export type SkillKey =
-  | "handgun" | "shoulder_arms" | "autofire" | "heavy_weapons"
-  | "archery" | "melee_weapon" | "brawling" | "martial_arts";
+  | "handgun"
+  | "shoulder_arms"
+  | "autofire"
+  | "heavy_weapons"
+  | "archery"
+  | "melee_weapon"
+  | "brawling"
+  | "martial_arts";
 
 export interface IWeaponDef {
   name: string;
   type: WeaponType;
-  damage: string;          // e.g. "2d6", "3d6"
-  damageDice: number;      // number of d6
-  rof: number;             // rate of fire
+  damage: string; // e.g. "2d6", "3d6"
+  damageDice: number; // number of d6
+  rof: number; // rate of fire
   hands: 1 | 2;
   concealable: boolean;
   skill: SkillKey;
   priceCategory: PriceCategory;
   costEb: number;
   description: string;
-  autofire?: boolean;      // can use Autofire skill
-  autofireMax?: number;    // max SV for autofire (CPR Core p.195); default 3 if autofire true
-  aimed?: boolean;         // can make aimed shots
-  singleShot?: boolean;    // must reload after each shot
+  autofire?: boolean; // can use Autofire skill
+  autofireMax?: number; // max SV for autofire (CPR Core p.195); default 3 if autofire true
+  aimed?: boolean; // can make aimed shots
+  singleShot?: boolean; // must reload after each shot
   burstFire?: boolean;
   attachmentSlots?: number;
 
   // Area / thrown weapons (grenades, rockets). Set on items that explode.
-  areaRadius?: number;     // radius in meters; default 5 for grenades
-  thrown?: boolean;        // true => +throw command applies; uses Athletics
-  aoeSave?: {              // save-based effect (flashbang, teargas) - no HP dmg
+  areaRadius?: number; // radius in meters; default 5 for grenades
+  thrown?: boolean; // true => +throw command applies; uses Athletics
+  aoeSave?: { // save-based effect (flashbang, teargas) - no HP dmg
     stat: "will" | "body" | "ref" | "tech";
     dv: number;
-    effect: "stunned" | "blinded" | "deafened" | "coughing" | "poisoned" | "asleep";
-    duration: number;      // rounds
+    effect:
+      | "stunned"
+      | "blinded"
+      | "deafened"
+      | "coughing"
+      | "poisoned"
+      | "asleep";
+    duration: number; // rounds
   };
   damageType?: "kinetic" | "fire" | "biotoxin" | "emp" | "none";
 }
@@ -72,7 +94,8 @@ export const WEAPONS: IWeaponDef[] = [
     skill: "handgun",
     priceCategory: "costly",
     costEb: 100,
-    description: "High-caliber handgun. More stopping power, harder to conceal.",
+    description:
+      "High-caliber handgun. More stopping power, harder to conceal.",
     aimed: true,
     attachmentSlots: 1,
   },
@@ -140,7 +163,8 @@ export const WEAPONS: IWeaponDef[] = [
     skill: "shoulder_arms",
     priceCategory: "costly",
     costEb: 500,
-    description: "Standard pump or semi-auto shotgun. Devastating at close range.",
+    description:
+      "Standard pump or semi-auto shotgun. Devastating at close range.",
     aimed: true,
     attachmentSlots: 1,
   },
@@ -190,7 +214,8 @@ export const WEAPONS: IWeaponDef[] = [
     skill: "shoulder_arms",
     priceCategory: "expensive",
     costEb: 500,
-    description: "Long-range precision rifle. No autofire. Excellent at distance.",
+    description:
+      "Long-range precision rifle. No autofire. Excellent at distance.",
     aimed: true,
     singleShot: false,
     attachmentSlots: 2,
@@ -238,7 +263,8 @@ export const WEAPONS: IWeaponDef[] = [
     skill: "archery",
     priceCategory: "everyday",
     costEb: 50,
-    description: "Standard archery bow. Silent, no ammo cost if arrows recovered.",
+    description:
+      "Standard archery bow. Silent, no ammo cost if arrows recovered.",
     aimed: true,
     attachmentSlots: 0,
   },

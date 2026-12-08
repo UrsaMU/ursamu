@@ -118,7 +118,9 @@ async function handleJump(u: IUrsamuSDK, rest: string): Promise<void> {
     return;
   }
   await moveEntity(active.entity.id, coord);
-  u.send(`%cgJumped ${active.entity.name} to (${coord.x}, ${coord.y}, ${coord.z}).%cn`);
+  u.send(
+    `%cgJumped ${active.entity.name} to (${coord.x}, ${coord.y}, ${coord.z}).%cn`,
+  );
 }
 
 /**
@@ -213,7 +215,10 @@ async function handleLand(u: IUrsamuSDK): Promise<void> {
     : null;
   if (
     containerForAuth &&
-    !canPilot(u.me, containerForAuth as unknown as { id: string; owner?: string })
+    !canPilot(
+      u.me,
+      containerForAuth as unknown as { id: string; owner?: string },
+    )
   ) {
     u.send("%crPermission denied — only the vehicle owner can land.%cn");
     return;
@@ -269,12 +274,16 @@ async function handleLink(u: IUrsamuSDK, id: string): Promise<void> {
   if (!entity.controllerId) {
     await setEntity({ ...entity, controllerId: u.me.id });
   }
-  await u.db.modify(u.me.id, "$set", { [`state.${CONTROLLING_STATE_FIELD}`]: id });
+  await u.db.modify(u.me.id, "$set", {
+    [`state.${CONTROLLING_STATE_FIELD}`]: id,
+  });
   u.send(`%cgLinked to ${entity.name}.%cn`);
 }
 
 async function handleUnlink(u: IUrsamuSDK): Promise<void> {
-  await u.db.modify(u.me.id, "$set", { [`state.${CONTROLLING_STATE_FIELD}`]: "" });
+  await u.db.modify(u.me.id, "$set", {
+    [`state.${CONTROLLING_STATE_FIELD}`]: "",
+  });
   u.send("%cyUnlinked.%cn");
 }
 
@@ -292,7 +301,9 @@ async function handleSpectate(u: IUrsamuSDK, id: string): Promise<void> {
     u.send("%crNo such entity.%cn");
     return;
   }
-  await u.db.modify(u.me.id, "$set", { [`state.${SPECTATING_STATE_FIELD}`]: id });
+  await u.db.modify(u.me.id, "$set", {
+    [`state.${SPECTATING_STATE_FIELD}`]: id,
+  });
   u.send(`%cySpectating ${entity.name}.%cn`);
 }
 
@@ -301,7 +312,9 @@ async function handleUnspectate(u: IUrsamuSDK): Promise<void> {
     u.send("%crPermission denied — admin only.%cn");
     return;
   }
-  await u.db.modify(u.me.id, "$set", { [`state.${SPECTATING_STATE_FIELD}`]: "" });
+  await u.db.modify(u.me.id, "$set", {
+    [`state.${SPECTATING_STATE_FIELD}`]: "",
+  });
   u.send("%cyNo longer spectating.%cn");
 }
 
@@ -330,33 +343,33 @@ export function registerDefaultCommands(opts?: {
   if (toggles.map && !mapRegistered) {
     mapRegistered = true;
     addCmd({
-    name: "+map",
-    pattern: /^\+map(?:\/(\S+))?\s*(.*)/i,
-    lock: "connected",
-    category: "Map",
-    help: HELP,
-    exec: async (u: IUrsamuSDK) => {
-      const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
-      const rest = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
+      name: "+map",
+      pattern: /^\+map(?:\/(\S+))?\s*(.*)/i,
+      lock: "connected",
+      category: "Map",
+      help: HELP,
+      exec: async (u: IUrsamuSDK) => {
+        const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
+        const rest = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
-      if (!sw || sw === "here") return await handleHere(u);
-      if (sw === "jump") return await handleJump(u, rest);
-      if (sw === "embark") return await handleEmbark(u, rest);
-      if (sw === "disembark") return await handleDisembark(u);
-      if (sw === "launch") return await handleLaunch(u);
-      if (sw === "land") return await handleLand(u);
-      if (sw === "authorize") return await handleAuthorize(u, rest);
-      if (sw === "clear") return await handleClear(u, rest);
-      if (sw === "link") return handleLink(u, rest);
-      if (sw === "unlink") return handleUnlink(u);
-      if (sw === "spectate") return handleSpectate(u, rest);
-      if (sw === "unspectate") return handleUnspectate(u);
-      if (sw === "stats") return handleStats(u);
-      if (sw === "prune") return await handlePrune(u);
+        if (!sw || sw === "here") return await handleHere(u);
+        if (sw === "jump") return await handleJump(u, rest);
+        if (sw === "embark") return await handleEmbark(u, rest);
+        if (sw === "disembark") return await handleDisembark(u);
+        if (sw === "launch") return await handleLaunch(u);
+        if (sw === "land") return await handleLand(u);
+        if (sw === "authorize") return await handleAuthorize(u, rest);
+        if (sw === "clear") return await handleClear(u, rest);
+        if (sw === "link") return handleLink(u, rest);
+        if (sw === "unlink") return handleUnlink(u);
+        if (sw === "spectate") return handleSpectate(u, rest);
+        if (sw === "unspectate") return handleUnspectate(u);
+        if (sw === "stats") return handleStats(u);
+        if (sw === "prune") return await handlePrune(u);
 
-      u.send(`%crUnknown switch "/${sw}". See +help map.%cn`);
-    },
-  });
+        u.send(`%crUnknown switch "/${sw}". See +help map.%cn`);
+      },
+    });
   }
 
   if (toggles.move && !moveRegistered) {
@@ -386,11 +399,14 @@ export function registerDefaultCommands(opts?: {
             impassable: "tile is impassable",
             overlay: "tile blocks movement",
           };
-          const detail = result.reason ?? reasonMap[result.blocked] ?? result.blocked;
+          const detail = result.reason ?? reasonMap[result.blocked] ??
+            result.blocked;
           u.send(`%crCannot move ${raw}: ${detail}.%cn`);
           return;
         }
-        u.send(`%cg${result.entity.name} moves ${raw} to (${result.to.x}, ${result.to.y}, ${result.to.z}).%cn`);
+        u.send(
+          `%cg${result.entity.name} moves ${raw} to (${result.to.x}, ${result.to.y}, ${result.to.z}).%cn`,
+        );
       },
     });
   }

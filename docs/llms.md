@@ -2,28 +2,30 @@
 
 > Machine-optimized reference for code generation. Covers all public APIs,
 > types, patterns, and conventions. For human-readable guides see docs/guides/.
-> **Current version: v2.6.0.** Authoritative API surface lives at
-> `src/@types/UrsamuSDK.ts` and is mirrored in
-> `.claude/skills/ursamu-dev/references/api-reference.md`.
+> **Engine pin: `@ursamu/mush@1.0.40` / `@ursamu/core@1.0.6`.**
+> Authoritative types: `packages/mush/src/commands/types.ts` (and
+> package `mod.ts` re-exports). Mirrored in the ursamu-dev skill
+> `references/api-reference.md`. Monorepo tour: root `MAP.md`.
 ---
 
 ## Overview
 
 UrsaMU is a TypeScript/Deno MUSH-style multiplayer game server. Key characteristics:
 
-- Runtime: **Deno** with Deno KV storage
-- Public package: **`jsr:@ursamu/mush`**
+- Runtime: **Deno** (TypeGraph/PGlite default DB; Deno KV fallback)
+- Public package: **`jsr:@ursamu/mush`** on **`jsr:@ursamu/core`**
 - Scripts run in isolated **Web Workers** (no Deno APIs, no network, no filesystem)
 - Commands registered with `addCmd()` run in native Deno context (full APIs available)
-- Configuration in `config/` — JSON or TOML
-- Plugins in `src/plugins/<name>/` — auto-discovered at startup
+- Configuration in `config/` — JSON
+- Game plugins: `src/plugins/<name>/` in a scaffolded game; monorepo
+  first-party plugins live under `packages/`
 - System scripts in `system/scripts/` — one file per command, auto-registered
 ---
 
 ## Import Paths
 
 ```typescript
-// All public APIs (v2.6.0)
+// All public APIs (@ursamu/mush)
 import {
   addCmd, cmds, registerScript, registerCmdMiddleware,
   registerPluginRoute, registerUIComponent, unregisterUIComponent,
@@ -912,4 +914,6 @@ Result: discord no longer declares a `jobs` dependency. It reacts to job
 events whether or not it knows jobs is installed.
 ---
 
-*Generated from `src/@types/UrsamuSDK.ts`, `src/services/Sandbox/worker.ts`, and source review. Last updated: 2026-05-15 (v2.6.0).*
+*Generated from `packages/mush` sources and package `mod.ts`
+re-exports. Pins: mush 1.0.40 / core 1.0.6. Prefer live source over
+this file when they disagree.*

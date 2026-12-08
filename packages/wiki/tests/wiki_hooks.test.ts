@@ -11,7 +11,9 @@ const PAGE: WikiPageRef = { path: "news/test", meta: { title: "Test" } };
 describe("wikiHooks — wiki:created", () => {
   it("fires registered handler", async () => {
     const calls: string[] = [];
-    const handler = (p: WikiPageRef) => { calls.push(p.path); };
+    const handler = (p: WikiPageRef) => {
+      calls.push(p.path);
+    };
     wikiHooks.on("wiki:created", handler);
     await wikiHooks.emit("wiki:created", PAGE);
     wikiHooks.off("wiki:created", handler);
@@ -20,7 +22,9 @@ describe("wikiHooks — wiki:created", () => {
 
   it("off removes handler — no longer called", async () => {
     const calls: string[] = [];
-    const handler = (p: WikiPageRef) => { calls.push(p.path); };
+    const handler = (p: WikiPageRef) => {
+      calls.push(p.path);
+    };
     wikiHooks.on("wiki:created", handler);
     wikiHooks.off("wiki:created", handler);
     await wikiHooks.emit("wiki:created", PAGE);
@@ -29,8 +33,12 @@ describe("wikiHooks — wiki:created", () => {
 
   it("multiple handlers all fire", async () => {
     const results: number[] = [];
-    const h1 = () => { results.push(1); };
-    const h2 = () => { results.push(2); };
+    const h1 = () => {
+      results.push(1);
+    };
+    const h2 = () => {
+      results.push(2);
+    };
     wikiHooks.on("wiki:created", h1);
     wikiHooks.on("wiki:created", h2);
     await wikiHooks.emit("wiki:created", PAGE);
@@ -42,8 +50,12 @@ describe("wikiHooks — wiki:created", () => {
 
   it("error in one handler does not stop others", async () => {
     const results: string[] = [];
-    const bad  = () => { throw new Error("boom"); };
-    const good = () => { results.push("ok"); };
+    const bad = () => {
+      throw new Error("boom");
+    };
+    const good = () => {
+      results.push("ok");
+    };
     wikiHooks.on("wiki:created", bad);
     wikiHooks.on("wiki:created", good);
     await wikiHooks.emit("wiki:created", PAGE);
@@ -68,7 +80,9 @@ describe("wikiHooks — wiki:created", () => {
 describe("wikiHooks — wiki:edited", () => {
   it("fires with updated body", async () => {
     const received: WikiPageRef[] = [];
-    const handler = (p: WikiPageRef) => { received.push(p); };
+    const handler = (p: WikiPageRef) => {
+      received.push(p);
+    };
     wikiHooks.on("wiki:edited", handler);
     await wikiHooks.emit("wiki:edited", { ...PAGE, body: "new body" });
     wikiHooks.off("wiki:edited", handler);
@@ -79,7 +93,9 @@ describe("wikiHooks — wiki:edited", () => {
 describe("wikiHooks — wiki:deleted", () => {
   it("fires with no body", async () => {
     const received: WikiPageRef[] = [];
-    const handler = (p: WikiPageRef) => { received.push(p); };
+    const handler = (p: WikiPageRef) => {
+      received.push(p);
+    };
     wikiHooks.on("wiki:deleted", handler);
     await wikiHooks.emit("wiki:deleted", PAGE);
     wikiHooks.off("wiki:deleted", handler);
@@ -90,7 +106,9 @@ describe("wikiHooks — wiki:deleted", () => {
 describe("wikiHooks — wiki:renamed", () => {
   it("fires with oldPath", async () => {
     const received: WikiPageRef[] = [];
-    const handler = (p: WikiPageRef) => { received.push(p); };
+    const handler = (p: WikiPageRef) => {
+      received.push(p);
+    };
     wikiHooks.on("wiki:renamed", handler);
     await wikiHooks.emit("wiki:renamed", { ...PAGE, oldPath: "news/old" });
     wikiHooks.off("wiki:renamed", handler);

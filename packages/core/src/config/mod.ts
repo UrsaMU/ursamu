@@ -1,12 +1,15 @@
 const _defaults: Record<string, unknown> = {
   server: {
-    port:           4201,
-    telnetPort:     4202,
+    port: 4201,
+    telnetPort: 4202,
     // Primary TypeGraph/PGlite data directory (see resolveTypegraphDbPath).
-    db:             "data/typegraph.db",
-    jwtSecret:      "",
+    db: "data/typegraph.db",
+    jwtSecret: "",
     maxConnections: 1000,
-    rateLimit:      10,
+    rateLimit: 10,
+    // REST requests per IP per window on handleRequest; 0 disables. Plugin routes sit outside it.
+    apiRateLimit: 120,
+    apiRateWindowMs: 60_000,
   },
 };
 
@@ -24,7 +27,11 @@ function dotGet(obj: Record<string, unknown>, key: string): unknown {
   return cur;
 }
 
-function dotSet(obj: Record<string, unknown>, key: string, value: unknown): void {
+function dotSet(
+  obj: Record<string, unknown>,
+  key: string,
+  value: unknown,
+): void {
   const parts = key.split(".");
   let cur: Record<string, unknown> = obj;
   for (let i = 0; i < parts.length - 1; i++) {
@@ -48,7 +55,9 @@ export function getAllConfig(): Record<string, unknown> {
   return structuredClone(_config);
 }
 
-export async function initConfig(overrides?: Record<string, unknown>): Promise<void> {
+export async function initConfig(
+  overrides?: Record<string, unknown>,
+): Promise<void> {
   const configPath = "config/config.json";
   try {
     const text = await Deno.readTextFile(configPath);

@@ -3,8 +3,8 @@
  */
 import { assertEquals } from "@std/assert";
 import {
-  flagCodes,
   dbrefWithFlags,
+  flagCodes,
   flags,
   unknownFlagNames,
 } from "../src/world/flags.ts";
@@ -128,8 +128,7 @@ function mockU(opts: {
     },
     util: {
       target: () => Promise.resolve(null),
-      displayName: (o: IDBObj) =>
-        (o.state?.name as string) || o.name || "?",
+      displayName: (o: IDBObj) => (o.state?.name as string) || o.name || "?",
       stripSubs: (s: string) => s,
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),

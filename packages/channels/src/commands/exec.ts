@@ -3,13 +3,13 @@ import type { IUrsamuSDK } from "@ursamu/mush";
 import type { IChanEntry } from "../types.ts";
 import { announceChannelMember } from "../announce.ts";
 import {
+  type ChanListRow,
   prefersWebUi,
   refreshChannelsHub,
   sendChannelHistoryUi,
-  sendChannelWhoUi,
   sendChannelsHub,
+  sendChannelWhoUi,
   sendMyAliasesUi,
-  type ChanListRow,
   type WhoRow,
 } from "./chan-ui.ts";
 
@@ -61,10 +61,9 @@ export async function execChannel(u: IUrsamuSDK): Promise<void> {
       u.send("Usage: @channel/leave <alias>");
       return;
     }
-    const entries =
-      ((u.me.state as Record<string, unknown>).channels as
-        | IChanEntry[]
-        | undefined) ?? [];
+    const entries = ((u.me.state as Record<string, unknown>).channels as
+      | IChanEntry[]
+      | undefined) ?? [];
     const leaving = entries.find((e) => e.alias === arg);
     const who = String(u.me.state.name || u.me.name || u.me.id);
     if (leaving) {
@@ -111,9 +110,7 @@ export async function execChannel(u: IUrsamuSDK): Promise<void> {
         }
         const flagsStr = `${chan.hidden ? "H" : "-"}${
           chan.masking ? "M" : "-"
-        }${chan.logHistory ? "L" : "-"}${
-          chan.announce ? "A" : "-"
-        }`;
+        }${chan.logHistory ? "L" : "-"}${chan.announce ? "A" : "-"}`;
         const own = chan.owner || "God";
         const users = chan.online ?? 0;
         u.send(
@@ -136,10 +133,12 @@ export async function execChannel(u: IUrsamuSDK): Promise<void> {
         }
         const own = chan.owner || "God";
         u.send(
-          `--- ${u.util.ljust(chan.name, 15)} ${u.util.ljust(
-            own,
-            15,
-          )} ${chan.header}`,
+          `--- ${u.util.ljust(chan.name, 15)} ${
+            u.util.ljust(
+              own,
+              15,
+            )
+          } ${chan.header}`,
         );
       }
     } else {
@@ -155,10 +154,12 @@ export async function execChannel(u: IUrsamuSDK): Promise<void> {
         }
         const own = chan.owner || "God";
         u.send(
-          `--- ${u.util.ljust(chan.name, 15)} ${u.util.ljust(
-            own,
-            15,
-          )} No description.`,
+          `--- ${u.util.ljust(chan.name, 15)} ${
+            u.util.ljust(
+              own,
+              15,
+            )
+          } No description.`,
         );
       }
     }
@@ -490,10 +491,9 @@ async function doDelcom(u: IUrsamuSDK, arg: string): Promise<void> {
     u.send("Usage: @delcom <alias>");
     return;
   }
-  const entries =
-    ((u.me.state as Record<string, unknown>).channels as
-      | IChanEntry[]
-      | undefined) ?? [];
+  const entries = ((u.me.state as Record<string, unknown>).channels as
+    | IChanEntry[]
+    | undefined) ?? [];
   const leaving = entries.find((e) => e.alias === arg);
   const who = String(u.me.state.name || u.me.name || u.me.id);
   if (leaving) {
@@ -506,10 +506,9 @@ async function doDelcom(u: IUrsamuSDK, arg: string): Promise<void> {
 
 async function doAllcom(u: IUrsamuSDK, arg?: string): Promise<void> {
   const sub = (arg || "").toLowerCase().trim();
-  const channels =
-    ((u.me.state as Record<string, unknown>).channels as
-      | IChanEntry[]
-      | undefined) ?? [];
+  const channels = ((u.me.state as Record<string, unknown>).channels as
+    | IChanEntry[]
+    | undefined) ?? [];
 
   if (sub === "on") {
     let count = 0;
@@ -622,9 +621,7 @@ async function doAllcom(u: IUrsamuSDK, arg?: string): Promise<void> {
   const lines = [
     "--- Your Channel Aliases ---",
     ...channels.map((entry) => {
-      const status = entry.active === false
-        ? "%cr[off]%cn"
-        : "%cg[on]%cn";
+      const status = entry.active === false ? "%cr[off]%cn" : "%cg[on]%cn";
       const title = entry.title ? ` <${entry.title}>` : "";
       return `  %ch${entry.alias || "?"}%cn → ${entry.channel}` +
         `${title} ${status}`;
@@ -639,10 +636,9 @@ async function doAllcom(u: IUrsamuSDK, arg?: string): Promise<void> {
 }
 
 async function doClearcom(u: IUrsamuSDK): Promise<void> {
-  const channels =
-    ((u.me.state as Record<string, unknown>).channels as
-      | IChanEntry[]
-      | undefined) ?? [];
+  const channels = ((u.me.state as Record<string, unknown>).channels as
+    | IChanEntry[]
+    | undefined) ?? [];
   for (const entry of channels) {
     if (entry.alias) await u.chan.leave(entry.alias);
   }
@@ -663,10 +659,9 @@ async function doComtitle(u: IUrsamuSDK, arg: string): Promise<void> {
     return;
   }
 
-  const channels =
-    ((u.me.state as Record<string, unknown>).channels as
-      | IChanEntry[]
-      | undefined) ?? [];
+  const channels = ((u.me.state as Record<string, unknown>).channels as
+    | IChanEntry[]
+    | undefined) ?? [];
   const entry = channels.find((c: IChanEntry) => c.alias === alias);
   if (!entry) {
     u.send(`No channel alias "${alias}" found.`);
@@ -699,7 +694,7 @@ export async function execCemit(u: IUrsamuSDK): Promise<void> {
   const msg = input.slice(eqIdx + 1).trim();
 
   const chans = new DBO<any>(() =>
-    getConfig<string>("plugins.channels.db", "server.chans"),
+    getConfig<string>("plugins.channels.db", "server.chans")
   );
   const chan = await chans.queryOne({ name: chanName });
   if (!chan) {
@@ -707,8 +702,7 @@ export async function execCemit(u: IUrsamuSDK): Promise<void> {
     return;
   }
 
-  const isStaff =
-    u.me.flags.has("admin") ||
+  const isStaff = u.me.flags.has("admin") ||
     u.me.flags.has("wizard") ||
     u.me.flags.has("superuser");
   if (chan.owner !== u.me.id && !isStaff) {
@@ -737,7 +731,7 @@ export async function execCboot(u: IUrsamuSDK): Promise<void> {
   const targetName = input.slice(eqIdx + 1).trim();
 
   const chans = new DBO<any>(() =>
-    getConfig<string>("plugins.channels.db", "server.chans"),
+    getConfig<string>("plugins.channels.db", "server.chans")
   );
   const chan = await chans.queryOne({ name: chanName });
   if (!chan) {
@@ -745,8 +739,7 @@ export async function execCboot(u: IUrsamuSDK): Promise<void> {
     return;
   }
 
-  const isStaff =
-    u.me.flags.has("admin") ||
+  const isStaff = u.me.flags.has("admin") ||
     u.me.flags.has("wizard") ||
     u.me.flags.has("superuser");
   if (chan.owner !== u.me.id && !isStaff) {
@@ -820,7 +813,7 @@ export async function execCwho(u: IUrsamuSDK): Promise<void> {
   }
 
   const chans = new DBO<any>(() =>
-    getConfig<string>("plugins.channels.db", "server.chans"),
+    getConfig<string>("plugins.channels.db", "server.chans")
   );
   const chan = await chans.queryOne({ name: chanName });
   if (!chan) {
@@ -828,8 +821,7 @@ export async function execCwho(u: IUrsamuSDK): Promise<void> {
     return;
   }
 
-  const isStaff =
-    u.me.flags.has("admin") ||
+  const isStaff = u.me.flags.has("admin") ||
     u.me.flags.has("wizard") ||
     u.me.flags.has("superuser");
   if (chan.owner !== u.me.id && !isStaff) {
@@ -907,15 +899,17 @@ export async function execCwho(u: IUrsamuSDK): Promise<void> {
       if (found) {
         const active = playerIds.has(p.id) ? "on" : "off";
         const isPlayer = String(p.flags ?? "")
-          .split(/\s+/)
-          .includes("player")
+            .split(/\s+/)
+            .includes("player")
           ? "yes"
           : "no";
         u.send(
-          `${u.util.ljust(p.data?.name || p.id, 15)} ${u.util.ljust(
-            active,
-            6,
-          )} ${isPlayer}`,
+          `${u.util.ljust(p.data?.name || p.id, 15)} ${
+            u.util.ljust(
+              active,
+              6,
+            )
+          } ${isPlayer}`,
         );
       }
     }
@@ -924,8 +918,8 @@ export async function execCwho(u: IUrsamuSDK): Promise<void> {
       const p = await dbojs.queryOne({ id });
       if (p) {
         const isPlayer = String(p.flags ?? "")
-          .split(/\s+/)
-          .includes("player")
+            .split(/\s+/)
+            .includes("player")
           ? "yes"
           : "no";
         u.send(
@@ -942,11 +936,16 @@ async function whoRowsFor(
   rooms: { members: (n: string) => string[] },
   sessions: { get: (id: string) => unknown },
   dbojs: {
-    queryOne: (q: { id: string }) => Promise<{
-      id: string;
-      flags?: unknown;
-      data?: { name?: string };
-    } | null | false | undefined>;
+    queryOne: (q: { id: string }) => Promise<
+      | {
+        id: string;
+        flags?: unknown;
+        data?: { name?: string };
+      }
+      | null
+      | false
+      | undefined
+    >;
   },
 ): Promise<WhoRow[]> {
   let sockets: string[] = [];

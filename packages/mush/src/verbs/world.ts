@@ -3,21 +3,30 @@ import type { IUrsamuSDK } from "../commands/types.ts";
 
 export function privLevel(flags: Set<string>): number {
   if (flags.has("superuser")) return 3;
-  if (flags.has("admin"))     return 2;
-  if (flags.has("wizard"))    return 1;
+  if (flags.has("admin")) return 2;
+  if (flags.has("wizard")) return 1;
   return 0;
 }
 
-export const REACTIVE_ATTRS = ["LISTEN", "AHEAR", "ACONNECT", "ADISCONNECT", "STARTUP"];
+export const REACTIVE_ATTRS = [
+  "LISTEN",
+  "AHEAR",
+  "ACONNECT",
+  "ADISCONNECT",
+  "STARTUP",
+];
 
 export async function execTeleport(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const input = (u.cmd.args[0] || "").trim();
   const match = input.match(/^(.+?)\s*=\s*(.*)$/);
-  if (!match) { u.send("Usage: @teleport <target>=<destination>"); return; }
+  if (!match) {
+    u.send("Usage: @teleport <target>=<destination>");
+    return;
+  }
 
   const targetName = match[1].trim();
-  const destName   = match[2].trim();
+  const destName = match[2].trim();
 
   const tName = targetName.toLowerCase();
   const target = (tName === "me" || tName === "self")
@@ -65,17 +74,27 @@ export async function execTeleport(u: IUrsamuSDK): Promise<void> {
 }
 
 export async function execTel(u: IUrsamuSDK): Promise<void> {
-  const actor   = u.me;
-  const isAdmin = actor.flags.has("admin") || actor.flags.has("wizard") || actor.flags.has("superuser");
-  if (!isAdmin) { u.send("Permission denied."); return; }
+  const actor = u.me;
+  const isAdmin = actor.flags.has("admin") || actor.flags.has("wizard") ||
+    actor.flags.has("superuser");
+  if (!isAdmin) {
+    u.send("Permission denied.");
+    return;
+  }
 
   const input = (u.cmd.args[0] || "").trim();
   const eqIdx = input.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @tel <target>=<destination>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @tel <target>=<destination>");
+    return;
+  }
 
   const targetName = input.slice(0, eqIdx).trim();
-  const destName   = input.slice(eqIdx + 1).trim();
-  if (!targetName || !destName) { u.send("Usage: @tel <target>=<destination>"); return; }
+  const destName = input.slice(eqIdx + 1).trim();
+  if (!targetName || !destName) {
+    u.send("Usage: @tel <target>=<destination>");
+    return;
+  }
 
   const tName = targetName.toLowerCase();
   const target = (tName === "me" || tName === "self")
@@ -117,52 +136,77 @@ export async function execTel(u: IUrsamuSDK): Promise<void> {
 }
 
 export async function execEntrances(u: IUrsamuSDK): Promise<void> {
-  const actor   = u.me;
-  const isAdmin = actor.flags.has("admin") || actor.flags.has("wizard") || actor.flags.has("superuser");
-  if (!isAdmin) { u.send("Permission denied."); return; }
+  const actor = u.me;
+  const isAdmin = actor.flags.has("admin") || actor.flags.has("wizard") ||
+    actor.flags.has("superuser");
+  if (!isAdmin) {
+    u.send("Permission denied.");
+    return;
+  }
 
   const arg = (u.cmd.args[0] || "").trim();
   const target = arg ? await u.util.target(actor, arg) : u.here;
-  if (arg && !target) { u.send(`I can't find '${arg}'.`); return; }
+  if (arg && !target) {
+    u.send(`I can't find '${arg}'.`);
+    return;
+  }
 
-  const targetId   = target!.id;
+  const targetId = target!.id;
   const targetName = target!.name || targetId;
-  const exits      = await u.db.search({ flags: /exit/ });
+  const exits = await u.db.search({ flags: /exit/ });
   const matches: string[] = [];
 
   for (const exit of exits) {
-    const dest = (exit.state?.destination as string) || (exit.state?.location as string);
+    const dest = (exit.state?.destination as string) ||
+      (exit.state?.location as string);
     if (dest !== targetId) continue;
     const exitLocation = exit.location || (exit.state?.location as string);
     let roomName = exitLocation || "(unknown room)";
     if (exitLocation) {
-      const rooms = await u.db.search({ id: exitLocation } as unknown as Record<string, unknown>);
+      const rooms = await u.db.search(
+        { id: exitLocation } as unknown as Record<string, unknown>,
+      );
       if (rooms.length > 0) roomName = rooms[0].name || exitLocation;
     }
     matches.push(`  Exit '${exit.name || exit.id}' in ${roomName}`);
   }
 
-  if (matches.length === 0) { u.send(`No exits lead to ${targetName}.`); return; }
+  if (matches.length === 0) {
+    u.send(`No exits lead to ${targetName}.`);
+    return;
+  }
   u.send(`%chEntrances to ${targetName}:%cn`);
   for (const line of matches) u.send(line);
 }
 
-
 export async function execForce(u: IUrsamuSDK): Promise<void> {
-  const actor   = u.me;
-  const isAdmin = actor.flags.has("admin") || actor.flags.has("wizard") || actor.flags.has("superuser");
-  if (!isAdmin) { u.send("Permission denied."); return; }
+  const actor = u.me;
+  const isAdmin = actor.flags.has("admin") || actor.flags.has("wizard") ||
+    actor.flags.has("superuser");
+  if (!isAdmin) {
+    u.send("Permission denied.");
+    return;
+  }
 
   const input = (u.cmd.args[0] || "").trim();
   const eqIdx = input.indexOf("=");
-  if (eqIdx === -1) { u.send("Usage: @force <target>=<command>"); return; }
+  if (eqIdx === -1) {
+    u.send("Usage: @force <target>=<command>");
+    return;
+  }
 
   const targetName = input.slice(0, eqIdx).trim();
-  const command    = input.slice(eqIdx + 1).trim();
-  if (!targetName || !command) { u.send("Usage: @force <target>=<command>"); return; }
+  const command = input.slice(eqIdx + 1).trim();
+  if (!targetName || !command) {
+    u.send("Usage: @force <target>=<command>");
+    return;
+  }
 
   const target = await u.util.target(actor, targetName);
-  if (!target) { u.send("I can't find that."); return; }
+  if (!target) {
+    u.send("I can't find that.");
+    return;
+  }
 
   if (privLevel(target.flags) >= privLevel(actor.flags)) {
     u.send("Permission denied.");
@@ -178,7 +222,8 @@ addCmd({
   pattern: /^@teleport\s+(.*)/i,
   lock: "connected",
   category: "Admin",
-  help: `@teleport <target>=<destination>  — Teleport an object to a destination.
+  help:
+    `@teleport <target>=<destination>  — Teleport an object to a destination.
 
 Examples:
   @teleport me=home
@@ -191,7 +236,8 @@ addCmd({
   pattern: /^@tel\s+(.*)/i,
   lock: "connected admin+",
   category: "Admin",
-  help: `@tel <target>=<destination>  — Admin teleport: move any object anywhere.
+  help:
+    `@tel <target>=<destination>  — Admin teleport: move any object anywhere.
 
 Examples:
   @tel Alice=#5

@@ -469,9 +469,7 @@ export async function saveLegendOverrides(
       const prevById = new Map(
         active.biomes.map((b) => [b.id, b]),
       );
-      biomeList = rows.map((r) =>
-        biomeFromRow(r, prevById.get(r.id))
-      );
+      biomeList = rows.map((r) => biomeFromRow(r, prevById.get(r.id)));
       matrix = matrixFromRows(rows);
     } else {
       // Legacy patch path (glyph/name only).

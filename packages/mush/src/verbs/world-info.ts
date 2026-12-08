@@ -1,29 +1,31 @@
 import { addCmd } from "../commands/addCmd.ts";
-import type { IUrsamuSDK, IGameTime } from "../commands/types.ts";
+import type { IGameTime, IUrsamuSDK } from "../commands/types.ts";
 
 export async function execStats(u: IUrsamuSDK): Promise<void> {
-  const sw   = (u.cmd.args[0] || "").toLowerCase().trim();
+  const sw = (u.cmd.args[0] || "").toLowerCase().trim();
   const full = sw === "full";
 
   const connectedPlayers = await u.db.search({ flags: /connected/ });
-  const connected        = connectedPlayers.length;
+  const connected = connectedPlayers.length;
 
   let rooms = 0, players = 0, exits = 0, things = 0, totalObjs = 0;
   if (full) {
     const all = await u.db.search({});
-    rooms     = all.filter((o) => o.flags.has("room")).length;
-    players   = all.filter((o) => o.flags.has("player")).length;
-    exits     = all.filter((o) => o.flags.has("exit")).length;
-    things    = all.filter((o) => !o.flags.has("room") && !o.flags.has("player") && !o.flags.has("exit")).length;
+    rooms = all.filter((o) => o.flags.has("room")).length;
+    players = all.filter((o) => o.flags.has("player")).length;
+    exits = all.filter((o) => o.flags.has("exit")).length;
+    things = all.filter((o) =>
+      !o.flags.has("room") && !o.flags.has("player") && !o.flags.has("exit")
+    ).length;
     totalObjs = all.length;
   }
 
-  const uptimeMs  = await u.sys.uptime();
+  const uptimeMs = await u.sys.uptime();
   const uptimeSec = Math.floor(uptimeMs / 1000);
-  const days      = Math.floor(uptimeSec / 86400);
-  const hours     = Math.floor((uptimeSec % 86400) / 3600);
-  const minutes   = Math.floor((uptimeSec % 3600) / 60);
-  const seconds   = uptimeSec % 60;
+  const days = Math.floor(uptimeSec / 86400);
+  const hours = Math.floor((uptimeSec % 86400) / 3600);
+  const minutes = Math.floor((uptimeSec % 3600) / 60);
+  const seconds = uptimeSec % 60;
   const uptimeStr = days > 0
     ? `${days}d ${hours}h ${minutes}m ${seconds}s`
     : hours > 0
@@ -45,17 +47,25 @@ export async function execStats(u: IUrsamuSDK): Promise<void> {
 }
 
 export async function execTime(u: IUrsamuSDK): Promise<void> {
-  const sw     = (u.cmd.args[0] || "").toLowerCase().trim();
+  const sw = (u.cmd.args[0] || "").toLowerCase().trim();
   const argStr = (u.cmd.args[1] || "").trim();
 
   if (sw === "set") {
-    const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-    if (!isAdmin) { u.send("Permission denied."); return; }
+    const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+      u.me.flags.has("superuser");
+    if (!isAdmin) {
+      u.send("Permission denied.");
+      return;
+    }
 
     const partial: Partial<IGameTime> = {};
     const validKeys = new Set(["year", "month", "day", "hour", "minute"]);
     const RANGES: Record<string, [number, number]> = {
-      year: [1, 9999], month: [1, 12], day: [1, 28], hour: [0, 23], minute: [0, 59],
+      year: [1, 9999],
+      month: [1, 12],
+      day: [1, 28],
+      hour: [0, 23],
+      minute: [0, 59],
     };
 
     for (const pair of argStr.split(/\s+/)) {
@@ -81,7 +91,9 @@ export async function execTime(u: IUrsamuSDK): Promise<void> {
     const merged: IGameTime = { ...current, ...partial };
     u.send(
       `%chGame>%cn Setting game time to: Year ${merged.year}, Month ${merged.month}, ` +
-      `Day ${merged.day}, ${String(merged.hour).padStart(2, "0")}:${String(merged.minute).padStart(2, "0")}`
+        `Day ${merged.day}, ${String(merged.hour).padStart(2, "0")}:${
+          String(merged.minute).padStart(2, "0")
+        }`,
     );
     await u.sys.setGameTime(merged);
     return;
@@ -90,7 +102,9 @@ export async function execTime(u: IUrsamuSDK): Promise<void> {
   const gt = await u.sys.gameTime();
   const hh = String(gt.hour).padStart(2, "0");
   const mm = String(gt.minute).padStart(2, "0");
-  u.send(`Game time  : Year ${gt.year}, Month ${gt.month}, Day ${gt.day}, ${hh}:${mm}`);
+  u.send(
+    `Game time  : Year ${gt.year}, Month ${gt.month}, Day ${gt.day}, ${hh}:${mm}`,
+  );
   u.send(`Server time: ${new Date().toUTCString()}`);
 }
 

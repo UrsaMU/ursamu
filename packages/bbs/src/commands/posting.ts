@@ -1,10 +1,10 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { posts, getNextPostNum } from "../db.ts";
+import { getNextPostNum, posts } from "../db.ts";
 import type { IPost, IReply } from "../db.ts";
-import { findBoard, getPost, getNextReplyNum } from "../query.ts";
+import { findBoard, getNextReplyNum, getPost } from "../query.ts";
 import { canRead, canWrite } from "../permissions.ts";
-import { getDraft, setDraft, clearDraft, getSig } from "../tracking.ts";
+import { clearDraft, getDraft, getSig, setDraft } from "../tracking.ts";
 import { fireWebhook } from "../webhook.ts";
 import { enactorTrueName } from "../author.ts";
 import { bumpBbsActivityBadge } from "../staff-badge-bridge.ts";
@@ -33,7 +33,7 @@ Examples:
   +bbpost                               Submit your current draft.`,
   exec: async (u: IUrsamuSDK) => {
     const icSwitch = (u.cmd.args[0] ?? "").toLowerCase() as "ic" | "ooc" | "";
-    const body     = (u.cmd.args[1] ?? "").trim();
+    const body = (u.cmd.args[1] ?? "").trim();
 
     // Submit draft
     if (!body) {
@@ -42,56 +42,115 @@ Examples:
     }
 
     const slashIdx = body.indexOf("/");
-    if (slashIdx === -1) { u.send("%ch>BBS:%cn Usage: +bbpost <#>/<subject>[=<body>]"); return; }
+    if (slashIdx === -1) {
+      u.send("%ch>BBS:%cn Usage: +bbpost <#>/<subject>[=<body>]");
+      return;
+    }
 
     const boardStr = body.slice(0, slashIdx).trim();
-    const rest     = body.slice(slashIdx + 1).trim();
-    const eqIdx    = rest.indexOf("=");
+    const rest = body.slice(slashIdx + 1).trim();
+    const eqIdx = rest.indexOf("=");
 
     const { board, error } = await findBoard(boardStr);
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-    if (!(await canWrite(u, board))) { u.send("%ch>BBS:%cn You cannot post to that board."); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
+    if (!(await canWrite(u, board))) {
+      u.send("%ch>BBS:%cn You cannot post to that board.");
+      return;
+    }
 
     const icTag = icSwitch ? (icSwitch as "ic" | "ooc") : undefined;
 
     if (eqIdx !== -1) {
       // Quick-post
-      const subject  = rest.slice(0, eqIdx).trim();
+      const subject = rest.slice(0, eqIdx).trim();
       const postBody = u.util.stripSubs(rest.slice(eqIdx + 1).trim());
-      if (!subject) { u.send("%ch>BBS:%cn Subject is required."); return; }
+      if (!subject) {
+        u.send("%ch>BBS:%cn Subject is required.");
+        return;
+      }
       await createPost(u, board.num, subject, postBody, icTag);
     } else {
       // Open draft
       const subject = rest.trim();
-      if (!subject) { u.send("%ch>BBS:%cn Subject is required."); return; }
-      const draft   = getDraft(u);
-      const tags    = draft?.tags ?? [];
-      await setDraft(u, { boardNum: board.num, subject, body: "", icTag, tags });
-      u.send(`%ch>BBS:%cn Draft started on %cc${board.title}%cn — subject: %cc${subject}%cn. Use +bb <text> to add text, +bbpost to submit.`);
+      if (!subject) {
+        u.send("%ch>BBS:%cn Subject is required.");
+        return;
+      }
+      const draft = getDraft(u);
+      const tags = draft?.tags ?? [];
+      await setDraft(u, {
+        boardNum: board.num,
+        subject,
+        body: "",
+        icTag,
+        tags,
+      });
+      u.send(
+        `%ch>BBS:%cn Draft started on %cc${board.title}%cn — subject: %cc${subject}%cn. Use +bb <text> to add text, +bbpost to submit.`,
+      );
     }
   },
 });
 
 async function doSubmitDraft(u: IUrsamuSDK): Promise<void> {
   const draft = getDraft(u);
-  if (!draft) { u.send("%ch>BBS:%cn No active draft. Start one with +bbpost <#>/<subject>."); return; }
-  if (draft.replyToPost !== undefined) { await doSubmitReplyDraft(u, draft); return; }
-  if (!draft.body.trim()) { u.send("%ch>BBS:%cn Draft body is empty. Add text with +bb <text>."); return; }
+  if (!draft) {
+    u.send(
+      "%ch>BBS:%cn No active draft. Start one with +bbpost <#>/<subject>.",
+    );
+    return;
+  }
+  if (draft.replyToPost !== undefined) {
+    await doSubmitReplyDraft(u, draft);
+    return;
+  }
+  if (!draft.body.trim()) {
+    u.send("%ch>BBS:%cn Draft body is empty. Add text with +bb <text>.");
+    return;
+  }
 
   const { board, error } = await findBoard(String(draft.boardNum));
-  if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-  if (!(await canWrite(u, board))) { u.send("%ch>BBS:%cn You cannot post to that board."); return; }
+  if (!board) {
+    u.send(`%ch>BBS:%cn ${error}`);
+    return;
+  }
+  if (!(await canWrite(u, board))) {
+    u.send("%ch>BBS:%cn You cannot post to that board.");
+    return;
+  }
 
-  await createPost(u, board.num, draft.subject, draft.body, draft.icTag, draft.tags ?? []);
+  await createPost(
+    u,
+    board.num,
+    draft.subject,
+    draft.body,
+    draft.icTag,
+    draft.tags ?? [],
+  );
   await clearDraft(u);
 }
 
-async function doSubmitReplyDraft(u: IUrsamuSDK, draft: NonNullable<ReturnType<typeof getDraft>>): Promise<void> {
-  if (!draft.body.trim()) { u.send("%ch>BBS:%cn Reply body is empty."); return; }
+async function doSubmitReplyDraft(
+  u: IUrsamuSDK,
+  draft: NonNullable<ReturnType<typeof getDraft>>,
+): Promise<void> {
+  if (!draft.body.trim()) {
+    u.send("%ch>BBS:%cn Reply body is empty.");
+    return;
+  }
   const { board } = await findBoard(String(draft.boardNum));
-  if (!board) { u.send("%ch>BBS:%cn Board not found."); return; }
+  if (!board) {
+    u.send("%ch>BBS:%cn Board not found.");
+    return;
+  }
   const post = await getPost(board.num, draft.replyToPost!);
-  if (!post) { u.send("%ch>BBS:%cn Post not found."); return; }
+  if (!post) {
+    u.send("%ch>BBS:%cn Post not found.");
+    return;
+  }
 
   const sig = getSig(u);
   const body = sig ? `${draft.body}\n---\n${sig}` : draft.body;
@@ -178,8 +237,7 @@ async function createPost(
       const connected = await u.db.search({ flags: /connected/i });
       for (const p of connected) {
         if (p.id === u.me.id) continue;
-        const n =
-          (p.state?.bb_notify as Record<string, boolean>) ?? {};
+        const n = (p.state?.bb_notify as Record<string, boolean>) ?? {};
         if (n[String(boardNum)] === false) continue;
         if (await canRead({ ...u, me: p } as IUrsamuSDK, board)) {
           u.send(
@@ -209,11 +267,14 @@ Examples:
   +bb This is the first paragraph.
   +bb %r%rAnd a second paragraph after a blank line.`,
   exec: async (u: IUrsamuSDK) => {
-    const text  = (u.cmd.args[0] ?? "").trim();
+    const text = (u.cmd.args[0] ?? "").trim();
     const draft = getDraft(u);
-    if (!draft) { u.send("%ch>BBS:%cn No active draft."); return; }
+    if (!draft) {
+      u.send("%ch>BBS:%cn No active draft.");
+      return;
+    }
     const newBody = draft.body ? `${draft.body}\n${text}` : text;
-    await setDraft(u, { ...draft, body: newBody });  // await required for setDraft
+    await setDraft(u, { ...draft, body: newBody }); // await required for setDraft
     u.send(`%ch>BBS:%cn Text appended (${newBody.length} chars total).`);
   },
 });
@@ -231,10 +292,19 @@ Examples:
   +bbproof    Show draft contents.`,
   exec: (u: IUrsamuSDK) => {
     const draft = getDraft(u);
-    if (!draft) { u.send("%ch>BBS:%cn No active draft."); return; }
+    if (!draft) {
+      u.send("%ch>BBS:%cn No active draft.");
+      return;
+    }
     const icLabel = draft.icTag ? ` [${draft.icTag.toUpperCase()}]` : "";
-    const tagLine = draft.tags?.length ? `\nTags: ${draft.tags.join(", ")}` : "";
-    u.send(`%ch>BBS Draft:%cn Board ${draft.boardNum} — ${draft.subject}${icLabel}${tagLine}\n${draft.body || "(empty)"}`);
+    const tagLine = draft.tags?.length
+      ? `\nTags: ${draft.tags.join(", ")}`
+      : "";
+    u.send(
+      `%ch>BBS Draft:%cn Board ${draft.boardNum} — ${draft.subject}${icLabel}${tagLine}\n${
+        draft.body || "(empty)"
+      }`,
+    );
   },
 });
 
@@ -251,7 +321,10 @@ Examples:
   +bbtoss    Throw away the draft.`,
   exec: async (u: IUrsamuSDK) => {
     const draft = getDraft(u);
-    if (!draft) { u.send("%ch>BBS:%cn No active draft."); return; }
+    if (!draft) {
+      u.send("%ch>BBS:%cn No active draft.");
+      return;
+    }
     await clearDraft(u);
     u.send("%ch>BBS:%cn Draft discarded.");
   },
@@ -275,18 +348,35 @@ Examples:
   +bbreply/ic 2/3                   Start an IC reply draft.`,
   exec: async (u: IUrsamuSDK) => {
     const icSwitch = (u.cmd.args[0] ?? "").toLowerCase() as "ic" | "ooc" | "";
-    const rest     = (u.cmd.args[1] ?? "").trim();
-    const eqIdx    = rest.indexOf("=");
-    const parsed   = parseBoardPostArg(eqIdx !== -1 ? rest.slice(0, eqIdx) : rest);
-    if (!parsed) { u.send("%ch>BBS:%cn Usage: +bbreply <#>/<post>[=<text>]"); return; }
+    const rest = (u.cmd.args[1] ?? "").trim();
+    const eqIdx = rest.indexOf("=");
+    const parsed = parseBoardPostArg(
+      eqIdx !== -1 ? rest.slice(0, eqIdx) : rest,
+    );
+    if (!parsed) {
+      u.send("%ch>BBS:%cn Usage: +bbreply <#>/<post>[=<text>]");
+      return;
+    }
 
     const { board, error } = await findBoard(parsed.boardStr);
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-    if (!(await canRead(u, board))) { u.send("%ch>BBS:%cn Access denied."); return; }
-    if (board.type === "archive") { u.send("%ch>BBS:%cn Archive boards are read-only."); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
+    if (!(await canRead(u, board))) {
+      u.send("%ch>BBS:%cn Access denied.");
+      return;
+    }
+    if (board.type === "archive") {
+      u.send("%ch>BBS:%cn Archive boards are read-only.");
+      return;
+    }
 
     const post = await getPost(board.num, parseInt(parsed.postStr, 10));
-    if (!post) { u.send("%ch>BBS:%cn Post not found."); return; }
+    if (!post) {
+      u.send("%ch>BBS:%cn Post not found.");
+      return;
+    }
 
     const icTag = icSwitch ? (icSwitch as "ic" | "ooc") : undefined;
 
@@ -330,8 +420,16 @@ Examples:
       void bumpBbsActivityBadge();
     } else {
       // Draft reply
-      await setDraft(u, { boardNum: board.num, subject: `Re: ${post.subject}`, body: "", replyToPost: post.num, icTag });
-      u.send(`%ch>BBS:%cn Reply draft started for ${board.num}/${post.num}. Use +bb <text> to write, +bbpost to submit.`);
+      await setDraft(u, {
+        boardNum: board.num,
+        subject: `Re: ${post.subject}`,
+        body: "",
+        replyToPost: post.num,
+        icTag,
+      });
+      u.send(
+        `%ch>BBS:%cn Reply draft started for ${board.num}/${post.num}. Use +bb <text> to write, +bbpost to submit.`,
+      );
     }
   },
 });
@@ -343,7 +441,8 @@ addCmd({
   pattern: /^\+?bbtag\s*(.*)/i,
   lock: "connected",
   category: "BBS",
-  help: `+bbtag [<tag1>[,<tag2>...]]  — Set tags on your current draft. No args clears tags.
+  help:
+    `+bbtag [<tag1>[,<tag2>...]]  — Set tags on your current draft. No args clears tags.
 
 Tags are searchable with +bbsearch <#>/tag:<name>.
 
@@ -352,11 +451,18 @@ Examples:
   +bbtag                 Clear all tags.`,
   exec: async (u: IUrsamuSDK) => {
     const draft = getDraft(u);
-    if (!draft) { u.send("%ch>BBS:%cn No active draft."); return; }
-    const raw  = u.util.stripSubs((u.cmd.args[0] ?? "").trim());
+    if (!draft) {
+      u.send("%ch>BBS:%cn No active draft.");
+      return;
+    }
+    const raw = u.util.stripSubs((u.cmd.args[0] ?? "").trim());
     const tags = raw ? raw.split(",").map((t) => t.trim()).filter(Boolean) : [];
     await setDraft(u, { ...draft, tags });
-    u.send(tags.length ? `%ch>BBS:%cn Tags set: ${tags.join(", ")}` : "%ch>BBS:%cn Tags cleared.");
+    u.send(
+      tags.length
+        ? `%ch>BBS:%cn Tags set: ${tags.join(", ")}`
+        : "%ch>BBS:%cn Tags cleared.",
+    );
   },
 });
 
@@ -376,18 +482,29 @@ Examples:
   +bblink 2/3           Remove the scene link from post 3.`,
   exec: async (u: IUrsamuSDK) => {
     const boardStr = (u.cmd.args[0] ?? "").trim();
-    const postNum  = parseInt(u.cmd.args[1] ?? "", 10);
-    const sceneId  = u.util.stripSubs((u.cmd.args[2] ?? "").trim()) || undefined;
+    const postNum = parseInt(u.cmd.args[1] ?? "", 10);
+    const sceneId = u.util.stripSubs((u.cmd.args[2] ?? "").trim()) || undefined;
 
     const { board, error } = await findBoard(boardStr);
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
     const post = await getPost(board.num, postNum);
-    if (!post) { u.send("%ch>BBS:%cn Post not found."); return; }
+    if (!post) {
+      u.send("%ch>BBS:%cn Post not found.");
+      return;
+    }
     if (post.authorId !== u.me.id && !canEditPost(u, post)) {
-      u.send("%ch>BBS:%cn You can only link scenes to your own posts."); return;
+      u.send("%ch>BBS:%cn You can only link scenes to your own posts.");
+      return;
     }
     await posts.modify({ id: post.id }, "$set", { sceneId: sceneId ?? null });
-    u.send(sceneId ? `%ch>BBS:%cn Scene %cc${sceneId}%cn linked to ${board.num}/${post.num}.` : `%ch>BBS:%cn Scene link removed from ${board.num}/${post.num}.`);
+    u.send(
+      sceneId
+        ? `%ch>BBS:%cn Scene %cc${sceneId}%cn linked to ${board.num}/${post.num}.`
+        : `%ch>BBS:%cn Scene link removed from ${board.num}/${post.num}.`,
+    );
   },
 });
 
@@ -395,12 +512,15 @@ Examples:
 // Helpers
 // ---------------------------------------------------------------------------
 
-function parseBoardPostArg(s: string): { boardStr: string; postStr: string } | null {
+function parseBoardPostArg(
+  s: string,
+): { boardStr: string; postStr: string } | null {
   const idx = s.indexOf("/");
   if (idx === -1) return null;
   return { boardStr: s.slice(0, idx).trim(), postStr: s.slice(idx + 1).trim() };
 }
 
 function canEditPost(u: IUrsamuSDK, _post: IPost): boolean {
-  return u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
+  return u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+    u.me.flags.has("superuser");
 }

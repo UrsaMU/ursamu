@@ -34,42 +34,43 @@ export interface IMootPhaseInfo {
   durationHint: string;
 }
 
-export const MOOT_PHASE_INFO: Record<MoothPhase, IMootPhaseInfo> = Object.freeze({
-  "scheduled": {
-    name: "Scheduled",
-    description: "The moot is on the calendar but has not yet begun.",
-    durationHint: "before the moot",
-  },
-  "opening-howl": {
-    name: "Opening Howl",
-    description:
-      "The Master of the Howl summons the Garou and calls down spirits.",
-    durationHint: "~15 minutes",
-  },
-  "inner-sky": {
-    name: "Inner Sky",
-    description:
-      "Theurges open the Umbral curtain and the sept communes with its totem and the local spirits.",
-    durationHint: "~30 minutes",
-  },
-  "cracking-the-bone": {
-    name: "Cracking the Bone",
-    description:
-      "The business of the sept: Litany charges, formal Challenges, news, judgments.",
-    durationHint: "~1 hour",
-  },
-  "revel": {
-    name: "Revel",
-    description:
-      "Howling, songs, dancing, and -- canonically -- a hunt. Honor is paid for showing up.",
-    durationHint: "~1 hour",
-  },
-  "closed": {
-    name: "Closed",
-    description: "The moot has ended and Honor has been distributed.",
-    durationHint: "after the moot",
-  },
-});
+export const MOOT_PHASE_INFO: Record<MoothPhase, IMootPhaseInfo> = Object
+  .freeze({
+    "scheduled": {
+      name: "Scheduled",
+      description: "The moot is on the calendar but has not yet begun.",
+      durationHint: "before the moot",
+    },
+    "opening-howl": {
+      name: "Opening Howl",
+      description:
+        "The Master of the Howl summons the Garou and calls down spirits.",
+      durationHint: "~15 minutes",
+    },
+    "inner-sky": {
+      name: "Inner Sky",
+      description:
+        "Theurges open the Umbral curtain and the sept communes with its totem and the local spirits.",
+      durationHint: "~30 minutes",
+    },
+    "cracking-the-bone": {
+      name: "Cracking the Bone",
+      description:
+        "The business of the sept: Litany charges, formal Challenges, news, judgments.",
+      durationHint: "~1 hour",
+    },
+    "revel": {
+      name: "Revel",
+      description:
+        "Howling, songs, dancing, and -- canonically -- a hunt. Honor is paid for showing up.",
+      durationHint: "~1 hour",
+    },
+    "closed": {
+      name: "Closed",
+      description: "The moot has ended and Honor has been distributed.",
+      durationHint: "after the moot",
+    },
+  });
 
 /**
  * Return the next phase in canonical order, or null when already closed.

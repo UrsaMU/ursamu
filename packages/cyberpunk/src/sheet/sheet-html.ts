@@ -4,7 +4,7 @@
  * Classes: packages/site/public/css/cpr-sheet.css
  */
 import type { ICPRCharacter, WoundState } from "../../db/schemas.ts";
-import { SKILLS, skillDisplayName } from "../../data/skills.ts";
+import { skillDisplayName, SKILLS } from "../../data/skills.ts";
 import { getRole } from "../../data/roles.ts";
 import { LIFESTYLES } from "../../data/lifestyles.ts";
 import { ensureStunPool, isUnconscious } from "../../engine/stun.ts";
@@ -199,18 +199,15 @@ function vitalBar(cur: number, max: number, kind: string): string {
   const segs = Math.min(20, m);
   const on = Math.round((c / m) * segs);
   const tone = barTone(c, m, kind);
-  let html =
-    '<div class="cpr-vbar cpr-vbar--' + esc(kind) +
+  let html = '<div class="cpr-vbar cpr-vbar--' + esc(kind) +
     (tone ? " " + tone : "") +
     '"><div class="cpr-vbar__track" aria-hidden="true">';
   for (let i = 0; i < segs; i++) {
-    html +=
-      '<span class="cpr-vbar__seg' +
+    html += '<span class="cpr-vbar__seg' +
       (i < on ? " is-on" : "") +
       '"></span>';
   }
-  html +=
-    '</div><span class="cpr-vbar__num">' +
+  html += '</div><span class="cpr-vbar__num">' +
     esc(String(c)) + "/" + esc(String(m)) +
     "</span></div>";
   return html;
@@ -277,14 +274,12 @@ function chipRow(view: SheetView, targetArg: string): string {
     { id: "combat", label: "Combat" },
     { id: "economy", label: "Economy" },
   ];
-  let html =
-    '<div class="cpr-sheet__chips" role="navigation" ' +
+  let html = '<div class="cpr-sheet__chips" role="navigation" ' +
     'aria-label="Sheet sections">';
   for (const it of items) {
     const cur = it.id === view;
     const cmd = sheetCmd(it.id, targetArg);
-    html +=
-      '<button type="button" class="cpr-sheet__chip' +
+    html += '<button type="button" class="cpr-sheet__chip' +
       (cur ? " is-current" : "") +
       '" data-play-cmd="' + esc(cmd) + '"' +
       (cur ? ' aria-current="page"' : "") +
@@ -304,9 +299,7 @@ export function buildVitalsHtml(cpr: ICPRCharacter): string {
   const ko = isUnconscious(stunChar);
   const empBase = s.empBase != null ? s.empBase : s.emp;
   const empCur = s.emp != null ? s.emp : empBase;
-  const luckCur = cpr.luckRemaining != null
-    ? cpr.luckRemaining
-    : s.luck;
+  const luckCur = cpr.luckRemaining != null ? cpr.luckRemaining : s.luck;
   const luckMax = s.luck != null ? s.luck : luckCur;
   const hl = cpr.humanityLoss != null ? cpr.humanityLoss : 0;
   const eb = cpr.eurodollars != null ? cpr.eurodollars : 0;
@@ -316,8 +309,7 @@ export function buildVitalsHtml(cpr: ICPRCharacter): string {
     : Math.ceil((cpr.hp?.max ?? 0) / 2);
   const sev = cyberpsychosisSeverity(empCur, empBase, hl);
 
-  let html =
-    '<section class="cpr-live__block cpr-live__block--vitals" ' +
+  let html = '<section class="cpr-live__block cpr-live__block--vitals" ' +
     'aria-label="Vitals">' +
     '<div class="cpr-live__vitals">' +
     '<div class="cpr-live__vrow">' +
@@ -327,9 +319,7 @@ export function buildVitalsHtml(cpr: ICPRCharacter): string {
     '<div class="cpr-live__vrow">' +
     '<span class="cpr-live__vlbl">Stun</span>' +
     vitalBar(stunCur, stunMax, "stun") +
-    (ko
-      ? ' <span class="cpr-badge cpr-badge--wound is-crit">KO</span>'
-      : "") +
+    (ko ? ' <span class="cpr-badge cpr-badge--wound is-crit">KO</span>' : "") +
     "</div>" +
     '<div class="cpr-live__vrow">' +
     '<span class="cpr-live__vlbl">EMP</span>' +
@@ -357,8 +347,7 @@ export function buildVitalsHtml(cpr: ICPRCharacter): string {
     esc(gearFmtEb(eb)) +
     "</span>";
   if (sev !== "none" && sev !== "mild") {
-    html +=
-      '<span class="cpr-badge cpr-badge--wound is-crit">' +
+    html += '<span class="cpr-badge cpr-badge--wound is-crit">' +
       esc(sev.toUpperCase()) +
       "</span>";
   }
@@ -389,7 +378,7 @@ export function buildScoreWebHtml(
 
   return (
     '<div class="cpr-sheet cpr-sheet--score cpr-live" ' +
-    'data-cpr-score>' +
+    "data-cpr-score>" +
     '<header class="cpr-live__id cpr-score__head">' +
     '<p class="cpr-live__hint muted">Vitals</p>' +
     '<p class="cpr-live__name">' +
@@ -397,9 +386,7 @@ export function buildScoreWebHtml(
     "</p>" +
     '<p class="cpr-live__meta">' +
     "Rank " + esc(String(rank)) +
-    (approved
-      ? ' · <span class="cpr-live__ok">Approved</span>'
-      : "") +
+    (approved ? ' · <span class="cpr-live__ok">Approved</span>' : "") +
     "</p>" +
     '<p class="cpr-score__who muted">' + nameHtml +
     "</p>" +
@@ -478,12 +465,10 @@ function block(title: string, body: string, label?: string): string {
 
 function skillMeter(rank: number): string {
   const r = Math.max(0, Math.min(10, Math.floor(rank) || 0));
-  let html =
-    '<span class="cpr-skill-meter" aria-hidden="true" ' +
+  let html = '<span class="cpr-skill-meter" aria-hidden="true" ' +
     'data-rank="' + esc(String(r)) + '">';
   for (let i = 0; i < 10; i++) {
-    html +=
-      '<span class="cpr-skill-meter__seg' +
+    html += '<span class="cpr-skill-meter__seg' +
       (i < r ? " is-on" : "") +
       '"></span>';
   }
@@ -522,13 +507,11 @@ function invMeter(n: number, max = 10, kind = ""): string {
   const v = Math.max(0, Math.min(m, Math.floor(Number(n)) || 0));
   const segs = 10;
   const on = Math.round((v / m) * segs);
-  let html =
-    '<span class="cpr-inv__meter' +
+  let html = '<span class="cpr-inv__meter' +
     (kind ? " cpr-inv__meter--" + kind : "") +
     '" aria-hidden="true">';
   for (let i = 0; i < segs; i++) {
-    html +=
-      '<span class="cpr-inv__meter-seg' +
+    html += '<span class="cpr-inv__meter-seg' +
       (i < on ? " is-on" : "") +
       '"></span>';
   }
@@ -541,14 +524,12 @@ function invStatus(
   barPct?: number,
   barKind?: string,
 ): string {
-  let html =
-    '<div class="cpr-inv-status__cell">' +
+  let html = '<div class="cpr-inv-status__cell">' +
     '<span class="cpr-inv-status__lbl">' + esc(label) +
     "</span>" +
     '<span class="cpr-inv-status__val">' + value + "</span>";
   if (barPct != null) {
-    html +=
-      '<div class="cpr-inv-status__bar">' +
+    html += '<div class="cpr-inv-status__bar">' +
       '<div class="cpr-inv-status__fill' +
       (barKind ? " cpr-inv-status__fill--" + barKind : "") +
       '" style="width:' +
@@ -566,8 +547,7 @@ function statMeter(n: number, max = 10): string {
   const on = Math.round((v / m) * segs);
   let html = '<span class="cpr-stat-meter" aria-hidden="true">';
   for (let i = 0; i < segs; i++) {
-    html +=
-      '<span class="cpr-stat-meter__seg' +
+    html += '<span class="cpr-stat-meter__seg' +
       (i < on ? " is-on" : "") +
       '"></span>';
   }
@@ -624,8 +604,7 @@ function overviewBody(cpr: ICPRCharacter): string {
   list += "</ul>";
 
   let html = block("Stats", list);
-  html +=
-    '<ul class="cpr-sheet__street" aria-label="Street">' +
+  html += '<ul class="cpr-sheet__street" aria-label="Street">' +
     '<li class="cpr-sheet__street-chip"><em>Role</em> ' +
     "<strong>" + esc(roleName) + " r" + esc(String(rank)) +
     "</strong></li>" +
@@ -656,8 +635,7 @@ function statsBody(cpr: ICPRCharacter): string {
   }
   list += "</ul>";
   if (s.luck != null) {
-    list +=
-      '<ul class="cpr-facts cpr-sheet__list-gap">' +
+    list += '<ul class="cpr-facts cpr-sheet__list-gap">' +
       '<li class="is-accent"><span>Luck pool</span><strong>' +
       esc(String(cpr.luckRemaining ?? s.luck)) +
       " / " + esc(String(s.luck)) +
@@ -700,17 +678,23 @@ function cyberBody(cpr: ICPRCharacter): string {
     byCat[cat].push(c);
   }
   const order = [
-    "fashionware", "neuralware", "chipware", "cyberoptics",
-    "cyberaudio", "internal", "external", "cyberlimb",
-    "borgware", "other",
+    "fashionware",
+    "neuralware",
+    "chipware",
+    "cyberoptics",
+    "cyberaudio",
+    "internal",
+    "external",
+    "cyberlimb",
+    "borgware",
+    "other",
   ];
   const cats = order.filter((c) => byCat[c]?.length);
   for (const c of Object.keys(byCat)) {
     if (!cats.includes(c)) cats.push(c);
   }
 
-  let body =
-    '<div class="cpr-inv-status">' +
+  let body = '<div class="cpr-inv-status">' +
     invStatus(
       "EMP",
       esc(String(s.emp)) +
@@ -733,19 +717,16 @@ function cyberBody(cpr: ICPRCharacter): string {
     "</div>";
 
   if (!chrome.length) {
-    body +=
-      '<p class="cpr-inv__empty">Meat only — no cyberware.' +
+    body += '<p class="cpr-inv__empty">Meat only — no cyberware.' +
       "</p>";
   } else {
     for (const cat of cats) {
-      body +=
-        '<p class="cpr-inv__cat">' + esc(titleCase(cat)) +
+      body += '<p class="cpr-inv__cat">' + esc(titleCase(cat)) +
         " · " + byCat[cat].length +
         '</p><ul class="cpr-inv">';
       for (const c of byCat[cat]) {
         const pieceHl = c.hl != null ? Number(c.hl) : 0;
-        body +=
-          '<li class="cpr-inv__row is-on">' +
+        body += '<li class="cpr-inv__row is-on">' +
           '<div class="cpr-inv__main">' +
           '<p class="cpr-inv__name">' +
           esc(titleCase(c.name || "")) +
@@ -766,19 +747,15 @@ function cyberBody(cpr: ICPRCharacter): string {
   }
 
   if (cpr.bodysculpt && cpr.bodysculpt.length) {
-    body +=
-      '<p class="cpr-inv__cat">Bodysculpt</p>' +
+    body += '<p class="cpr-inv__cat">Bodysculpt</p>' +
       '<ul class="cpr-inv">';
     for (const bs of cpr.bodysculpt) {
-      body +=
-        '<li class="cpr-inv__row is-on">' +
+      body += '<li class="cpr-inv__row is-on">' +
         '<div class="cpr-inv__main">' +
         '<p class="cpr-inv__name">' +
         esc(titleCase(bs.modification)) +
         "</p>" +
-        (bs.exotic
-          ? '<p class="cpr-inv__meta">exotic</p>'
-          : "") +
+        (bs.exotic ? '<p class="cpr-inv__meta">exotic</p>' : "") +
         "</div></li>";
     }
     body += "</ul>";
@@ -790,8 +767,7 @@ function cyberBody(cpr: ICPRCharacter): string {
     cpr.humanityLoss,
   );
   if (sev !== "none" && sev !== "mild") {
-    body +=
-      '<p class="cpr-live__hint"><span class="cpr-badge ' +
+    body += '<p class="cpr-live__hint"><span class="cpr-badge ' +
       'cpr-badge--wound is-crit">' +
       esc(sev.toUpperCase()) +
       "</span></p>";
@@ -812,8 +788,7 @@ function gearBody(cpr: ICPRCharacter): string {
   const headArm = cpr.armorHead;
   const eb = cpr.eurodollars ?? 0;
 
-  let body =
-    '<div class="cpr-inv-status">' +
+  let body = '<div class="cpr-inv-status">' +
     invStatus(
       "Eddies",
       esc(gearFmtEb(eb)),
@@ -826,12 +801,13 @@ function gearBody(cpr: ICPRCharacter): string {
     ) +
     "</div>";
 
-  body +=
-    '<p class="cpr-inv__cat">Armor</p><ul class="cpr-inv">';
+  body += '<p class="cpr-inv__cat">Armor</p><ul class="cpr-inv">';
   const armRow = (
     label: string,
-    arm: { name?: string; sp?: number; currentSp?: number;
-      penalty?: number } | null | undefined,
+    arm:
+      | { name?: string; sp?: number; currentSp?: number; penalty?: number }
+      | null
+      | undefined,
   ): string => {
     if (arm && arm.name) {
       const sp = arm.currentSp != null ? arm.currentSp : arm.sp;
@@ -843,9 +819,7 @@ function gearBody(cpr: ICPRCharacter): string {
         esc(titleCase(arm.name)) +
         "</p>" +
         '<p class="cpr-inv__meta">' + esc(label) +
-        (arm.penalty != null
-          ? " · pen " + esc(String(arm.penalty))
-          : "") +
+        (arm.penalty != null ? " · pen " + esc(String(arm.penalty)) : "") +
         "</p></div>" +
         '<div class="cpr-inv__side">' +
         '<div><span class="cpr-inv__val-lbl">SP</span>' +
@@ -873,12 +847,10 @@ function gearBody(cpr: ICPRCharacter): string {
   body += "</ul>";
 
   if (loadout.length) {
-    body +=
-      '<p class="cpr-inv__cat">Loadout · ' + loadout.length +
+    body += '<p class="cpr-inv__cat">Loadout · ' + loadout.length +
       '</p><ul class="cpr-inv">';
     for (const n of loadout) {
-      body +=
-        '<li class="cpr-inv__row is-on">' +
+      body += '<li class="cpr-inv__row is-on">' +
         '<div class="cpr-inv__main">' +
         '<p class="cpr-inv__name">' +
         esc(titleCase(String(n))) +
@@ -886,8 +858,7 @@ function gearBody(cpr: ICPRCharacter): string {
     }
     body += "</ul>";
   } else {
-    body +=
-      '<p class="cpr-inv__empty">No weapons or kit listed.' +
+    body += '<p class="cpr-inv__empty">No weapons or kit listed.' +
       "</p>";
   }
 
@@ -909,8 +880,7 @@ function combatBody(cpr: ICPRCharacter): string {
   const movePen = woundMovePenalty(cpr.woundState);
   const dsPen = totalDeathSavePenalty(cpr);
 
-  let body =
-    '<div class="cpr-live__vitals">' +
+  let body = '<div class="cpr-live__vitals">' +
     '<div class="cpr-live__vrow">' +
     '<span class="cpr-live__vlbl">HP</span>' +
     vitalBar(cpr.hp.current, cpr.hp.max, "hp") +
@@ -922,9 +892,7 @@ function combatBody(cpr: ICPRCharacter): string {
       stunChar.stun!.max,
       "stun",
     ) +
-    (ko
-      ? ' <span class="cpr-badge cpr-badge--wound is-crit">KO</span>'
-      : "") +
+    (ko ? ' <span class="cpr-badge cpr-badge--wound is-crit">KO</span>' : "") +
     "</div></div>" +
     '<div class="cpr-live__badges cpr-sheet__list-gap">' +
     '<span class="cpr-badge cpr-badge--wound ' +
@@ -942,20 +910,17 @@ function combatBody(cpr: ICPRCharacter): string {
     "</div>";
 
   if (dmgPen !== 0) {
-    body +=
-      '<p class="cpr-live__hint">Penalties: ' +
+    body += '<p class="cpr-live__hint">Penalties: ' +
       esc(String(dmgPen)) + " action / " +
       esc(String(movePen)) + " move</p>";
   }
 
   if (cpr.criticalInjuries && cpr.criticalInjuries.length) {
-    body +=
-      '<p class="cpr-live__h cpr-sheet__subh">' +
+    body += '<p class="cpr-live__h cpr-sheet__subh">' +
       "Critical injuries</p>" +
       '<ul class="cpr-live__skills">';
     for (const inj of cpr.criticalInjuries) {
-      body +=
-        "<li><span>" +
+      body += "<li><span>" +
         esc("[" + inj.location.toUpperCase() + "] " + inj.name) +
         "</span><strong>" +
         esc(inj.treated ? "treated" : "open") +
@@ -965,8 +930,7 @@ function combatBody(cpr: ICPRCharacter): string {
   }
 
   if (cpr.activeEffects && cpr.activeEffects.length) {
-    body +=
-      '<p class="cpr-live__h cpr-sheet__subh">' +
+    body += '<p class="cpr-live__h cpr-sheet__subh">' +
       "Active effects</p>" +
       '<ul class="cpr-live__skills">';
     for (const eff of cpr.activeEffects) {
@@ -974,8 +938,7 @@ function combatBody(cpr: ICPRCharacter): string {
         0,
         Math.round((eff.expiresAt - Date.now()) / 60000),
       );
-      body +=
-        "<li><span>" + esc(eff.drug) +
+      body += "<li><span>" + esc(eff.drug) +
         "</span><strong>" + esc(String(mins)) +
         "m</strong></li>";
     }
@@ -987,8 +950,7 @@ function combatBody(cpr: ICPRCharacter): string {
 
 function economyBody(cpr: ICPRCharacter): string {
   const ls = LIFESTYLES.find((l) => l.name === cpr.lifestyle?.tier);
-  let body =
-    '<ul class="cpr-live__skills">' +
+  let body = '<ul class="cpr-live__skills">' +
     "<li><span>Eddies</span><strong>" +
     esc(gearFmtEb(cpr.eurodollars ?? 0)) +
     "</strong></li>" +
@@ -1003,12 +965,10 @@ function economyBody(cpr: ICPRCharacter): string {
     "</strong></li></ul>";
 
   if (cpr.reputationDeeds && cpr.reputationDeeds.length) {
-    body +=
-      '<p class="cpr-live__h cpr-sheet__subh">Known for</p>' +
+    body += '<p class="cpr-live__h cpr-sheet__subh">Known for</p>' +
       '<ul class="cpr-live__skills">';
     for (const d of cpr.reputationDeeds.slice(0, 8)) {
-      body +=
-        "<li><span>" + esc(d) +
+      body += "<li><span>" + esc(d) +
         "</span><strong></strong></li>";
     }
     body += "</ul>";
@@ -1054,8 +1014,7 @@ export function buildSheetHtml(
   const view = normalizeView(opts.view);
   const targetArg = String(opts.targetArg || "").trim();
 
-  let html =
-    '<div class="cpr-sheet cpr-sheet--inline cpr-live" ' +
+  let html = '<div class="cpr-sheet cpr-sheet--inline cpr-live" ' +
     'data-cpr-sheet data-cpr-view="' + esc(view) + '">' +
     headerHtml(playerName, cpr) +
     chipRow(view, targetArg) +
@@ -1064,8 +1023,7 @@ export function buildSheetHtml(
     "</div>";
 
   if (opts.footNote !== false) {
-    html +=
-      '<p class="cpr-sheet__foot muted">' +
+    html += '<p class="cpr-sheet__foot muted">' +
       "Full sheet on <code>/chargen</code> · " +
       "<code>+score</code> combat strip</p>";
   }

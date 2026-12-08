@@ -5,10 +5,17 @@
  */
 import { d6 } from "./dice.ts";
 
-export type HumanityGainType = "connection" | "achievement" | "kindness" | "memory";
+export type HumanityGainType =
+  | "connection"
+  | "achievement"
+  | "kindness"
+  | "memory";
 
 export const HUMANITY_GAIN_TYPES: readonly HumanityGainType[] = [
-  "connection", "achievement", "kindness", "memory",
+  "connection",
+  "achievement",
+  "kindness",
+  "memory",
 ];
 
 /** 24-hour cooldown between humanity gain events. */
@@ -24,10 +31,14 @@ export const HUMANITY_COOLDOWN_MS = 24 * 60 * 60 * 1_000;
  */
 export const rollHumanityGain = (type: HumanityGainType): number => {
   switch (type) {
-    case "connection":  return d6() + d6();
-    case "achievement": return d6() + 2;
-    case "kindness":    return d6();
-    case "memory":      return Math.floor(Math.random() * 3) + 1;
+    case "connection":
+      return d6() + d6();
+    case "achievement":
+      return d6() + 2;
+    case "kindness":
+      return d6();
+    case "memory":
+      return Math.floor(Math.random() * 3) + 1;
   }
 };
 

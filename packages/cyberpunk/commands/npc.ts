@@ -3,26 +3,26 @@
  * Objects: flags npc+thing, state.cprNpc (+ aiKey for walker).
  */
 import { addCmd } from "@ursamu/mush";
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRNpc } from "../db/schemas.ts";
 import {
-  NPC_TEMPLATES,
   getNpcTemplate,
+  NPC_TEMPLATES,
   npcArchetypeIds,
 } from "../data/npcs.ts";
 import { buildNpc } from "../engine/npc.ts";
 import {
+  acc,
+  ARR,
   bar,
+  dim,
   div,
+  ERR,
   hdr,
   lbl,
-  val,
-  acc,
-  dim,
-  ARR,
-  ERR,
   OK,
   row,
+  val,
 } from "./chargen.ts";
 
 const AI_KEYS = [
@@ -105,9 +105,7 @@ async function listRoom(u: IUrsamuSDK): Promise<void> {
     for (const o of npcs) {
       const n = npcBlock(o);
       const name = u.util.displayName(o, u.me);
-      const hp = n
-        ? `${n.hp.current}/${n.hp.max}`
-        : "?";
+      const hp = n ? `${n.hp.current}/${n.hp.max}` : "?";
       const ai = n?.aiKey ?? "aggressive";
       const arch = n?.archetype ?? "?";
       lines.push(

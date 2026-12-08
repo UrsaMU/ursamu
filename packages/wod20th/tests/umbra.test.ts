@@ -6,7 +6,7 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
-import { stepSideways, isInUmbra, DEFAULT_GAUNTLET } from "../core/umbra.ts";
+import { DEFAULT_GAUNTLET, isInUmbra, stepSideways } from "../core/umbra.ts";
 import { evaluateRoll } from "../core/dice.ts";
 import type { IWoDChar } from "../core/types.ts";
 

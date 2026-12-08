@@ -7,27 +7,66 @@ import type { ILocationEffect } from "../engine/fnff.ts";
 // ─── Primitives ──────────────────────────────────────────────────────────────
 
 export type StatKey =
-  | "int" | "ref" | "dex" | "tech" | "cool"
-  | "will" | "luck" | "move" | "body" | "emp";
+  | "int"
+  | "ref"
+  | "dex"
+  | "tech"
+  | "cool"
+  | "will"
+  | "luck"
+  | "move"
+  | "body"
+  | "emp";
 
-export type WoundState = "healthy" | "lightly" | "seriously" | "mortally" | "dead";
+export type WoundState =
+  | "healthy"
+  | "lightly"
+  | "seriously"
+  | "mortally"
+  | "dead";
 
 export type Role =
-  | "rockerboy" | "solo" | "netrunner" | "medtech" | "tech"
-  | "media" | "exec" | "lawman" | "fixer" | "nomad";
+  | "rockerboy"
+  | "solo"
+  | "netrunner"
+  | "medtech"
+  | "tech"
+  | "media"
+  | "exec"
+  | "lawman"
+  | "fixer"
+  | "nomad";
 
 export type PriceCategory =
-  | "cheap" | "everyday" | "costly" | "premium"
-  | "expensive" | "very_expensive" | "luxury" | "super_luxury";
+  | "cheap"
+  | "everyday"
+  | "costly"
+  | "premium"
+  | "expensive"
+  | "very_expensive"
+  | "luxury"
+  | "super_luxury";
 
 export type ChargenMethod = "streetrat" | "edgerunner" | "complete";
 
 export type ChargenStage =
-  | "method" | "lifepath_cultural" | "lifepath_personality"
-  | "lifepath_motivations" | "lifepath_family" | "lifepath_friends"
-  | "lifepath_enemies" | "lifepath_events" | "lifepath_role"
-  | "role_select" | "stats" | "skills" | "cyberware"
-  | "equipment" | "lifestyle" | "review" | "complete";
+  | "method"
+  | "lifepath_cultural"
+  | "lifepath_personality"
+  | "lifepath_motivations"
+  | "lifepath_family"
+  | "lifepath_friends"
+  | "lifepath_enemies"
+  | "lifepath_events"
+  | "lifepath_role"
+  | "role_select"
+  | "stats"
+  | "skills"
+  | "cyberware"
+  | "equipment"
+  | "lifestyle"
+  | "review"
+  | "complete";
 
 // ─── Character Sub-types ─────────────────────────────────────────────────────
 
@@ -41,15 +80,15 @@ export interface ICPRStats {
   luck: number;
   move: number;
   body: number;
-  emp: number;      // current EMP (empBase − floor(HL/10))
-  empBase: number;  // base EMP stat before humanity loss
+  emp: number; // current EMP (empBase − floor(HL/10))
+  empBase: number; // base EMP stat before humanity loss
 }
 
 export interface IArmorState {
   name: string;
-  sp: number;       // original stopping power
+  sp: number; // original stopping power
   currentSp: number; // current stopping power (ablates on hit)
-  penalty: number;  // REF/DEX/MOVE penalty from this armor
+  penalty: number; // REF/DEX/MOVE penalty from this armor
 }
 
 export interface ICriticalInjury {
@@ -65,18 +104,37 @@ export interface ICriticalInjury {
 }
 
 export type CyberwareLocation =
-  | "right eye" | "left eye" | "both eyes"
-  | "right ear" | "left ear" | "both ears"
-  | "right arm" | "left arm"
-  | "right hand" | "left hand"
-  | "right leg" | "left leg"
-  | "torso" | "skull" | "spine" | "both arms" | "both legs";
+  | "right eye"
+  | "left eye"
+  | "both eyes"
+  | "right ear"
+  | "left ear"
+  | "both ears"
+  | "right arm"
+  | "left arm"
+  | "right hand"
+  | "left hand"
+  | "right leg"
+  | "left leg"
+  | "torso"
+  | "skull"
+  | "spine"
+  | "both arms"
+  | "both legs";
 
 export interface ICyberware {
   id: string;
   name: string;
-  category: "fashionware" | "neuralware" | "cyberoptics" | "cyberaudio"
-    | "internal" | "external" | "cyberlimb" | "chipware" | "borgware";
+  category:
+    | "fashionware"
+    | "neuralware"
+    | "cyberoptics"
+    | "cyberaudio"
+    | "internal"
+    | "external"
+    | "cyberlimb"
+    | "chipware"
+    | "borgware";
   location?: CyberwareLocation;
   hl: number;
   installType: "mall" | "clinic" | "hospital";
@@ -160,13 +218,13 @@ export interface ICPRCharacter {
 
   // Derived stats
   hp: { max: number; current: number };
-  swThreshold: number;       // ceil(maxHP / 2)
-  deathSave: number;         // base = BODY stat
-  deathSavePenalty: number;  // accumulates from mortal wounds
+  swThreshold: number; // ceil(maxHP / 2)
+  deathSave: number; // base = BODY stat
+  deathSavePenalty: number; // accumulates from mortal wounds
 
   // Role
   role: Role;
-  roleRank: number;          // 1–10, starts at 4
+  roleRank: number; // 1–10, starts at 4
   roleData: Record<string, unknown>;
 
   // Skills: skillName → level (0–10)
@@ -218,7 +276,7 @@ export interface ICPRCharacter {
   chargenRejectReason?: string;
   chargenStage: ChargenStage | null;
   chargenMethod: ChargenMethod | null;
-  chargenStatPool?: number;   // remaining points (complete method)
+  chargenStatPool?: number; // remaining points (complete method)
   chargenSkillPool?: number;
 
   // Recovery timers (Component A)
@@ -232,7 +290,9 @@ export interface ICPRCharacter {
 
   // Facedown loss — set when this character loses a +facedown contest.
   // Expires at the timestamp; cleared on rest or by +facedown/clear.
-  impressedBy?: { actorId: string; actorName: string; expiresAt: number } | null;
+  impressedBy?:
+    | { actorId: string; actorName: string; expiresAt: number }
+    | null;
 
   // Sandevistan activation state
   sandevistanActive?: boolean;
@@ -242,8 +302,8 @@ export interface ICPRCharacter {
   subdermalArmorSp?: number;
 
   // Improvement Points
-  improvementPoints?: number;  // current unspent IP pool
-  ipLifetime?: number;         // total IP ever earned (for records)
+  improvementPoints?: number; // current unspent IP pool
+  ipLifetime?: number; // total IP ever earned (for records)
 
   // Ammo loaded into specific weapon types (weapon.name -> ammo type id).
   // Absence implies "basic" ammo. See data/ammo.ts.
@@ -263,8 +323,8 @@ export type NpcTier = "mook" | "lieutenant" | "boss";
 
 export interface ICPRNpcWeapon {
   name: string;
-  skill: string;        // e.g. "handgun", "shoulder_arms", "autofire", "melee_weapon"
-  damageDice: number;   // 2 / 3 / 4 / 5d6
+  skill: string; // e.g. "handgun", "shoulder_arms", "autofire", "melee_weapon"
+  damageDice: number; // 2 / 3 / 4 / 5d6
   autofire?: boolean;
   autofireMax?: number;
 }
@@ -275,7 +335,7 @@ export interface ICPRNpcWeapon {
  * Source: CPR Core GMing chapter (p.411+).
  */
 export interface ICPRNpc {
-  archetype: string;          // template id (e.g. "boosterganger")
+  archetype: string; // template id (e.g. "boosterganger")
   displayName: string;
   tier: NpcTier;
   stats: ICPRStats;
@@ -334,9 +394,9 @@ export interface IMarket {
   openedAt: number;
   expiresAt: number;
   active: boolean;
-  lock?: string;        // UrsaMU lock expression; absent = public
+  lock?: string; // UrsaMU lock expression; absent = public
   established: boolean; // true if opened in a room the fixer can edit
-  maxConsign?: number;  // max asking price accepted for consignment; absent = unlimited
+  maxConsign?: number; // max asking price accepted for consignment; absent = unlimited
 }
 
 export interface IListing {
@@ -350,8 +410,8 @@ export interface IListing {
   priceCategory: PriceCategory;
   quantity: number;
   createdAt: number;
-  consignedBy?: string;   // player ID of the original owner who consigned the item
-  consignorCut?: number;  // percentage of sale price going to consignor (e.g. 85)
+  consignedBy?: string; // player ID of the original owner who consigned the item
+  consignorCut?: number; // percentage of sale price going to consignor (e.g. 85)
 }
 
 // ─── DBO: Consignment ─────────────────────────────────────────────────────────
@@ -364,7 +424,7 @@ export interface IConsignRequest {
   consignorName: string;
   gearItemId: string;
   gearItemName: string;
-  gearItemSnapshot: IGearItem;  // full item for return if declined
+  gearItemSnapshot: IGearItem; // full item for return if declined
   askingPrice: number;
   priceCategory: string;
   requestedAt: number;
@@ -382,7 +442,7 @@ export interface ICraftProject {
   specialty: "field" | "upgrade" | "fabrication" | "invention";
   specialtyRank: number;
   dv: number;
-  skill: string;         // e.g. "weaponstech", "cybertech"
+  skill: string; // e.g. "weaponstech", "cybertech"
   materialsCost: number;
   startedAt: number;
   completesAt: number;
@@ -414,12 +474,12 @@ export interface IChopshop {
   roomId: string;
   shopName: string;
   surgerySkill: number;
-  rollBonus: number;        // TECH + surgerySkill cached at open time
+  rollBonus: number; // TECH + surgerySkill cached at open time
   tierCap: "mall" | "clinic" | "hospital";
   openedAt: number;
   active: boolean;
   closedAt?: number;
-  shopObjId?: string;  // ID of the in-world stall object
+  shopObjId?: string; // ID of the in-world stall object
 }
 
 /** Cyberware extracted from a patient and held in inventory. */
@@ -437,7 +497,11 @@ export interface IExtractedChrome {
   damaged: boolean;
 }
 
-export type ChopshopProcedure = "install" | "harvest" | "bodysculpt" | "therapy";
+export type ChopshopProcedure =
+  | "install"
+  | "harvest"
+  | "bodysculpt"
+  | "therapy";
 
 export interface IChopshopQueue {
   id: string;
@@ -451,7 +515,7 @@ export interface IChopshopQueue {
   surgeryDV: number;
   surgerySkill: string;
   scheduledAt: number;
-  completesAt: number;   // scheduledAt + 4 hours
+  completesAt: number; // scheduledAt + 4 hours
   completed: boolean;
   success?: boolean;
   failed?: boolean;
@@ -471,7 +535,7 @@ export interface IChopshop {
   openedAt: number;
   active: boolean;
   closedAt?: number;
-  shopObjId?: string;  // ID of the in-world stall object
+  shopObjId?: string; // ID of the in-world stall object
 }
 
 export interface IExtractedChrome {
@@ -667,9 +731,9 @@ export interface ICPRSuppression {
 // ─── DBO: Bench (Tech offline workshop) ──────────────────────────────────────
 
 export interface IBenchRates {
-  weapon: number;   // EB per SP restored on a weapon
-  armor: number;    // EB per SP restored on armor
-  gear: number;     // flat fee for misc gear
+  weapon: number; // EB per SP restored on a weapon
+  armor: number; // EB per SP restored on armor
+  gear: number; // flat fee for misc gear
 }
 
 export interface IBench {
@@ -678,9 +742,9 @@ export interface IBench {
   techName: string;
   roomId: string;
   benchName: string;
-  techSkill: number;       // maker rank cached at open time
+  techSkill: number; // maker rank cached at open time
   openedAt: number;
-  expiresAt: number;       // Number.MAX_SAFE_INTEGER if established
+  expiresAt: number; // Number.MAX_SAFE_INTEGER if established
   active: boolean;
   established: boolean;
   rates: IBenchRates;
@@ -695,10 +759,10 @@ export interface IRepairJob {
   clientName: string;
   itemName: string;
   itemType: "weapon" | "armor" | "gear";
-  spToRestore?: number;    // for weapon/armor
+  spToRestore?: number; // for weapon/armor
   costPaid: number;
   queuedAt: number;
-  completesAt: number;     // queuedAt + duration based on techSkill
+  completesAt: number; // queuedAt + duration based on techSkill
   completed: boolean;
   pickedUp: boolean;
 }

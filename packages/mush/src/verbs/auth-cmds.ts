@@ -1,7 +1,7 @@
 import { addCmd } from "../commands/addCmd.ts";
 import {
-  execCreate,
   execConnect,
+  execCreate,
   execMotd,
   execPassword,
   execQuit,

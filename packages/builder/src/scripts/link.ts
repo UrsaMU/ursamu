@@ -34,13 +34,19 @@ export default async (u: IUrsamuSDK) => {
   }
 
   const targetName = match[1].trim();
-  const destArg    = match[2].trim();
+  const destArg = match[2].trim();
 
   // ── Resolve target ────────────────────────────────────────────────────────
   const tResults = await u.db.search(targetName);
-  const target   = tResults[0];
-  if (!target) { u.send(`Could not find target: ${targetName}`); return; }
-  if (!(await u.canEdit(actor, target))) { u.send("Permission denied."); return; }
+  const target = tResults[0];
+  if (!target) {
+    u.send(`Could not find target: ${targetName}`);
+    return;
+  }
+  if (!(await u.canEdit(actor, target))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   // ── Resolve destination ───────────────────────────────────────────────────
   const isHere = /^here$/i.test(destArg);
@@ -71,19 +77,25 @@ export default async (u: IUrsamuSDK) => {
     }
   }
 
-  const isStaff = actor.flags.has("wizard") || actor.flags.has("admin") || actor.flags.has("superuser");
-  const quota   = (actor.state.quota as number) ?? 0;
+  const isStaff = actor.flags.has("wizard") || actor.flags.has("admin") ||
+    actor.flags.has("superuser");
+  const quota = (actor.state.quota as number) ?? 0;
 
   // ── Exit: must be unlinked ────────────────────────────────────────────────
   if (target.flags.has("exit")) {
     const alreadyLinked = !!(target.state.destination as string | undefined);
     if (alreadyLinked) {
-      u.send(`${u.util.displayName(target, actor)} is already linked. Use %ch@unlink%cn first.`);
+      u.send(
+        `${
+          u.util.displayName(target, actor)
+        } is already linked. Use %ch@unlink%cn first.`,
+      );
       return;
     }
 
     // Check that actor can link to destination (LINK_OK or owns it)
-    const canLinkTo = (await u.canEdit(actor, dest)) || dest.flags.has("link_ok");
+    const canLinkTo = (await u.canEdit(actor, dest)) ||
+      dest.flags.has("link_ok");
     if (!canLinkTo) {
       u.send("You can't link to that.");
       return;
@@ -91,8 +103,8 @@ export default async (u: IUrsamuSDK) => {
 
     // Cost: 1 if own exit, 2 if taking over someone else's exit
     const exitOwnerId = target.state.owner as string | undefined;
-    const isOwnExit   = !exitOwnerId || exitOwnerId === actor.id;
-    const linkCost    = isOwnExit ? 1 : 2;
+    const isOwnExit = !exitOwnerId || exitOwnerId === actor.id;
+    const linkCost = isOwnExit ? 1 : 2;
 
     if (!isStaff && quota < linkCost) {
       u.send(`Not enough quota. Cost: ${linkCost}, You have: ${quota}.`);
@@ -104,7 +116,10 @@ export default async (u: IUrsamuSDK) => {
       await u.db.modify(target.id, "$set", { "data.owner": actor.id });
       const formerOwnerResults = await u.db.search({ id: exitOwnerId });
       const formerOwner = formerOwnerResults[0];
-      if (formerOwner && !formerOwner.flags.has("wizard") && !formerOwner.flags.has("admin")) {
+      if (
+        formerOwner && !formerOwner.flags.has("wizard") &&
+        !formerOwner.flags.has("admin")
+      ) {
         await u.db.modify(exitOwnerId, "$inc", { "data.quota": 1 });
       }
     }
@@ -113,19 +128,28 @@ export default async (u: IUrsamuSDK) => {
     if (!isStaff) {
       await u.db.modify(actor.id, "$inc", { "data.quota": -linkCost });
     }
-    u.send(`You link ${u.util.displayName(target, actor)} to ${u.util.displayName(dest, actor)}.`);
+    u.send(
+      `You link ${u.util.displayName(target, actor)} to ${
+        u.util.displayName(dest, actor)
+      }.`,
+    );
     return;
   }
 
   // ── Room: sets dropto (LINK_OK or owned) ──────────────────────────────────
   if (target.flags.has("room")) {
-    const canLinkTo = (await u.canEdit(actor, dest)) || dest.flags.has("link_ok");
+    const canLinkTo = (await u.canEdit(actor, dest)) ||
+      dest.flags.has("link_ok");
     if (!canLinkTo) {
       u.send("Permission denied.");
       return;
     }
     await u.db.modify(target.id, "$set", { "data.dropto": dest.id });
-    u.send(`You link ${u.util.displayName(target, actor)} to ${u.util.displayName(dest, actor)}.`);
+    u.send(
+      `You link ${u.util.displayName(target, actor)} to ${
+        u.util.displayName(dest, actor)
+      }.`,
+    );
     return;
   }
 
@@ -136,5 +160,9 @@ export default async (u: IUrsamuSDK) => {
     return;
   }
   await u.db.modify(target.id, "$set", { "data.home": dest.id });
-  u.send(`You link ${u.util.displayName(target, actor)} to ${u.util.displayName(dest, actor)}.`);
+  u.send(
+    `You link ${u.util.displayName(target, actor)} to ${
+      u.util.displayName(dest, actor)
+    }.`,
+  );
 };

@@ -19,7 +19,6 @@
     "packages/combat",
     "packages/dnd",
     "packages/cyberpunk",
-    "packages/cinematic",
     "packages/vendor",
     "packages/site"
   ],

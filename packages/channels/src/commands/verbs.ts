@@ -6,8 +6,8 @@ export {
   execCemit,
   execChancreate,
   execChandestroy,
-  execChannel,
   execChanhistory,
+  execChannel,
   execChanset,
   execChantranscript,
   execCwho,
@@ -19,8 +19,8 @@ import {
   execCemit,
   execChancreate,
   execChandestroy,
-  execChannel,
   execChanhistory,
+  execChannel,
   execChanset,
   execChantranscript,
   execCwho,
@@ -120,7 +120,8 @@ addCmd({
   pattern: /^@?(?:chanset|cset)\s+(.*)/i,
   lock: "connected",
   category: "Channel",
-  help: `@chanset <name>/<property>=<value>  — Modify a channel property (admin+).
+  help:
+    `@chanset <name>/<property>=<value>  — Modify a channel property (admin+).
 
 Properties: header, lock, hidden (on/off), masking (on/off), log (on/off),
 historyLimit (<n>), announce (on/off — connect/disconnect/join/leave;
@@ -162,7 +163,8 @@ addCmd({
   pattern: /^@?cemit(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Channel",
-  help: `@cemit <channel>=<message>           — Broadcast message on a channel (admin+).
+  help:
+    `@cemit <channel>=<message>           — Broadcast message on a channel (admin+).
 @cemit/noheader <channel>=<message>  — Broadcast without header prefix.
 
 Examples:
@@ -176,7 +178,8 @@ addCmd({
   pattern: /^@?cboot(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Channel",
-  help: `@cboot <channel>=<object>        — Boot a player/object from a channel (admin+).
+  help:
+    `@cboot <channel>=<object>        — Boot a player/object from a channel (admin+).
 @cboot/quiet <channel>=<object>  — Boot without broadcasting notification.
 
 Examples:
@@ -190,7 +193,8 @@ addCmd({
   pattern: /^@?cwho(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Channel",
-  help: `@cwho <channel>      — List connected/active players on a channel (admin+).
+  help:
+    `@cwho <channel>      — List connected/active players on a channel (admin+).
 @cwho/all <channel>  — List all subscribed players and their active status.
 
 Examples:

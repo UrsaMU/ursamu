@@ -3,9 +3,9 @@
  */
 import type { IUrsamuSDK } from "@ursamu/mush";
 import {
-  type BountyProgress,
   bountyBySlug,
   bountyComplete,
+  type BountyProgress,
   emptyProgress,
   noteDelve,
   noteKill,
@@ -26,9 +26,7 @@ export function readProgress(
     kills: (p.kills && typeof p.kills === "object")
       ? p.kills as Record<string, number>
       : {},
-    delves: Array.isArray(p.delves)
-      ? p.delves.map(String)
-      : [],
+    delves: Array.isArray(p.delves) ? p.delves.map(String) : [],
     takenAt: Number(p.takenAt) || 0,
   };
 }
@@ -131,8 +129,7 @@ export async function turnInBounty(
   await saveProgress(u, null);
   return {
     ok: true,
-    message:
-      `Turned in ${def.name}: +${def.rewardXp} XP, ` +
+    message: `Turned in ${def.name}: +${def.rewardXp} XP, ` +
       `+${def.rewardGp} gp, ${def.faction} rep +${def.rep}.`,
   };
 }

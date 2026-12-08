@@ -167,8 +167,7 @@ export function narrateStrike(opts: FlavorOpts): StrikeLines {
         `%cyYou ${verb.v1} ${D}${w}, but ${D} ${defV3(opts.defenseKind)} ` +
         `the strike.%cn`,
       defender: `%cgYou ${defV1(opts.defenseKind)} ${A}'s strike.%cn`,
-      room:
-        `%cy${A} ${verb.v3} ${D}${w}, who ${defV3(opts.defenseKind)} ` +
+      room: `%cy${A} ${verb.v3} ${D}${w}, who ${defV3(opts.defenseKind)} ` +
         `the strike.%cn`,
     };
   }

@@ -1,2 +1,2 @@
-export { softcodeEngine, runSoftcode } from "./engine.ts";
+export { runSoftcode, softcodeEngine } from "./engine.ts";
 export { sandboxService } from "./sandbox.ts";

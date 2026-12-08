@@ -3,11 +3,7 @@
  * In-console only (`route: "jobs"`).
  */
 
-import {
-  JOBS_DESCRIPTION,
-  JOBS_PLUGIN_ID,
-  JOBS_TITLE,
-} from "./version.ts";
+import { JOBS_DESCRIPTION, JOBS_PLUGIN_ID, JOBS_TITLE } from "./version.ts";
 
 const PAGE = {
   id: JOBS_PLUGIN_ID,

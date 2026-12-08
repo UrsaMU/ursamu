@@ -2,15 +2,15 @@
  * Full-plugin smoke: init → command surfaces → combat → remove.
  * One file that touches every major D&D subsystem.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { cmds } from "@ursamu/mush";
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import { plugin } from "../index.ts";
 import {
   dndEncounterStore,
   initDndCombat,
-  removeDndCombat,
   makeDndPorts,
+  removeDndCombat,
 } from "../src/combat/ports.ts";
 import {
   beginEncounter,
@@ -18,37 +18,29 @@ import {
   joinEncounter,
   startEncounter,
 } from "@ursamu/combat";
-import { defaultSheet, migrateSheet } from
-  "../src/stats/dnd_sheet.ts";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 import { dndRollExec } from "../src/commands/roll.ts";
 import { dndHpExec } from "../src/commands/health.ts";
 import { dndSheetExec } from "../src/commands/sheet.ts";
+import { addCondition, attackRollAdv } from "../src/stats/conditions.ts";
 import {
-  addCondition,
-  attackRollAdv,
-} from "../src/stats/conditions.ts";
-import {
-  startConcentration,
   checkConcentration,
+  startConcentration,
 } from "../src/stats/concentration.ts";
+import { addCoins, formatPurse, spendCoins } from "../src/stats/currency.ts";
 import {
-  addCoins,
-  spendCoins,
-  formatPurse,
-} from "../src/stats/currency.ts";
-import {
-  setInspiration,
-  maybeSpendInspiration,
-  getXpRequired,
   addXp,
+  getXpRequired,
+  maybeSpendInspiration,
   setExhaustion,
+  setInspiration,
 } from "../src/stats/rules.ts";
 import { longRest, shortRest } from "../src/stats/vitality.ts";
 import {
-  conditionBySlug,
-  spellBySlug,
   classBySlug,
+  conditionBySlug,
   npcBySlug,
+  spellBySlug,
 } from "../src/data/catalog.ts";
 import { resolveSpell } from "../src/commands/cast-resolve.ts";
 import { executeDndAttack } from "../src/combat/resolve.ts";
@@ -130,7 +122,15 @@ function pc(
   sheet.hp = { max: 24, current: 24, temp: 0 };
   sheet.hitDice = { max: 3, current: 3 };
   sheet.spellSlotsMax = {
-    1: 4, 2: 2, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0,
+    1: 4,
+    2: 2,
+    3: 0,
+    4: 0,
+    5: 0,
+    6: 0,
+    7: 0,
+    8: 0,
+    9: 0,
   };
   sheet.spellSlotsCurrent = { ...sheet.spellSlotsMax };
   sheet.spells = [
@@ -206,8 +206,7 @@ function mockU(
     util: {
       stripSubs: (s: string) =>
         s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
-      displayName: (o: { name?: string }) =>
-        (o.name ?? "?").split(";")[0],
+      displayName: (o: { name?: string }) => (o.name ?? "?").split(";")[0],
       ljust: (s: string, n: number) => s.padEnd(n),
       rjust: (s: string, n: number) => s.padStart(n),
       center: (s: string) => s,

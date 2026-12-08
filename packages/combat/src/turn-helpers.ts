@@ -5,19 +5,16 @@
 import type { Encounter } from "./types.ts";
 import { appendEncounterLog } from "./types.ts";
 import type { CombatPorts } from "./ports.ts";
-import {
-  getEncounterStore,
-  type EncounterStore,
-} from "./store.ts";
+import { type EncounterStore, getEncounterStore } from "./store.ts";
 import {
   beginEncounter,
   endEncounter,
   findRoomEncounter,
   joinEncounter,
-  nextTurn,
-  startEncounter,
   type JoinParticipant,
   type LifecycleOptions,
+  nextTurn,
+  startEncounter,
 } from "./lifecycle.ts";
 import { advanceTurnSmart } from "./walker.ts";
 

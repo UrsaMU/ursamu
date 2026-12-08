@@ -34,7 +34,7 @@ export function chopshopSlotCost(installType: string): number {
  */
 export function techRepairSpeed(rank: number): number {
   if (rank >= 10) return 1 * 60 * 60 * 1000;
-  if (rank >= 7)  return 2 * 60 * 60 * 1000;
-  if (rank >= 4)  return 4 * 60 * 60 * 1000;
+  if (rank >= 7) return 2 * 60 * 60 * 1000;
+  if (rank >= 4) return 4 * 60 * 60 * 1000;
   return 8 * 60 * 60 * 1000;
 }

@@ -2,7 +2,7 @@
  * Staff teleport set: +summon, +rsummon, +join, +rjoin.
  */
 import { addCmd } from "../../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../../commands/types.ts";
+import type { IDBObj, IUrsamuSDK } from "../../commands/types.ts";
 
 async function resolvePlayer(
   u: IUrsamuSDK,

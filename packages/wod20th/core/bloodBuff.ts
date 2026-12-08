@@ -52,8 +52,7 @@ export function bloodBuffAttr(
   if (next > max) {
     return {
       ok: false,
-      message:
-        `${attr} is at trait max (${max}) with current buffs.`,
+      message: `${attr} is at trait max (${max}) with current buffs.`,
     };
   }
 
@@ -68,8 +67,7 @@ export function bloodBuffAttr(
   };
   return {
     ok: true,
-    message:
-      `Blood buff: ${attr} +1 -> ${next} ` +
+    message: `Blood buff: ${attr} +1 -> ${next} ` +
       `(-1 Blood -> ${spend.remaining}/${char.bloodMax}).`,
     bloodLeft: spend.remaining,
     rating: next,

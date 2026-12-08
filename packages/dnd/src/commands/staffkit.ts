@@ -1,21 +1,18 @@
 /**
  * +staffkit — staff overview for D&D (chargen, XP, delves).
  */
-import { addCmd, header, footer, type IUrsamuSDK } from
-  "@ursamu/mush";
+import { addCmd, footer, header, type IUrsamuSDK } from "@ursamu/mush";
 import { listOpenCgen } from "../chargen/job_helpers.ts";
 import { approvePlayer } from "../chargen/approve_core.ts";
-import { migrateSheet, defaultSheet } from
-  "../stats/dnd_sheet.ts";
+import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import { addXp as addXpSheet } from "../stats/rules.ts";
-import { formatLevelReady as lvlReady } from
-  "../stats/levelup.ts";
+import { formatLevelReady as lvlReady } from "../stats/levelup.ts";
 import { listSkins } from "../adventure/skins.ts";
 import {
-  getInstance,
-  listInstances,
   countLivingMobs,
   ensureAdventure,
+  getInstance,
+  listInstances,
 } from "../adventure/site.ts";
 import { NPC_TEMPLATES } from "../combat/npc-templates.ts";
 import { roomIdOf } from "../combat/session.ts";
@@ -148,8 +145,10 @@ See: +help staffkit`,
       }
       const filter = arg.toLowerCase();
       for (const r of runs) {
-        if (filter && !r.slug.includes(filter) &&
-          !(r.skin || "").includes(filter)) {
+        if (
+          filter && !r.slug.includes(filter) &&
+          !(r.skin || "").includes(filter)
+        ) {
           continue;
         }
         const left = await countLivingMobs(r);

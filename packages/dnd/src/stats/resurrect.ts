@@ -7,13 +7,9 @@
  */
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import { getConfig } from "@ursamu/mush";
-import { migrateSheet, type DndSheet } from "./dnd_sheet.ts";
+import { type DndSheet, migrateSheet } from "./dnd_sheet.ts";
 import { defaultDeath, isDead } from "./death.ts";
-import {
-  formatPurse,
-  syncGoldField,
-  totalCp,
-} from "./currency.ts";
+import { formatPurse, syncGoldField, totalCp } from "./currency.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -35,9 +31,7 @@ function deathTravelOf(sheet: DndSheet): {
   const d = (sheet.death ?? {}) as Any;
   return {
     corpseId: d.corpseId ? String(d.corpseId) : undefined,
-    deathRoomId: d.deathRoomId
-      ? String(d.deathRoomId)
-      : undefined,
+    deathRoomId: d.deathRoomId ? String(d.deathRoomId) : undefined,
     spirit: !!d.spirit,
   };
 }
@@ -225,8 +219,7 @@ export async function resurrectPlayer(
   await placeLiving(u, spirit, next, dest);
 
   const name = displayName(u, spirit);
-  const msg =
-    `%ch%cg${name}%cn draws breath again ` +
+  const msg = `%ch%cg${name}%cn draws breath again ` +
     `(${next.hp.current}/${next.hp.max} HP). Gear restored.`;
   announceRes(u, spirit, msg);
   return { ok: true, message: msg };
@@ -292,8 +285,7 @@ export async function cheapSelfRes(
     `gear left on your corpse`,
     `purse now ${formatPurse(next)}`,
   ].filter(Boolean);
-  const msg =
-    `%ch${name}%cn claws back to life the hard way — ` +
+  const msg = `%ch${name}%cn claws back to life the hard way — ` +
     bits.join("; ") + ".";
   announceRes(u, spirit, msg);
   return { ok: true, message: msg };

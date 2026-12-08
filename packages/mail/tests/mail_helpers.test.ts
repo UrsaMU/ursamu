@@ -1,6 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { formatDate, PAD, HR } from "../src/mailHelpers.ts";
-import { MAIL_QUOTA, EXPIRY_SWEEP_MS } from "../src/mailDbo.ts";
+import { formatDate, HR, PAD } from "../src/mailHelpers.ts";
+import { EXPIRY_SWEEP_MS, MAIL_QUOTA } from "../src/mailDbo.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

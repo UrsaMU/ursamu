@@ -1,7 +1,6 @@
 import { addCmd } from "../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../commands/types.ts";
 
-
 // ── @zone ─────────────────────────────────────────────────────────────────────
 
 interface IZoneMembership {
@@ -46,21 +45,29 @@ EXAMPLES
   @zone/purge widget
   @zone/replace me=#5/#6`,
   exec: async (u: IUrsamuSDK) => {
-    const sw     = (u.cmd.args[0] ?? "list").toLowerCase().trim() || "list";
+    const sw = (u.cmd.args[0] ?? "list").toLowerCase().trim() || "list";
     const objRef = (u.cmd.args[1] ?? "").trim();
-    const zmRef  = (u.cmd.args[2] ?? "").trim();
+    const zmRef = (u.cmd.args[2] ?? "").trim();
 
-    if (!objRef) { u.send("Usage: @zone[/switch] <object>[=<zonemaster>]"); return; }
+    if (!objRef) {
+      u.send("Usage: @zone[/switch] <object>[=<zonemaster>]");
+      return;
+    }
 
     const zm = await getZoneMemberships();
     const objResult = await u.util.target(u.me, objRef);
-    if (!objResult) { u.send(`I can't find '${objRef}'.`); return; }
+    if (!objResult) {
+      u.send(`I can't find '${objRef}'.`);
+      return;
+    }
 
     if (sw === "list") {
       const asZM = await zm.find({ zmId: objResult.id });
       if (asZM.length > 0) {
         const memberIds = asZM.map((m) => m.memberId);
-        const memberObjs = await Promise.all(memberIds.map((id) => u.util.target(u.me, `#${id}`)));
+        const memberObjs = await Promise.all(
+          memberIds.map((id) => u.util.target(u.me, `#${id}`)),
+        );
         u.send(`%chMembers of zone master #${objResult.id}:%cn`);
         for (let i = 0; i < asZM.length; i++) {
           const member = memberObjs[i];
@@ -82,7 +89,10 @@ EXAMPLES
     }
 
     const isBuilder = u.me.flags.has("builder") || isStaff(u.me.flags);
-    if (!isBuilder) { u.send("Permission denied. (builder+ required)"); return; }
+    if (!isBuilder) {
+      u.send("Permission denied. (builder+ required)");
+      return;
+    }
 
     const staff = isStaff(u.me.flags);
     const objOwner = objResult.state?.owner as string | undefined;
@@ -159,26 +169,48 @@ EXAMPLES
 
     if (sw === "purge") {
       const asMember = await zm.find({ memberId: objResult.id });
-      const asZM2    = await zm.find({ zmId: objResult.id });
-      const all      = [...asMember, ...asZM2];
+      const asZM2 = await zm.find({ zmId: objResult.id });
+      const all = [...asMember, ...asZM2];
       for (const entry of all) await zm.delete({ id: entry.id });
-      u.send(`Purged ${all.length} zone entr${all.length === 1 ? "y" : "ies"} for #${objResult.id}.`);
+      u.send(
+        `Purged ${all.length} zone entr${
+          all.length === 1 ? "y" : "ies"
+        } for #${objResult.id}.`,
+      );
       return;
     }
 
     if (sw === "replace") {
-      if (!zmRef || !zmRef.includes("/")) { u.send("Usage: @zone/replace <object>=<oldZM>/<newZM>"); return; }
+      if (!zmRef || !zmRef.includes("/")) {
+        u.send("Usage: @zone/replace <object>=<oldZM>/<newZM>");
+        return;
+      }
       const [oldRef, newRef] = zmRef.split("/");
       const oldZM = await u.util.target(u.me, oldRef.trim());
       const newZM = await u.util.target(u.me, newRef.trim());
-      if (!oldZM) { u.send(`I can't find old zone master '${oldRef}'.`); return; }
-      if (!newZM) { u.send(`I can't find new zone master '${newRef}'.`); return; }
+      if (!oldZM) {
+        u.send(`I can't find old zone master '${oldRef}'.`);
+        return;
+      }
+      if (!newZM) {
+        u.send(`I can't find new zone master '${newRef}'.`);
+        return;
+      }
       const oldKey = `${oldZM.id}:${objResult.id}`;
       const existing = await zm.findOne({ id: oldKey });
-      if (!existing) { u.send(`${objResult.name} is not in zone #${oldZM.id}.`); return; }
+      if (!existing) {
+        u.send(`${objResult.name} is not in zone #${oldZM.id}.`);
+        return;
+      }
       await zm.delete({ id: oldKey });
-      await zm.create({ id: `${newZM.id}:${objResult.id}`, zmId: newZM.id, memberId: objResult.id });
-      u.send(`Replaced zone #${oldZM.id} with #${newZM.id} on #${objResult.id}.`);
+      await zm.create({
+        id: `${newZM.id}:${objResult.id}`,
+        zmId: newZM.id,
+        memberId: objResult.id,
+      });
+      u.send(
+        `Replaced zone #${oldZM.id} with #${newZM.id} on #${objResult.id}.`,
+      );
       return;
     }
 

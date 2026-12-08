@@ -21,8 +21,10 @@ export interface MagicItemDef {
   summary?: string;
 }
 
-export const MAGIC_ITEMS: Record<string, MagicItemDef> =
-  magicJson as Record<string, MagicItemDef>;
+export const MAGIC_ITEMS: Record<string, MagicItemDef> = magicJson as Record<
+  string,
+  MagicItemDef
+>;
 
 export function magicBySlug(
   raw: string,

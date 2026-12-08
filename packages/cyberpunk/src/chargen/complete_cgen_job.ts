@@ -2,11 +2,11 @@
  * Close + archive a CGEN job after staff approve (HTTP / jobs UI).
  */
 import {
+  type IJob,
+  type IJobComment,
   jobArchive,
   jobHooks,
   jobs,
-  type IJob,
-  type IJobComment,
 } from "@ursamu/jobs";
 
 function bare(id: string): string {
@@ -46,9 +46,7 @@ export async function completeCgenJob(opts: {
     ? open.find((j) => Number(j.number) === want) ?? null
     : null;
   if (!job) {
-    job = open.sort((a, b) =>
-      Number(b.number) - Number(a.number)
-    )[0] ?? null;
+    job = open.sort((a, b) => Number(b.number) - Number(a.number))[0] ?? null;
   }
   if (!job) {
     return { number: want, completed: false };

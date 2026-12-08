@@ -10,26 +10,23 @@
 
 export { default } from "./src/index.ts";
 export { seedBoards } from "./src/db.ts";
+export { DEFAULT_BOARDS, seedDefaultBoards } from "./src/seed.ts";
 export {
-  DEFAULT_BOARDS,
-  seedDefaultBoards,
-} from "./src/seed.ts";
-export {
-  header,
+  bbDate,
   divider,
   footer,
   formatPost,
-  bbDate,
+  header,
   WIDTH,
 } from "./src/display.ts";
 export type { IDefaultBoard } from "./src/seed.ts";
 export type {
-  ISeedBoardOptions,
   IBoard,
+  IDraft,
+  IFlag,
   IPost,
   IReply,
-  IFlag,
-  IDraft,
+  ISeedBoardOptions,
 } from "./src/db.ts";
 
 // REST auth helpers (stable for tests / consumers)
@@ -50,19 +47,19 @@ export {
 
 // Live board events (staff console WS)
 export {
-  onBbsBoardUpsert,
-  offBbsBoardUpsert,
-  onBbsBoardDelete,
-  offBbsBoardDelete,
-  onBbsPostUpsert,
-  offBbsPostUpsert,
   emitBbsBoard,
   emitBbsBoardDelete,
   emitBbsPost,
+  offBbsBoardDelete,
+  offBbsBoardUpsert,
+  offBbsPostUpsert,
+  onBbsBoardDelete,
+  onBbsBoardUpsert,
+  onBbsPostUpsert,
 } from "./src/events.ts";
 export type {
-  BbsBoardEvent,
   BbsBoardDeleteEvent,
+  BbsBoardEvent,
   BbsPostEvent,
 } from "./src/events.ts";
 

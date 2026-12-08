@@ -1,15 +1,29 @@
 import { assert, assertEquals } from "@std/assert";
-import { clearLangs, getLang, listLangs, loadLanguages } from "../src/langStore.ts";
+import {
+  clearLangs,
+  getLang,
+  listLangs,
+  loadLanguages,
+} from "../src/langStore.ts";
 
 async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
   const dir = await Deno.makeTempDir({ prefix: "sgp-lang-test-" });
-  try { await fn(dir); } finally { await Deno.remove(dir, { recursive: true }); }
+  try {
+    await fn(dir);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
 }
 
 const GOOD = {
-  schema: 1, name: "wookie", mode: "phoneme",
-  onsets: ["k"], nuclei: ["a"], codas: [""],
-  syllablePatterns: ["CV"], wordLenWeights: [0, 1],
+  schema: 1,
+  name: "wookie",
+  mode: "phoneme",
+  onsets: ["k"],
+  nuclei: ["a"],
+  codas: [""],
+  syllablePatterns: ["CV"],
+  wordLenWeights: [0, 1],
 };
 
 Deno.test("loadLanguages — loads valid file", async () => {
@@ -38,7 +52,10 @@ Deno.test("loadLanguages — reports JSON parse errors", async () => {
 
 Deno.test("loadLanguages — reports validation errors with filename", async () => {
   await withTempDir(async (dir) => {
-    await Deno.writeTextFile(`${dir}/broken.json`, JSON.stringify({ ...GOOD, nuclei: [] }));
+    await Deno.writeTextFile(
+      `${dir}/broken.json`,
+      JSON.stringify({ ...GOOD, nuclei: [] }),
+    );
     clearLangs();
     const r = await loadLanguages(dir);
     assertEquals(r.loaded, []);

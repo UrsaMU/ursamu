@@ -12,7 +12,9 @@ addCmd({
 
 Immediately exit the enclosing @while or @dolist loop.
 Has no effect outside a loop.`,
-  exec: () => { throw new BreakSignal(); },
+  exec: () => {
+    throw new BreakSignal();
+  },
 });
 
 addCmd({
@@ -31,16 +33,18 @@ Examples:
   @if [eq([money(me)],0)]=say You're broke.`,
   exec: async (u: IUrsamuSDK) => {
     const condExpr = (u.cmd.args[0] ?? "").trim();
-    const rest     = (u.cmd.args[1] ?? "").trim();
-    if (!condExpr || !rest) return u.send("Usage: @if <condition>=<action>[/<else>]");
+    const rest = (u.cmd.args[1] ?? "").trim();
+    if (!condExpr || !rest) {
+      return u.send("Usage: @if <condition>=<action>[/<else>]");
+    }
 
-    const ctx     = { actorId: u.me.id, executorId: u.me.id, socketId: u.socketId };
+    const ctx = { actorId: u.me.id, executorId: u.me.id, socketId: u.socketId };
     const condVal = await runSoftcodeSimple(condExpr, ctx);
-    const truthy  = condVal !== "" && condVal !== "0" && condVal !== "#-1";
+    const truthy = condVal !== "" && condVal !== "0" && condVal !== "#-1";
 
-    const slashIdx    = rest.indexOf("/");
-    const trueBranch  = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
-    const falseBranch = slashIdx === -1 ? ""   : rest.slice(slashIdx + 1);
+    const slashIdx = rest.indexOf("/");
+    const trueBranch = slashIdx === -1 ? rest : rest.slice(0, slashIdx);
+    const falseBranch = slashIdx === -1 ? "" : rest.slice(slashIdx + 1);
 
     const exec = u.execute as unknown as (cmd: string) => Promise<void>;
     if (truthy) {
@@ -67,22 +71,24 @@ Use @break inside <action> to exit early.
 A safety cap of 1000 iterations is applied by default. Raise up to
 10000 with /safety N (e.g. @while/safety 5000).`,
   exec: async (u: IUrsamuSDK) => {
-    const sw       = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const condExpr = (u.cmd.args[1] ?? "").trim();
-    const action   = (u.cmd.args[2] ?? "").trim();
-    if (!condExpr || !action) return u.send("Usage: @while <condition>=<action>");
+    const action = (u.cmd.args[2] ?? "").trim();
+    if (!condExpr || !action) {
+      return u.send("Usage: @while <condition>=<action>");
+    }
 
     const DEFAULT_CAP = 1_000;
-    const MAX_CAP     = 10_000;
+    const MAX_CAP = 10_000;
     let cap = DEFAULT_CAP;
     if (sw.startsWith("safety")) {
       const n = parseInt(sw.slice(6).trim(), 10);
       if (!isNaN(n) && n > 0) cap = Math.min(n, MAX_CAP);
     }
 
-    const ctx  = { actorId: u.me.id, executorId: u.me.id, socketId: u.socketId };
+    const ctx = { actorId: u.me.id, executorId: u.me.id, socketId: u.socketId };
     const exec = u.execute as unknown as (cmd: string) => Promise<void>;
-    let iters  = 0;
+    let iters = 0;
 
     try {
       while (iters < cap) {
@@ -92,7 +98,9 @@ A safety cap of 1000 iterations is applied by default. Raise up to
         if (cmd.trim()) await exec(cmd);
         iters++;
       }
-      if (iters >= cap) u.send(`@while: safety limit (${cap} iterations) reached.`);
+      if (iters >= cap) {
+        u.send(`@while: safety limit (${cap} iterations) reached.`);
+      }
     } catch (e) {
       if (!(e instanceof BreakSignal)) throw e;
     }

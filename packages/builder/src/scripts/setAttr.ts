@@ -22,11 +22,11 @@ export default async (u: IUrsamuSDK) => {
     return;
   }
 
-  const attrName  = raw.slice(0, spaceIdx).trim().toUpperCase();
-  const rest      = raw.slice(spaceIdx + 1).trim();
-  const eqIdx     = rest.indexOf("=");
+  const attrName = raw.slice(0, spaceIdx).trim().toUpperCase();
+  const rest = raw.slice(spaceIdx + 1).trim();
+  const eqIdx = rest.indexOf("=");
   const targetName = eqIdx === -1 ? rest : rest.slice(0, eqIdx);
-  const value      = eqIdx === -1 ? undefined : rest.slice(eqIdx + 1);
+  const value = eqIdx === -1 ? undefined : rest.slice(eqIdx + 1);
 
   if (!attrName || !targetName.trim()) {
     u.send("Usage: &ATTR <object>=<value>");
@@ -34,13 +34,19 @@ export default async (u: IUrsamuSDK) => {
   }
 
   const target = await u.util.target(u.me, targetName.trim());
-  if (!target) { u.send("Target not found."); return; }
-  if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+  if (!target) {
+    u.send("Target not found.");
+    return;
+  }
+  if (!(await u.canEdit(u.me, target))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   // deno-lint-ignore no-explicit-any
-  const attributes     = (target.state.attributes as any[]) || [];
+  const attributes = (target.state.attributes as any[]) || [];
   // deno-lint-ignore no-explicit-any
-  const existingIndex  = attributes.findIndex((a: any) => a.name === attrName);
+  const existingIndex = attributes.findIndex((a: any) => a.name === attrName);
 
   if (value !== undefined) {
     const trimmedValue = value.trim();
@@ -49,10 +55,17 @@ export default async (u: IUrsamuSDK) => {
       return;
     }
     if (existingIndex < 0 && attributes.length >= 100) {
-      u.send("Too many attributes (limit 100). Remove some before adding new ones.");
+      u.send(
+        "Too many attributes (limit 100). Remove some before adding new ones.",
+      );
       return;
     }
-    const newAttr = { name: attrName, value: trimmedValue, setter: u.me.id, type: "attribute" };
+    const newAttr = {
+      name: attrName,
+      value: trimmedValue,
+      setter: u.me.id,
+      type: "attribute",
+    };
     if (existingIndex >= 0) {
       attributes[existingIndex] = newAttr;
     } else {
@@ -62,9 +75,13 @@ export default async (u: IUrsamuSDK) => {
   } else {
     if (existingIndex >= 0) {
       attributes.splice(existingIndex, 1);
-      u.send(`Cleared %ch${attrName}%cn on ${u.util.displayName(target, u.me)}.`);
+      u.send(
+        `Cleared %ch${attrName}%cn on ${u.util.displayName(target, u.me)}.`,
+      );
     } else {
-      u.send(`%ch${attrName}%cn not set on ${u.util.displayName(target, u.me)}.`);
+      u.send(
+        `%ch${attrName}%cn not set on ${u.util.displayName(target, u.me)}.`,
+      );
     }
   }
 

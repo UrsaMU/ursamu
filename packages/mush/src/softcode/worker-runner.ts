@@ -19,10 +19,10 @@
  * settle the outer promise; the worker will be terminated automatically.
  */
 export type WorkerDispatch<T> = (
-  msg:     Record<string, unknown>,
-  worker:  Worker,
+  msg: Record<string, unknown>,
+  worker: Worker,
   resolve: (value: T) => void,
-  reject:  (err: Error) => void,
+  reject: (err: Error) => void,
 ) => void | Promise<void>;
 
 /**
@@ -35,10 +35,10 @@ export type WorkerDispatch<T> = (
  * @param timeoutMs   Optional wall-clock timeout; rejects with TimeoutError.
  */
 export function runInWorker<T>(
-  url:         URL | string,
+  url: URL | string,
   initMessage: Record<string, unknown>,
-  dispatch:    WorkerDispatch<T>,
-  timeoutMs?:  number,
+  dispatch: WorkerDispatch<T>,
+  timeoutMs?: number,
 ): Promise<T> {
   const worker = new Worker(url, { type: "module" });
 
@@ -53,17 +53,25 @@ export function runInWorker<T>(
       fn();
     };
 
-    const safeResolve = (v: T):    void => settle(() => resolve(v));
-    const safeReject  = (e: Error): void => settle(() => reject(e));
+    const safeResolve = (v: T): void => settle(() => resolve(v));
+    const safeReject = (e: Error): void => settle(() => reject(e));
 
     const timer = timeoutMs
-      ? setTimeout(() => safeReject(new Error(`Worker timed out after ${timeoutMs}ms`)), timeoutMs)
+      ? setTimeout(
+        () => safeReject(new Error(`Worker timed out after ${timeoutMs}ms`)),
+        timeoutMs,
+      )
       : undefined;
 
     worker.onmessage = async (e: MessageEvent) => {
       if (!e.data || typeof e.data.type !== "string") return;
       try {
-        await dispatch(e.data as Record<string, unknown>, worker, safeResolve, safeReject);
+        await dispatch(
+          e.data as Record<string, unknown>,
+          worker,
+          safeResolve,
+          safeReject,
+        );
       } catch (err: unknown) {
         safeReject(err instanceof Error ? err : new Error(String(err)));
       }

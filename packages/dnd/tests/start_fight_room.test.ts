@@ -1,19 +1,16 @@
 /**
  * startRoomFight must use the post-teleport room, not stale u.here.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { defaultSheet } from "../src/stats/dnd_sheet.ts";
-import {
-  isHostileMob,
-  startRoomFight,
-} from "../src/combat/start-fight.ts";
+import { isHostileMob, startRoomFight } from "../src/combat/start-fight.ts";
 import { roomIdOf } from "../src/combat/session.ts";
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import {
+  dndEncounterDb,
+  dndEncounterStore,
   initDndCombat,
   removeDndCombat,
-  dndEncounterStore,
-  dndEncounterDb,
 } from "../src/combat/ports.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
