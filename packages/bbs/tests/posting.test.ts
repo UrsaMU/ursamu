@@ -10,24 +10,52 @@ import { describe, it } from "@std/testing/bdd";
 // ---------------------------------------------------------------------------
 
 interface IPost {
-  id: string; boardId: number; num: number; subject: string; body: string;
-  authorId: string; authorName: string; createdAt: number; timeout: number;
-  editCount: number; replies: IReply[]; sticky: boolean;
-  icTag?: "ic" | "ooc"; tags: string[]; flags: never[]; watchers: string[];
+  id: string;
+  boardId: number;
+  num: number;
+  subject: string;
+  body: string;
+  authorId: string;
+  authorName: string;
+  createdAt: number;
+  timeout: number;
+  editCount: number;
+  replies: IReply[];
+  sticky: boolean;
+  icTag?: "ic" | "ooc";
+  tags: string[];
+  flags: never[];
+  watchers: string[];
 }
 
 interface IReply {
-  num: number; subject: string; body: string;
-  authorId: string; authorName: string; createdAt: number;
-  editCount: number; icTag?: "ic" | "ooc";
+  num: number;
+  subject: string;
+  body: string;
+  authorId: string;
+  authorName: string;
+  createdAt: number;
+  editCount: number;
+  icTag?: "ic" | "ooc";
 }
 
 function makePost(overrides: Partial<IPost> = {}): IPost {
   return {
-    id: "post-1", boardId: 1, num: 1, subject: "Hello", body: "World",
-    authorId: "p1", authorName: "Alice", createdAt: Date.now(),
-    timeout: 0, editCount: 0, replies: [], sticky: false,
-    tags: [], flags: [], watchers: [],
+    id: "post-1",
+    boardId: 1,
+    num: 1,
+    subject: "Hello",
+    body: "World",
+    authorId: "p1",
+    authorName: "Alice",
+    createdAt: Date.now(),
+    timeout: 0,
+    editCount: 0,
+    replies: [],
+    sticky: false,
+    tags: [],
+    flags: [],
+    watchers: [],
     ...overrides,
   };
 }
@@ -54,10 +82,28 @@ describe("getNextReplyNum", () => {
     assertEquals(getNextReplyNum(makePost()), 1);
   });
   it("returns max+1 for existing replies", () => {
-    const post = makePost({ replies: [
-      { num: 1, subject: "Re:", body: "x", authorId: "p1", authorName: "A", createdAt: 0, editCount: 0 },
-      { num: 3, subject: "Re:", body: "y", authorId: "p1", authorName: "A", createdAt: 0, editCount: 0 },
-    ]});
+    const post = makePost({
+      replies: [
+        {
+          num: 1,
+          subject: "Re:",
+          body: "x",
+          authorId: "p1",
+          authorName: "A",
+          createdAt: 0,
+          editCount: 0,
+        },
+        {
+          num: 3,
+          subject: "Re:",
+          body: "y",
+          authorId: "p1",
+          authorName: "A",
+          createdAt: 0,
+          editCount: 0,
+        },
+      ],
+    });
     assertEquals(getNextReplyNum(post), 4);
   });
 });
@@ -165,7 +211,9 @@ describe("tag operations", () => {
 
   it("clears tags when empty string given", () => {
     const raw: string = "";
-    const tags = raw ? raw.split(",").map((t: string) => t.trim()).filter(Boolean) : [];
+    const tags = raw
+      ? raw.split(",").map((t: string) => t.trim()).filter(Boolean)
+      : [];
     assertEquals(tags, []);
   });
 });

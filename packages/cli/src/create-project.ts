@@ -4,36 +4,42 @@
  * Game project scaffold logic for `ursamu create <project-name>`.
  */
 
-import { join, fromFileUrl } from "@std/path";
-import { GAME_PROJECT_TASKS, LOCAL_PLUGINS_MANIFEST } from "./game-project-tasks.ts";
+import { fromFileUrl, join } from "@std/path";
+import {
+  GAME_PROJECT_TASKS,
+  LOCAL_PLUGINS_MANIFEST,
+} from "./game-project-tasks.ts";
 import { optionalPackages } from "./packages.ts";
 import {
-  gameMainTs,
-  gameTelnetTs,
-  gameRunSh,
-  gameDaemonSh,
-  gameStopSh,
-  gameRestartSh,
-  gameStatusSh,
-  gamePortsSh,
-  gameSafeUpdateSh,
-  gameEnvFile,
+  gameAgents,
+  gameClaude,
+  gameConfigJson,
   gameConnectTxt,
+  gameDaemonSh,
+  gameEnvFile,
+  gameGemini,
+  gameGitignore,
+  gameMainTs,
+  gamePortsSh,
+  gameReadme,
+  gameRestartSh,
+  gameRunSh,
+  gameSafeUpdateSh,
+  gameStatusSh,
+  gameStopSh,
+  gameTelnetTs,
+  gameWikiCommandsBasic,
+  gameWikiHelpStaff,
   gameWikiHome,
   gameWikiRulesApproval,
   gameWikiRulesConduct,
-  gameWikiCommandsBasic,
-  gameWikiHelpStaff,
-  gameGitignore,
-  gameReadme,
-  gameClaude,
-  gameConfigJson,
-  gameAgents,
-  gameGemini,
 } from "./create-templates.ts";
 
 async function writeConnectTxt(targetDir: string, name: string): Promise<void> {
-  const engineFile = new URL("../../../text/default_connect.txt", import.meta.url);
+  const engineFile = new URL(
+    "../../../text/default_connect.txt",
+    import.meta.url,
+  );
   let content: string | null = null;
 
   if (engineFile.protocol === "file:") {
@@ -54,17 +60,69 @@ async function writeConnectTxt(targetDir: string, name: string): Promise<void> {
 }
 
 const PLUGIN_SCRIPTS = new Set([
-  "chancreate", "chandestroy", "channels", "chanset",
-  "chanhistory", "chantranscript", "comaliases", "demo",
+  "chancreate",
+  "chandestroy",
+  "channels",
+  "chanset",
+  "chanhistory",
+  "chantranscript",
+  "comaliases",
+  "demo",
 ]);
 
 const FALLBACK_SCRIPTS = [
-  "admin","alias","assert","away","cemit","connect","create",
-  "decompile","doing","drop","emit","entrances","find","flags","forceCmd","format","fsay",
-  "get","give","home","inventory","last","lemit","look","ltag",
-  "mail","mailadd","moniker","motd","page","password","pemit","poll","pose","quit",
-  "remit","say","score","search","stats","sweep","switch","tag","tel","teleport",
-  "think","time","trigger","update","wall","whisper","who",
+  "admin",
+  "alias",
+  "assert",
+  "away",
+  "cemit",
+  "connect",
+  "create",
+  "decompile",
+  "doing",
+  "drop",
+  "emit",
+  "entrances",
+  "find",
+  "flags",
+  "forceCmd",
+  "format",
+  "fsay",
+  "get",
+  "give",
+  "home",
+  "inventory",
+  "last",
+  "lemit",
+  "look",
+  "ltag",
+  "mail",
+  "mailadd",
+  "moniker",
+  "motd",
+  "page",
+  "password",
+  "pemit",
+  "poll",
+  "pose",
+  "quit",
+  "remit",
+  "say",
+  "score",
+  "search",
+  "stats",
+  "sweep",
+  "switch",
+  "tag",
+  "tel",
+  "teleport",
+  "think",
+  "time",
+  "trigger",
+  "update",
+  "wall",
+  "whisper",
+  "who",
 ];
 
 /**
@@ -95,13 +153,19 @@ async function copyCliConfig(targetDir: string): Promise<void> {
   );
 }
 
-async function copySystemScripts(targetDir: string): Promise<void> {  const engineScriptsBase = new URL("../../../system/scripts/", import.meta.url);
+async function copySystemScripts(targetDir: string): Promise<void> {
+  const engineScriptsBase = new URL(
+    "../../../system/scripts/",
+    import.meta.url,
+  );
   let scriptNames: string[] = [];
 
   if (engineScriptsBase.protocol === "file:") {
     try {
       for await (const e of Deno.readDir(fromFileUrl(engineScriptsBase))) {
-        if (e.isFile && e.name.endsWith(".ts")) scriptNames.push(e.name.replace(".ts", ""));
+        if (e.isFile && e.name.endsWith(".ts")) {
+          scriptNames.push(e.name.replace(".ts", ""));
+        }
       }
     } catch { /* fall through */ }
   }
@@ -115,8 +179,13 @@ async function copySystemScripts(targetDir: string): Promise<void> {  const engi
     try {
       const content = url.protocol === "file:"
         ? await Deno.readTextFile(fromFileUrl(url))
-        : await fetch(url.toString()).then((r) => r.ok ? r.text() : Promise.reject());
-      await Deno.writeTextFile(join(targetDir, "system", "scripts", `${name}.ts`), content);
+        : await fetch(url.toString()).then((r) =>
+          r.ok ? r.text() : Promise.reject()
+        );
+      await Deno.writeTextFile(
+        join(targetDir, "system", "scripts", `${name}.ts`),
+        content,
+      );
       copied++;
     } catch { /* skip missing */ }
   }
@@ -164,21 +233,23 @@ export async function scaffoldProject(
   console.log(`Creating new UrsaMU ${isLocal ? "test " : ""}project: ${name}`);
   await Deno.mkdir(targetDir);
 
-  for (const dir of [
-    ".agents",
-    "config",
-    "data",
-    "src",
-    "src/plugins",
-    "text",
-    "help",
-    "scripts",
-    "system/scripts",
-    "wiki",
-    "wiki/rules",
-    "wiki/commands",
-    "wiki/help",
-  ]) {
+  for (
+    const dir of [
+      ".agents",
+      "config",
+      "data",
+      "src",
+      "src/plugins",
+      "text",
+      "help",
+      "scripts",
+      "system/scripts",
+      "wiki",
+      "wiki/rules",
+      "wiki/commands",
+      "wiki/help",
+    ]
+  ) {
     await Deno.mkdir(join(targetDir, dir), { recursive: true });
     console.log(`Created directory: ${dir}`);
   }
@@ -188,19 +259,41 @@ export async function scaffoldProject(
     join(targetDir, "src", "plugins", "plugins.manifest.json"),
     JSON.stringify(pluginsManifest, null, 2),
   );
-  console.log(`Created src/plugins/plugins.manifest.json (${isLocal ? "local symlinks" : "empty remote"} mode)`);
+  console.log(
+    `Created src/plugins/plugins.manifest.json (${
+      isLocal ? "local symlinks" : "empty remote"
+    } mode)`,
+  );
 
-  await Deno.writeTextFile(join(targetDir, "wiki", "home.md"), gameWikiHome(name));
-  await Deno.writeTextFile(join(targetDir, "wiki", "rules", "approval.md"), gameWikiRulesApproval(name));
-  await Deno.writeTextFile(join(targetDir, "wiki", "rules", "conduct.md"), gameWikiRulesConduct(name));
-  await Deno.writeTextFile(join(targetDir, "wiki", "commands", "basic.md"), gameWikiCommandsBasic(name));
-  await Deno.writeTextFile(join(targetDir, "wiki", "help", "staff.md"), gameWikiHelpStaff(name));
+  await Deno.writeTextFile(
+    join(targetDir, "wiki", "home.md"),
+    gameWikiHome(name),
+  );
+  await Deno.writeTextFile(
+    join(targetDir, "wiki", "rules", "approval.md"),
+    gameWikiRulesApproval(name),
+  );
+  await Deno.writeTextFile(
+    join(targetDir, "wiki", "rules", "conduct.md"),
+    gameWikiRulesConduct(name),
+  );
+  await Deno.writeTextFile(
+    join(targetDir, "wiki", "commands", "basic.md"),
+    gameWikiCommandsBasic(name),
+  );
+  await Deno.writeTextFile(
+    join(targetDir, "wiki", "help", "staff.md"),
+    gameWikiHelpStaff(name),
+  );
   console.log("Created default wiki pages in wiki/");
 
   await copySystemScripts(targetDir);
   await noteHelpDir(targetDir);
 
-  await Deno.writeTextFile(join(targetDir, "src", "main.ts"),   gameMainTs(name, isLocal));
+  await Deno.writeTextFile(
+    join(targetDir, "src", "main.ts"),
+    gameMainTs(name, isLocal),
+  );
   console.log("Created src/main.ts");
   await Deno.writeTextFile(join(targetDir, "src", "telnet.ts"), gameTelnetTs());
   console.log("Created src/telnet.ts");
@@ -218,14 +311,17 @@ export async function scaffoldProject(
   for (const [file, content] of shellScripts) {
     const path = join(targetDir, "scripts", file);
     await Deno.writeTextFile(path, content);
-    try { await Deno.chmod(path, 0o755); } catch { /* non-fatal */ }
+    try {
+      await Deno.chmod(path, 0o755);
+    } catch { /* non-fatal */ }
     console.log(`Created scripts/${file}`);
   }
 
   // Stable JWT secret so telnet auto-reauth survives main-server restarts.
   const jwtBytes = new Uint8Array(32);
   crypto.getRandomValues(jwtBytes);
-  const jwtSecret = Array.from(jwtBytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const jwtSecret = Array.from(jwtBytes, (b) => b.toString(16).padStart(2, "0"))
+    .join("");
   await Deno.writeTextFile(
     join(targetDir, ".env"),
     gameEnvFile().replace("__JWT_SECRET__", jwtSecret),
@@ -264,7 +360,11 @@ export async function scaffoldProject(
       set.add("@ursamu/vendor-plugin");
       set.add("@ursamu/combat");
     }
-    if (set.has("@ursamu/jobs") || set.has("@ursamu/mail") || set.has("@ursamu/bbs") || set.has("@ursamu/wiki") || set.has("@ursamu/discord")) {
+    if (
+      set.has("@ursamu/jobs") || set.has("@ursamu/mail") ||
+      set.has("@ursamu/bbs") || set.has("@ursamu/wiki") ||
+      set.has("@ursamu/discord")
+    ) {
       set.add("@ursamu/help");
     }
 
@@ -308,7 +408,9 @@ export async function scaffoldProject(
     return result;
   }
 
-  const selections = resolvePeerDependencies(opts.selectedPackages ?? defaultPkgs);
+  const selections = resolvePeerDependencies(
+    opts.selectedPackages ?? defaultPkgs,
+  );
 
   const configJson = gameConfigJson(name, selections);
   await Deno.writeTextFile(
@@ -329,14 +431,11 @@ export async function scaffoldProject(
     "@ursamu/mush": `${engineRelPath}/packages/mush/mod.ts`,
     "@ursamu/mush/": `${engineRelPath}/packages/mush/`,
     "@ursamu/core": `${engineRelPath}/packages/core/mod.ts`,
-    "@ursamu/mush/app":
-      `${engineRelPath}/packages/mush/src/app.ts`,
-    "@ursamu/channels":
-      `${engineRelPath}/packages/channels/mod.ts`,
+    "@ursamu/mush/app": `${engineRelPath}/packages/mush/src/app.ts`,
+    "@ursamu/channels": `${engineRelPath}/packages/channels/mod.ts`,
     "@ursamu/channels/channel-events":
       `${engineRelPath}/packages/channels/src/channel-events.ts`,
-    "@ursamu/jobs":
-      `${engineRelPath}/packages/jobs/mod.ts`,
+    "@ursamu/jobs": `${engineRelPath}/packages/jobs/mod.ts`,
     "@std/assert": "jsr:@std/assert@^0.224.0",
     "@std/flags": "jsr:@std/flags@^0.224.0",
     "@std/fmt": "jsr:@std/fmt@^0.224.0",
@@ -414,14 +513,13 @@ export async function scaffoldProject(
     const base = slug
       .replace(/-plugin$/, "")
       .replace(/^mekton-zeta$/, "mekton");
-    const entry =
-      (base === "cofd" ||
-          base === "lang" ||
-          base === "vendor" ||
-          base === "dnd" ||
-          base === "discord")
-        ? "index.ts"
-        : "mod.ts";
+    const entry = (base === "cofd" ||
+        base === "lang" ||
+        base === "vendor" ||
+        base === "dnd" ||
+        base === "discord")
+      ? "index.ts"
+      : "mod.ts";
     return `${engineRelPath}/packages/${base}/${entry}`;
   }
 
@@ -441,16 +539,20 @@ export async function scaffoldProject(
       }
     }
   }
-  const denoJson = JSON.stringify({
-    nodeModulesDir: "auto",
-    // Allow brand-new JSR publishes (Deno default is 24h age gate).
-    minimumDependencyAge: "0",
-    tasks: GAME_PROJECT_TASKS,
-    compilerOptions: {
-      lib: ["deno.window", "deno.unstable"],
+  const denoJson = JSON.stringify(
+    {
+      nodeModulesDir: "auto",
+      // Allow brand-new JSR publishes (Deno default is 24h age gate).
+      minimumDependencyAge: "0",
+      tasks: GAME_PROJECT_TASKS,
+      compilerOptions: {
+        lib: ["deno.window", "deno.unstable"],
+      },
+      imports: isLocal ? localImports : jsrImports,
     },
-    imports: isLocal ? localImports : jsrImports,
-  }, null, 2);
+    null,
+    2,
+  );
 
   await Deno.writeTextFile(join(targetDir, "deno.json"), denoJson);
   console.log("Created deno.json");

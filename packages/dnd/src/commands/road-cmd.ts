@@ -3,23 +3,13 @@
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
 import { listRoutes, routeBySlug } from "../world/routes.ts";
-import {
-  ENCOUNTERS,
-  rollTravel,
-} from "../adventure/travel.ts";
+import { ENCOUNTERS, rollTravel } from "../adventure/travel.ts";
 import { countParty } from "../adventure/party.ts";
 import { NPC_TEMPLATES } from "../combat/npc-templates.ts";
-import { defaultSheet, migrateSheet } from
-  "../stats/dnd_sheet.ts";
-import {
-  listHostiles,
-  startRoomFight,
-} from "../combat/start-fight.ts";
+import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
+import { listHostiles, startRoomFight } from "../combat/start-fight.ts";
 import { roomIdOf } from "../combat/session.ts";
-import {
-  getTownSeed,
-  WORLD,
-} from "../world/seed.ts";
+import { getTownSeed, WORLD } from "../world/seed.ts";
 import { campaignStatus } from "../world/campaign.ts";
 
 async function spawnMob(
@@ -68,8 +58,7 @@ addCmd({
   pattern: /^\+road(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+road — List overland routes.\n` +
+  help: `+road — List overland routes.\n` +
     `+road/go <route|town> — Status / tip from here.\n` +
     `+road/check — Encounter check on road legs.\n` +
     `Walk exits along the Whisperwood Road corridor.`,

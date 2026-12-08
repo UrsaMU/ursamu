@@ -60,7 +60,15 @@ export const AMMO: IAmmoDef[] = [
     id: "armor_piercing",
     label: "Armor-Piercing",
     costEb: 100,
-    weaponTypes: ["pistol", "smg", "shotgun", "rifle", "sniper", "grenade", "explosive"],
+    weaponTypes: [
+      "pistol",
+      "smg",
+      "shotgun",
+      "rifle",
+      "sniper",
+      "grenade",
+      "explosive",
+    ],
     description: "Halves SP. Halves damage vs. Light/Medium armor (errata).",
     defaultForExplosives: true,
   },
@@ -69,21 +77,24 @@ export const AMMO: IAmmoDef[] = [
     label: "Expansive",
     costEb: 100,
     weaponTypes: ["pistol", "smg", "shotgun", "rifle", "sniper"],
-    description: "x2 damage vs. unarmored targets. Cannot harm armored targets.",
+    description:
+      "x2 damage vs. unarmored targets. Cannot harm armored targets.",
   },
   {
     id: "incendiary",
     label: "Incendiary",
     costEb: 100,
     weaponTypes: ["pistol", "smg", "shotgun", "rifle", "sniper"],
-    description: "Inflicts 1 ongoing burn damage on hit (errata: slugs allowed).",
+    description:
+      "Inflicts 1 ongoing burn damage on hit (errata: slugs allowed).",
   },
   {
     id: "rubber",
     label: "Rubber",
     costEb: 10,
     weaponTypes: ["pistol", "smg", "shotgun", "rifle", "sniper", "exotic"],
-    description: "Non-lethal. Damage becomes stun (errata: counts as Basic for Exotic).",
+    description:
+      "Non-lethal. Damage becomes stun (errata: counts as Basic for Exotic).",
   },
   {
     id: "smoke",
@@ -97,7 +108,8 @@ export const AMMO: IAmmoDef[] = [
     label: "Smart",
     costEb: 100,
     weaponTypes: ["pistol", "smg", "shotgun", "rifle", "sniper"],
-    description: "Homing. Requires a Smartgun Link cyberware (errata: slugs allowed).",
+    description:
+      "Homing. Requires a Smartgun Link cyberware (errata: slugs allowed).",
   },
   {
     id: "biotoxin",
@@ -173,7 +185,10 @@ export const finalDamageForAmmo = (
  * Whether a hit can damage the target at all.
  * Expansive ammo cannot harm an armored target.
  */
-export const canHarmTarget = (type: AmmoType, armorTier: ArmorTier): boolean => {
+export const canHarmTarget = (
+  type: AmmoType,
+  armorTier: ArmorTier,
+): boolean => {
   if (type === "expansive" && armorTier !== "none") return false;
   return true;
 };
@@ -184,29 +199,38 @@ export const isNonLethal = (type: AmmoType): boolean => type === "rubber";
 /** Side-effects to apply on a successful hit. The engine should react to these. */
 export interface IAmmoEffect {
   effect:
-    | "burn"        // ongoing 1 damage per turn
-    | "poison"      // DV13 RES or poisoned
-    | "stun"        // damage routes to stun pool
-    | "emp"         // disables electronics 1d6 rounds
-    | "sleep"       // DV15 RES or sleep 1 min
-    | "biotoxin"    // DV15 RES or take damage in area
-    | "smoke";      // creates smoke area
+    | "burn" // ongoing 1 damage per turn
+    | "poison" // DV13 RES or poisoned
+    | "stun" // damage routes to stun pool
+    | "emp" // disables electronics 1d6 rounds
+    | "sleep" // DV15 RES or sleep 1 min
+    | "biotoxin" // DV15 RES or take damage in area
+    | "smoke"; // creates smoke area
   duration?: number;
   dv?: number;
 }
 
 export const onHitEffects = (type: AmmoType): IAmmoEffect[] => {
   switch (type) {
-    case "incendiary": return [{ effect: "burn", duration: -1 }];
-    case "rubber":     return [{ effect: "stun" }];
-    case "poison":     return [{ effect: "poison", dv: 13 }];
-    case "emp":        return [{ effect: "emp" }];
-    case "sleep":      return [{ effect: "sleep", dv: 15 }];
-    case "biotoxin":   return [{ effect: "biotoxin", dv: 15 }];
-    case "smoke":      return [{ effect: "smoke", duration: 6 }];
-    default: return [];
+    case "incendiary":
+      return [{ effect: "burn", duration: -1 }];
+    case "rubber":
+      return [{ effect: "stun" }];
+    case "poison":
+      return [{ effect: "poison", dv: 13 }];
+    case "emp":
+      return [{ effect: "emp" }];
+    case "sleep":
+      return [{ effect: "sleep", dv: 15 }];
+    case "biotoxin":
+      return [{ effect: "biotoxin", dv: 15 }];
+    case "smoke":
+      return [{ effect: "smoke", duration: 6 }];
+    default:
+      return [];
   }
 };
 
 /** True if a Smartgun Link cyberware is required for this ammo to work. */
-export const requiresSmartgunLink = (type: AmmoType): boolean => type === "smart";
+export const requiresSmartgunLink = (type: AmmoType): boolean =>
+  type === "smart";

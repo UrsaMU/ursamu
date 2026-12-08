@@ -10,13 +10,13 @@ export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // 8 MB
 
 /** Allowed static asset extensions → MIME types. */
 export const ALLOWED_MEDIA_TYPES: Record<string, string> = {
-  ".jpg":  "image/jpeg",
+  ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
-  ".png":  "image/png",
-  ".gif":  "image/gif",
+  ".png": "image/png",
+  ".gif": "image/gif",
   ".webp": "image/webp",
-  ".svg":  "image/svg+xml",
-  ".pdf":  "application/pdf",
+  ".svg": "image/svg+xml",
+  ".pdf": "application/pdf",
 };
 
 // ─── types ────────────────────────────────────────────────────────────────────
@@ -24,9 +24,9 @@ export const ALLOWED_MEDIA_TYPES: Record<string, string> = {
 export type WikiMeta = Record<string, unknown>;
 
 export interface WikiStub {
-  path:  string;
+  path: string;
   title: string;
-  type:  "page" | "directory";
+  type: "page" | "directory";
   meta?: WikiMeta;
 }
 
@@ -37,8 +37,8 @@ export interface WikiStub {
  * Returns null if the result escapes WIKI_DIR (path traversal guard).
  */
 export function safePath(urlPath: string): string | null {
-  if (urlPath.startsWith("/")) return null;  // reject absolute paths
-  const base   = resolve(WIKI_DIR);
+  if (urlPath.startsWith("/")) return null; // reject absolute paths
+  const base = resolve(WIKI_DIR);
   const target = resolve(join(WIKI_DIR, urlPath));
   return target === base || target.startsWith(base + "/") ? target : null;
 }
@@ -63,8 +63,8 @@ function parseArrayItems(inner: string): string[] {
 
   for (const ch of inner) {
     if (inQuote) {
-      if (ch === inQuote) { inQuote = null; }
-      else                { current += ch; }
+      if (ch === inQuote) inQuote = null;
+      else current += ch;
     } else if (ch === '"' || ch === "'") {
       inQuote = ch;
     } else if (ch === ",") {
@@ -81,7 +81,9 @@ function parseArrayItems(inner: string): string[] {
 }
 
 /** Parse YAML-ish frontmatter from a markdown file. */
-export function parseFrontmatter(raw: string): { meta: WikiMeta; body: string } {
+export function parseFrontmatter(
+  raw: string,
+): { meta: WikiMeta; body: string } {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
   if (!match) return { meta: {}, body: raw.trim() };
 
@@ -91,9 +93,18 @@ export function parseFrontmatter(raw: string): { meta: WikiMeta; body: string } 
     if (!m) continue;
     const [, key, rawVal] = m;
     const val = rawVal.trim();
-    if (val === "true")  { meta[key] = true;  continue; }
-    if (val === "false") { meta[key] = false; continue; }
-    if (val !== "" && !isNaN(Number(val))) { meta[key] = Number(val); continue; }
+    if (val === "true") {
+      meta[key] = true;
+      continue;
+    }
+    if (val === "false") {
+      meta[key] = false;
+      continue;
+    }
+    if (val !== "" && !isNaN(Number(val))) {
+      meta[key] = Number(val);
+      continue;
+    }
     if (val.startsWith("[") && val.endsWith("]")) {
       // Quote-aware parser: commas inside "..." or '...' are not delimiters
       meta[key] = parseArrayItems(val.slice(1, -1));
@@ -114,11 +125,11 @@ export function serializePage(meta: WikiMeta, body: string): string {
       // Quote string items that contain commas so round-trip parsing is lossless
       const items = (v as unknown[]).map((item) =>
         typeof item === "string" && item.includes(",")
-          ? `"${item.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"` : String(item)
+          ? `"${item.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`
+          : String(item)
       );
       lines.push(`${k}: [${items.join(", ")}]`);
-    }
-    else lines.push(`${k}: ${v}`);
+    } else lines.push(`${k}: ${v}`);
   }
   lines.push("---", "", body.trim(), "");
   return lines.join("\n");
@@ -163,35 +174,44 @@ export function mergeWikiEditMeta(
  */
 export async function* walkWiki(
   dir: string,
-  prefix = ""
+  prefix = "",
 ): AsyncGenerator<{ urlPath: string; absPath: string }> {
   let entries: Deno.DirEntry[];
   try {
     entries = [];
     for await (const e of Deno.readDir(dir)) entries.push(e);
-  } catch { return; }
+  } catch {
+    return;
+  }
 
   entries.sort((a, b) => a.name.localeCompare(b.name));
 
   for (const entry of entries) {
     if (entry.name.startsWith(".")) continue;
-    const abs     = join(dir, entry.name);
+    const abs = join(dir, entry.name);
     const relPart = prefix ? `${prefix}/${entry.name}` : entry.name;
 
     if (entry.isDirectory) {
       yield* walkWiki(abs, relPart);
-    } else if (entry.isFile && entry.name.endsWith(".md") && entry.name !== "README.md") {
-      const urlPath = relPart.replace(/\.md$/, "").replace(/\/index$/, "") || prefix;
+    } else if (
+      entry.isFile && entry.name.endsWith(".md") && entry.name !== "README.md"
+    ) {
+      const urlPath = relPart.replace(/\.md$/, "").replace(/\/index$/, "") ||
+        prefix;
       yield { urlPath, absPath: abs };
     }
   }
 }
 
 /** Read and parse a single wiki page file. Returns null on failure. */
-export async function readPageFile(absPath: string): Promise<{ meta: WikiMeta; body: string } | null> {
+export async function readPageFile(
+  absPath: string,
+): Promise<{ meta: WikiMeta; body: string } | null> {
   try {
     return parseFrontmatter(await Deno.readTextFile(absPath));
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 /** Find the absolute path of a page file for a given wiki path (tries .md then /index.md). */
@@ -200,7 +220,10 @@ export async function findPageFile(wikiPath: string): Promise<string | null> {
   for (const rel of [`${wikiPath}.md`, `${wikiPath}/index.md`]) {
     const abs = resolve(join(WIKI_DIR, rel));
     if (!abs.startsWith(base)) continue;
-    try { await Deno.stat(abs); return abs; } catch { /* try next */ }
+    try {
+      await Deno.stat(abs);
+      return abs;
+    } catch { /* try next */ }
   }
   return null;
 }
@@ -211,7 +234,9 @@ export function normalisePath(raw: string): string {
 }
 
 /** Find the wiki page flagged `home: true`, if any (there should be at most one). */
-export async function findHomePage(): Promise<{ urlPath: string; meta: WikiMeta; body: string } | null> {
+export async function findHomePage(): Promise<
+  { urlPath: string; meta: WikiMeta; body: string } | null
+> {
   for await (const { urlPath, absPath } of walkWiki(resolve(WIKI_DIR))) {
     const page = await readPageFile(absPath);
     if (page && page.meta.home === true) return { urlPath, ...page };
@@ -223,7 +248,9 @@ export async function findHomePage(): Promise<{ urlPath: string; meta: WikiMeta;
  * Only one wiki page may be `home: true` at a time. Clear the flag from every
  * other page so checking it on a new page always replaces the old one.
  */
-export async function clearHomeFlagExcept(exceptUrlPath: string): Promise<void> {
+export async function clearHomeFlagExcept(
+  exceptUrlPath: string,
+): Promise<void> {
   for await (const { urlPath, absPath } of walkWiki(resolve(WIKI_DIR))) {
     if (urlPath === exceptUrlPath) continue;
     const page = await readPageFile(absPath);

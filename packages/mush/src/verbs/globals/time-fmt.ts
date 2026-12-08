@@ -17,8 +17,7 @@ export function fmtOnFor(lastLogin: unknown): string {
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  const hm =
-    `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  const hm = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
   return d > 0 ? `${d}d ${hm}` : hm;
 }
 

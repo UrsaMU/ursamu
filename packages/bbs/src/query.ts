@@ -23,7 +23,7 @@ export async function findBoard(
       : { board: null, error: "No board with that number." };
   }
 
-  const all  = await getAllBoards();
+  const all = await getAllBoards();
   const lower = query.toLowerCase();
 
   const exact = all.find((b) => b.title.toLowerCase() === lower);
@@ -32,13 +32,21 @@ export async function findBoard(
   const starts = all.filter((b) => b.title.toLowerCase().startsWith(lower));
   if (starts.length === 1) return { board: starts[0], error: null };
   if (starts.length > 1) {
-    return { board: null, error: `Ambiguous: ${starts.map((b) => `${b.num}:${b.title}`).join(", ")}` };
+    return {
+      board: null,
+      error: `Ambiguous: ${
+        starts.map((b) => `${b.num}:${b.title}`).join(", ")
+      }`,
+    };
   }
 
   const sub = all.filter((b) => b.title.toLowerCase().includes(lower));
   if (sub.length === 1) return { board: sub[0], error: null };
   if (sub.length > 1) {
-    return { board: null, error: `Ambiguous: ${sub.map((b) => `${b.num}:${b.title}`).join(", ")}` };
+    return {
+      board: null,
+      error: `Ambiguous: ${sub.map((b) => `${b.num}:${b.title}`).join(", ")}`,
+    };
   }
 
   return { board: null, error: "No matching board found." };
@@ -85,7 +93,10 @@ export function parseBoardPost(
 ): { boardStr: string; postStr: string } | null {
   const idx = args.indexOf("/");
   if (idx === -1) return null;
-  return { boardStr: args.slice(0, idx).trim(), postStr: args.slice(idx + 1).trim() };
+  return {
+    boardStr: args.slice(0, idx).trim(),
+    postStr: args.slice(idx + 1).trim(),
+  };
 }
 
 export function parsePostSpec(
@@ -103,8 +114,12 @@ export function parsePostSpec(
       let s = parseInt(sStr, 10);
       let e = parseInt(eStr, 10);
       if (isNaN(s) || isNaN(e)) return null;
-      if (s > e) { const tmp = s; s = e; e = tmp; }
-      for (let i = s; i <= e; i++) { if (postNums.has(i)) nums.push(i); }
+      if (s > e) {
+        const tmp = s;
+        s = e;
+        e = tmp;
+      }
+      for (let i = s; i <= e; i++) if (postNums.has(i)) nums.push(i);
     } else {
       const n = parseInt(trimmed, 10);
       if (isNaN(n)) return null;
@@ -122,7 +137,9 @@ export function resolveKey(
     const [pnStr, rnStr] = msgKey.split(".", 2);
     const post = boardPosts.find((p) => p.num === parseInt(pnStr, 10)) ?? null;
     if (!post) return { post: null, reply: undefined };
-    const reply = (post.replies ?? []).find((r) => r.num === parseInt(rnStr, 10));
+    const reply = (post.replies ?? []).find((r) =>
+      r.num === parseInt(rnStr, 10)
+    );
     return { post, reply };
   }
   const post = boardPosts.find((p) => p.num === parseInt(msgKey, 10)) ?? null;
@@ -155,10 +172,10 @@ export async function renumberPosts(boardNum: number): Promise<void> {
       const st = (player.state ?? {}) as Record<string, unknown>;
       const dt = (player.data ?? {}) as Record<string, unknown>;
       const fromState = st.bb_read as Record<string, string[]> | undefined;
-      const fromData  = dt.bb_read as Record<string, string[]> | undefined;
-      const readData  = { ...(fromState ?? fromData ?? {}) };
+      const fromData = dt.bb_read as Record<string, string[]> | undefined;
+      const readData = { ...(fromState ?? fromData ?? {}) };
       const boardKey = String(boardNum);
-      const oldKeys  = readData[boardKey];
+      const oldKeys = readData[boardKey];
       if (!oldKeys?.length) continue;
 
       readData[boardKey] = oldKeys.map((key) => {

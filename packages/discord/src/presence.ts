@@ -8,7 +8,7 @@ import { chargenHooks } from "@ursamu/mush";
 import type { IChargenApp } from "@ursamu/mush";
 import { dbojs } from "@ursamu/mush";
 import { getWebhookUrl } from "./config.ts";
-import { postWebhook, type DiscordEmbed } from "./webhook.ts";
+import { type DiscordEmbed, postWebhook } from "./webhook.ts";
 import { clean, COLORS } from "./helpers.ts";
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -25,7 +25,10 @@ const onPlayerLogin = async ({ actorName }: SessionEvent): Promise<void> => {
   if (!url) return;
   postWebhook(url, {
     username: "Presence",
-    embeds: [{ color: COLORS.green, description: `**${clean(actorName)}** has connected.` }],
+    embeds: [{
+      color: COLORS.green,
+      description: `**${clean(actorName)}** has connected.`,
+    }],
   });
 };
 
@@ -34,7 +37,10 @@ const onPlayerLogout = async ({ actorName }: SessionEvent): Promise<void> => {
   if (!url) return;
   postWebhook(url, {
     username: "Presence",
-    embeds: [{ color: COLORS.gray, description: `**${clean(actorName)}** has disconnected.` }],
+    embeds: [{
+      color: COLORS.gray,
+      description: `**${clean(actorName)}** has disconnected.`,
+    }],
   });
 };
 
@@ -47,8 +53,8 @@ const onChargenSubmitted = async (app: IChargenApp): Promise<void> => {
   postWebhook(url, {
     username: "Chargen",
     embeds: [{
-      color:       COLORS.blue,
-      title:       "Application Submitted",
+      color: COLORS.blue,
+      title: "Application Submitted",
       description: `**${clean(name)}** submitted a character application.`,
     }],
   });
@@ -57,15 +63,15 @@ const onChargenSubmitted = async (app: IChargenApp): Promise<void> => {
 const onChargenApproved = async (app: IChargenApp): Promise<void> => {
   const url = await getWebhookUrl("staff");
   if (!url) return;
-  const name     = await playerName(app.data.playerId);
+  const name = await playerName(app.data.playerId);
   const reviewer = app.data.reviewedBy
     ? await playerName(app.data.reviewedBy)
     : "Staff";
   postWebhook(url, {
     username: "Chargen",
     embeds: [{
-      color:       COLORS.green,
-      title:       "Application Approved",
+      color: COLORS.green,
+      title: "Application Approved",
       description: `**${clean(name)}** approved by **${clean(reviewer)}**.`,
     }],
   });
@@ -76,8 +82,8 @@ const onChargenRejected = async (app: IChargenApp): Promise<void> => {
   if (!url) return;
   const name = await playerName(app.data.playerId);
   const embed: DiscordEmbed = {
-    color:       COLORS.red,
-    title:       "Application Rejected",
+    color: COLORS.red,
+    title: "Application Rejected",
     description: `**${clean(name)}**'s application was not approved.`,
   };
   // Include reviewer notes when present — clamped to Discord's footer limit
@@ -88,17 +94,17 @@ const onChargenRejected = async (app: IChargenApp): Promise<void> => {
 // ─── subscribe / unsubscribe ──────────────────────────────────────────────────
 
 export function subscribePresenceHooks(): void {
-  gameHooks.on("player:login",         onPlayerLogin);
-  gameHooks.on("player:logout",        onPlayerLogout);
+  gameHooks.on("player:login", onPlayerLogin);
+  gameHooks.on("player:logout", onPlayerLogout);
   chargenHooks.on("chargen:submitted", onChargenSubmitted);
-  chargenHooks.on("chargen:approved",  onChargenApproved);
-  chargenHooks.on("chargen:rejected",  onChargenRejected);
+  chargenHooks.on("chargen:approved", onChargenApproved);
+  chargenHooks.on("chargen:rejected", onChargenRejected);
 }
 
 export function unsubscribePresenceHooks(): void {
-  gameHooks.off("player:login",         onPlayerLogin);
-  gameHooks.off("player:logout",        onPlayerLogout);
+  gameHooks.off("player:login", onPlayerLogin);
+  gameHooks.off("player:logout", onPlayerLogout);
   chargenHooks.off("chargen:submitted", onChargenSubmitted);
-  chargenHooks.off("chargen:approved",  onChargenApproved);
-  chargenHooks.off("chargen:rejected",  onChargenRejected);
+  chargenHooks.off("chargen:approved", onChargenApproved);
+  chargenHooks.off("chargen:rejected", onChargenRejected);
 }

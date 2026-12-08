@@ -2,7 +2,7 @@
  * Discord slash commands for jobs system: /jobs and /request.
  */
 
-import { dbojs, cmds, evaluateLock, hydrate } from "@ursamu/mush";
+import { cmds, dbojs, evaluateLock, hydrate } from "@ursamu/mush";
 import { clean, COLORS } from "../helpers.ts";
 import { markdownToDiscord } from "../help-embed.ts";
 
@@ -32,7 +32,13 @@ async function getLinkedPlayer(discordUserId: string): Promise<any | null> {
 }
 
 /** Execute a MUSH command using the parser and return the clean text output. */
-async function runMushCommand(player: any, cmdName: string, originalText: string, sw: string, arg: string): Promise<string> {
+async function runMushCommand(
+  player: any,
+  cmdName: string,
+  originalText: string,
+  sw: string,
+  arg: string,
+): Promise<string> {
   const outputLines: string[] = [];
   const hydratedPlayer = hydrate(player);
 
@@ -47,8 +53,8 @@ async function runMushCommand(player: any, cmdName: string, originalText: string
   }
 
   let finalArgs = [sw || undefined, arg];
-  const match = originalText.match(cmd.pattern) ?? 
-                (originalText.replace(/^[@+]/, "").match(cmd.pattern));
+  const match = originalText.match(cmd.pattern) ??
+    (originalText.replace(/^[@+]/, "").match(cmd.pattern));
   if (match) {
     finalArgs = match.slice(1);
   }
@@ -66,7 +72,8 @@ async function runMushCommand(player: any, cmdName: string, originalText: string
     },
     db: dbojs,
     util: {
-      stripSubs: (s: string) => s.replace(/%c[a-zA-Z0-9]/gi, "").replace(/%[rnth]/g, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-zA-Z0-9]/gi, "").replace(/%[rnth]/g, ""),
     },
   };
 
@@ -77,21 +84,37 @@ async function runMushCommand(player: any, cmdName: string, originalText: string
     return "❌ *Error executing command inside the game engine.*";
   }
 
-  return markdownToDiscord(outputLines.join("\n")) || "❌ *Permission denied or invalid command switch.*";
+  return markdownToDiscord(outputLines.join("\n")) ||
+    "❌ *Permission denied or invalid command switch.*";
 }
 
 /** Handle /jobs command */
-export async function handleJobsSlash(discordUserId: string, options: any[]): Promise<Response> {
+export async function handleJobsSlash(
+  discordUserId: string,
+  options: any[],
+): Promise<Response> {
   const player = await getLinkedPlayer(discordUserId);
-  if (!player) return errorResponse("❌ Your Discord account is not linked to any character. Use `@discord/register` inside the game first.");
+  if (!player) {
+    return errorResponse(
+      "❌ Your Discord account is not linked to any character. Use `@discord/register` inside the game first.",
+    );
+  }
 
   const bucketOpt = options.find((o) => o.name === "bucket");
-  const bucketName = bucketOpt?.value ? String(bucketOpt.value).trim().toUpperCase() : "";
+  const bucketName = bucketOpt?.value
+    ? String(bucketOpt.value).trim().toUpperCase()
+    : "";
 
   const originalText = bucketName ? `+jobs/bucket ${bucketName}` : "+jobs";
   const charName = player.data?.name || player.name || "Unknown";
 
-  const output = await runMushCommand(player, "+jobs", originalText, bucketName ? "bucket" : "", bucketName);
+  const output = await runMushCommand(
+    player,
+    "+jobs",
+    originalText,
+    bucketName ? "bucket" : "",
+    bucketName,
+  );
 
   return ephemeralResponse([{
     color: COLORS.teal,
@@ -102,21 +125,32 @@ export async function handleJobsSlash(discordUserId: string, options: any[]): Pr
 }
 
 /** Handle /request command */
-export async function handleRequestSlash(discordUserId: string, options: any[]): Promise<Response> {
+export async function handleRequestSlash(
+  discordUserId: string,
+  options: any[],
+): Promise<Response> {
   const player = await getLinkedPlayer(discordUserId);
-  if (!player) return errorResponse("❌ Your Discord account is not linked to any character. Use `@discord/register` inside the game first.");
+  if (!player) {
+    return errorResponse(
+      "❌ Your Discord account is not linked to any character. Use `@discord/register` inside the game first.",
+    );
+  }
 
   const inputOpt = options.find((o) => o.name === "input");
   const inputText = inputOpt?.value ? String(inputOpt.value).trim() : "";
 
-  if (!inputText) return errorResponse("Usage: `/request <title>=<text>` or `/request <bucket>/<title>=<text>`");
+  if (!inputText) {
+    return errorResponse(
+      "Usage: `/request <title>=<text>` or `/request <bucket>/<title>=<text>`",
+    );
+  }
 
   // Determine if it is inline bucket or default SPHERE
   let sw = "";
   let arg = inputText;
   const slash = inputText.indexOf("/");
   const eq = inputText.indexOf("=");
-  
+
   if (slash !== -1 && eq !== -1 && slash < eq) {
     // Has inline bucket path (e.g. SUGGESTION/Title=Text)
     sw = "";
@@ -124,7 +158,13 @@ export async function handleRequestSlash(discordUserId: string, options: any[]):
   }
 
   const charName = player.data?.name || player.name || "Unknown";
-  const output = await runMushCommand(player, "+request", `+request ${inputText}`, sw, arg);
+  const output = await runMushCommand(
+    player,
+    "+request",
+    `+request ${inputText}`,
+    sw,
+    arg,
+  );
 
   return ephemeralResponse([{
     color: COLORS.teal,

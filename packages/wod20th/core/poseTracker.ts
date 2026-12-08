@@ -34,29 +34,34 @@ export function getPoseCount(
 // set messages do not count toward scene participation.
 
 interface ScenePosePayload {
-  sceneId:    string;
+  sceneId: string;
   sceneName?: string;
-  roomId?:    string;
-  actorId:    string;
+  roomId?: string;
+  actorId: string;
   actorName?: string;
-  msg?:       string;
-  type:       "pose" | "ooc" | "set";
+  msg?: string;
+  type: "pose" | "ooc" | "set";
 }
 
 // deno-lint-ignore no-explicit-any
 async function onScenePose(e: ScenePosePayload | any): Promise<void> {
   try {
     if (!e || e.type !== "pose") return;
-    const roomId  = e.roomId;
+    const roomId = e.roomId;
     const actorId = e.actorId;
     if (!roomId || !actorId) return;
     const room = await dbojs.queryOne({ id: roomId });
     if (!room) return;
     // deno-lint-ignore no-explicit-any
-    const state  = (room as any).state ?? {};
-    const current = (state.poseCounts as Record<string, number> | undefined) ?? {};
-    const next    = bumpPose(current, actorId);
-    await dbojs.modify({ id: roomId }, "$set", { "state.poseCounts": next } as never);
+    const state = (room as any).state ?? {};
+    const current = (state.poseCounts as Record<string, number> | undefined) ??
+      {};
+    const next = bumpPose(current, actorId);
+    await dbojs.modify(
+      { id: roomId },
+      "$set",
+      { "state.poseCounts": next } as never,
+    );
   } catch (_err) {
     // Non-fatal -- pose tracking is best-effort.
   }
@@ -76,5 +81,9 @@ export function unregisterPoseTracker(): void {
 
 /** Reset pose counters on a room. Staff use this when a scene ends. */
 export async function clearPoses(roomId: string): Promise<void> {
-  await dbojs.modify({ id: roomId }, "$set", { "state.poseCounts": {} } as never);
+  await dbojs.modify(
+    { id: roomId },
+    "$set",
+    { "state.poseCounts": {} } as never,
+  );
 }

@@ -5,13 +5,13 @@
 // short-desc is one line, truncated to remaining width.
 // NAWS never widens CONFORMAT past 78.
 
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
-import { divider, dbrefWithFlags, getConfig } from "@ursamu/mush";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
+import { dbrefWithFlags, divider, getConfig } from "@ursamu/mush";
 import {
+  DEFAULT_LOOK_WIDTH,
   lookerWidth,
   visualLen,
   visualTruncate,
-  DEFAULT_LOOK_WIDTH,
 } from "./lookWidth.ts";
 import { getEqMeta } from "./eq.ts";
 
@@ -79,11 +79,10 @@ function formatIdle(lastCommand: number | undefined): string {
 }
 
 function getCharShortDesc(obj: IDBObj): string {
-  const attrs =
-    (obj.state?.attributes as {
-      name?: string;
-      value?: string;
-    }[]) || [];
+  const attrs = (obj.state?.attributes as {
+    name?: string;
+    value?: string;
+  }[]) || [];
   const sd = attrs.find(
     (a) =>
       a.name?.toLowerCase() === "short-desc" ||
@@ -148,8 +147,7 @@ function formatPlayerRow(
   );
   const nameWithRef = nameWithDbref(cName, c, looker, canEdit);
 
-  const prefix =
-    ` ${padClip(nameWithRef, NAME_W)}` +
+  const prefix = ` ${padClip(nameWithRef, NAME_W)}` +
     ` ${padClip(role, ROLE_W)}` +
     ` ${padClip(idle, IDLE_W)}`;
   const prefixLen = visualLen(prefix);

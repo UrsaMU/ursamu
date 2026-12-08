@@ -11,32 +11,31 @@ import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
 import {
-  FRENZY_TRIGGERS,
-  type FrenzyState,
   clearFrenzy,
   enterFrenzy,
+  FRENZY_TRIGGERS,
   frenzyRemaining,
+  type FrenzyState,
   isFrenzied,
   resistFrenzy,
 } from "../core/frenzy.ts";
 import { emitFrenzyCleared, emitFrenzyEntered } from "../hooks.ts";
-import { header, footer } from "../core/format.ts";
+import { footer, header } from "../core/format.ts";
 import { woundPenalty } from "../core/wounds.ts";
 import { rollDice } from "../core/dice.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 import { shiftedDisplayName } from "../core/displayName.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function listTriggers(): string[] {
   const lines: string[] = [];
   lines.push("  %chTrigger%cn".padEnd(24) + "%chDiff%cn  %chDescription%cn");
   for (const [key, t] of Object.entries(FRENZY_TRIGGERS)) {
-    lines.push(`  ${key.padEnd(14)}        ${String(t.difficulty).padStart(2)}    ${t.label}`);
+    lines.push(
+      `  ${key.padEnd(14)}        ${
+        String(t.difficulty).padStart(2)
+      }    ${t.label}`,
+    );
   }
   return lines;
 }
@@ -62,7 +61,7 @@ EXAMPLES
 SEE ALSO: +help frenzy, +help rage, +help wod20th`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- /list ----------------------------------------------------------------
@@ -78,12 +77,22 @@ SEE ALSO: +help frenzy, +help rage, +help wod20th`,
 
     // -- /calm (staff) --------------------------------------------------------
     if (sw === "calm") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
-      if (!arg) { u.send("Usage: +frenzy/calm <target>"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +frenzy/calm <target>");
+        return;
+      }
       const target = await u.util.target(u.me, arg, true);
-      if (!target) { u.send("Target not found."); return; }
+      if (!target) {
+        u.send("Target not found.");
+        return;
+      }
       if (!(await u.canEdit(u.me, target))) {
-        u.send("%crPermission denied.%cn"); return;
+        u.send("%crPermission denied.%cn");
+        return;
       }
       const char = await findByPlayer(target.id);
       if (!char) {
@@ -119,7 +128,10 @@ SEE ALSO: +help frenzy, +help rage, +help wod20th`,
 
     // -- /force (staff) -------------------------------------------------------
     if (sw === "force") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const [lhs, rhs] = arg.split("=", 2).map((s) => s?.trim() ?? "");
       if (!lhs || !rhs) {
         u.send("Usage: +frenzy/force <target>=<berserk|fox|calm>");
@@ -131,9 +143,13 @@ SEE ALSO: +help frenzy, +help rage, +help wod20th`,
         return;
       }
       const target = await u.util.target(u.me, lhs, true);
-      if (!target) { u.send("Target not found."); return; }
+      if (!target) {
+        u.send("Target not found.");
+        return;
+      }
       if (!(await u.canEdit(u.me, target))) {
-        u.send("%crPermission denied.%cn"); return;
+        u.send("%crPermission denied.%cn");
+        return;
       }
       const char = await findByPlayer(target.id);
       if (!char) {
@@ -164,20 +180,30 @@ SEE ALSO: +help frenzy, +help rage, +help wod20th`,
       if (state === "calm") emitFrenzyCleared(payload);
       else emitFrenzyEntered(payload);
 
-      u.send(`%cySet ${u.util.displayName(target, u.me)} frenzy state to ${state}.%cn`);
+      u.send(
+        `%cySet ${
+          u.util.displayName(target, u.me)
+        } frenzy state to ${state}.%cn`,
+      );
       return;
     }
 
     // -- /check ---------------------------------------------------------------
     if (sw === "check") {
-      if (!arg) { u.send("Usage: +frenzy/check <trigger>  (see +frenzy/list)"); return; }
+      if (!arg) {
+        u.send("Usage: +frenzy/check <trigger>  (see +frenzy/list)");
+        return;
+      }
       const key = arg.toLowerCase();
       if (!FRENZY_TRIGGERS[key]) {
         u.send(`Unknown trigger "${arg}". See +frenzy/list.`);
         return;
       }
       const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("You have no character on file."); return; }
+      if (!char) {
+        u.send("You have no character on file.");
+        return;
+      }
       if (char.splat !== "wta") {
         u.send("Only Garou are subject to frenzy.");
         return;
@@ -191,16 +217,16 @@ SEE ALSO: +help frenzy, +help rage, +help wod20th`,
       const result = resistFrenzy(char, key, "berserk", woundRoller);
       const trig = result.trigger;
       const diceStr = result.roll.dice.join(" ");
-      const penTag  = penalty > 0 ? ` (wound -${penalty})` : "";
+      const penTag = penalty > 0 ? ` (wound -${penalty})` : "";
       const summary = result.ok
         ? `%cgRESISTED%cn (${result.roll.netSuccesses} successes)`
         : result.roll.botch
-          ? `%crBOTCH -- BERSERK FRENZY%cn`
-          : `%cr${result.outcome.toUpperCase()} FRENZY%cn (0 successes)`;
+        ? `%crBOTCH -- BERSERK FRENZY%cn`
+        : `%cr${result.outcome.toUpperCase()} FRENZY%cn (0 successes)`;
       u.send(
         `%chFrenzy check:%cn ${trig.label} (diff ${trig.difficulty})%r` +
-        `Willpower pool ${result.roll.pool}${penTag}: [${diceStr}]%r` +
-        summary,
+          `Willpower pool ${result.roll.pool}${penTag}: [${diceStr}]%r` +
+          summary,
       );
 
       if (!result.ok) {
@@ -210,9 +236,12 @@ SEE ALSO: +help frenzy, +help rage, +help wod20th`,
         await saveChar(char);
         const loginName = u.util.displayName(u.me, u.me);
         const seenAs = shiftedDisplayName(char, loginName);
-        poseRoom(u, state === "fox"
-          ? `%cy${seenAs}%cn flinches back in raw terror, eyes white, ready to flee.`
-          : `%cr${seenAs}%cn snarls, hackles rising -- the Rage takes them.`);
+        poseRoom(
+          u,
+          state === "fox"
+            ? `%cy${seenAs}%cn flinches back in raw terror, eyes white, ready to flee.`
+            : `%cr${seenAs}%cn snarls, hackles rising -- the Rage takes them.`,
+        );
         emitFrenzyEntered({
           actorId: u.me.id,
           targetId: u.me.id,
@@ -231,7 +260,10 @@ SEE ALSO: +help frenzy, +help rage, +help wod20th`,
       return;
     }
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
     if (!isFrenzied(char)) {
       u.send("%cgCalm.%cn");
       return;

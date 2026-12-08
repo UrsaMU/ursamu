@@ -77,9 +77,7 @@ export function siteNavRequireMet(
     return true;
   }
 
-  const flags = (ctx.flags ?? []).map((f) =>
-    String(f).toLowerCase().trim()
-  );
+  const flags = (ctx.flags ?? []).map((f) => String(f).toLowerCase().trim());
 
   if (
     r === "staff" ||
@@ -121,9 +119,7 @@ export function registerSiteNav(item: SiteNavRegistration): void {
   if (!isNonEmpty(item.href)) return;
   const id = item.id.trim().toLowerCase();
   if (!/^[a-z][a-z0-9_-]*$/i.test(id)) return;
-  const req = isNonEmpty(item.require)
-    ? item.require.trim()
-    : undefined;
+  const req = isNonEmpty(item.require) ? item.require.trim() : undefined;
   _nav.set(id, {
     id,
     label: item.label.trim(),

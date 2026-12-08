@@ -4,10 +4,20 @@
 import { assertEquals, assertGreaterOrEqual } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
-  calcMaxHP, calcSWThreshold, calcCurrentEMP, deriveWoundState,
-  woundActionPenalty, woundMovePenalty, totalDeathSavePenalty,
-  applyDamageToChar, applyHealingToChar, buildNewCharacter, recalcDerived,
-  CHARGEN_POINTS, CHARGEN_STAT_MAX, CHARGEN_STAT_MIN,
+  applyDamageToChar,
+  applyHealingToChar,
+  buildNewCharacter,
+  calcCurrentEMP,
+  calcMaxHP,
+  calcSWThreshold,
+  CHARGEN_POINTS,
+  CHARGEN_STAT_MAX,
+  CHARGEN_STAT_MIN,
+  deriveWoundState,
+  recalcDerived,
+  totalDeathSavePenalty,
+  woundActionPenalty,
+  woundMovePenalty,
 } from "../engine/character.ts";
 import type { ICPRCharacter } from "../db/schemas.ts";
 
@@ -113,7 +123,11 @@ describe("applyHealingToChar()", () => {
   });
 
   it("transitions wound state on heal", () => {
-    const char = { ...buildNewCharacter("solo"), hp: { max: 15, current: 1 }, woundState: "seriously" as const };
+    const char = {
+      ...buildNewCharacter("solo"),
+      hp: { max: 15, current: 1 },
+      woundState: "seriously" as const,
+    };
     const { newWoundState } = applyHealingToChar(char, 14);
     assertEquals(newWoundState, "healthy");
   });
@@ -138,7 +152,10 @@ describe("buildNewCharacter()", () => {
 describe("recalcDerived()", () => {
   it("updates HP when BODY changes", () => {
     const char = buildNewCharacter("solo");
-    const updated = recalcDerived({ ...char, stats: { ...char.stats, body: 8, will: 5 } });
+    const updated = recalcDerived({
+      ...char,
+      stats: { ...char.stats, body: 8, will: 5 },
+    });
     assertEquals(updated.hp.max, calcMaxHP(8, 5));
   });
 

@@ -4,8 +4,21 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter } from "../db/schemas.ts";
-import { SKILLS, skillDisplayName, getSkill } from "../data/skills.ts";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row, tbl } from "./chargen.ts";
+import { getSkill, skillDisplayName, SKILLS } from "../data/skills.ts";
+import {
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  hdr,
+  lbl,
+  OK,
+  row,
+  tbl,
+  val,
+} from "./chargen.ts";
 
 /** Cost to advance a skill from currentRank → currentRank+1.  */
 export function skillIpCost(currentRank: number): number {
@@ -22,7 +35,8 @@ addCmd({
   pattern: /^\+improve(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Cyberpunk RED",
-  help: `+improve[/switch] [<argument>]  -- Spend Improvement Points to advance skills or role rank.
+  help:
+    `+improve[/switch] [<argument>]  -- Spend Improvement Points to advance skills or role rank.
 
 Switches:
   /skill <skillname>   Spend IP to raise a skill by 1 rank.
@@ -36,7 +50,7 @@ Examples:
   +improve/role               Raise your role rank by 1 (costs currentRank*10 IP).`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
@@ -64,7 +78,11 @@ Examples:
       return;
     }
 
-    u.send(`${ERR}Unknown switch ${val("/" + sw)}. Type ${val("+help +improve")} for valid switches.`);
+    u.send(
+      `${ERR}Unknown switch ${val("/" + sw)}. Type ${
+        val("+help +improve")
+      } for valid switches.`,
+    );
   },
 });
 
@@ -99,13 +117,28 @@ function showBalance(u: IUrsamuSDK, cpr: ICPRCharacter): void {
     bar(),
     hdr("IMPROVEMENT POINTS"),
     bar(),
-    row("IP BALANCE",  val(String(ip))),
+    row("IP BALANCE", val(String(ip))),
     row("IP LIFETIME", val(String(ipLife))),
-    row("ROLE",        `${val(cpr.role?.toUpperCase() ?? "--")} ${dim("rank")} ${val(String(roleRank))}`),
+    row(
+      "ROLE",
+      `${val(cpr.role?.toUpperCase() ?? "--")} ${dim("rank")} ${
+        val(String(roleRank))
+      }`,
+    ),
     div(),
     canAffordRole
-      ? `  ${ARR}Role advance: ${val(cpr.role?.toUpperCase() ?? "--")} ${dim("rank")} ${val(String(roleRank))} ${dim("→")} ${val(String(roleRank + 1))} ${dim(`(${roleCost} IP)`)}`
-      : `  ${dim(`Role advance costs ${roleCost} IP (rank ${roleRank} → ${roleRank + 1}). ${ip < roleCost ? "Insufficient IP." : "Already max rank."}`)  }`,
+      ? `  ${ARR}Role advance: ${val(cpr.role?.toUpperCase() ?? "--")} ${
+        dim("rank")
+      } ${val(String(roleRank))} ${dim("→")} ${val(String(roleRank + 1))} ${
+        dim(`(${roleCost} IP)`)
+      }`
+      : `  ${
+        dim(
+          `Role advance costs ${roleCost} IP (rank ${roleRank} → ${
+            roleRank + 1
+          }). ${ip < roleCost ? "Insufficient IP." : "Already max rank."}`,
+        )
+      }`,
     div(),
     `  ${lbl("AFFORDABLE SKILL ADVANCES")}`,
     "",
@@ -114,23 +147,29 @@ function showBalance(u: IUrsamuSDK, cpr: ICPRCharacter): void {
         [
           { label: "SKILL", width: 30 },
           { label: "RANK", width: 4 },
-          { label: "",      width: 2 },
-          { label: "NEW",   width: 4 },
-          { label: "COST",  width: 10 },
+          { label: "", width: 2 },
+          { label: "NEW", width: 4 },
+          { label: "COST", width: 10 },
         ],
         affordableSkills,
       )
       : [`  ${dim("No affordable advances with current IP.")}`]),
     "",
     div(),
-    `  ${dim("Use")} ${val("+improve/skill <name>")} ${dim("or")} ${val("+improve/role")} ${dim("to spend IP.")}`,
+    `  ${dim("Use")} ${val("+improve/skill <name>")} ${dim("or")} ${
+      val("+improve/role")
+    } ${dim("to spend IP.")}`,
     bar(),
   ].join("\r\n"));
 }
 
 // --- Spend on skill ----------------------------------------------------------
 
-async function spendOnSkill(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+async function spendOnSkill(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   if (!arg) {
     u.send(`${ERR}Usage: ${val("+improve/skill <skillname>")}`);
     return;
@@ -139,32 +178,48 @@ async function spendOnSkill(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Pro
   const skillKey = arg.toLowerCase().replace(/\s+/g, "_");
   const skillDef = getSkill(skillKey);
   if (!skillDef) {
-    u.send(`${ERR}Unknown skill ${val(arg)}. Type ${val("+skills")} to browse available skills.`);
+    u.send(
+      `${ERR}Unknown skill ${val(arg)}. Type ${
+        val("+skills")
+      } to browse available skills.`,
+    );
     return;
   }
 
   const currentRank = cpr.skills[skillKey] ?? 0;
   if (currentRank >= 10) {
-    u.send(`${ERR}${acc(skillDisplayName(skillKey))} is already at maximum rank (10).`);
-    return;
-  }
-
-  const cost = skillIpCost(currentRank);
-  const ip   = cpr.improvementPoints ?? 0;
-
-  if (ip < cost) {
     u.send(
-      `${ERR}Insufficient IP. ${acc(skillDisplayName(skillKey))} ${dim(`rank ${currentRank} → ${currentRank + 1}`)} costs ${val(String(cost))} IP. You have ${val(String(ip))} IP.`,
+      `${ERR}${
+        acc(skillDisplayName(skillKey))
+      } is already at maximum rank (10).`,
     );
     return;
   }
 
-  await u.db.modify(u.me.id, "$set",  { [`state.cpr.skills.${skillKey}`]: currentRank + 1 });
-  await u.db.modify(u.me.id, "$inc",  { "state.cpr.improvementPoints": -cost });
+  const cost = skillIpCost(currentRank);
+  const ip = cpr.improvementPoints ?? 0;
+
+  if (ip < cost) {
+    u.send(
+      `${ERR}Insufficient IP. ${acc(skillDisplayName(skillKey))} ${
+        dim(`rank ${currentRank} → ${currentRank + 1}`)
+      } costs ${val(String(cost))} IP. You have ${val(String(ip))} IP.`,
+    );
+    return;
+  }
+
+  await u.db.modify(u.me.id, "$set", {
+    [`state.cpr.skills.${skillKey}`]: currentRank + 1,
+  });
+  await u.db.modify(u.me.id, "$inc", { "state.cpr.improvementPoints": -cost });
 
   const remaining = ip - cost;
   u.send(
-    `${OK}${acc(skillDisplayName(skillKey))} ${val(String(currentRank))} ${dim("→")} ${val(String(currentRank + 1))}  ${dim(`(cost: ${cost} IP)`)}  ${lbl("Remaining:")} ${val(String(remaining))} IP`,
+    `${OK}${acc(skillDisplayName(skillKey))} ${val(String(currentRank))} ${
+      dim("→")
+    } ${val(String(currentRank + 1))}  ${dim(`(cost: ${cost} IP)`)}  ${
+      lbl("Remaining:")
+    } ${val(String(remaining))} IP`,
   );
 }
 
@@ -178,11 +233,13 @@ async function spendOnRole(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
   }
 
   const cost = roleIpCost(roleRank);
-  const ip   = cpr.improvementPoints ?? 0;
+  const ip = cpr.improvementPoints ?? 0;
 
   if (ip < cost) {
     u.send(
-      `${ERR}Insufficient IP. Role rank ${val(String(roleRank))} ${dim("→")} ${val(String(roleRank + 1))} costs ${val(String(cost))} IP. You have ${val(String(ip))} IP.`,
+      `${ERR}Insufficient IP. Role rank ${val(String(roleRank))} ${dim("→")} ${
+        val(String(roleRank + 1))
+      } costs ${val(String(cost))} IP. You have ${val(String(ip))} IP.`,
     );
     return;
   }
@@ -192,6 +249,10 @@ async function spendOnRole(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
 
   const remaining = ip - cost;
   u.send(
-    `${OK}${val(cpr.role?.toUpperCase() ?? "ROLE")} rank ${val(String(roleRank))} ${dim("→")} ${val(String(roleRank + 1))}  ${dim(`(cost: ${cost} IP)`)}  ${lbl("Remaining:")} ${val(String(remaining))} IP`,
+    `${OK}${val(cpr.role?.toUpperCase() ?? "ROLE")} rank ${
+      val(String(roleRank))
+    } ${dim("→")} ${val(String(roleRank + 1))}  ${dim(`(cost: ${cost} IP)`)}  ${
+      lbl("Remaining:")
+    } ${val(String(remaining))} IP`,
   );
 }

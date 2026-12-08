@@ -1,8 +1,8 @@
 // core/rites.ts -- Pure WtA rite mechanics (learn/forget/cast).
 // No side effects: callers persist the returned `rites` array.
 import type { IWoDChar } from "./types.ts";
-import { WTA_RITES, type IRiteDef } from "../splats/wta/data/rites.ts";
-import { rollDice, type IDiceRoll } from "./dice.ts";
+import { type IRiteDef, WTA_RITES } from "../splats/wta/data/rites.ts";
+import { type IDiceRoll, rollDice } from "./dice.ts";
 import { woundPenalty } from "./wounds.ts";
 
 const DEFAULT_RITE_DIFFICULTY = 7;
@@ -76,15 +76,19 @@ export function castRite(
     };
   }
   const basePool = Math.max(1, char.gnosis ?? 1);
-  const pool = Math.max(1,
-    basePool + Math.max(0, Math.floor(extraDice)) - woundPenalty(char));
+  const pool = Math.max(
+    1,
+    basePool + Math.max(0, Math.floor(extraDice)) - woundPenalty(char),
+  );
   const diff = difficultyOverride ?? def.difficulty ?? DEFAULT_RITE_DIFFICULTY;
   const roll = rollDice(pool, diff);
   let outcome: string;
   if (roll.botch) outcome = "%crBOTCH%cn -- the rite goes terribly awry.";
-  else if (roll.netSuccesses === 0) outcome = "Failure. The rite does not take.";
-  else if (roll.exceptional) outcome = "%cgExceptional success%cn -- the rite resonates strongly.";
-  else outcome = `Success (${roll.netSuccesses}).`;
+  else if (roll.netSuccesses === 0) {
+    outcome = "Failure. The rite does not take.";
+  } else if (roll.exceptional) {
+    outcome = "%cgExceptional success%cn -- the rite resonates strongly.";
+  } else outcome = `Success (${roll.netSuccesses}).`;
   return {
     ok: roll.netSuccesses > 0,
     roll,

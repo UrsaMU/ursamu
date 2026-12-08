@@ -5,7 +5,7 @@ import { cmds } from "@ursamu/mush";
 import { formatCharacterContext } from "../src/context.ts";
 import { formatSheet } from "../src/display.ts";
 import { resolveRoll } from "../commands/roll.ts";
-import { readChar, type ICinChar } from "../src/types.ts";
+import { type ICinChar, readChar } from "../src/types.ts";
 import { mockU } from "./helpers/mockU.ts";
 import "../commands.ts";
 
@@ -93,9 +93,124 @@ Deno.test("+drama/heroic spends one point", OPTS, async () => {
   assertEquals(c.dramaSpent, 1);
 });
 
+Deno.test("+gear/create — staff mints into inventory", OPTS, async () => {
+  const u = mockU({
+    args: ["create", "sword"],
+    me: { flags: new Set(["player", "connected", "admin"]) },
+  });
+  await execFor("+gear")(u);
+  assert(u._sent[0].includes("Sword"));
+  assert(u._sent[0].includes("#99"));
+  assert(u._attrs.get("99")?.get("kind") === "weapon");
+  assert(u._attrs.get("99")?.get("slug") === "sword");
+  assert(u._attrs.get("99")?.get("equipped") === "0");
+  const created = u._dbCalls.find((c) => c[0] === "create");
+  assert(created);
+  assertEquals(
+    (created![1] as { location?: string }).location,
+    "test_actor1",
+  );
+});
+
+Deno.test("+gear/create=here — staff mints into room", OPTS, async () => {
+  const u = mockU({
+    args: ["create", "chain-mail=here"],
+    me: { flags: new Set(["player", "connected", "wizard"]) },
+  });
+  await execFor("+gear")(u);
+  assert(u._sent[0].includes("Chain Mail"));
+  const created = u._dbCalls.find((c) => c[0] === "create");
+  assertEquals(
+    (created![1] as { location?: string }).location,
+    "test_room1",
+  );
+  assert(u._attrs.get("99")?.get("kind") === "armor");
+});
+
+Deno.test("+gear/create — non-staff denied", OPTS, async () => {
+  const u = mockU({ args: ["create", "sword"] });
+  await execFor("+gear")(u);
+  assert(u._sent[0].includes("Permission denied"));
+  assertEquals(
+    u._dbCalls.filter((c) => c[0] === "create").length,
+    0,
+  );
+});
+
+Deno.test("+gear/create — unknown slug", OPTS, async () => {
+  const u = mockU({
+    args: ["create", "phaser"],
+    me: { flags: new Set(["player", "connected", "admin"]) },
+  });
+  await execFor("+gear")(u);
+  assert(u._sent[0].includes("Not found"));
+});
+
+Deno.test("+gear/migrate — staff dry-run message", OPTS, async () => {
+  const u = mockU({
+    args: ["migrate", ""],
+    me: { flags: new Set(["player", "connected", "admin"]) },
+  });
+  await execFor("+gear")(u);
+  assert(
+    u._sent[0].includes("migrate") || u._sent[0].includes("DRY-RUN") ||
+      u._sent[0].includes("Scanned"),
+  );
+});
+
+Deno.test("+gear/migrate — non-staff denied", OPTS, async () => {
+  const u = mockU({ args: ["migrate"] });
+  await execFor("+gear")(u);
+  assert(u._sent[0].includes("Permission denied"));
+});
+
 Deno.test("formatSheet — colors closed", OPTS, () => {
   const out = formatSheet("Tester", heroChar());
   assert(out.includes("%cn"));
+  assert(out.includes("GEAR"));
+});
+
+Deno.test("formatSheet — prefers object gear over sheet slug", OPTS, () => {
+  const c = heroChar();
+  c.weapon = "baton";
+  c.armor = "leather-jacket";
+  const out = formatSheet("Tester", c, {
+    weapon: {
+      name: "Sword",
+      slug: "sword",
+      detail: "4xStrength Slash/stab",
+      source: "object",
+      objectId: "1",
+    },
+    armor: {
+      name: "Chain Mail",
+      slug: "chain-mail",
+      detail: "B8/S8/Bu4 (Torso)",
+      source: "object",
+      objectId: "2",
+    },
+  });
+  assert(out.includes("Sword"));
+  assert(out.includes("Chain Mail"));
+  assert(out.includes("4xStrength Slash/stab"));
+  assertEquals(out.includes("baton"), false);
+  assertEquals(out.includes("* sheet slug"), false);
+});
+
+Deno.test("formatSheet — sheet slug fallback marked", OPTS, () => {
+  const c = heroChar();
+  c.weapon = "axe";
+  const out = formatSheet("Tester", c, {
+    weapon: {
+      name: "Axe",
+      slug: "axe",
+      detail: "5xStrength Slash/stab",
+      source: "sheet",
+    },
+    armor: null,
+  });
+  assert(out.includes("Axe *"));
+  assert(out.includes("* sheet slug"));
 });
 
 Deno.test("formatCharacterContext — no MUSH codes", OPTS, () => {

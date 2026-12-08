@@ -66,6 +66,8 @@ for await (
 const zipped = zipSync(files, { level: 6 });
 await Deno.writeFile(outPath, zipped);
 console.log(
-  `Packed ${Object.keys(files).length} files → ${outPath} (${zipped.byteLength} bytes)`,
+  `Packed ${
+    Object.keys(files).length
+  } files → ${outPath} (${zipped.byteLength} bytes)`,
 );
 console.log(`Upload in Admin → Settings → Public site.`);

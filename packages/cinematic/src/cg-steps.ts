@@ -2,17 +2,14 @@
 import {
   CHAR_TYPES,
   SKILLS,
+  templateDef,
   TEMPLATES,
   traitDef,
 } from "./data.ts";
 import { templateQualitySlug } from "./template.ts";
 import { attrBonusLine, grid2, traitLabel, traitName } from "./display.ts";
-import {
-  attrSpent,
-  drawbackSpent,
-  qualitySpent,
-  skillSpent,
-} from "./rules.ts";
+import { attrSpent, drawbackSpent, qualitySpent, skillSpent } from "./rules.ts";
+import { qualityBudget } from "./validation.ts";
 import type { ICinChar } from "./types.ts";
 
 export const W = 78;
@@ -30,11 +27,14 @@ export function pointsLine(
   if (!t) {
     return " Points spent: -- / --                    Remaining: --";
   }
+  // supplement Ch.1: the pools are separate. Drawbacks have their own
+  // cap and grant no Quality points, so the Quality budget is the
+  // character's Quality allowance alone.
   const budget = kind === "attr"
     ? t.attrPoints
     : kind === "skill"
     ? t.skillPoints
-    : t.qualityPoints + drawbackSpent(c);
+    : qualityBudget(c);
   const spent = kind === "attr"
     ? attrSpent(c)
     : kind === "skill"
@@ -86,7 +86,7 @@ export function step2(c: ICinChar): string[] {
   lines.push(cmdLine("Example: +cg/attr Strength=3", ""));
   lines.push("");
   lines.push(cmdLine("+cg/back", "Return to Concept"));
-  lines.push(cmdLine("+cg/next", "Continue to Skills"));
+  lines.push(cmdLine("+cg/next", "Continue to Supernatural Type"));
   return lines;
 }
 
@@ -135,8 +135,13 @@ export function step4(c: ICinChar): string[] {
   lines.push(`%chQUALITIES & POWERS%cn`);
   lines.push(DIV);
   const cells: [string, string][] = [];
-  if (c.template && c.template !== "Mortal") {
-    cells.push([c.template, "--"]);
+  // The template's own Quality is already in c.qualities — only show the
+  // package row when the Quality is not there (e.g. a gifted template).
+  const tq = c.template && c.template !== "Mortal"
+    ? templateQualitySlug(templateDef(c.template)?.slug ?? "")
+    : undefined;
+  if (tq && !c.qualities.some((e) => e.slug === tq)) {
+    cells.push([c.template, traitLabel({ slug: tq, level: 1, note: "" })]);
   }
   for (const e of c.qualities) cells.push([traitName(e), traitLabel(e)]);
   if (cells.length === 0) lines.push(` (none)`);
@@ -147,8 +152,12 @@ export function step4(c: ICinChar): string[] {
       ` automatically.`,
   );
   lines.push(
-    ` Use rating 1 for fixed Qualities; use the desired level for` +
-      ` rated ones.`,
+    ` A package is bought once (level 1). A rating takes the level` +
+      ` you want.`,
+  );
+  lines.push(
+    ` A tier takes the version number — +cg/info shows the` +
+      ` schedule.`,
   );
   lines.push(
     ` Prerequisites apply. Restricted purchases require staff` +
@@ -160,7 +169,7 @@ export function step4(c: ICinChar): string[] {
   lines.push(cmdLine("+cg/catalog qualities", "Browse Qualities"));
   lines.push(cmdLine("+cg/info <Quality>", "Read cost/prereqs"));
   lines.push("");
-  lines.push(cmdLine("+cg/back", "Return to Skills"));
+  lines.push(cmdLine("+cg/back", "Return to Supernatural Type"));
   lines.push(cmdLine("+cg/next", "Continue to Drawbacks"));
   return lines;
 }

@@ -172,8 +172,7 @@ Deno.test(
   "mergeConfigFromSample: does not overwrite live layout",
   OPTS,
   () => {
-    const liveHdr =
-      "[center(%ch%cr%0%cn,%1,%cg=%cn)]";
+    const liveHdr = "[center(%ch%cr%0%cn,%1,%cg=%cn)]";
     const live = {
       server: { plugins: ["@ursamu/help"] },
       game: {

@@ -23,28 +23,53 @@ import type { IWoDChar } from "../core/types.ts";
 
 function mkChar(over: Partial<IWoDChar> = {}): IWoDChar {
   return {
-    id: "c", playerId: "p", splat: "wta", status: "approved", chargenStep: 6,
+    id: "c",
+    playerId: "p",
+    splat: "wta",
+    status: "approved",
+    chargenStep: 6,
     concept: "",
     attributePriority: ["", "", ""] as [string, string, string],
     attributes: {
-      Strength: 3, Dexterity: 3, Stamina: 3,
-      Charisma: 3, Manipulation: 3, Appearance: 3,
-      Perception: 3, Intelligence: 3, Wits: 3,
+      Strength: 3,
+      Dexterity: 3,
+      Stamina: 3,
+      Charisma: 3,
+      Manipulation: 3,
+      Appearance: 3,
+      Perception: 3,
+      Intelligence: 3,
+      Wits: 3,
     },
     attributeSpecialties: {},
     abilityPriority: ["", "", ""] as [string, string, string],
     abilities: {
-      Empathy: 3, Subterfuge: 3, Athletics: 3, Brawl: 3,
-      Intimidation: 3, Meditation: 3, Occult: 3, Technology: 3,
+      Empathy: 3,
+      Subterfuge: 3,
+      Athletics: 3,
+      Brawl: 3,
+      Intimidation: 3,
+      Meditation: 3,
+      Occult: 3,
+      Technology: 3,
     },
     abilitySpecialties: {},
     backgrounds: {},
-    willpower: 6, willpowerCurrent: 6,
-    rage: 5, rageCurrent: 5,
-    gnosis: 6, gnosisCurrent: 6,
-    freebiesRemaining: 0, freebiesLog: [],
-    xpTotal: 100, xpSpent: 0, notes: [], staffNotes: "",
-    statLog: [], createdAt: 0, updatedAt: 0,
+    willpower: 6,
+    willpowerCurrent: 6,
+    rage: 5,
+    rageCurrent: 5,
+    gnosis: 6,
+    gnosisCurrent: 6,
+    freebiesRemaining: 0,
+    freebiesLog: [],
+    xpTotal: 100,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     breed: "homid",
     auspice: "philodox",
     tribe: "bone-gnawers",
@@ -179,7 +204,10 @@ describe("comboGifts XP + canLearn", () => {
     }
   });
   it("canLearnCombo returns reason on missing prereqs", () => {
-    const r = canLearnCombo(mkChar({ tribe: "bone-gnawers" }), "cooking-the-books");
+    const r = canLearnCombo(
+      mkChar({ tribe: "bone-gnawers" }),
+      "cooking-the-books",
+    );
     assertFalse(r.ok);
     assert(r.reason.length > 0);
   });
@@ -211,7 +239,8 @@ describe("comboGifts activation", () => {
       tribe: "bone-gnawers",
       gifts: ["Cooking", "Persuasion"],
       comboGifts: ["cooking-the-books"],
-      gnosis: 0, gnosisCurrent: 0,
+      gnosis: 0,
+      gnosisCurrent: 0,
     });
     const r = activateCombo(char, "cooking-the-books");
     assertFalse(r.ok);

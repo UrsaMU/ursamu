@@ -2,11 +2,11 @@
  * CGEN job find / complete / comment helpers.
  */
 import {
-  jobs,
-  jobArchive,
-  jobHooks,
   type IJob,
   type IJobComment,
+  jobArchive,
+  jobHooks,
+  jobs,
 } from "@ursamu/jobs";
 
 export type JobTouchResult = {

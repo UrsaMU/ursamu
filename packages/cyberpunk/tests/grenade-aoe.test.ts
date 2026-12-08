@@ -3,7 +3,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { resolveGrenadeHit, resolveAoeSave } from "../engine/grenade.ts";
+import { resolveAoeSave, resolveGrenadeHit } from "../engine/grenade.ts";
 import { getWeapon } from "../data/weapons.ts";
 import { defaultAmmoForWeaponType } from "../data/ammo.ts";
 
@@ -17,7 +17,11 @@ describe("resolveGrenadeHit() — frag grenade applies to all targets with AP", 
     // Three targets with different SP tiers.
     const sps = [0, 11, 14]; // none, medium, heavy
     const results = sps.map((sp) =>
-      resolveGrenadeHit({ damageDice: frag.damageDice, ammoType: ammo, defenderSp: sp })
+      resolveGrenadeHit({
+        damageDice: frag.damageDice,
+        ammoType: ammo,
+        defenderSp: sp,
+      })
     );
 
     // Each result is computed; none blocked (AP cannot be blocked).

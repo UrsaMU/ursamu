@@ -3,7 +3,7 @@
  * Exits section (and EXITFORMAT) must be omitted entirely.
  */
 import { assertEquals } from "@std/assert";
-import { visibleExitsForLook, execLook } from "../src/verbs/look.ts";
+import { execLook, visibleExitsForLook } from "../src/verbs/look.ts";
 import type { IDBObj, IUrsamuSDK } from "../src/commands/types.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

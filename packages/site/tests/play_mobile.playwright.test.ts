@@ -8,11 +8,7 @@
  * Defaults BASE_URL to http://127.0.0.1:4203. Skips cleanly when
  * the game is down or Playwright browsers are missing.
  */
-import {
-  assert,
-  assertEquals,
-  assertStringIncludes,
-} from "jsr:@std/assert@1";
+import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -22,8 +18,7 @@ const BASE = (Deno.env.get("BASE_URL") || "http://127.0.0.1:4203")
 /** iPhone 12 / 13 logical CSS size */
 const MOBILE = {
   viewport: { width: 390, height: 844 },
-  userAgent:
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) " +
+  userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) " +
     "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 " +
     "Mobile/15E148 Safari/604.1",
   isMobile: true,
@@ -32,10 +27,12 @@ const MOBILE = {
 
 function hasPlaywright(): boolean {
   const home = Deno.env.get("HOME") || "";
-  for (const p of [
-    home + "/Library/Caches/ms-playwright",
-    home + "/.cache/ms-playwright",
-  ]) {
+  for (
+    const p of [
+      home + "/Library/Caches/ms-playwright",
+      home + "/.cache/ms-playwright",
+    ]
+  ) {
     try {
       Deno.statSync(p);
       return true;
@@ -146,11 +143,14 @@ Deno.test(
       const page = await context.newPage();
 
       // Login page
-      await page.goto(BASE + "/login?next=" +
-        encodeURIComponent("/play"), {
-        waitUntil: "networkidle",
-        timeout: 30000,
-      });
+      await page.goto(
+        BASE + "/login?next=" +
+          encodeURIComponent("/play"),
+        {
+          waitUntil: "networkidle",
+          timeout: 30000,
+        },
+      );
       await page.waitForSelector("#auth-username", {
         timeout: 15000,
       });
@@ -264,8 +264,7 @@ Deno.test(
       );
 
       // Hamburger / nav toggle
-      const toggleSel =
-        ".site-nav__toggle, [data-nav-toggle], " +
+      const toggleSel = ".site-nav__toggle, [data-nav-toggle], " +
         ".site-nav button[aria-expanded]";
       const toggleCount = await page.locator(toggleSel).count();
       if (toggleCount > 0) {

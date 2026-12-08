@@ -172,7 +172,7 @@ export async function runPackagesWizard() {
   } else {
     console.log("No deno.json found in the current directory.");
     const createNew = prompt(
-      "Create a basic deno.json in this directory? (y/N)"
+      "Create a basic deno.json in this directory? (y/N)",
     );
     if (createNew?.toLowerCase() === "y") {
       denoJson = {
@@ -220,7 +220,7 @@ export async function runPackagesWizard() {
 
     console.log("");
     console.log(
-      "Enter a number to toggle, or press Enter (or 'done') to save & exit."
+      "Enter a number to toggle, or press Enter (or 'done') to save & exit.",
     );
 
     const input = prompt("Selection:")?.trim();
@@ -255,7 +255,7 @@ export async function runPackagesWizard() {
   try {
     await Deno.writeTextFile(
       denoJsonPath,
-      JSON.stringify(denoJson, null, 2)
+      JSON.stringify(denoJson, null, 2),
     );
     console.log("");
     console.log(`Successfully updated ${denoJsonPath}!`);

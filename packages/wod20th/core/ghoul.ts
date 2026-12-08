@@ -43,9 +43,7 @@ export function ghoulStatus(
   const daysSinceFed = last !== undefined
     ? Math.floor((now - last) / (24 * 60 * 60 * 1000))
     : null;
-  const inWithdrawal = last === undefined
-    ? false
-    : now - last > GHOUL_VITAE_MS;
+  const inWithdrawal = last === undefined ? false : now - last > GHOUL_VITAE_MS;
   return {
     isGhoul: true,
     domitorId: char.domitorId,
@@ -96,8 +94,7 @@ export function feedGhoulVitae(
   ghoul.bonds = bonds;
   return {
     ok: true,
-    message:
-      `Fed ${n} vitae to ghoul. Ghoul BP ` +
+    message: `Fed ${n} vitae to ghoul. Ghoul BP ` +
       `${ghoul.bloodPool}/${gMax}; dependency clock reset. ` +
       `Bond ${bonds[domitor.id]}/3.`,
   };
@@ -163,8 +160,7 @@ export function applyGhoulWithdrawal(
     return {
       ok: true,
       withdrew: false,
-      message:
-        `Still maintained (${daysLeft} day(s) until withdrawal).`,
+      message: `Still maintained (${daysLeft} day(s) until withdrawal).`,
     };
   }
   ghoul.ghoulDisciplines = undefined;
@@ -177,8 +173,7 @@ export function applyGhoulWithdrawal(
   return {
     ok: true,
     withdrew: true,
-    message:
-      "Withdrawal: Disciplines lost, vitae gone. " +
+    message: "Withdrawal: Disciplines lost, vitae gone. " +
       "Aging resumes -- without vitae the ghoul will die of age " +
       "or become mortal again (ST).",
   };

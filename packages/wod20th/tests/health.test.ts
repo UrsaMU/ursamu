@@ -3,16 +3,16 @@ import { assertEquals, assertStrictEquals } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
 import {
-  initTrack,
-  getTrack,
   applyDamage,
+  getTrack,
   healDamage,
-  parseDamageType,
-  markChar,
-  markCell,
   HEALTH_TRACK_SIZE,
+  initTrack,
+  markCell,
+  markChar,
+  parseDamageType,
 } from "../core/health.ts";
-import type { IWoDChar, DamageMark } from "../core/types.ts";
+import type { DamageMark, IWoDChar } from "../core/types.ts";
 
 // -- Helpers ----------------------------------------------------------------
 
@@ -98,8 +98,8 @@ describe("applyDamage", () => {
 
   it("overflow bashing upgrades existing bashing to lethal", () => {
     const char = minChar() as IWoDChar;
-    applyDamage(char, "B", 7);                   // fill with bashing
-    const overflow = applyDamage(char, "B", 3);  // 3 overflow -> upgrade B->L
+    applyDamage(char, "B", 7); // fill with bashing
+    const overflow = applyDamage(char, "B", 3); // 3 overflow -> upgrade B->L
     assertEquals(char.healthTrack!.filter((m) => m === "L").length, 3);
     assertEquals(char.healthTrack!.filter((m) => m === "B").length, 4);
     assertEquals(overflow, 0);
@@ -107,8 +107,8 @@ describe("applyDamage", () => {
 
   it("overflow bashing kills when track has no bashing to upgrade", () => {
     const char = minChar() as IWoDChar;
-    applyDamage(char, "L", 7);                   // fill with lethal
-    const overflow = applyDamage(char, "B", 2);  // no B to upgrade -- overflow
+    applyDamage(char, "L", 7); // fill with lethal
+    const overflow = applyDamage(char, "B", 2); // no B to upgrade -- overflow
     assertEquals(overflow, 2);
     assertEquals(char.healthTrack!.every((m) => m === "L"), true);
   });
@@ -164,7 +164,7 @@ describe("healDamage", () => {
     healDamage(char, "all", 2);
     // bashing healed first
     const bashing = char.healthTrack!.filter((m) => m === "B").length;
-    const lethal  = char.healthTrack!.filter((m) => m === "L").length;
+    const lethal = char.healthTrack!.filter((m) => m === "L").length;
     assertStrictEquals(bashing, 0);
     assertStrictEquals(lethal, 2);
   });
@@ -221,7 +221,7 @@ describe("markChar", () => {
     assertStrictEquals(markChar("B"), "/");
     assertStrictEquals(markChar("L"), "X");
     assertStrictEquals(markChar("A"), "*");
-    assertStrictEquals(markChar(""),  " ");
+    assertStrictEquals(markChar(""), " ");
   });
 });
 
@@ -230,6 +230,6 @@ describe("markCell", () => {
     assertStrictEquals(markCell("B"), "[/]");
     assertStrictEquals(markCell("L"), "[X]");
     assertStrictEquals(markCell("A"), "[*]");
-    assertStrictEquals(markCell(""),  "[ ]");
+    assertStrictEquals(markCell(""), "[ ]");
   });
 });

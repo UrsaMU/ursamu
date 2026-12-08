@@ -2,7 +2,11 @@ import type { ITransport } from "./types.ts";
 import type { ICoreContext } from "../dispatch/types.ts";
 import { runPipeline } from "../dispatch/pipeline.ts";
 import { sessions } from "../session/store.ts";
-import { registerSender, trackSocket, untrackSocket } from "../broadcast/send.ts";
+import {
+  registerSender,
+  trackSocket,
+  untrackSocket,
+} from "../broadcast/send.ts";
 import { gameHooks } from "../events/hooks.ts";
 import { getConfig } from "../config/mod.ts";
 import { log } from "../logging/index.ts";
@@ -15,8 +19,14 @@ const MAX_MSG_BYTES = 65536;
 const AUTH_RATE_LIMIT = 5;
 const AUTH_RATE_WINDOW_MS = 60_000; // 5 attempts per minute per socket
 
-interface RateEntry { count: number; resetAt: number; }
-interface SocketMeta { socket: WebSocket; remoteIp: string; }
+interface RateEntry {
+  count: number;
+  resetAt: number;
+}
+interface SocketMeta {
+  socket: WebSocket;
+  remoteIp: string;
+}
 
 const _sockets = new Map<string, SocketMeta>();
 const _rateLimits = new Map<string, RateEntry>();
@@ -28,7 +38,10 @@ export function isRateLimitedForAuth(socketId: string): boolean {
   const now = Date.now();
   const entry = _authRateLimits.get(socketId);
   if (!entry || now >= entry.resetAt) {
-    _authRateLimits.set(socketId, { count: 1, resetAt: now + AUTH_RATE_WINDOW_MS });
+    _authRateLimits.set(socketId, {
+      count: 1,
+      resetAt: now + AUTH_RATE_WINDOW_MS,
+    });
     return false;
   }
   entry.count++;
@@ -82,7 +95,11 @@ function sendToSocket(socketId: string, msg: string): void {
 }
 
 /** Send a structured payload {msg, data} directly to a socket. */
-export function sendPayload(socketId: string, msg: string, data: Record<string, unknown>): void {
+export function sendPayload(
+  socketId: string,
+  msg: string,
+  data: Record<string, unknown>,
+): void {
   const meta = _sockets.get(socketId);
   if (!meta) return;
   try {
@@ -105,7 +122,10 @@ function isRateLimited(socketId: string): boolean {
 
 function trackIp(socketId: string, ip: string): void {
   let set = _connectionsPerIp.get(ip);
-  if (!set) { set = new Set(); _connectionsPerIp.set(ip, set); }
+  if (!set) {
+    set = new Set();
+    _connectionsPerIp.set(ip, set);
+  }
   set.add(socketId);
 }
 
@@ -285,7 +305,9 @@ export function handleWebSocketConnection(
     await handleMessage(socketId, event.data);
   };
 
-  socket.addEventListener("close", () => { handleClose(socketId); });
+  socket.addEventListener("close", () => {
+    handleClose(socketId);
+  });
 
   socket.addEventListener("error", (e) => {
     log("error", "ws:error", { socketId, error: String(e) });
@@ -301,13 +323,17 @@ export const websocketTransport: ITransport = {
 
   start(): Promise<void> {
     registerSender(sendToSocket);
-    const port = getConfig<number>("server.wsPort", getConfig<number>("server.ws", 4202));
+    const port = getConfig<number>(
+      "server.wsPort",
+      getConfig<number>("server.ws", 4202),
+    );
     _server = Deno.serve({ port }, (req) => {
       const upgrade = req.headers.get("upgrade");
       if (upgrade?.toLowerCase() !== "websocket") {
         return new Response("Upgrade required", { status: 426 });
       }
-      const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+      const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+        "";
       const url = new URL(req.url);
       const clientType = url.searchParams.get("clientType") || "web";
       const reconnect = url.searchParams.get("reconnect") === "true";

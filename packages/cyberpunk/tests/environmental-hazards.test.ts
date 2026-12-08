@@ -1,13 +1,17 @@
 /**
  * Tests — Environmental Hazard Calculations
  */
-import { assertEquals, assertGreaterOrEqual, assertLessOrEqual } from "@std/assert";
+import {
+  assertEquals,
+  assertGreaterOrEqual,
+  assertLessOrEqual,
+} from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
   fallDiceCount,
-  rollFallDamage,
   fireDamage,
   rollElectrocutionDamage,
+  rollFallDamage,
 } from "../commands/environment.ts";
 
 describe("fallDiceCount()", () => {

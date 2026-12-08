@@ -48,9 +48,7 @@ export async function createDomain(
     sect,
     area: "",
     ruler,
-    offices: ruler
-      ? [{ office: "prince", charId: ruler }]
-      : [],
+    offices: ruler ? [{ office: "prince", charId: ruler }] : [],
     notes: "",
     createdAt: now,
     updatedAt: now,

@@ -16,15 +16,26 @@ export async function findXpByChar(charId: string): Promise<IXpEntry[]> {
 }
 
 /** Most recent N entries for a character. */
-export async function findRecentXp(charId: string, limit = 10): Promise<IXpEntry[]> {
+export async function findRecentXp(
+  charId: string,
+  limit = 10,
+): Promise<IXpEntry[]> {
   const all = await findXpByChar(charId);
   return all.slice(-limit);
 }
 
 /** XP summary: total awarded, total spent, remaining. */
-export async function xpSummary(charId: string): Promise<{ total: number; spent: number; remaining: number }> {
+export async function xpSummary(
+  charId: string,
+): Promise<{ total: number; spent: number; remaining: number }> {
   const entries = await findXpByChar(charId);
-  const total  = entries.filter((e) => e.type === "award").reduce((s, e) => s + e.amount, 0);
-  const spent  = entries.filter((e) => e.type === "spend").reduce((s, e) => s + Math.abs(e.amount), 0);
+  const total = entries.filter((e) => e.type === "award").reduce(
+    (s, e) => s + e.amount,
+    0,
+  );
+  const spent = entries.filter((e) => e.type === "spend").reduce(
+    (s, e) => s + Math.abs(e.amount),
+    0,
+  );
   return { total, spent, remaining: total - spent };
 }

@@ -45,16 +45,29 @@ function mockU(opts: MockOpts) {
   const sent: Array<{ msg: string; to?: string }> = [];
   return Object.assign({
     me: opts.me,
-    here: { id: "room-1", name: "Room", flags: new Set(["room"]), state: {}, location: "", contents: [] },
+    here: {
+      id: "room-1",
+      name: "Room",
+      flags: new Set(["room"]),
+      state: {},
+      location: "",
+      contents: [],
+    },
     cmd: { name: "+sept", original: "", args: opts.args ?? [], switches: [] },
     send: (m: string, to?: string) => sent.push({ msg: m, to }),
     broadcast: () => {},
     canEdit: async () => true,
-    db: { modify: async () => {}, search: async () => [], create: async () => ({}), destroy: async () => {} },
+    db: {
+      modify: async () => {},
+      search: async () => [],
+      create: async () => ({}),
+      destroy: async () => {},
+    },
     util: {
       target: async () => opts.targetResult ?? null,
       displayName: (o: IDBObj) => o.name ?? "Unknown",
-      stripSubs: (s: string) => s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),
       rjust: (s: string, w: number) => s.padStart(w),
@@ -117,26 +130,33 @@ Deno.test("AUDIT: +sept/leader -- non-staff rejected", OPTS, async () => {
   await deleteSept(s.id);
 });
 
-Deno.test("AUDIT: +sept/position -- non-leader / non-staff rejected", OPTS, async () => {
-  await cleanupSept("Pos-Aud");
-  const exec = getExec("+sept");
-  const leader = await makeChar("aud-pos-leader", "wta");
-  const random = await makeChar("aud-pos-random", "wta");
-  const randomDB = mockPlayer({ id: random.playerId, name: "Random" });
-  const sept = await createSept("Pos-Aud");
-  sept.leader = leader.id;
-  await saveSept(sept);
+Deno.test(
+  "AUDIT: +sept/position -- non-leader / non-staff rejected",
+  OPTS,
+  async () => {
+    await cleanupSept("Pos-Aud");
+    const exec = getExec("+sept");
+    const leader = await makeChar("aud-pos-leader", "wta");
+    const random = await makeChar("aud-pos-random", "wta");
+    const randomDB = mockPlayer({ id: random.playerId, name: "Random" });
+    const sept = await createSept("Pos-Aud");
+    sept.leader = leader.id;
+    await saveSept(sept);
 
-  await exec(mockU({
-    me: mockPlayer({ id: random.playerId }), // not leader, not staff
-    args: ["position", "Pos-Aud/Random=Sneak"],
-    targetResult: randomDB,
-  }));
-  const re = await findSeptById(sept.id);
-  assertEquals(re?.positions[random.id], undefined,
-    "non-leader must not be able to set positions");
-  await deleteSept(sept.id);
-});
+    await exec(mockU({
+      me: mockPlayer({ id: random.playerId }), // not leader, not staff
+      args: ["position", "Pos-Aud/Random=Sneak"],
+      targetResult: randomDB,
+    }));
+    const re = await findSeptById(sept.id);
+    assertEquals(
+      re?.positions[random.id],
+      undefined,
+      "non-leader must not be able to set positions",
+    );
+    await deleteSept(sept.id);
+  },
+);
 
 Deno.test("AUDIT: +sept/join -- non-alpha rejected", OPTS, async () => {
   await cleanupSept("Join-Aud");
@@ -146,8 +166,10 @@ Deno.test("AUDIT: +sept/join -- non-alpha rejected", OPTS, async () => {
   const pack = await createPack("JoinAudPack", alpha.id);
   pack.members.push(beta.id);
   await savePack(pack);
-  alpha.packId = pack.id; await saveChar(alpha);
-  beta.packId  = pack.id; await saveChar(beta);
+  alpha.packId = pack.id;
+  await saveChar(alpha);
+  beta.packId = pack.id;
+  await saveChar(beta);
 
   const sept = await createSept("Join-Aud");
   await exec(mockU({
@@ -161,38 +183,62 @@ Deno.test("AUDIT: +sept/join -- non-alpha rejected", OPTS, async () => {
   await deleteSept(sept.id);
 });
 
-Deno.test("AUDIT: +sept/disband -- blocked while packs remain", OPTS, async () => {
-  await cleanupSept("Disband-Aud");
-  const exec = getExec("+sept");
-  const s = await createSept("Disband-Aud");
-  s.packIds = ["p-stuck"];
-  await saveSept(s);
-  await exec(mockU({
-    me: mockPlayer({ id: "aud-d", flags: new Set(["player", "connected", "wizard"]) }),
-    args: ["disband", "Disband-Aud"],
-  }));
-  assert(await findSeptById(s.id), "disband must be blocked while packs remain");
-  await deleteSept(s.id);
-});
+Deno.test(
+  "AUDIT: +sept/disband -- blocked while packs remain",
+  OPTS,
+  async () => {
+    await cleanupSept("Disband-Aud");
+    const exec = getExec("+sept");
+    const s = await createSept("Disband-Aud");
+    s.packIds = ["p-stuck"];
+    await saveSept(s);
+    await exec(mockU({
+      me: mockPlayer({
+        id: "aud-d",
+        flags: new Set(["player", "connected", "wizard"]),
+      }),
+      args: ["disband", "Disband-Aud"],
+    }));
+    assert(
+      await findSeptById(s.id),
+      "disband must be blocked while packs remain",
+    );
+    await deleteSept(s.id);
+  },
+);
 
-Deno.test("AUDIT: +sept/bind -- caern already bound to another sept is rejected", OPTS, async () => {
-  await cleanupSept("Rebind-A");
-  await cleanupSept("Rebind-B");
-  const exec = getExec("+sept");
-  const { createCaern: mkc, deleteCaern: rmc } = await import("../db/caernDb.ts");
-  const caern = await mkc("Shared-Caern", 2, "Honor");
-  const a = await createSept("Rebind-A");
-  a.caernId = caern.id; await saveSept(a);
-  const b = await createSept("Rebind-B");
+Deno.test(
+  "AUDIT: +sept/bind -- caern already bound to another sept is rejected",
+  OPTS,
+  async () => {
+    await cleanupSept("Rebind-A");
+    await cleanupSept("Rebind-B");
+    const exec = getExec("+sept");
+    const { createCaern: mkc, deleteCaern: rmc } = await import(
+      "../db/caernDb.ts"
+    );
+    const caern = await mkc("Shared-Caern", 2, "Honor");
+    const a = await createSept("Rebind-A");
+    a.caernId = caern.id;
+    await saveSept(a);
+    const b = await createSept("Rebind-B");
 
-  await exec(mockU({
-    me: mockPlayer({ id: "aud-rb", flags: new Set(["player", "connected", "wizard"]) }),
-    args: ["bind", "Rebind-B/Shared-Caern"],
-  }));
-  const re = await findSeptById(b.id);
-  assertEquals(re?.caernId, undefined, "must not bind a caern already bound elsewhere");
+    await exec(mockU({
+      me: mockPlayer({
+        id: "aud-rb",
+        flags: new Set(["player", "connected", "wizard"]),
+      }),
+      args: ["bind", "Rebind-B/Shared-Caern"],
+    }));
+    const re = await findSeptById(b.id);
+    assertEquals(
+      re?.caernId,
+      undefined,
+      "must not bind a caern already bound elsewhere",
+    );
 
-  await deleteSept(a.id);
-  await deleteSept(b.id);
-  await rmc(caern.id);
-});
+    await deleteSept(a.id);
+    await deleteSept(b.id);
+    await rmc(caern.id);
+  },
+);

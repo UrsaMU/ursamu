@@ -6,8 +6,8 @@ import { resolveGlobalFormat } from "../format/handlers.ts";
 export async function execPs(u: IUrsamuSDK): Promise<void> {
   const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
   const ref = (u.cmd.args[1] ?? "").trim();
-  const staff =
-    u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
+  const staff = u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+    u.me.flags.has("superuser");
 
   const wantAll = sw === "all";
   const wantLong = sw === "long";
@@ -51,7 +51,9 @@ export async function execPs(u: IUrsamuSDK): Promise<void> {
 
   for (const e of timeEntries) {
     const secs = Math.max(0, Math.ceil((e.scheduledAt - now) / 1000));
-    const cmd = e.command.length > 50 ? e.command.slice(0, 47) + "..." : e.command;
+    const cmd = e.command.length > 50
+      ? e.command.slice(0, 47) + "..."
+      : e.command;
     const defaultText = wantLong
       ? `%chPID:%cn ${e.pid}  %ch[%cn${secs}s%ch]%cn  exec:#${e.executor}  enact:#${e.enactor}  ${cmd}`
       : `%chPID:%cn ${e.pid}  %ch[%cn${secs}s%ch]%cn  #${e.executor}: ${cmd}`;
@@ -59,7 +61,9 @@ export async function execPs(u: IUrsamuSDK): Promise<void> {
   }
 
   for (const e of semEntries) {
-    const cmd = e.command.length > 50 ? e.command.slice(0, 47) + "..." : e.command;
+    const cmd = e.command.length > 50
+      ? e.command.slice(0, 47) + "..."
+      : e.command;
     const defaultText = wantLong
       ? `%chPID:%cn ${e.pid}  %ch[SEM:#${e.semaphoreId}]%cn  exec:#${e.executor}  enact:#${e.enactor}  ${cmd}`
       : `%chPID:%cn ${e.pid}  %ch[SEM:#${e.semaphoreId}]%cn  #${e.executor}: ${cmd}`;
@@ -68,7 +72,11 @@ export async function execPs(u: IUrsamuSDK): Promise<void> {
 
   const renderedRows: string[] = [];
   for (const r of rows) {
-    const rowOverride = await resolveGlobalFormat(u, "PSROWFORMAT", r.defaultText);
+    const rowOverride = await resolveGlobalFormat(
+      u,
+      "PSROWFORMAT",
+      r.defaultText,
+    );
     renderedRows.push(rowOverride != null ? rowOverride : r.defaultText);
   }
 
@@ -76,7 +84,8 @@ export async function execPs(u: IUrsamuSDK): Promise<void> {
   const footerLine = u.util.ljust("", 78, "-");
   const totalLine =
     `%chTotal:%cn ${timeEntries.length} time-delayed, ${semEntries.length} semaphore-blocked`;
-  const defaultBlock = [headerLine, ...renderedRows, footerLine, totalLine].join("\n");
+  const defaultBlock = [headerLine, ...renderedRows, footerLine, totalLine]
+    .join("\n");
 
   const blockOverride = await resolveGlobalFormat(u, "PSFORMAT", defaultBlock);
   if (blockOverride != null) {

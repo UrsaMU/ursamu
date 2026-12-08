@@ -27,7 +27,9 @@ function ciGet(obj: Record<string, number> | undefined, key: string): number {
 }
 
 function concealedItemsOf(target: AnyObj): AnyObj[] {
-  const items: AnyObj[] = Array.isArray(target?.contents) ? target.contents : [];
+  const items: AnyObj[] = Array.isArray(target?.contents)
+    ? target.contents
+    : [];
   return items.filter((it) => getEqMeta(it).concealed === true);
 }
 
@@ -36,7 +38,8 @@ addCmd({
   pattern: /^\+spot(?:\s+(.+))?$/i,
   lock: "connected",
   category: "General",
-  help: `+spot [<target>]  -- Active Perception + Awareness check for concealed gear.
+  help:
+    `+spot [<target>]  -- Active Perception + Awareness check for concealed gear.
 
   With no target, scans everyone in the room. With a target, scans just
   that character. Each concealed item rolls against its concealability:
@@ -59,7 +62,10 @@ SEE ALSO: +help conceal, +help wod20th`,
     let targets: AnyObj[];
     if (arg) {
       const t = await u.util.target(u.me, arg, false);
-      if (!t) { u.send(`Target not found: ${arg}`); return; }
+      if (!t) {
+        u.send(`Target not found: ${arg}`);
+        return;
+      }
       targets = [t];
     } else {
       // deno-lint-ignore no-explicit-any
@@ -73,7 +79,10 @@ SEE ALSO: +help conceal, +help wod20th`,
     const char = await findByPlayer(u.me.id).catch(() => null);
     let pool = 1;
     if (char) {
-      const perc = ciGet(char.attributes as Record<string, number>, "Perception");
+      const perc = ciGet(
+        char.attributes as Record<string, number>,
+        "Perception",
+      );
       const awar = ciGet(char.abilities as Record<string, number>, "Awareness");
       pool = perc + awar;
       const penalty = woundPenalty(char);
@@ -112,7 +121,10 @@ SEE ALSO: +help conceal, +help wod20th`,
       }
     }
 
-    if (!anyHidden) { u.send("Nothing hidden you can see."); return; }
+    if (!anyHidden) {
+      u.send("Nothing hidden you can see.");
+      return;
+    }
     u.send(frame("Spot", lines));
   },
 });

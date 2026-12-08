@@ -9,7 +9,7 @@ export type DamageMark = "" | "B" | "L" | "A";
 // -- Freebie + audit trails -------------------------------------------------
 
 export interface IFreebieEntry {
-  trait: string;   // e.g. "Strength", "Melee", "gnosis", "Razor Claws"
+  trait: string; // e.g. "Strength", "Melee", "gnosis", "Razor Claws"
   dots: number;
   cost: number;
   timestamp: number;
@@ -45,10 +45,10 @@ export interface IVoteEntry {
  * in poses. Default they/them/their/theirs.
  */
 export interface IPronounSet {
-  subject:    string;  // he   | she  | they  | it
-  object:     string;  // him  | her  | them  | it
-  possessive: string;  // his  | her  | their | its   (adjective: "%p talons")
-  absolute:   string;  // his  | hers | theirs| its   (absolute: "the talons are %a")
+  subject: string; // he   | she  | they  | it
+  object: string; // him  | her  | them  | it
+  possessive: string; // his  | her  | their | its   (adjective: "%p talons")
+  absolute: string; // his  | hers | theirs| its   (absolute: "the talons are %a")
 }
 
 /**
@@ -88,20 +88,20 @@ export interface IWoDChar {
 
   // Step 1 -- Concept
   concept: string;
-  moniker?: string;     // IC alias/nickname -- shown in sheet header instead of fullName
+  moniker?: string; // IC alias/nickname -- shown in sheet header instead of fullName
   /** WtA: deed name shown to others while in a non-homid form. Login name is unchanged. */
   deedName?: string;
-  fullName?: string;    // IC full name (login name is the in-game name)
-  age?: string;         // character age (string to allow "appears 25")
-  nature?: string;      // Nature archetype (e.g. Survivor, Caregiver)
-  demeanor?: string;    // Demeanor archetype
-  breed?: string;       // wta/kinfolk only
-  auspice?: string;     // wta only
-  tribe?: string;       // wta only
-  deformity?: string;   // wta metis only
-  clan?: string;        // vtm only (id or canonical name)
-  generation?: number;  // vtm only (default 13)
-  sire?: string;        // vtm only -- sire's name (set by +embrace)
+  fullName?: string; // IC full name (login name is the in-game name)
+  age?: string; // character age (string to allow "appears 25")
+  nature?: string; // Nature archetype (e.g. Survivor, Caregiver)
+  demeanor?: string; // Demeanor archetype
+  breed?: string; // wta/kinfolk only
+  auspice?: string; // wta only
+  tribe?: string; // wta only
+  deformity?: string; // wta metis only
+  clan?: string; // vtm only (id or canonical name)
+  generation?: number; // vtm only (default 13)
+  sire?: string; // vtm only -- sire's name (set by +embrace)
 
   // Step 3 -- Attributes (extra dots above base 1)
   attributePriority: [string, string, string];
@@ -127,25 +127,25 @@ export interface IWoDChar {
    * (Contacts field, Ally identity, etc.). Key = background name.
    */
   backgroundDetails?: Record<string, string>;
-  gifts?: string[];  // wta/kinfolk -- exactly 3 for wta
+  gifts?: string[]; // wta/kinfolk -- exactly 3 for wta
   renown?: { glory: number; honor: number; wisdom: number }; // wta only -- permanent
   renownTemp?: { glory: number; honor: number; wisdom: number }; // wta only -- temporary
 
   // Step 6 -- Finishing touches
-  rage?: number;       // wta only; derived from auspice table
-  gnosis?: number;     // wta + kinfolk; derived from breed table
-  willpower: number;   // derived from tribe/splat table
-  rank?: 1 | 2 | 3 | 4 | 5;  // wta only
+  rage?: number; // wta only; derived from auspice table
+  gnosis?: number; // wta + kinfolk; derived from breed table
+  willpower: number; // derived from tribe/splat table
+  rank?: 1 | 2 | 3 | 4 | 5; // wta only
 
   // -- VtM advantages --------------------------------------------------------
   /** Discipline dots keyed by canonical name (e.g. "Potence": 2). */
   disciplines?: Record<string, number>;
   /** Virtues: Conscience/Self-Control/Courage (or Path variants). */
   virtues?: Record<string, number>;
-  humanity?: number;     // or Path rating
-  path?: string;         // default "Humanity"
-  bloodPool?: number;    // current BP
-  bloodMax?: number;     // max BP from generation table
+  humanity?: number; // or Path rating
+  path?: string; // default "Humanity"
+  bloodPool?: number; // current BP
+  bloodMax?: number; // max BP from generation table
   bloodPerTurn?: number; // spend cap from generation
   /** VtM: true while in torpor (Incap + L/A). */
   inTorpor?: boolean;
@@ -271,8 +271,8 @@ export interface IWoDChar {
   packInvites?: string[];
   /**
    * Active reactive defense declared via +defend. Consumed (cleared) by the
-   * first +attack resolved against this character, or by `+init/next` /
-   * `+defend/clear`. When absent, the engine auto-rolls a half-pool fallback.
+   * first legal +attack resolved against this character, or by +init/next /
+   * +defend/clear. When absent, attacks are unopposed (no auto-roll).
    */
   pendingDefense?: {
     kind: "dodge" | "block" | "parry";
@@ -321,8 +321,8 @@ export interface IWoDChar {
   freebiesDone?: boolean;
 
   // XP
-  xpTotal: number;    // total XP awarded
-  xpSpent: number;    // total XP spent
+  xpTotal: number; // total XP awarded
+  xpSpent: number; // total XP spent
 
   // Player notes (background, personality, hooks, etc.)
   notes: INoteEntry[];
@@ -343,14 +343,14 @@ export interface IWoDChar {
 // -- Trait resolution -------------------------------------------------------
 
 export type TraitCategory =
-  | "string-enum"   // e.g. breed, auspice -- value must be in enumValues
-  | "string-free"   // e.g. concept, deformity -- any non-empty string
-  | "number"        // e.g. Strength, Melee, Pure Breed
-  | "specialty"     // e.g. Strength.specialty -- string stored in *Specialties record
-  | "composite"     // e.g. attrs.priority -- multi-part value
-  | "merit"         // +chargen/set merit=<name> -- costs freebies
-  | "flaw"          // +chargen/set flaw=<name> -- gives freebies (<=7 cap)
-  | "gift-auto";    // +chargen/set gift=<Name> -- auto-picks breed/auspice/tribe slot
+  | "string-enum" // e.g. breed, auspice -- value must be in enumValues
+  | "string-free" // e.g. concept, deformity -- any non-empty string
+  | "number" // e.g. Strength, Melee, Pure Breed
+  | "specialty" // e.g. Strength.specialty -- string stored in *Specialties record
+  | "composite" // e.g. attrs.priority -- multi-part value
+  | "merit" // +chargen/set merit=<name> -- costs freebies
+  | "flaw" // +chargen/set flaw=<name> -- gives freebies (<=7 cap)
+  | "gift-auto"; // +chargen/set gift=<Name> -- auto-picks breed/auspice/tribe slot
 
 export interface ITraitResolution {
   found: boolean;
@@ -358,26 +358,26 @@ export interface ITraitResolution {
   category: TraitCategory;
   /** Dotted path into IWoDChar -- used by ChargenEngine to apply the value. */
   field: string;
-  enumValues?: string[];    // for string-enum
-  min?: number;             // for number
-  max?: number;             // hard cap (applies always)
-  stepMax?: number;         // soft cap enforced only before Step 6 freebies
-  parentTrait?: string;     // for specialty: the trait this specialty belongs to
+  enumValues?: string[]; // for string-enum
+  min?: number; // for number
+  max?: number; // hard cap (applies always)
+  stepMax?: number; // soft cap enforced only before Step 6 freebies
+  parentTrait?: string; // for specialty: the trait this specialty belongs to
 }
 
 // -- Splat definition -------------------------------------------------------
 
 export interface IFreebieTable {
-  attribute: number;   // 5
-  ability: number;     // 2
-  background: number;  // 1
-  gift?: number;       // 7 (wta)
-  rage?: number;       // 1 (wta)
-  gnosis?: number;     // 2 (wta + kinfolk)
+  attribute: number; // 5
+  ability: number; // 2
+  background: number; // 1
+  gift?: number; // 7 (wta)
+  rage?: number; // 1 (wta)
+  gnosis?: number; // 2 (wta + kinfolk)
   discipline?: number; // 7 (vtm)
-  virtue?: number;     // 2 (vtm)
-  humanity?: number;   // 1 (vtm)
-  willpower: number;   // 1
+  virtue?: number; // 2 (vtm)
+  humanity?: number; // 1 (vtm)
+  willpower: number; // 1
 }
 
 export interface IRiteDefRef {
@@ -413,10 +413,20 @@ export interface IKinfolkSplatExt {
 // -- VtM splat extension ------------------------------------------------------
 
 export type ClanWeaknessKind =
-  | "vitae_addict" | "frenzy_diff" | "sun_extra" | "animal_features"
-  | "feed_rate" | "no_reflection" | "derangement" | "appearance_zero"
-  | "vice" | "beauty_trance" | "clan_bond" | "soil_sleep"
-  | "feed_restrict" | "none";
+  | "vitae_addict"
+  | "frenzy_diff"
+  | "sun_extra"
+  | "animal_features"
+  | "feed_rate"
+  | "no_reflection"
+  | "derangement"
+  | "appearance_zero"
+  | "vice"
+  | "beauty_trance"
+  | "clan_bond"
+  | "soil_sleep"
+  | "feed_restrict"
+  | "none";
 
 export interface IClanDef {
   id: string;
@@ -473,7 +483,7 @@ export interface IVtmSplatExt {
 
 export interface IMeritDef {
   name: string;
-  cost: number;     // freebie cost (1-7)
+  cost: number; // freebie cost (1-7)
   category: "Physical" | "Mental" | "Social" | "Supernatural" | "WtA";
   notes?: string;
   /**
@@ -489,7 +499,7 @@ export interface IMeritDef {
 
 export interface IFlawDef {
   name: string;
-  bonus: number;    // freebie points given back (1-5)
+  bonus: number; // freebie points given back (1-5)
   category: "Physical" | "Mental" | "Social" | "Supernatural" | "WtA";
   notes?: string;
   needsDetail?: boolean;
@@ -565,6 +575,8 @@ export interface IGiftActionCost {
   gnosis?: number;
   willpower?: number;
   rage?: number;
+  /** VtM: Blood points (vitae) spent on activation. */
+  blood?: number;
 }
 
 export interface IGiftActionRoll {
@@ -620,6 +632,33 @@ export interface IComboGiftDef {
   action: IGiftAction;
 }
 
+/**
+ * VtM Combination Discipline definition (V20 lineage). XP cost = 3 x the sum
+ * of prerequisite discipline levels (cheapest `anyOf` set when alternatives
+ * exist), unless `xpCostOverride` cites a book cost. Prereq keys are
+ * discipline names matched case-insensitively against `char.disciplines`.
+ * Canon combos live in supplement books, cited per-entry in
+ * splats/vtm/data/comboDisciplines.ts.
+ */
+export interface IComboDisciplineDef {
+  /** Canonical slug, e.g. "tenebrous-veil". */
+  slug: string;
+  /** Display name, e.g. "Tenebrous Veil". */
+  name: string;
+  /** Source book citation, e.g. "V20 Anarchs Unbound". */
+  source: string;
+  /** Discipline name -> minimum level. ALL entries must be satisfied. */
+  prereqs: Record<string, number>;
+  /** Alternative prereq sets; ANY one set satisfies (alongside `prereqs`). */
+  anyOf?: Array<Record<string, number>>;
+  /** Override the 3 x sum XP formula (cite the book cost when used). */
+  xpCostOverride?: number;
+  /** When set, activation adds up to this many Blood back to the pool. */
+  regainBlood?: number;
+  /** Activation: roll, cost, duration, description. */
+  action: IGiftAction;
+}
+
 // -- XP records ------------------------------------------------------------
 
 export interface IXpEntry {
@@ -634,26 +673,73 @@ export interface IXpEntry {
   /** Positive for awards; negative for spends (XP cost). */
   amount: number;
   reason: string;
-  staffId?: string;   // who awarded/approved
+  staffId?: string; // who awarded/approved
   ts: number;
 }
 
 // -- Hooks payload types ----------------------------------------------------
 
-export interface ChargenStartedEvent   { playerId: string; charId: string; splat: SplatId; }
-export interface ChargenStepEvent      { playerId: string; charId: string; splat: SplatId; step: number; }
-export interface ChargenSubmittedEvent {
-  playerId: string; charId: string; splat: SplatId;
-  breed?: string; auspice?: string; tribe?: string; concept: string;
+export interface ChargenStartedEvent {
+  playerId: string;
+  charId: string;
+  splat: SplatId;
 }
-export interface ChargenApprovedEvent  { playerId: string; charId: string; approvedBy: string; splat: SplatId; }
-export interface ChargenDeniedEvent    { playerId: string; charId: string; deniedBy: string; reason: string; }
-export interface ChargenResetEvent     { playerId: string; charId: string; }
-export interface SheetViewedEvent      { viewerId: string; targetId: string; charId: string; isStaff: boolean; }
-export interface StatChangedEvent      { staffId: string; targetId: string; charId: string; trait: string; old: unknown; newVal: unknown; }
-export interface CharCreatedEvent      { playerId: string; charId: string; splat: SplatId; }
-export interface CharUpdatedEvent      { playerId: string; charId: string; changedFields: string[]; }
-export interface PoolChangedEvent      {
+export interface ChargenStepEvent {
+  playerId: string;
+  charId: string;
+  splat: SplatId;
+  step: number;
+}
+export interface ChargenSubmittedEvent {
+  playerId: string;
+  charId: string;
+  splat: SplatId;
+  breed?: string;
+  auspice?: string;
+  tribe?: string;
+  concept: string;
+}
+export interface ChargenApprovedEvent {
+  playerId: string;
+  charId: string;
+  approvedBy: string;
+  splat: SplatId;
+}
+export interface ChargenDeniedEvent {
+  playerId: string;
+  charId: string;
+  deniedBy: string;
+  reason: string;
+}
+export interface ChargenResetEvent {
+  playerId: string;
+  charId: string;
+}
+export interface SheetViewedEvent {
+  viewerId: string;
+  targetId: string;
+  charId: string;
+  isStaff: boolean;
+}
+export interface StatChangedEvent {
+  staffId: string;
+  targetId: string;
+  charId: string;
+  trait: string;
+  old: unknown;
+  newVal: unknown;
+}
+export interface CharCreatedEvent {
+  playerId: string;
+  charId: string;
+  splat: SplatId;
+}
+export interface CharUpdatedEvent {
+  playerId: string;
+  charId: string;
+  changedFields: string[];
+}
+export interface PoolChangedEvent {
   playerId: string;
   charId: string;
   pool: "rage" | "gnosis" | "willpower" | "blood";
@@ -663,7 +749,7 @@ export interface PoolChangedEvent      {
   /** Permanent (max) value at the time of the change. */
   permanent: number;
 }
-export interface FormChangedEvent      {
+export interface FormChangedEvent {
   playerId: string;
   charId: string;
   from: string;
@@ -692,14 +778,14 @@ export interface RankAdvancedEvent {
   oldRank: number;
   newRank: number;
 }
-export interface HealthChangedEvent    {
-  actorId: string;       // who applied the change
-  targetId: string;      // whose health changed
+export interface HealthChangedEvent {
+  actorId: string; // who applied the change
+  targetId: string; // whose health changed
   charId: string;
   action: "hurt" | "heal";
   damageType: DamageMark | "all";
   amount: number;
-  track: DamageMark[];   // new track state
+  track: DamageMark[]; // new track state
 }
 
 // -- Spirit DB --------------------------------------------------------------
@@ -715,15 +801,15 @@ export type SpiritType =
   | "wyld";
 
 export interface ISpiritDef {
-  slug: string;                // "wolf", "thunderbird", "rat-spirit"
-  name: string;                // "Wolf", "Thunderbird"
+  slug: string; // "wolf", "thunderbird", "rat-spirit"
+  name: string; // "Wolf", "Thunderbird"
   type: SpiritType;
   rage: number;
   gnosis: number;
   willpower: number;
   power: number;
-  charms: string[];            // free-form names; deep mechanics later
-  ban: string;                 // the spirit's taboo, free text
+  charms: string[]; // free-form names; deep mechanics later
+  ban: string; // the spirit's taboo, free text
   notes?: string;
   /** Totems only: background-cost equivalence and pack boons. */
   totemCost?: number;

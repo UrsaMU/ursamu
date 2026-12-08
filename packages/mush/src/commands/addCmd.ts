@@ -56,15 +56,18 @@ function ensureHandlersRegistered(): void {
     pattern: /.*/,
     exec: async (ctx: ICoreContext) => {
       const socketId = ctx.socketId;
-      const msg      = ctx.input;
+      const msg = ctx.input;
       if (!msg) return;
 
       // session.actorId is set by the session:auth hook (JWT decoded → player DB ID).
       // ctx.sessionId is the raw JWT — do not use it as a DB lookup key.
       const { sessions } = await import("@ursamu/core");
       const session = sessions.get(socketId);
-      const actorId = ((session as unknown as Record<string, unknown>)?.actorId as string | undefined)
-        ?? "";
+      const actorId =
+        ((session as unknown as Record<string, unknown>)?.actorId as
+          | string
+          | undefined) ??
+          "";
 
       const rawMsg = msg.trim();
 
@@ -86,7 +89,11 @@ function ensureHandlersRegistered(): void {
       const { intentName, intent } = parseIntent(rawMsg, actorId);
 
       // 1. Check AOP interceptors
-      const allowed = await checkInterceptors(actor.location ?? null, actorId, intent);
+      const allowed = await checkInterceptors(
+        actor.location ?? null,
+        actorId,
+        intent,
+      );
       if (!allowed) return;
 
       // 2. Run SCRIPT_NODE commands

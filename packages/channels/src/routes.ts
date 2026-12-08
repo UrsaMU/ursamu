@@ -12,7 +12,7 @@
 
 import { dbojs } from "@ursamu/mush";
 import { rooms, sessions } from "@ursamu/core";
-import type { IChannel, IChanMessage } from "./types.ts";
+import type { IChanMessage, IChannel } from "./types.ts";
 import { chansDb, historyDb } from "./db.ts";
 import { isStaffFlags } from "./staff-auth.ts";
 
@@ -276,8 +276,7 @@ async function getHistory(
     500,
   );
   const hist = historyDb();
-  const all = (await hist.find({ chanId: chan.id })) as
-    IChanMessage[];
+  const all = (await hist.find({ chanId: chan.id })) as IChanMessage[];
   all.sort((a, b) => b.timestamp - a.timestamp);
   return json({
     items: all.slice(0, limit),

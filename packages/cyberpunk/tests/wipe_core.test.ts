@@ -1,10 +1,7 @@
 /**
  * Staff wipe of approved / draft CPR sheets.
  */
-import {
-  assertEquals,
-  assertExists,
-} from "jsr:@std/assert@^0.224.0";
+import { assertEquals, assertExists } from "jsr:@std/assert@^0.224.0";
 import { wipeCharacter } from "../src/chargen/wipe_core.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

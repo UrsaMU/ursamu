@@ -1,14 +1,17 @@
-// statSystem.ts -- IStatSystem implementation for wod20th.
-// Registers with the UrsaMU engine so other plugins (jobs, admin tools) can
-// read/write wod20th character stats without importing chargen internals.
+// statSystem.ts -- IStatSystem implementation for wod20th (aspirational bridge).
+//
+// registerStatSystem is aspirational: index.ts calls it only when the engine
+// export exists. Today's @ursamu/mush does not export registerStatSystem, so
+// no cross-plugin stat bridge is live. This module still defines the contract
+// and implementation for when the engine hook lands.
+//
+// IStatSystem is defined locally (mirrors ai-gm shape) without importing the
+// engine type, so the package builds whether or not the hook exists.
 
-import { ALL_ATTRIBUTES, ALL_ABILITIES } from "./core/attributes.ts";
+import { ALL_ABILITIES, ALL_ATTRIBUTES } from "./core/attributes.ts";
 import type { IWoDChar } from "./core/types.ts";
 import { findByPlayer, saveChar } from "./db/charDb.ts";
 
-// IStatSystem contract consumed by the engine's chargen / sheet commands.
-// Defined locally: the engine exposes registerStatSystem() as an optional
-// extension, so the interface mirrors ai-gm's shape without importing it.
 export interface IStatSystem {
   name: string;
   version: string;
@@ -26,14 +29,23 @@ export interface IStatSystem {
 // -- Category -> stat name map ----------------------------------------------
 
 const CATEGORIES: Record<string, readonly string[]> = {
-  Attributes:  ALL_ATTRIBUTES,
-  Abilities:   ALL_ABILITIES,
-  Advantages:  [
-    "Allies", "Ancestors", "Contacts", "Fetish", "Kinfolk",
-    "Mentor", "Pure Breed", "Resources", "Rites", "Spirit Heritage", "Totem",
+  Attributes: ALL_ATTRIBUTES,
+  Abilities: ALL_ABILITIES,
+  Advantages: [
+    "Allies",
+    "Ancestors",
+    "Contacts",
+    "Fetish",
+    "Kinfolk",
+    "Mentor",
+    "Pure Breed",
+    "Resources",
+    "Rites",
+    "Spirit Heritage",
+    "Totem",
   ],
-  Pools:       ["Rage", "Gnosis", "Willpower"],
-  Renown:      ["Glory", "Honor", "Wisdom"],
+  Pools: ["Rage", "Gnosis", "Willpower"],
+  Renown: ["Glory", "Honor", "Wisdom"],
 };
 
 const ALL_STAT_NAMES: readonly string[] = Object.values(CATEGORIES).flat();
@@ -106,14 +118,14 @@ export const wod20thStatSystem: IStatSystem = {
     if (abil) return char.abilities?.[abil] ?? 0;
 
     // Pools
-    if (lower === "rage")      return char.rage ?? 0;
-    if (lower === "gnosis")    return char.gnosis ?? 0;
+    if (lower === "rage") return char.rage ?? 0;
+    if (lower === "gnosis") return char.gnosis ?? 0;
     if (lower === "willpower") return char.willpower ?? 0;
 
     // Renown
-    if (lower === "glory")   return char.renown?.glory ?? 0;
-    if (lower === "honor")   return char.renown?.honor ?? 0;
-    if (lower === "wisdom")  return char.renown?.wisdom ?? 0;
+    if (lower === "glory") return char.renown?.glory ?? 0;
+    if (lower === "honor") return char.renown?.honor ?? 0;
+    if (lower === "wisdom") return char.renown?.wisdom ?? 0;
 
     // Backgrounds
     const bgKey = CATEGORIES.Advantages.find(
@@ -146,8 +158,8 @@ export const wod20thStatSystem: IStatSystem = {
     } else if (path.section === "abilities") {
       (char.abilities ??= {})[path.key] = value as number;
     } else if (path.section === "pools") {
-      if (lower === "rage")      char.rage      = value as number;
-      else if (lower === "gnosis")    char.gnosis    = value as number;
+      if (lower === "rage") char.rage = value as number;
+      else if (lower === "gnosis") char.gnosis = value as number;
       else if (lower === "willpower") char.willpower = value as number;
     } else if (path.section === "renown") {
       type Renown = NonNullable<IWoDChar["renown"]>;

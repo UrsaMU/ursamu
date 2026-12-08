@@ -78,10 +78,12 @@ describe("/tdd-audit +conceal / +reveal / +spot", () => {
     assert(m, "+reveal must early-return when !meta.concealed");
     // And confirm poseRoom is not called before the guard.
     const revealIdx = CONCEAL_SRC.indexOf("// reveal");
-    const guardIdx  = CONCEAL_SRC.indexOf("not concealed", revealIdx);
-    const poseIdx   = CONCEAL_SRC.indexOf("poseRoom", revealIdx);
-    assert(guardIdx > 0 && poseIdx > guardIdx,
-      "guard must precede poseRoom in the reveal branch");
+    const guardIdx = CONCEAL_SRC.indexOf("not concealed", revealIdx);
+    const poseIdx = CONCEAL_SRC.indexOf("poseRoom", revealIdx);
+    assert(
+      guardIdx > 0 && poseIdx > guardIdx,
+      "guard must precede poseRoom in the reveal branch",
+    );
   });
 
   // C-5: spot pool floors at 1 even with no character / zero stats.
@@ -109,7 +111,8 @@ describe("/tdd-audit +conceal / +reveal / +spot", () => {
       state: { attributes: [{ name: "CONCEALED", value: true }] },
     };
     assertEquals(
-      getEqMeta(fakeBuilder).concealed, undefined,
+      getEqMeta(fakeBuilder).concealed,
+      undefined,
       "concealed must NOT be inferred from state.attributes",
     );
     // Whereas direct state.concealed wins.

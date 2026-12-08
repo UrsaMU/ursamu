@@ -8,7 +8,7 @@
 //  - Duration in turns = the character's rage rating.
 //  - One turn = 6 seconds for real-time bookkeeping.
 import type { IWoDChar } from "./types.ts";
-import { rollDice, type IDiceRoll } from "./dice.ts";
+import { type IDiceRoll, rollDice } from "./dice.ts";
 
 export const FRENZY_TURN_MS = 6_000;
 
@@ -21,12 +21,12 @@ export interface IFrenzyTrigger {
 
 /** Canonical M20 frenzy trigger table. Keys are command-friendly slugs. */
 export const FRENZY_TRIGGERS: Record<string, IFrenzyTrigger> = {
-  humiliation: { difficulty: 7, label: "Humiliation"                 },
-  taunt:       { difficulty: 8, label: "Taunting / direct provocation" },
-  "full-moon": { difficulty: 6, label: "Full moon"                   },
-  wound:       { difficulty: 7, label: "Grievous wound"              },
-  surprise:    { difficulty: 6, label: "Surprise attack"             },
-  vampire:     { difficulty: 7, label: "Smell of vampires / Wyrm"    },
+  humiliation: { difficulty: 7, label: "Humiliation" },
+  taunt: { difficulty: 8, label: "Taunting / direct provocation" },
+  "full-moon": { difficulty: 6, label: "Full moon" },
+  wound: { difficulty: 7, label: "Grievous wound" },
+  surprise: { difficulty: 6, label: "Surprise attack" },
+  vampire: { difficulty: 7, label: "Smell of vampires / Wyrm" },
 };
 
 /** Frenzy duration in 6-second turns. Equals the character's rage rating. */
@@ -35,7 +35,7 @@ export function frenzyDuration(char: IWoDChar): number {
 }
 
 export interface IResistResult {
-  ok: boolean;                  // true if successfully resisted
+  ok: boolean; // true if successfully resisted
   roll: IDiceRoll;
   outcome: "resisted" | "berserk" | "fox";
   trigger: IFrenzyTrigger;
@@ -102,7 +102,10 @@ export function isFrenzied(char: IWoDChar, now: number = Date.now()): boolean {
 }
 
 /** Human-readable "Xs" / "Xm Ys" remaining string. */
-export function frenzyRemaining(char: IWoDChar, now: number = Date.now()): string {
+export function frenzyRemaining(
+  char: IWoDChar,
+  now: number = Date.now(),
+): string {
   if (!char.frenzyState) return "";
   const until = char.frenzyUntil ?? 0;
   if (until === 0) return "indefinite";

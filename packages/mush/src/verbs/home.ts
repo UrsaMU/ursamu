@@ -1,11 +1,7 @@
 import { gameHooks } from "@ursamu/core";
 import { addCmd } from "../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../commands/types.ts";
-import {
-  lookAction,
-  renderListText,
-  sendListLayout,
-} from "./cmd-ui.ts";
+import type { IDBObj, IUrsamuSDK } from "../commands/types.ts";
+import { lookAction, renderListText, sendListLayout } from "./cmd-ui.ts";
 
 export async function execHome(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;

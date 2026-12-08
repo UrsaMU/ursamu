@@ -9,21 +9,16 @@ import type { IUrsamuSDK } from "@ursamu/ursamu";
 import {
   allNpcTemplates,
   getNpcTemplate,
-  templatesByKind,
   type NpcKind,
+  templatesByKind,
 } from "../splats/wta/data/wyrmNpcs.ts";
 import { findByPlayer } from "../db/charDb.ts";
-import { spawnNpc, despawnNpc, runNpcTurn, npcsInRoom } from "../core/npc.ts";
+import { despawnNpc, npcsInRoom, runNpcTurn, spawnNpc } from "../core/npc.ts";
 import { divider, footer, header } from "../core/format.ts";
+import { isStaff } from "../core/isStaff.ts";
 
 // deno-lint-ignore no-explicit-any
 type AnyObj = any;
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
 
 const KINDS: NpcKind[] = ["bane", "fomor", "bsd", "creature"];
 
@@ -52,7 +47,7 @@ EXAMPLES
 SEE ALSO: +help spirit, +help attack, +help init`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- /list (or no switch) ------------------------------------------
@@ -72,7 +67,9 @@ SEE ALSO: +help spirit, +help attack, +help init`,
           lines.push(divider(t.kind));
           lastKind = t.kind;
         }
-        lines.push(`  %ch${t.name.padEnd(28)}%cn  %cw[${t.slug}]%cn  Threat ${t.threat}`);
+        lines.push(
+          `  %ch${t.name.padEnd(28)}%cn  %cw[${t.slug}]%cn  Threat ${t.threat}`,
+        );
       }
       lines.push(footer());
       u.send(lines.join("%r"));
@@ -80,30 +77,42 @@ SEE ALSO: +help spirit, +help attack, +help init`,
     }
 
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +npc/info <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +npc/info <slug>");
+        return;
+      }
       const t = getNpcTemplate(arg);
-      if (!t) { u.send(`Unknown template: ${arg}`); return; }
+      if (!t) {
+        u.send(`Unknown template: ${arg}`);
+        return;
+      }
       const lines: string[] = [
         header(`Bestiary: ${t.name}`),
         `  Slug:     ${t.slug}`,
         `  Kind:     ${t.kind}`,
         `  Threat:   ${t.threat} / 5`,
         `  Combat:   ${t.combatModel ?? "physical"}` +
-          (t.combatModel === "spirit"
-            ? "  (rolls Rage vs target Willpower; canon W20 spirit)"
-            : ""),
+        (t.combatModel === "spirit"
+          ? "  (rolls Rage vs target Willpower; canon W20 spirit)"
+          : ""),
         divider("Stats"),
         ...((t.combatModel ?? "physical") === "spirit"
           ? [
-              `  Rage ${t.rage}   Gnosis ${t.gnosis ?? "-"}   Willpower ${t.willpower}`,
-              `  Power ${t.healthMax ?? 7}  (Garou-shape attrs derived for hit-resolution)`,
-            ]
+            `  Rage ${t.rage}   Gnosis ${
+              t.gnosis ?? "-"
+            }   Willpower ${t.willpower}`,
+            `  Power ${
+              t.healthMax ?? 7
+            }  (Garou-shape attrs derived for hit-resolution)`,
+          ]
           : [
-              `  Str ${t.attributes.Strength}  Dex ${t.attributes.Dexterity}  Sta ${t.attributes.Stamina}`,
-              `  Per ${t.attributes.Perception}  Wits ${t.attributes.Wits}`,
-              `  Willpower ${t.willpower}   Rage ${t.rage}` + (t.gnosis ? `   Gnosis ${t.gnosis}` : ""),
-              `  Health max ${t.healthMax ?? 7}` + (t.aggSoak ? `, Agg soak +${t.aggSoak}` : ""),
-            ]),
+            `  Str ${t.attributes.Strength}  Dex ${t.attributes.Dexterity}  Sta ${t.attributes.Stamina}`,
+            `  Per ${t.attributes.Perception}  Wits ${t.attributes.Wits}`,
+            `  Willpower ${t.willpower}   Rage ${t.rage}` +
+            (t.gnosis ? `   Gnosis ${t.gnosis}` : ""),
+            `  Health max ${t.healthMax ?? 7}` +
+            (t.aggSoak ? `, Agg soak +${t.aggSoak}` : ""),
+          ]),
         divider("Attack"),
         `  ${t.attack.mode} (${t.attack.damageType})  +${t.attack.bonus} dice`,
         divider("Flavor"),
@@ -137,22 +146,41 @@ SEE ALSO: +help spirit, +help attack, +help init`,
 
     // -- staff-gated below ---------------------------------------------
     if (sw === "spawn") {
-      if (!isStaff(u)) { u.send("Permission denied."); return; }
-      if (!arg) { u.send("Usage: +npc/spawn <slug> [name]"); return; }
+      if (!isStaff(u)) {
+        u.send("Permission denied.");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +npc/spawn <slug> [name]");
+        return;
+      }
       // First token = slug; rest = optional custom name.
       const sp = arg.indexOf(" ");
       const slug = (sp < 0 ? arg : arg.slice(0, sp)).trim().toLowerCase();
       const name = sp < 0 ? undefined : arg.slice(sp + 1).trim();
       const result = await spawnNpc(u, slug, name);
-      if (!result) { u.send(`Unknown template: ${slug}`); return; }
+      if (!result) {
+        u.send(`Unknown template: ${slug}`);
+        return;
+      }
       const t = getNpcTemplate(slug)!;
-      u.send(`%cgSpawned %ch${name ?? t.name}%cn%cg (${slug}) -- id ${result.npcId}.%cn`);
+      u.send(
+        `%cgSpawned %ch${
+          name ?? t.name
+        }%cn%cg (${slug}) -- id ${result.npcId}.%cn`,
+      );
       return;
     }
 
     if (sw === "despawn") {
-      if (!isStaff(u)) { u.send("Permission denied."); return; }
-      if (!arg) { u.send("Usage: +npc/despawn <npc>"); return; }
+      if (!isStaff(u)) {
+        u.send("Permission denied.");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +npc/despawn <npc>");
+        return;
+      }
       const tgt = await u.util.target(u.me, arg, true);
       if (!tgt || !(tgt as AnyObj)?.flags?.has?.("npc")) {
         u.send(`No NPC found matching "${arg}".`);
@@ -164,19 +192,32 @@ SEE ALSO: +help spirit, +help attack, +help init`,
     }
 
     if (sw === "act") {
-      if (!isStaff(u)) { u.send("Permission denied."); return; }
-      if (!arg) { u.send("Usage: +npc/act <npc>"); return; }
+      if (!isStaff(u)) {
+        u.send("Permission denied.");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +npc/act <npc>");
+        return;
+      }
       const tgt = await u.util.target(u.me, arg, true);
       if (!tgt || !(tgt as AnyObj)?.flags?.has?.("npc")) {
         u.send(`No NPC found matching "${arg}".`);
         return;
       }
       const char = await findByPlayer(tgt.id);
-      if (!char) { u.send(`NPC has no char record.`); return; }
+      if (!char) {
+        u.send(`NPC has no char record.`);
+        return;
+      }
       const summary = await runNpcTurn(u, char);
       // The pose is already broadcast to the room by runNpcTurn; the
       // /act caller just gets a one-line confirmation.
-      u.send(`%cy${arg}: ${summary.engaged} engagement${summary.engaged === 1 ? "" : "s"} resolved.%cn`);
+      u.send(
+        `%cy${arg}: ${summary.engaged} engagement${
+          summary.engaged === 1 ? "" : "s"
+        } resolved.%cn`,
+      );
       return;
     }
 

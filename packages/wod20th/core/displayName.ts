@@ -7,7 +7,10 @@ import type { IWoDChar } from "./types.ts";
 const NON_HOMID = new Set(["glabro", "crinos", "hispo", "lupus"]);
 
 /** Return the name onlookers see for `char` right now. */
-export function shiftedDisplayName(char: IWoDChar | null | undefined, fallback: string): string {
+export function shiftedDisplayName(
+  char: IWoDChar | null | undefined,
+  fallback: string,
+): string {
   if (!char || !char.deedName || !char.deedName.trim()) return fallback;
   if (char.splat !== "wta") return fallback;
   if (!NON_HOMID.has(char.currentForm ?? "homid")) return fallback;

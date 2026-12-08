@@ -5,10 +5,8 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 
 type IDBObj = IUrsamuSDK["me"];
-import type { ICPRCharacter, IGearItem, ICyberware } from "../db/schemas.ts";
-import {
-  bar, div, hdr, val, acc, dim, bad, ylw, ARR, tbl,
-} from "./chargen.ts";
+import type { ICPRCharacter, ICyberware, IGearItem } from "../db/schemas.ts";
+import { acc, ARR, bad, bar, dim, div, hdr, tbl, val, ylw } from "./chargen.ts";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -16,7 +14,8 @@ const W = 78;
 const INDENT = "  ";
 
 function isStaff(obj: IDBObj): boolean {
-  return obj.flags.has("admin") || obj.flags.has("wizard") || obj.flags.has("superuser");
+  return obj.flags.has("admin") || obj.flags.has("wizard") ||
+    obj.flags.has("superuser");
 }
 
 function stripCodes(s: string): string {
@@ -54,12 +53,15 @@ function wrapDesc(text: string): string[] {
 function occRow(occ: IDBObj, isSelf: boolean): string {
   const os = (occ.state ?? {}) as Record<string, unknown>;
   const staff = isStaff(occ);
-  const star  = staff ? acc("*") : " ";
-  const name  = (occ.name ?? "Unknown").slice(0, 16).padEnd(16);
+  const star = staff ? acc("*") : " ";
+  const name = (occ.name ?? "Unknown").slice(0, 16).padEnd(16);
   const nameStr = val(name);
-  const idle  = formatIdle(os.lastCommand);
-  const shortdesc = (os.shortdesc ?? (os as Record<string, unknown>).shortdesc) as string | undefined;
-  const sdMaxLen  = W - 3 - 16 - 5; // star(1)+space(1)+space(1) + name(16) + idle(5) = 24
+  const idle = formatIdle(os.lastCommand);
+  const shortdesc =
+    (os.shortdesc ?? (os as Record<string, unknown>).shortdesc) as
+      | string
+      | undefined;
+  const sdMaxLen = W - 3 - 16 - 5; // star(1)+space(1)+space(1) + name(16) + idle(5) = 24
 
   let sdStr: string;
   if (shortdesc) {
@@ -96,10 +98,10 @@ async function formatOccupants(u: IUrsamuSDK, room: IDBObj): Promise<string[]> {
 // ── roomLook ──────────────────────────────────────────────────────────────────
 
 async function roomLook(u: IUrsamuSDK, room: IDBObj): Promise<void> {
-  const rs  = (room.state ?? {}) as Record<string, unknown>;
+  const rs = (room.state ?? {}) as Record<string, unknown>;
   const zone = rs.zone as string | undefined;
   const zoneSuffix = zone ? dim(` [${zone}]`) : "";
-  const desc: string  = (rs.desc as string | undefined) ?? "";
+  const desc: string = (rs.desc as string | undefined) ?? "";
 
   const lines: string[] = [
     bar(),
@@ -128,18 +130,22 @@ async function roomLook(u: IUrsamuSDK, room: IDBObj): Promise<void> {
 const lc = (label: string, width: number) => ({ label, width });
 
 function woundColor(ws: string): string {
-  if (ws === "healthy")                       return acc(ws.toUpperCase());
-  if (ws === "mortally" || ws === "dead")     return bad(ws.toUpperCase());
+  if (ws === "healthy") return acc(ws.toUpperCase());
+  if (ws === "mortally" || ws === "dead") return bad(ws.toUpperCase());
   return ylw(ws.toUpperCase());
 }
 
 function gearSlotLabel(slot: string): string {
   if (slot === "wielded") return acc("wielded");
-  if (slot === "worn")    return val("worn");
+  if (slot === "worn") return val("worn");
   return dim("carried");
 }
 
-const GEAR_SLOT_ORDER: Record<string, number> = { wielded: 0, worn: 1, carried: 2 };
+const GEAR_SLOT_ORDER: Record<string, number> = {
+  wielded: 0,
+  worn: 1,
+  carried: 2,
+};
 
 function sortGear(items: IGearItem[]): IGearItem[] {
   return [...items].sort(
@@ -159,17 +165,23 @@ function slotStr(used: number, total: number): string {
 
 function foundationalRow(cw: ICyberware, used: number): string {
   const name = val(cw.name.slice(0, 34).padEnd(34));
-  const loc  = cw.location ? dim(cw.location.slice(0, 18).padEnd(18)) : "".padEnd(18);
-  const slots = cw.slots !== undefined ? slotStr(used, cw.slots).padEnd(12) : "".padEnd(12);
-  const hl   = dim(`HL ${cw.hl}`);
+  const loc = cw.location
+    ? dim(cw.location.slice(0, 18).padEnd(18))
+    : "".padEnd(18);
+  const slots = cw.slots !== undefined
+    ? slotStr(used, cw.slots).padEnd(12)
+    : "".padEnd(12);
+  const hl = dim(`HL ${cw.hl}`);
   return `  ${name}  ${loc}  ${slots}  ${hl}`;
 }
 
 function standaloneRow(cw: ICyberware): string {
   const name = val(cw.name.slice(0, 34).padEnd(34));
-  const loc  = cw.location ? dim(cw.location.slice(0, 18).padEnd(18)) : "".padEnd(18);
+  const loc = cw.location
+    ? dim(cw.location.slice(0, 18).padEnd(18))
+    : "".padEnd(18);
   const blank = "".padEnd(12);
-  const hl   = dim(`HL ${cw.hl}`);
+  const hl = dim(`HL ${cw.hl}`);
   return `  ${name}  ${loc}  ${blank}  ${hl}`;
 }
 
@@ -204,10 +216,10 @@ function renderChrome(cyberware: ICyberware[]): string[] {
 // ── playerLook ────────────────────────────────────────────────────────────────
 
 async function playerLook(u: IUrsamuSDK, target: IDBObj): Promise<void> {
-  const ts         = (target.state ?? {}) as Record<string, unknown>;
-  const cpr        = (ts.cpr ?? null) as ICPRCharacter | null;
-  const desc       = (ts.desc as string | undefined) ?? "";
-  const role       = cpr?.role ?? "";
+  const ts = (target.state ?? {}) as Record<string, unknown>;
+  const cpr = (ts.cpr ?? null) as ICPRCharacter | null;
+  const desc = (ts.desc as string | undefined) ?? "";
+  const role = cpr?.role ?? "";
   const woundState = cpr?.woundState ?? "healthy";
 
   const name = target.name ?? "Unknown";
@@ -218,18 +230,22 @@ async function playerLook(u: IUrsamuSDK, target: IDBObj): Promise<void> {
   const indent = " ".repeat(pad);
 
   const coloredTitle = role
-    ? `${ylw(">>")} ${val(name.toUpperCase())}  ${ylw("::")}  ${val(role.toUpperCase())} ${ylw("<<")}`
+    ? `${ylw(">>")} ${val(name.toUpperCase())}  ${ylw("::")}  ${
+      val(role.toUpperCase())
+    } ${ylw("<<")}`
     : `${ylw(">>")} ${val(name.toUpperCase())} ${ylw("<<")}`;
 
   const lines: string[] = [bar(), indent + coloredTitle, bar()];
 
-  if (desc) for (const l of wrapDesc(desc)) lines.push(l);
+  if (desc) { for (const l of wrapDesc(desc)) lines.push(l); }
 
   // ── STATUS ACCENT ──────────────────────────────────────────────────────────
   const rep = cpr?.reputation ?? 0;
   lines.push(div());
   lines.push(
-    `  ${dim("WOUND")}  ${woundColor(woundState)}   ${dim("REP")}  ${val(String(rep))}`,
+    `  ${dim("WOUND")}  ${woundColor(woundState)}   ${dim("REP")}  ${
+      val(String(rep))
+    }`,
   );
 
   // ── EQUIPPED ──────────────────────────────────────────────────────────────
@@ -241,16 +257,26 @@ async function playerLook(u: IUrsamuSDK, target: IDBObj): Promise<void> {
 
   if (cpr?.armorBody) {
     const a = cpr.armorBody;
-    gearRows.push([val("worn"), `${val(a.name)}  ${dim(`SP ${a.currentSp}/${a.sp}`)}`, val("armor"), ""]);
+    gearRows.push([
+      val("worn"),
+      `${val(a.name)}  ${dim(`SP ${a.currentSp}/${a.sp}`)}`,
+      val("armor"),
+      "",
+    ]);
   }
   if (cpr?.armorHead) {
     const a = cpr.armorHead;
-    gearRows.push([val("worn"), `${val(a.name)}  ${dim(`SP ${a.currentSp}/${a.sp}`)}`, val("armor"), ""]);
+    gearRows.push([
+      val("worn"),
+      `${val(a.name)}  ${dim(`SP ${a.currentSp}/${a.sp}`)}`,
+      val("armor"),
+      "",
+    ]);
   }
 
   for (const item of sortGear(cpr?.gear ?? [])) {
     if (item.concealed && !canSeeHidden) continue;
-    const flags   = item.concealed ? bad("[C]") : "";
+    const flags = item.concealed ? bad("[C]") : "";
     const nameStr = canSeeHidden
       ? `${val(item.name)}${dim(`(#${item.id.slice(0, 8)})`)}`
       : val(item.name);

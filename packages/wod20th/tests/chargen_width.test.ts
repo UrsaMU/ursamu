@@ -6,14 +6,14 @@ import "../splats/kinfolk/index.ts";
 import "../splats/vtm/index.ts";
 
 import {
-  formatDashboard,
   formatBudget,
-  formatQueue,
+  formatDashboard,
   formatGiftList,
+  formatQueue,
   formatSheet,
 } from "../core/renderer.ts";
-import { header, divider, footer, vlen, WIDTH } from "../core/format.ts";
-import type { IWoDChar, IStepBudget } from "../core/types.ts";
+import { divider, footer, header, vlen, WIDTH } from "../core/format.ts";
+import type { IStepBudget, IWoDChar } from "../core/types.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -54,23 +54,38 @@ function baseChar(over: Partial<IWoDChar> = {}): IWoDChar {
     tribe: "fianna",
     attributePriority: ["physical", "social", "mental"],
     attributes: {
-      Strength: 3, Dexterity: 2, Stamina: 2,
-      Charisma: 2, Manipulation: 2, Appearance: 1,
-      Perception: 1, Intelligence: 1, Wits: 1,
+      Strength: 3,
+      Dexterity: 2,
+      Stamina: 2,
+      Charisma: 2,
+      Manipulation: 2,
+      Appearance: 1,
+      Perception: 1,
+      Intelligence: 1,
+      Wits: 1,
     },
     attributeSpecialties: {
       Strength: "Grappling With An Extremely Long Specialty Name",
     },
     abilityPriority: ["talents", "skills", "knowledges"],
     abilities: {
-      Brawl: 3, Athletics: 3, Alertness: 3,
-      Melee: 3, Drive: 2, Etiquette: 2,
-      Academics: 2, Computer: 2, Enigmas: 1,
+      Brawl: 3,
+      Athletics: 3,
+      Alertness: 3,
+      Melee: 3,
+      Drive: 2,
+      Etiquette: 2,
+      Academics: 2,
+      Computer: 2,
+      Enigmas: 1,
     },
     abilitySpecialties: {},
     backgrounds: {
-      Allies: 3, Kinfolk: 2, Resources: 3,
-      Contacts: 2, "Pure Breed": 2,
+      Allies: 3,
+      Kinfolk: 2,
+      Resources: 3,
+      Contacts: 2,
+      "Pure Breed": 2,
     },
     gifts: [
       "Razor Claws",
@@ -148,7 +163,7 @@ Deno.test("formatBudget stays within 78", OPTS, async () => {
     caps: {},
     issues: [
       "This is a very long validation issue that goes way past " +
-        "seventy eight columns and must be clipped",
+      "seventy eight columns and must be clipped",
     ],
   } as unknown as IStepBudget;
   assertFits78("budget wide", await formatBudget(wide));

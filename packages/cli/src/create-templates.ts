@@ -50,11 +50,11 @@ export function standalonePluginIndexTs(
   const label = ui.label ?? name;
   const hasUi = Boolean(ui.adminEmbed || ui.siteStatic);
   const uiImport = hasUi
-    ? `import { register${toTitleSafe(name)}Ui, unregister${toTitleSafe(name)}Ui } from "./ui-bridge.ts";\n`
+    ? `import { register${toTitleSafe(name)}Ui, unregister${
+      toTitleSafe(name)
+    }Ui } from "./ui-bridge.ts";\n`
     : "";
-  const initUi = hasUi
-    ? `    await register${toTitleSafe(name)}Ui();\n`
-    : "";
+  const initUi = hasUi ? `    await register${toTitleSafe(name)}Ui();\n` : "";
   const removeUi = hasUi
     ? `    await unregister${toTitleSafe(name)}Ui();\n`
     : "";
@@ -399,7 +399,10 @@ Examples:
 `;
 }
 
-export function inTreePluginRouterTs(name: string, handlerName: string): string {
+export function inTreePluginRouterTs(
+  name: string,
+  handlerName: string,
+): string {
   return `// REST route handler for the ${name} plugin.
 // Registered under prefix "/api/v1/${name}" in index.ts.
 
@@ -440,12 +443,8 @@ export function inTreePluginIndexTs(
   const uiImport = hasUi
     ? `import { register${title}Ui, unregister${title}Ui } from "./ui-bridge.ts";\n`
     : "";
-  const initUi = hasUi
-    ? `    void register${title}Ui();\n`
-    : "";
-  const removeUi = hasUi
-    ? `    void unregister${title}Ui();\n`
-    : "";
+  const initUi = hasUi ? `    void register${title}Ui();\n` : "";
+  const removeUi = hasUi ? `    void unregister${title}Ui();\n` : "";
 
   return `import type { IPlugin } from "ursamu/types";
 import { registerPluginRoute, registerHelpDir } from "ursamu/app";
@@ -507,11 +506,11 @@ const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
 function mockPlayer(overrides: Partial<IDBObj> = {}): IDBObj {
   return {
-    id: "${name.substring(0,2)}_actor1",
+    id: "${name.substring(0, 2)}_actor1",
     name: "Tester",
     flags: new Set(["player", "connected"]),
     state: {},
-    location: "${name.substring(0,2)}_room1",
+    location: "${name.substring(0, 2)}_room1",
     contents: [],
     ...overrides,
   };
@@ -527,7 +526,9 @@ function mockU(opts: {
   const dbCalls: unknown[][] = [];
   return Object.assign({
     me: mockPlayer(opts.me ?? {}),
-    here: { id: "${name.substring(0,2)}_room1", name: "Room", flags: new Set(["room"]), state: {}, location: "", contents: [], broadcast: () => {} },
+    here: { id: "${
+    name.substring(0, 2)
+  }_room1", name: "Room", flags: new Set(["room"]), state: {}, location: "", contents: [], broadcast: () => {} },
     cmd: { name: "", original: "", args: opts.args ?? [], switches: [] },
     send: (m: string) => sent.push(m),
     broadcast: () => {},
@@ -671,7 +672,6 @@ export function gameConfigJson(
   };
   return JSON.stringify(config, null, 2);
 }
-
 
 export function gameTelnetTs(): string {
   return `import { startTelnetServer } from "ursamu";
@@ -1115,8 +1115,6 @@ Staff members are available to help with character approval, rule questions, and
 - Running storyline events and world scenes.
 `;
 }
-
-
 
 export function gameGitignore(): string {
   return `.deno/
@@ -1586,14 +1584,22 @@ Activate the full dev skill with: \`/ursamu-dev\`
 export function showcaseExampleJson(name: string): string {
   return JSON.stringify(
     {
-      key:   `${name}-basic`,
+      key: `${name}-basic`,
       label: `${name} — basic usage`,
-      vars:  {},
+      vars: {},
       steps: [
         { sub: "Basic Usage" },
-        { cmd: `+${name}`, label: "Default command output", output: [`Hello from the ${name} plugin!`] },
+        {
+          cmd: `+${name}`,
+          label: "Default command output",
+          output: [`Hello from the ${name} plugin!`],
+        },
         { sub: "Error Handling" },
-        { cmd: `+${name} unknown-target`, label: "Nonexistent target", output: ["Not found."] },
+        {
+          cmd: `+${name} unknown-target`,
+          label: "Nonexistent target",
+          output: ["Not found."],
+        },
         { note: "Add more steps as you build out the plugin." },
         { reset: true },
       ],
@@ -2061,4 +2067,3 @@ export function gameGemini(name: string): string {
     )
     .replace("Claude Code", "Gemini");
 }
-

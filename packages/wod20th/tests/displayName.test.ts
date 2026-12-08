@@ -4,12 +4,29 @@ import { shiftedDisplayName } from "../core/displayName.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 const base: IWoDChar = {
-  id: "c", playerId: "p", splat: "wta", status: "approved", chargenStep: 6,
-  concept: "", attributePriority: ["", "", ""], attributes: {},
-  attributeSpecialties: {}, abilityPriority: ["", "", ""], abilities: {},
-  abilitySpecialties: {}, backgrounds: {}, willpower: 5,
-  freebiesRemaining: 0, freebiesLog: [], xpTotal: 0, xpSpent: 0,
-  notes: [], staffNotes: "", statLog: [], createdAt: 0, updatedAt: 0,
+  id: "c",
+  playerId: "p",
+  splat: "wta",
+  status: "approved",
+  chargenStep: 6,
+  concept: "",
+  attributePriority: ["", "", ""],
+  attributes: {},
+  attributeSpecialties: {},
+  abilityPriority: ["", "", ""],
+  abilities: {},
+  abilitySpecialties: {},
+  backgrounds: {},
+  willpower: 5,
+  freebiesRemaining: 0,
+  freebiesLog: [],
+  xpTotal: 0,
+  xpSpent: 0,
+  notes: [],
+  staffNotes: "",
+  statLog: [],
+  createdAt: 0,
+  updatedAt: 0,
 };
 
 describe("shiftedDisplayName", () => {
@@ -23,7 +40,11 @@ describe("shiftedDisplayName", () => {
   });
 
   it("returns fallback when in homid even with deedName set", () => {
-    const c = { ...base, deedName: "Lightning-Maul", currentForm: "homid" as const };
+    const c = {
+      ...base,
+      deedName: "Lightning-Maul",
+      currentForm: "homid" as const,
+    };
     assertEquals(shiftedDisplayName(c, "Storms"), "Storms");
   });
 
@@ -36,7 +57,9 @@ describe("shiftedDisplayName", () => {
 
   it("returns fallback for non-wta even with deedName + non-homid form", () => {
     const c = {
-      ...base, splat: "mortal" as const, deedName: "Should-Not-Show",
+      ...base,
+      splat: "mortal" as const,
+      deedName: "Should-Not-Show",
       currentForm: "crinos" as const,
     };
     assertEquals(shiftedDisplayName(c, "Cassidy"), "Cassidy");

@@ -3,7 +3,7 @@
 // Heavier damage occupies the lowest indices (Bruised end); lighter is pushed right.
 // Overflow bashing upgrades existing bashing to lethal (rules p.255).
 // Overflow bashing on a full-lethal/agg track returns overflow > 0 (character dies/torpor).
-import type { IWoDChar, DamageMark } from "./types.ts";
+import type { DamageMark, IWoDChar } from "./types.ts";
 
 export const HEALTH_LEVELS = [
   "Bruised",
@@ -25,7 +25,9 @@ const SEVERITY: Record<DamageMark, number> = { "": 0, B: 1, L: 2, A: 3 };
  * Per rules: aggravated marked above lethal, lethal above bashing. No gaps.
  */
 function compactTrack(track: DamageMark[]): void {
-  const filled = track.filter((m) => m !== "").sort((a, b) => SEVERITY[b] - SEVERITY[a]);
+  const filled = track.filter((m) => m !== "").sort((a, b) =>
+    SEVERITY[b] - SEVERITY[a]
+  );
   for (let i = 0; i < HEALTH_TRACK_SIZE; i++) {
     track[i] = filled[i] ?? "";
   }
@@ -56,24 +58,37 @@ export function getTrack(char: IWoDChar): DamageMark[] {
  * Track is compacted after each call so heavier damage always occupies lowest indices.
  * Returns overflow boxes that could not be absorbed.
  */
-export function applyDamage(char: IWoDChar, type: "B" | "L" | "A", amount: number): number {
+export function applyDamage(
+  char: IWoDChar,
+  type: "B" | "L" | "A",
+  amount: number,
+): number {
   const track = getTrack(char);
   let remaining = amount;
 
   // Pass 1: fill empty slots
   for (let i = 0; i < HEALTH_TRACK_SIZE && remaining > 0; i++) {
-    if (track[i] === "") { track[i] = type; remaining--; }
+    if (track[i] === "") {
+      track[i] = type;
+      remaining--;
+    }
   }
 
   // Pass 2: upgrade lighter slots to incoming type (handles L/A hitting a full-bashing track, etc.)
   for (let i = 0; i < HEALTH_TRACK_SIZE && remaining > 0; i++) {
-    if (track[i] !== "" && SEVERITY[track[i]] < SEVERITY[type]) { track[i] = type; remaining--; }
+    if (track[i] !== "" && SEVERITY[track[i]] < SEVERITY[type]) {
+      track[i] = type;
+      remaining--;
+    }
   }
 
   // Pass 3 (bashing only): overflow bashing upgrades B -> L
   if (type === "B") {
     for (let i = 0; i < HEALTH_TRACK_SIZE && remaining > 0; i++) {
-      if (track[i] === "B") { track[i] = "L"; remaining--; }
+      if (track[i] === "B") {
+        track[i] = "L";
+        remaining--;
+      }
     }
   }
 
@@ -87,7 +102,11 @@ export function applyDamage(char: IWoDChar, type: "B" | "L" | "A", amount: numbe
  * Heals from the most severe occupied slot of the requested type downward.
  * Returns the number of boxes actually healed.
  */
-export function healDamage(char: IWoDChar, type: DamageMark | "all", amount: number): number {
+export function healDamage(
+  char: IWoDChar,
+  type: DamageMark | "all",
+  amount: number,
+): number {
   const track = getTrack(char);
   let healed = 0;
 
@@ -95,12 +114,18 @@ export function healDamage(char: IWoDChar, type: DamageMark | "all", amount: num
     // Heal lightest damage first (bashing -> lethal -> aggravated)
     for (const t of ["B", "L", "A"] as const) {
       for (let i = HEALTH_TRACK_SIZE - 1; i >= 0 && healed < amount; i--) {
-        if (track[i] === t) { track[i] = ""; healed++; }
+        if (track[i] === t) {
+          track[i] = "";
+          healed++;
+        }
       }
     }
   } else {
     for (let i = HEALTH_TRACK_SIZE - 1; i >= 0 && healed < amount; i--) {
-      if (track[i] === type) { track[i] = ""; healed++; }
+      if (track[i] === type) {
+        track[i] = "";
+        healed++;
+      }
     }
   }
 
@@ -114,10 +139,18 @@ export function healDamage(char: IWoDChar, type: DamageMark | "all", amount: num
  */
 export function parseDamageType(raw: string): "B" | "L" | "A" | null {
   switch (raw.trim().toLowerCase()) {
-    case "b": case "bashing":              return "B";
-    case "l": case "lethal":               return "L";
-    case "a": case "agg": case "aggravated": return "A";
-    default: return null;
+    case "b":
+    case "bashing":
+      return "B";
+    case "l":
+    case "lethal":
+      return "L";
+    case "a":
+    case "agg":
+    case "aggravated":
+      return "A";
+    default:
+      return null;
   }
 }
 

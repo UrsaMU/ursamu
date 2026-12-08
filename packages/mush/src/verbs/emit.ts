@@ -1,15 +1,23 @@
 import { addCmd } from "../commands/addCmd.ts";
 import {
+  execCemit,
   execEmit,
+  execFsay,
   execLemit,
   execPemit,
   execRemit,
   execWall,
-  execCemit,
-  execFsay,
 } from "./emit-exec.ts";
 
-export { execEmit, execLemit, execPemit, execRemit, execWall, execCemit, execFsay };
+export {
+  execCemit,
+  execEmit,
+  execFsay,
+  execLemit,
+  execPemit,
+  execRemit,
+  execWall,
+};
 
 addCmd({
   name: "@emit",
@@ -47,7 +55,8 @@ addCmd({
   pattern: /^@?pemit\s+(.*)/is,
   lock: "connected admin+",
   category: "Communication",
-  help: `@pemit <player>=<message>  — Privately emit to any connected player (admin+).
+  help:
+    `@pemit <player>=<message>  — Privately emit to any connected player (admin+).
 
 No attribution — message appears as raw text.
 
@@ -62,7 +71,8 @@ addCmd({
   pattern: /^@?remit\s+(.*)/is,
   lock: "connected admin+",
   category: "Communication",
-  help: `@remit <room>=<message>  — Attributed emit to all players in a room (admin+).
+  help:
+    `@remit <room>=<message>  — Attributed emit to all players in a room (admin+).
 
 Message is prefixed with your display name: "Name> message"
 
@@ -77,7 +87,8 @@ addCmd({
   pattern: /^@?wall\s+(.*)/is,
   lock: "connected admin+",
   category: "Communication",
-  help: `@wall <message>  — Broadcast a message to all connected players (admin+).
+  help:
+    `@wall <message>  — Broadcast a message to all connected players (admin+).
 
 Examples:
   @wall The server will restart in 10 minutes.

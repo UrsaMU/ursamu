@@ -1,12 +1,7 @@
 /**
  * +cg/submit — open/refresh a CGEN job; do not promote sheet yet.
  */
-import {
-  getNextJobNumber,
-  jobs,
-  jobHooks,
-  type IJob,
-} from "@ursamu/jobs";
+import { getNextJobNumber, type IJob, jobHooks, jobs } from "@ursamu/jobs";
 import type { DndCgState } from "./state.ts";
 import { buildSheetFromCg, sheetSnapshot } from "./build_sheet.ts";
 import { findCgenJob } from "./job_helpers.ts";
@@ -44,8 +39,7 @@ export async function submitCgDraft(opts: {
   ) {
     return {
       ok: false,
-      error:
-        `Already pending staff review (CGEN #${existing.number}).`,
+      error: `Already pending staff review (CGEN #${existing.number}).`,
       alreadyPending: true,
       jobNumber: Number(existing.number),
     };

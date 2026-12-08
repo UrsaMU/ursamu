@@ -3,10 +3,7 @@
  */
 
 import type { Encounter } from "./types.ts";
-import {
-  getEncounterStore,
-  type EncounterStore,
-} from "./store.ts";
+import { type EncounterStore, getEncounterStore } from "./store.ts";
 
 export interface ZoneQueryOptions {
   store?: EncounterStore;

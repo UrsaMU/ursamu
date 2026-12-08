@@ -2,18 +2,18 @@
 // Queues outgoing messages per URL so burst traffic respects Discord rate limits.
 
 export interface DiscordEmbed {
-  color?:       number;
-  title?:       string;
+  color?: number;
+  title?: string;
   description?: string;
-  footer?:      { text: string };
-  fields?:      { name: string; value: string; inline?: boolean }[];
+  footer?: { text: string };
+  fields?: { name: string; value: string; inline?: boolean }[];
 }
 
 export interface WebhookPayload {
-  content?:    string;
-  username?:   string;
+  content?: string;
+  username?: string;
   avatar_url?: string;
-  embeds?:     DiscordEmbed[];
+  embeds?: DiscordEmbed[];
 }
 
 // Per-URL promise chain — ensures one message at a time per webhook URL.
@@ -35,7 +35,8 @@ async function postDirect(url: string, payload: WebhookPayload): Promise<void> {
     // Rate-limited — wait and retry once
     try {
       const data = await res.json().catch(() => ({}));
-      const wait = ((data as Record<string, unknown>).retry_after as number ?? 1) * 1000;
+      const wait =
+        ((data as Record<string, unknown>).retry_after as number ?? 1) * 1000;
       await new Promise((r) => setTimeout(r, wait));
       const retry = await fetch(url, { method: "POST", headers, body });
       if (!retry.ok && retry.status !== 204) {
@@ -58,6 +59,8 @@ export function postWebhook(url: string, payload: WebhookPayload): void {
   const next = prev
     .then(() => postDirect(url, payload))
     .catch(() => {/* already logged inside postDirect */})
-    .finally(() => { if (queues.get(url) === next) queues.delete(url); });
+    .finally(() => {
+      if (queues.get(url) === next) queues.delete(url);
+    });
   queues.set(url, next);
 }

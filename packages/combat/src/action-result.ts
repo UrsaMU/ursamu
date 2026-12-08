@@ -4,8 +4,8 @@
  */
 import {
   appendEncounterLog,
-  mergeMeta,
   type Encounter,
+  mergeMeta,
   type Participant,
 } from "./types.ts";
 import type { CombatAction, CombatActionResult } from "./ports.ts";

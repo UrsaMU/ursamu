@@ -9,13 +9,7 @@
  * Works for local file:// and JSR https:// modules.
  */
 
-import {
-  join,
-  normalize,
-  fromFileUrl,
-  relative,
-  isAbsolute,
-} from "@std/path";
+import { fromFileUrl, isAbsolute, join, normalize, relative } from "@std/path";
 
 const DIST_URL = new URL("../dist/", import.meta.url);
 const FALLBACK_URL = new URL("../admin/", import.meta.url);
@@ -104,9 +98,7 @@ export function resolveBbsAdminFile(
 
 function mimeFor(filePath: string): string {
   const dot = filePath.lastIndexOf(".");
-  const ext = dot === -1
-    ? ""
-    : filePath.slice(dot).toLowerCase();
+  const ext = dot === -1 ? "" : filePath.slice(dot).toLowerCase();
   return MIME[ext] ?? "application/octet-stream";
 }
 

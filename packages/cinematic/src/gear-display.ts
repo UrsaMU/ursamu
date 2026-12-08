@@ -1,6 +1,6 @@
 /** Gear catalog/info rendering (78-col). */
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { ARMOR, WEAPONS, armorDef, weaponDef } from "./data.ts";
+import { ARMOR, armorDef, weaponDef, WEAPONS } from "./data.ts";
 
 export function weaponLine(w: (typeof WEAPONS)[number]): string {
   const dmg = w.dmg.fixed != null
@@ -23,7 +23,7 @@ export async function showCatalog(u: IUrsamuSDK, what: string): Promise<void> {
   if (what === "armor") {
     const lines = [
       `%ch${"ARMOR".padEnd(25)}${"Bash".padStart(6)}` +
-        `${"Slash/stab".padStart(16)}${"Bullet".padStart(14)}   Coverage%cn`,
+      `${"Slash/stab".padStart(16)}${"Bullet".padStart(14)}   Coverage%cn`,
       "-".repeat(78),
     ];
     for (const a of ARMOR) lines.push(armorLine(a));
@@ -32,7 +32,7 @@ export async function showCatalog(u: IUrsamuSDK, what: string): Promise<void> {
   }
   const lines = [
     `%ch${"WEAPON".padEnd(23)}${"Base Damage".padStart(18)}       ` +
-      `${"Type".padEnd(10)}Range%cn`,
+    `${"Type".padEnd(10)}Range%cn`,
     "-".repeat(78),
   ];
   for (const w of WEAPONS) lines.push(weaponLine(w));
@@ -48,10 +48,12 @@ export function showInfo(slug: string): string {
   if (w) {
     return [
       `%ch${w.name}%cn`,
-      `Base damage: ${w.dmg.fixed ?? `${w.dmg.mult} x Strength` +
-        (w.dmg.plus ? ` + ${w.dmg.plus}` : "")}`,
+      `Base damage: ${
+        w.dmg.fixed ?? `${w.dmg.mult} x Strength` +
+            (w.dmg.plus ? ` + ${w.dmg.plus}` : "")
+      }`,
       `Type: ${w.type}   Skill: ${w.skill}   Range: ${w.range}` +
-        `   Hands: ${w.hands}`,
+      `   Hands: ${w.hands}`,
       w.special ? `Special: ${w.special}` : "",
     ].filter(Boolean).join("%r");
   }
@@ -60,7 +62,7 @@ export function showInfo(slug: string): string {
     return [
       `%ch${a.name}%cn`,
       `Bash ${a.protection.bash} / Slash-stab ${a.protection.slash}` +
-        ` / Bullet ${a.protection.bullet}`,
+      ` / Bullet ${a.protection.bullet}`,
       `Coverage: ${a.coverage}`,
     ].join("%r");
   }
@@ -76,4 +78,3 @@ const SKILL_NAMES: Record<string, string> = {
   "getting-medieval": "Getting Medieval",
   "gun-fu": "Gun Fu",
 };
-

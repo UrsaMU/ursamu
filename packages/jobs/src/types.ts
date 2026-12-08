@@ -1,9 +1,20 @@
 // ─── Jobs domain types — source of truth (severed from engine) ────────────────
 
 export const VALID_BUCKETS = [
-  "BUG", "BUILD", "CGEN", "SUGGESTION", "TYPO",
-  "LOGS", "PLOT", "PRP", "PVP", "ROSTER", "XP",
-  "WIKI", "SPHERE", "INFLUENCE",
+  "BUG",
+  "BUILD",
+  "CGEN",
+  "SUGGESTION",
+  "TYPO",
+  "LOGS",
+  "PLOT",
+  "PRP",
+  "PVP",
+  "ROSTER",
+  "XP",
+  "WIKI",
+  "SPHERE",
+  "INFLUENCE",
 ] as const;
 
 export type JobBucket = typeof VALID_BUCKETS[number];

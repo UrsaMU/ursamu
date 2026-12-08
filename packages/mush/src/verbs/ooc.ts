@@ -135,8 +135,7 @@ export async function execOoc(u: IUrsamuSDK): Promise<void> {
   }
   if (!line.trim()) line = fallback;
 
-  const reality =
-    (u.me.state?.reality as string | undefined) ?? "material";
+  const reality = (u.me.state?.reality as string | undefined) ?? "material";
   const data = await oocChatPayload(u, mode, text, name);
   u.here.broadcast(
     line,
@@ -191,10 +190,7 @@ export async function execOocTag(u: IUrsamuSDK): Promise<void> {
   if (!raw) {
     const override = u.me.state?.ooctag as string | undefined;
     const effective = oocPrefixOf(u.me).trimEnd();
-    const source =
-      override && String(override).trim()
-        ? "personal"
-        : "default";
+    const source = override && String(override).trim() ? "personal" : "default";
     u.send(`OOC tag (${source}): ${effective}`);
     return;
   }

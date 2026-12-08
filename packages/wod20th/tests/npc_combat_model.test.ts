@@ -9,7 +9,7 @@ import type { IDBObj, IUrsamuSDK } from "@ursamu/ursamu";
 
 import "../splats/wta/index.ts";
 
-import { spawnNpc, runNpcTurn } from "../core/npc.ts";
+import { runNpcTurn, spawnNpc } from "../core/npc.ts";
 import { allNpcTemplates } from "../splats/wta/data/wyrmNpcs.ts";
 import { createChar, findByPlayer, saveChar, setStatus } from "../db/charDb.ts";
 
@@ -18,8 +18,12 @@ const OPTS = { sanitizeResources: false, sanitizeOps: false };
 // deno-lint-ignore no-explicit-any
 function makeRoom(id = "combat-zone"): any {
   return {
-    id, name: "Test Arena", flags: new Set(["room"]),
-    state: {}, location: "", contents: [],
+    id,
+    name: "Test Arena",
+    flags: new Set(["room"]),
+    state: {},
+    location: "",
+    contents: [],
   };
 }
 
@@ -30,9 +34,12 @@ function makeMockSDK(playerId: string) {
   const destroyed: string[] = [];
   const room = makeRoom();
   const me: IDBObj = {
-    id: playerId, name: "Hero",
+    id: playerId,
+    name: "Hero",
     flags: new Set(["player", "connected", "admin"]),
-    state: {}, location: room.id, contents: [],
+    state: {},
+    location: room.id,
+    contents: [],
   };
   return Object.assign({
     me,
@@ -58,13 +65,17 @@ function makeMockSDK(playerId: string) {
     util: {
       target: async () => null,
       displayName: (o: IDBObj) => o.name ?? "Unknown",
-      stripSubs: (s: string) => s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),
       rjust: (s: string, w: number) => s.padStart(w),
     },
   } as unknown as IUrsamuSDK, {
-    _sent: sent, _created: created, _destroyed: destroyed, _room: room,
+    _sent: sent,
+    _created: created,
+    _destroyed: destroyed,
+    _room: room,
   });
 }
 
@@ -82,8 +93,12 @@ async function placeBait(u: IUrsamuSDK, pcId: string): Promise<void> {
   // deno-lint-ignore no-explicit-any
   const room = (u as any)._room;
   room.contents.push({
-    id: pcId, name: "Bait", flags: new Set(["player"]),
-    state: {}, location: room.id, contents: [],
+    id: pcId,
+    name: "Bait",
+    flags: new Set(["player"]),
+    state: {},
+    location: room.id,
+    contents: [],
   });
 }
 
@@ -97,36 +112,48 @@ Deno.test("WYRM_NPCS: every bane has combatModel=spirit", OPTS, () => {
   }
 });
 
-Deno.test("WYRM_NPCS: non-banes default to physical (or omit combatModel)", OPTS, () => {
-  const others = allNpcTemplates().filter((t) => t.kind !== "bane");
-  for (const t of others) {
-    const m = t.combatModel ?? "physical";
-    assertEquals(m, "physical", `${t.slug} must be physical-model`);
-  }
-});
+Deno.test(
+  "WYRM_NPCS: non-banes default to physical (or omit combatModel)",
+  OPTS,
+  () => {
+    const others = allNpcTemplates().filter((t) => t.kind !== "bane");
+    for (const t of others) {
+      const m = t.combatModel ?? "physical";
+      assertEquals(m, "physical", `${t.slug} must be physical-model`);
+    }
+  },
+);
 
 // -- AI driver: spirit-model bane uses Rage-as-pool ---------------------
 
-Deno.test("runNpcTurn: spirit-model bane rolls Rage; no resolveAttack soak", OPTS, async () => {
-  const u = makeMockSDK("hero-spirit");
-  await placeBait(u, "bait-spirit");
-  const r = await spawnNpc(u, "bane-shade");
-  assert(r);
-  const npc = (await findByPlayer(r!.npcId))!;
-  // Force high willpower target so success != guaranteed; we just want
-  // the run to produce a strike record without throwing.
-  const result = await runNpcTurn(u, npc);
-  assertEquals(result.engaged, 1, "one PC in room -> one strike");
-});
+Deno.test(
+  "runNpcTurn: spirit-model bane rolls Rage; no resolveAttack soak",
+  OPTS,
+  async () => {
+    const u = makeMockSDK("hero-spirit");
+    await placeBait(u, "bait-spirit");
+    const r = await spawnNpc(u, "bane-shade");
+    assert(r);
+    const npc = (await findByPlayer(r!.npcId))!;
+    // Force high willpower target so success != guaranteed; we just want
+    // the run to produce a strike record without throwing.
+    const result = await runNpcTurn(u, npc);
+    assertEquals(result.engaged, 1, "one PC in room -> one strike");
+  },
+);
 
 // -- Physical model still resolves via the legacy path ------------------
 
-Deno.test("runNpcTurn: physical-model fomor still uses resolveAttack", OPTS, async () => {
-  const u = makeMockSDK("hero-phys");
-  await placeBait(u, "bait-phys");
-  const r = await spawnNpc(u, "fomor-thug");
-  assert(r);
-  const npc = (await findByPlayer(r!.npcId))!;
-  const result = await runNpcTurn(u, npc);
-  assertEquals(result.engaged, 1);
-});
+Deno.test(
+  "runNpcTurn: physical-model fomor still uses resolveAttack",
+  OPTS,
+  async () => {
+    const u = makeMockSDK("hero-phys");
+    await placeBait(u, "bait-phys");
+    const r = await spawnNpc(u, "fomor-thug");
+    assert(r);
+    const npc = (await findByPlayer(r!.npcId))!;
+    const result = await runNpcTurn(u, npc);
+    assertEquals(result.engaged, 1);
+  },
+);

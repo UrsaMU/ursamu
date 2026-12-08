@@ -1,17 +1,17 @@
 # AI-GM + CPR combat smoke
 
-What you need for **real** AI-GM coverage of FNFF combat (not
-just JSON `aggressive` brains).
+What you need for **real** AI-GM coverage of FNFF combat (not just JSON
+`aggressive` brains).
 
 ## Layers
 
-| Layer | Role | CPR |
-|------|------|-----|
-| combat walker | NPC turns | wired (+pass/attack) |
-| JSON brains | aggressive, etc. | default aiKey |
-| combat:decide | plugin claim turn | combat plugin init |
-| @ursamu/ai-gm | LLM decide | **not in game plugins** |
-| CPR gm-bridge | system prompt | CPR init |
+| Layer         | Role              | CPR                     |
+| ------------- | ----------------- | ----------------------- |
+| combat walker | NPC turns         | wired (+pass/attack)    |
+| JSON brains   | aggressive, etc.  | default aiKey           |
+| combat:decide | plugin claim turn | combat plugin init      |
+| @ursamu/ai-gm | LLM decide        | **not in game plugins** |
+| CPR gm-bridge | system prompt     | CPR init                |
 
 JSON AI works today without ai-gm:
 
@@ -55,8 +55,7 @@ Import map (workspace):
 }
 ```
 
-Prefer LLM when present (if your ai-gm version registers brain
-`ai-gm`):
+Prefer LLM when present (if your ai-gm version registers brain `ai-gm`):
 
 ```json
 "brains": ["ai-gm", "json"]
@@ -84,10 +83,9 @@ GOOGLE_API_KEY=...          # required for Gemini
 
 5. **Version note**
 
-Combat README targets `@ursamu/ai-gm` ≥ **0.2.4** for combat
-decide wiring. Workspace package may be **0.2.3** — confirm
-`combat:decide` listener exists after install. If missing,
-upgrade ai-gm or use JSON brains only.
+Combat README targets `@ursamu/ai-gm` ≥ **0.2.4** for combat decide wiring.
+Workspace package may be **0.2.3** — confirm `combat:decide` listener exists
+after install. If missing, upgrade ai-gm or use JSON brains only.
 
 ## Smoke matrix
 
@@ -138,15 +136,15 @@ Pass criteria:
 
 ## CPR bridge already emits
 
-`registerWithGM()` in `engine/gm-bridge.ts` feeds system context
-(wound vocabulary, FNFF summary). Combat still needs walker +
-`aiKey=llm` + ai-gm listening on `combat:decide` for LLM turns.
+`registerWithGM()` in `engine/gm-bridge.ts` feeds system context (wound
+vocabulary, FNFF summary). Combat still needs walker + `aiKey=llm` + ai-gm
+listening on `combat:decide` for LLM turns.
 
 ## Gaps to watch
 
 1. **ai-gm not in game plugins** — install first.
 2. **aiKey** — spawn defaults `aggressive`; set `llm` for GM.
-3. **Round desync** — fixed by write-back after walker (legacy
-   `cpr.combat` ← encounter turnIdx/round).
-4. **Dual trackers** — keep using `+init`/`+pass`/`+attack` so
-   both stay synced; don’t only poke the encounter store.
+3. **Round desync** — fixed by write-back after walker (legacy `cpr.combat` ←
+   encounter turnIdx/round).
+4. **Dual trackers** — keep using `+init`/`+pass`/`+attack` so both stay synced;
+   don’t only poke the encounter store.

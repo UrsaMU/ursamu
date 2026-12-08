@@ -10,23 +10,27 @@
  * resolveAoeSave() — caller picks save or damage based on the weapon def.
  */
 
-import { rollDamage, applyArmor as calcNetDamage } from "./dice.ts";
+import { applyArmor as calcNetDamage, rollDamage } from "./dice.ts";
 import { rollD10Critical } from "./dice.ts";
 import { armorTierForSp } from "./combat.ts";
 import {
-  type AmmoType, type IAmmoEffect,
-  canHarmTarget, effectiveSpForAmmo, finalDamageForAmmo, onHitEffects,
+  type AmmoType,
+  canHarmTarget,
+  effectiveSpForAmmo,
+  finalDamageForAmmo,
+  type IAmmoEffect,
+  onHitEffects,
 } from "../data/ammo.ts";
 
 export interface IGrenadeHitInput {
   damageDice: number;
-  ammoType: AmmoType;        // default AP for grenades/rockets
-  defenderSp: number;        // already-resolved effective body SP
+  ammoType: AmmoType; // default AP for grenades/rockets
+  defenderSp: number; // already-resolved effective body SP
 }
 
 export interface IGrenadeHitResult {
-  rawDamage: number;         // after ammo / tier adjustments, before armor
-  netDamage: number;         // after armor
+  rawDamage: number; // after ammo / tier adjustments, before armor
+  netDamage: number; // after armor
   blockedByArmor: boolean;
   effects: IAmmoEffect[];
 }
@@ -54,7 +58,7 @@ export const resolveGrenadeHit = (
 };
 
 export interface IAoeSaveInput {
-  saveStatValue: number;     // e.g. defender's BODY
+  saveStatValue: number; // e.g. defender's BODY
   saveDV: number;
 }
 

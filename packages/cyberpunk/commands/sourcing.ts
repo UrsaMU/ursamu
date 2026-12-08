@@ -6,10 +6,27 @@
  */
 import { addCmd, DBO } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import type { ICPRCharacter, PriceCategory, ISourcingListing } from "../db/schemas.ts";
+import type {
+  ICPRCharacter,
+  ISourcingListing,
+  PriceCategory,
+} from "../db/schemas.ts";
 import { skillCheck } from "../engine/dice.ts";
 import {
-  bar, div, hdr, val, acc, bad, dim, lbl, row, tbl, wrap, ARR, ERR, OK,
+  acc,
+  ARR,
+  bad,
+  bar,
+  dim,
+  div,
+  ERR,
+  hdr,
+  lbl,
+  OK,
+  row,
+  tbl,
+  val,
+  wrap,
 } from "./chargen.ts";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -37,25 +54,31 @@ const SOURCING_PRICE: Record<PriceCategory, number> = {
 };
 
 const RANK_TIER_CAP: PriceCategory[] = [
-  "costly",       // rank 1 (index 0)
-  "costly",       // rank 2
-  "costly",       // rank 3
-  "costly",       // rank 4
-  "expensive",    // rank 5
-  "expensive",    // rank 6
-  "expensive",    // rank 7
+  "costly", // rank 1 (index 0)
+  "costly", // rank 2
+  "costly", // rank 3
+  "costly", // rank 4
+  "expensive", // rank 5
+  "expensive", // rank 6
+  "expensive", // rank 7
   "super_luxury", // rank 8
   "super_luxury", // rank 9
   "super_luxury", // rank 10
 ];
 
 const TIER_ORDER: PriceCategory[] = [
-  "cheap", "everyday", "costly", "premium",
-  "expensive", "very_expensive", "luxury", "super_luxury",
+  "cheap",
+  "everyday",
+  "costly",
+  "premium",
+  "expensive",
+  "very_expensive",
+  "luxury",
+  "super_luxury",
 ];
 
 const MAX_ACTIVE_LISTINGS = 3;
-const COOLDOWN_MS = 60 * 60 * 1000;       // 1 hour
+const COOLDOWN_MS = 60 * 60 * 1000; // 1 hour
 const LISTING_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 const sourcingDB = new DBO<ISourcingListing>("cpr.sourcing");
@@ -79,8 +102,11 @@ const activeListings = async (fixerId: string): Promise<ISourcingListing[]> => {
 // ── Roll display ──────────────────────────────────────────────────────────────
 
 const rv = (n: number | string) => val(String(n));
-const rc = (label: string, width: number) =>
-  ({ label, width, align: "right" as const });
+const rc = (label: string, width: number) => ({
+  label,
+  width,
+  align: "right" as const,
+});
 
 function showRoll(opts: {
   fixerName: string;
@@ -94,7 +120,9 @@ function showRoll(opts: {
   const resultCell = opts.success ? acc("SOURCED!") : bad("NO CONTACT");
   const lines = [
     div(),
-    `  ${lbl("OPERATOR")}  ${val(opts.fixerName)} ${lbl(">>")} sourcing ${val(opts.itemName)} (${dim(opts.tierLabel)})`,
+    `  ${lbl("OPERATOR")}  ${val(opts.fixerName)} ${lbl(">>")} sourcing ${
+      val(opts.itemName)
+    } (${dim(opts.tierLabel)})`,
     ...tbl(
       [rc("ROLL", 6), rc("TOTAL", 6), rc("DV", 4), rc("RESULT", 12)],
       [[rv(opts.roll), rv(opts.total), rv(opts.dv), resultCell]],
@@ -107,18 +135,23 @@ function showRoll(opts: {
 // ── Switch handlers ───────────────────────────────────────────────────────────
 
 async function handleSource(u: IUrsamuSDK): Promise<void> {
-  const raw  = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
+  const raw = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
   const eqIdx = raw.indexOf("=");
   if (eqIdx < 0) {
     u.send(`${ERR}Usage: +source <item name>=<price category>`);
     return;
   }
-  const itemName  = raw.slice(0, eqIdx).trim();
+  const itemName = raw.slice(0, eqIdx).trim();
   const tierInput = raw.slice(eqIdx + 1).trim().toLowerCase();
 
-  if (!itemName) { u.send(`${ERR}Item name cannot be empty.`); return; }
+  if (!itemName) {
+    u.send(`${ERR}Item name cannot be empty.`);
+    return;
+  }
   if (!isValidTier(tierInput)) {
-    u.send(`${ERR}Unknown price category. Valid: cheap, everyday, costly, premium, expensive, very_expensive, luxury, super_luxury`);
+    u.send(
+      `${ERR}Unknown price category. Valid: cheap, everyday, costly, premium, expensive, very_expensive, luxury, super_luxury`,
+    );
     return;
   }
 
@@ -130,31 +163,42 @@ async function handleSource(u: IUrsamuSDK): Promise<void> {
 
   const cap = rankCap(cpr.roleRank);
   if (tierIndex(tierInput) > tierIndex(cap)) {
-    u.send(`${ERR}Your Operator rank (${cpr.roleRank}) can only source up to ${val(cap)}.`);
+    u.send(
+      `${ERR}Your Operator rank (${cpr.roleRank}) can only source up to ${
+        val(cap)
+      }.`,
+    );
     return;
   }
 
-  const lastAttempt = (cpr.roleData?.lastSourceAttempt as number | undefined) ?? 0;
+  const lastAttempt = (cpr.roleData?.lastSourceAttempt as number | undefined) ??
+    0;
   const elapsed = Date.now() - lastAttempt;
   if (elapsed < COOLDOWN_MS) {
     const minLeft = Math.ceil((COOLDOWN_MS - elapsed) / 60000);
-    u.send(`${ERR}Cooldown active. Try again in ${val(String(minLeft))} minute(s).`);
+    u.send(
+      `${ERR}Cooldown active. Try again in ${val(String(minLeft))} minute(s).`,
+    );
     return;
   }
 
   const active = await activeListings(u.me.id);
   if (active.length >= MAX_ACTIVE_LISTINGS) {
-    u.send(`${ERR}You already have ${MAX_ACTIVE_LISTINGS} active sourcing listings. Buy or wait for them to expire.`);
+    u.send(
+      `${ERR}You already have ${MAX_ACTIVE_LISTINGS} active sourcing listings. Buy or wait for them to expire.`,
+    );
     return;
   }
 
-  const cool   = cpr.stats.cool;
-  const sw     = cpr.skills["streetwise"] ?? 0;
-  const bmc    = cpr.skills["black_market_contacts"] ?? 0;
-  const dv     = SOURCING_DV[tierInput];
+  const cool = cpr.stats.cool;
+  const sw = cpr.skills["streetwise"] ?? 0;
+  const bmc = cpr.skills["black_market_contacts"] ?? 0;
+  const dv = SOURCING_DV[tierInput];
   const result = skillCheck(cool, sw + bmc, dv);
 
-  await u.db.modify(u.me.id, "$set", { "state.cpr.roleData.lastSourceAttempt": Date.now() });
+  await u.db.modify(u.me.id, "$set", {
+    "state.cpr.roleData.lastSourceAttempt": Date.now(),
+  });
 
   const rollDisplay = showRoll({
     fixerName: u.util.displayName(u.me, u.me),
@@ -192,11 +236,11 @@ async function handleSource(u: IUrsamuSDK): Promise<void> {
     bar(),
     hdr("SOURCING SUCCESS"),
     bar(),
-    row("ITEM",       val(itemName)),
-    row("TIER",       val(tierInput)),
-    row("PRICE",      val(`${listing.price.toLocaleString()} eb`)),
+    row("ITEM", val(itemName)),
+    row("TIER", val(tierInput)),
+    row("PRICE", val(`${listing.price.toLocaleString()} eb`)),
     row("LISTING ID", dim(listing.id)),
-    row("EXPIRES",    dim("24 hours")),
+    row("EXPIRES", dim("24 hours")),
     div(),
     ...wrap("Use +source/buy <id> to purchase this sourced item.", 74),
     bar(),
@@ -217,21 +261,26 @@ async function handleList(u: IUrsamuSDK): Promise<void> {
   ];
   for (const l of active) {
     const hoursLeft = Math.ceil((l.expiresAt - now) / 3600000);
-    lines.push(row("ITEM",    val(l.itemName)));
-    lines.push(row("PRICE",   val(`${l.price.toLocaleString()} eb`)));
-    lines.push(row("TIER",    dim(l.priceCategory)));
+    lines.push(row("ITEM", val(l.itemName)));
+    lines.push(row("PRICE", val(`${l.price.toLocaleString()} eb`)));
+    lines.push(row("TIER", dim(l.priceCategory)));
     lines.push(row("EXPIRES", dim(`${hoursLeft}h`)));
-    lines.push(row("ID",      dim(l.id)));
+    lines.push(row("ID", dim(l.id)));
     lines.push(div());
   }
-  lines.push(`  ${ARR}${val("+source/buy <id>")}  ${dim("-- purchase a listing")}`);
+  lines.push(
+    `  ${ARR}${val("+source/buy <id>")}  ${dim("-- purchase a listing")}`,
+  );
   lines.push(bar());
   u.send(lines.join("\r\n"));
 }
 
 async function handleBuy(u: IUrsamuSDK): Promise<void> {
   const id = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-  if (!id) { u.send(`${ERR}Usage: +source/buy <listing id>`); return; }
+  if (!id) {
+    u.send(`${ERR}Usage: +source/buy <listing id>`);
+    return;
+  }
 
   const results = await sourcingDB.find({ id, fixerId: u.me.id });
   const listing = results[0];
@@ -239,18 +288,33 @@ async function handleBuy(u: IUrsamuSDK): Promise<void> {
     u.send(`${ERR}Listing not found or does not belong to you.`);
     return;
   }
-  if (listing.purchased) { u.send(`${ERR}That listing was already purchased.`); return; }
-  if (listing.expiresAt <= Date.now()) { u.send(`${ERR}That listing has expired.`); return; }
+  if (listing.purchased) {
+    u.send(`${ERR}That listing was already purchased.`);
+    return;
+  }
+  if (listing.expiresAt <= Date.now()) {
+    u.send(`${ERR}That listing has expired.`);
+    return;
+  }
 
   const cpr = u.me.state?.cpr as ICPRCharacter | undefined;
-  if (!cpr) { u.send(`${ERR}No character found.`); return; }
+  if (!cpr) {
+    u.send(`${ERR}No character found.`);
+    return;
+  }
   if (cpr.eurodollars < listing.price) {
-    u.send(`${ERR}Insufficient funds. You need ${val(`${listing.price.toLocaleString()} eb`)}.`);
+    u.send(
+      `${ERR}Insufficient funds. You need ${
+        val(`${listing.price.toLocaleString()} eb`)
+      }.`,
+    );
     return;
   }
 
   await sourcingDB.update({ id }, { ...listing, purchased: true });
-  await u.db.modify(u.me.id, "$inc", { "state.cpr.eurodollars": -listing.price });
+  await u.db.modify(u.me.id, "$inc", {
+    "state.cpr.eurodollars": -listing.price,
+  });
 
   u.send([
     `${OK}Purchase complete.`,
@@ -288,7 +352,7 @@ Examples:
   exec: async (u: IUrsamuSDK) => {
     const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     if (sw === "list") return await handleList(u);
-    if (sw === "buy")  return await handleBuy(u);
+    if (sw === "buy") return await handleBuy(u);
     return await handleSource(u);
   },
 });

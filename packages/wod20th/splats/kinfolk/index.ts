@@ -1,7 +1,7 @@
 // Kinfolk splat -- mortal base + gnosis 1 + small gift access.
-import type { ISplat, IKinfolkSplatExt } from "../../core/types.ts";
+import type { IKinfolkSplatExt, ISplat } from "../../core/types.ts";
 import { SplatRegistry } from "../../core/registry.ts";
-import { ATTR_ALLOC, ABIL_ALLOC } from "../../core/attributes.ts";
+import { ABIL_ALLOC, ATTR_ALLOC } from "../../core/attributes.ts";
 
 const kinfolkExt: IKinfolkSplatExt = {
   initialGnosis: 1,

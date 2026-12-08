@@ -1,12 +1,11 @@
 /**
  * UrSamu Game Template
- * 
+ *
  * This file serves as a template for creating your own UrSamu-based game.
  * Copy this file to your project and modify it to suit your needs.
  */
 
 import { mu } from "../mod.ts";
-
 
 const config: Record<string, unknown> = {
   server: {
@@ -28,8 +27,7 @@ const config: Record<string, unknown> = {
     },
     playerStart: "1",
   },
-  plugins: {
-  },
+  plugins: {},
 };
 
 export default config;

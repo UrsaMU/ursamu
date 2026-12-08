@@ -2,8 +2,7 @@
  * Pure helpers for jsr:@ursamu/* import pins in deno.json.
  */
 
-const JSR_PKG =
-  /^jsr:(@ursamu\/[a-z0-9][a-z0-9._-]*)(?:@([^/\s]+))?(\/.*)?$/i;
+const JSR_PKG = /^jsr:(@ursamu\/[a-z0-9][a-z0-9._-]*)(?:@([^/\s]+))?(\/.*)?$/i;
 
 /** Parse jsr:@ursamu/foo@^1.2.3[/sub] → parts. */
 export function parseJsrSpec(spec: string): {
@@ -163,8 +162,7 @@ export type BumpImportOptions = {
  */
 export async function bumpUrsamuImports(
   imports: Record<string, string>,
-  fetchMeta: (pkg: string) => Promise<string | null> =
-    fetchLatestJsrVersion,
+  fetchMeta: (pkg: string) => Promise<string | null> = fetchLatestJsrVersion,
   opts: BumpImportOptions = {},
 ): Promise<{
   imports: Record<string, string>;
@@ -214,9 +212,11 @@ export async function bumpUrsamuImports(
   for (const [key, val] of Object.entries(next)) {
     if (!isAppImportKey(key)) continue;
     const p = parseJsrSpec(val);
-    if (!p || !ENGINE_OVERRIDE_PKGS.includes(
-      p.pkg as typeof ENGINE_OVERRIDE_PKGS[number],
-    )) {
+    if (
+      !p || !ENGINE_OVERRIDE_PKGS.includes(
+        p.pkg as typeof ENGINE_OVERRIDE_PKGS[number],
+      )
+    ) {
       continue;
     }
     const v = rangeVersion(p.range);

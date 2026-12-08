@@ -3,10 +3,7 @@
  * Seams: layoutType, pinSlot, rememberPin, pinsVisible,
  * mastheadFromFeed, crewFromWeek, rulingFace, dockChips.
  */
-import {
-  assertEquals,
-  assertExists,
-} from "@std/assert";
+import { assertEquals, assertExists } from "@std/assert";
 import {
   crewFromWeek,
   dockChips,

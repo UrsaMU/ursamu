@@ -109,9 +109,7 @@ export function mastheadFromFeed(ui: unknown): Masthead {
 export function crewFromWeek(ui: unknown): CrewPip[] {
   if (layoutType(ui) !== "utopia-week") return [];
   const rec = asRecord(ui);
-  const comps = rec && Array.isArray(rec.components)
-    ? rec.components
-    : [];
+  const comps = rec && Array.isArray(rec.components) ? rec.components : [];
   const out: CrewPip[] = [];
   for (const c of comps) {
     const row = asRecord(c);

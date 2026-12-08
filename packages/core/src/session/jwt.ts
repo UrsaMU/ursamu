@@ -45,7 +45,9 @@ function resolveSecret(): string {
   if (!_warned) {
     _warned = true;
     if (Deno.env.get("DENO_ENV") === "production") {
-      console.error("[jwt] FATAL: JWT_SECRET must be set in production. Exiting.");
+      console.error(
+        "[jwt] FATAL: JWT_SECRET must be set in production. Exiting.",
+      );
       Deno.exit(1);
     }
     console.warn(
@@ -70,7 +72,9 @@ async function getSecretKey(): Promise<CryptoKey> {
 /** Default session token lifetime: 30 days (soft-reboot reauth). */
 const DEFAULT_TOKEN_SECS = 60 * 60 * 24 * 30;
 
-export async function createToken(payload: Record<string, unknown>): Promise<string> {
+export async function createToken(
+  payload: Record<string, unknown>,
+): Promise<string> {
   const key = await getSecretKey();
   return await djwt.create(
     { alg: "HS256", typ: "JWT" },
@@ -83,7 +87,9 @@ export async function createToken(payload: Record<string, unknown>): Promise<str
   );
 }
 
-export async function verifyToken(token: string): Promise<Record<string, unknown>> {
+export async function verifyToken(
+  token: string,
+): Promise<Record<string, unknown>> {
   const key = await getSecretKey();
   return (await djwt.verify(token, key)) as Record<string, unknown>;
 }

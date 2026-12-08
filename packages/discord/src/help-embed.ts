@@ -27,8 +27,10 @@ export function truncateDiscord(text: string, max = DESC_MAX): string {
 }
 
 export function embedForEntry(entry: HelpEntry): DiscordEmbed {
-  const body = truncateDiscord(markdownToDiscord(entry.content ||
-    "_(No detailed help available for this topic.)_"));
+  const body = truncateDiscord(markdownToDiscord(
+    entry.content ||
+      "_(No detailed help available for this topic.)_",
+  ));
   return {
     color: COLORS.blurple,
     title: entry.name,
@@ -82,8 +84,7 @@ export function embedNotFound(topic: string): DiscordEmbed {
   return {
     color: COLORS.orange,
     title: "Topic not found",
-    description:
-      `No help entry for \`${topic}\`.\n` +
+    description: `No help entry for \`${topic}\`.\n` +
       "Try `/help` to browse all available topics.",
   };
 }

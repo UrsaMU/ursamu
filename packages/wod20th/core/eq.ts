@@ -48,17 +48,43 @@ export const CONCEAL_DIFFICULTY: Record<Concealability, number | "auto"> = {
   N: "auto",
 };
 
-export const EQ_KINDS: EqKind[] = ["weapon", "armor", "shield", "fetish", "tool", "misc"];
-export const WEAPON_TYPES: WeaponType[] = ["brawl", "melee", "firearms", "thrown"];
+export const EQ_KINDS: EqKind[] = [
+  "weapon",
+  "armor",
+  "shield",
+  "fetish",
+  "tool",
+  "misc",
+];
+export const WEAPON_TYPES: WeaponType[] = [
+  "brawl",
+  "melee",
+  "firearms",
+  "thrown",
+];
 export const DAMAGE_TYPES: DamageType[] = ["B", "L", "A"];
 export const CONCEALABILITIES: Concealability[] = ["P", "J", "T", "N"];
 
 /** All eq field keys we manage on state. Used by @eq/clear. */
 export const EQ_FIELDS: (keyof IEqMeta)[] = [
-  "kind", "weaponType", "damage", "damageType", "silver",
-  "fetish", "fetishCost", "fetishDesc", "fetishActive", "armorRating",
-  "worn", "wielded", "concealed", "concealability",
-  "spiritSlug", "talen", "talenSpent", "wyrmTainted",
+  "kind",
+  "weaponType",
+  "damage",
+  "damageType",
+  "silver",
+  "fetish",
+  "fetishCost",
+  "fetishDesc",
+  "fetishActive",
+  "armorRating",
+  "worn",
+  "wielded",
+  "concealed",
+  "concealability",
+  "spiritSlug",
+  "talen",
+  "talenSpent",
+  "wyrmTainted",
 ];
 
 // Resolve a single attribute value, attributes-array first (engine `&attr`
@@ -66,10 +92,14 @@ export const EQ_FIELDS: (keyof IEqMeta)[] = [
 // compatibility with @eq's direct $set writes.
 function readAttr(obj: AnyObj, name: string): unknown {
   const upper = name.toUpperCase();
-  const attrs = obj?.state?.attributes as Array<{ name?: string; value?: unknown }> | undefined;
+  const attrs = obj?.state?.attributes as
+    | Array<{ name?: string; value?: unknown }>
+    | undefined;
   if (Array.isArray(attrs)) {
     const hit = attrs.find((a) => (a?.name ?? "").toUpperCase() === upper);
-    if (hit && hit.value !== undefined && hit.value !== null && hit.value !== "") return hit.value;
+    if (
+      hit && hit.value !== undefined && hit.value !== null && hit.value !== ""
+    ) return hit.value;
   }
   const direct = obj?.state?.[name];
   if (direct !== undefined && direct !== null && direct !== "") return direct;
@@ -114,24 +144,26 @@ function readLiveBool(obj: AnyObj, name: string): boolean | undefined {
  */
 export function getEqMeta(obj: AnyObj): IEqMeta {
   return {
-    kind:           readAttr(obj, "kind") as EqKind | undefined,
-    weaponType:     readAttr(obj, "weaponType") as WeaponType | undefined,
-    damage:         asNum(readAttr(obj, "damage")),
-    damageType:     readAttr(obj, "damageType") as DamageType | undefined,
-    silver:         asBool(readAttr(obj, "silver")),
-    fetish:         asBool(readAttr(obj, "fetish")),
-    fetishCost:     asNum(readAttr(obj, "fetishCost")),
-    fetishDesc:     readAttr(obj, "fetishDesc") as string | undefined,
-    fetishActive:   readLiveBool(obj, "fetishActive"),
-    armorRating:    asNum(readAttr(obj, "armorRating")),
-    worn:           readLiveBool(obj, "worn"),
-    wielded:        readLiveBool(obj, "wielded"),
-    concealed:      readLiveBool(obj, "concealed"),
-    concealability: readAttr(obj, "concealability") as Concealability | undefined,
-    spiritSlug:     readAttr(obj, "spiritSlug") as string | undefined,
-    talen:          asBool(readAttr(obj, "talen")),
-    talenSpent:     readLiveBool(obj, "talenSpent"),
-    wyrmTainted:    asBool(readAttr(obj, "wyrmTainted")),
+    kind: readAttr(obj, "kind") as EqKind | undefined,
+    weaponType: readAttr(obj, "weaponType") as WeaponType | undefined,
+    damage: asNum(readAttr(obj, "damage")),
+    damageType: readAttr(obj, "damageType") as DamageType | undefined,
+    silver: asBool(readAttr(obj, "silver")),
+    fetish: asBool(readAttr(obj, "fetish")),
+    fetishCost: asNum(readAttr(obj, "fetishCost")),
+    fetishDesc: readAttr(obj, "fetishDesc") as string | undefined,
+    fetishActive: readLiveBool(obj, "fetishActive"),
+    armorRating: asNum(readAttr(obj, "armorRating")),
+    worn: readLiveBool(obj, "worn"),
+    wielded: readLiveBool(obj, "wielded"),
+    concealed: readLiveBool(obj, "concealed"),
+    concealability: readAttr(obj, "concealability") as
+      | Concealability
+      | undefined,
+    spiritSlug: readAttr(obj, "spiritSlug") as string | undefined,
+    talen: asBool(readAttr(obj, "talen")),
+    talenSpent: readLiveBool(obj, "talenSpent"),
+    wyrmTainted: asBool(readAttr(obj, "wyrmTainted")),
   };
 }
 
@@ -146,13 +178,17 @@ export function isArmor(obj: AnyObj): boolean {
 
 /** Items in `holder.contents` flagged wielded. */
 export function wieldedWeapons(holder: AnyObj): AnyObj[] {
-  const items: AnyObj[] = Array.isArray(holder?.contents) ? holder.contents : [];
+  const items: AnyObj[] = Array.isArray(holder?.contents)
+    ? holder.contents
+    : [];
   return items.filter((it) => isWeapon(it) && getEqMeta(it).wielded === true);
 }
 
 /** Items in `holder.contents` flagged worn (armor or shield). */
 export function wornArmor(holder: AnyObj): AnyObj[] {
-  const items: AnyObj[] = Array.isArray(holder?.contents) ? holder.contents : [];
+  const items: AnyObj[] = Array.isArray(holder?.contents)
+    ? holder.contents
+    : [];
   return items.filter((it) => isArmor(it) && getEqMeta(it).worn === true);
 }
 
@@ -173,13 +209,30 @@ export function defaultDamageType(weaponType: WeaponType): DamageType {
 
 /** Eq fields that define a template (excludes live-state toggles). */
 export const TEMPLATE_FIELDS: (keyof IEqMeta)[] = [
-  "kind", "weaponType", "damage", "damageType", "silver", "fetish",
-  "fetishCost", "fetishDesc", "armorRating", "concealability", "spiritSlug",
-  "talen", "wyrmTainted",
+  "kind",
+  "weaponType",
+  "damage",
+  "damageType",
+  "silver",
+  "fetish",
+  "fetishCost",
+  "fetishDesc",
+  "armorRating",
+  "concealability",
+  "spiritSlug",
+  "talen",
+  "wyrmTainted",
 ];
 
 /** Verb attributes (&attr entries) that belong to a template, in display order. */
-export const TEMPLATE_VERBS = ["SUCC", "OSUCC", "FAIL", "OFAIL", "USE", "OUSE"] as const;
+export const TEMPLATE_VERBS = [
+  "SUCC",
+  "OSUCC",
+  "FAIL",
+  "OFAIL",
+  "USE",
+  "OUSE",
+] as const;
 
 export interface IEqTemplatePayload {
   /** Desired item name (written to target.name). */
@@ -208,12 +261,17 @@ export function captureEqTemplate(obj: AnyObj): IEqTemplatePayload {
     if (v !== undefined && v !== null && v !== "") eq[f] = v;
   }
 
-  const attrs = obj?.state?.attributes as Array<{ name?: string; value?: unknown }> | undefined;
+  const attrs = obj?.state?.attributes as
+    | Array<{ name?: string; value?: unknown }>
+    | undefined;
   const verbs: Record<string, string> = {};
   if (Array.isArray(attrs)) {
     for (const a of attrs) {
       const nm = (a?.name ?? "").toUpperCase();
-      if ((TEMPLATE_VERBS as readonly string[]).includes(nm) && typeof a.value === "string" && a.value) {
+      if (
+        (TEMPLATE_VERBS as readonly string[]).includes(nm) &&
+        typeof a.value === "string" && a.value
+      ) {
         verbs[nm] = a.value;
       }
     }

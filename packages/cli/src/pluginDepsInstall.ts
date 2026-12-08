@@ -10,24 +10,27 @@ import { exists } from "@std/fs";
 import {
   buildCloneSteps,
   PluginCloneError,
-  PluginRenameError,
   type PluginDep,
+  PluginRenameError,
 } from "./plugin-security.ts";
 
 export interface CloneAndMoveCtx {
-  runStep: (args: string[], env: Record<string, string>) => Promise<{ success: boolean; stderr: string }>;
+  runStep: (
+    args: string[],
+    env: Record<string, string>,
+  ) => Promise<{ success: boolean; stderr: string }>;
 }
 
 /** Clones `dep` into a tempdir then renames into `depDir`. Tempdir is always
  *  cleaned in a `finally` so no leak on any failure path. */
 export async function cloneAndMove(
-  ctx:           CloneAndMoveCtx,
-  dep:           PluginDep,
+  ctx: CloneAndMoveCtx,
+  dep: PluginDep,
   requesterName: string,
-  depDir:        string,
+  depDir: string,
 ): Promise<void> {
   const tempBase = await Deno.makeTempDir({ prefix: "ursamu-plugin-" });
-  const tempDir  = join(tempBase, "plugin");
+  const tempDir = join(tempBase, "plugin");
   try {
     await runCloneSteps(ctx, dep, requesterName, tempDir);
     await stripDotGit(tempDir);
@@ -38,10 +41,10 @@ export async function cloneAndMove(
 }
 
 async function runCloneSteps(
-  ctx:           CloneAndMoveCtx,
-  dep:           PluginDep,
+  ctx: CloneAndMoveCtx,
+  dep: PluginDep,
   requesterName: string,
-  tempDir:       string,
+  tempDir: string,
 ): Promise<void> {
   const gitEnv = { ...Deno.env.toObject(), GIT_TERMINAL_PROMPT: "0" };
   for (const stepArgs of buildCloneSteps(dep.url, tempDir, dep.ref)) {
@@ -59,10 +62,10 @@ async function stripDotGit(tempDir: string): Promise<void> {
 }
 
 async function renameInto(
-  dep:           PluginDep,
+  dep: PluginDep,
   requesterName: string,
-  tempDir:       string,
-  depDir:        string,
+  tempDir: string,
+  depDir: string,
 ): Promise<void> {
   try {
     await Deno.rename(tempDir, depDir);

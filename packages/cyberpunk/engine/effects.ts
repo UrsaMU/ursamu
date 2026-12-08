@@ -9,7 +9,7 @@
  *
  * Source: CPR Core p.346-347.
  */
-import type { ICPRCharacter, IAmmoEffectState } from "../db/schemas.ts";
+import type { IAmmoEffectState, ICPRCharacter } from "../db/schemas.ts";
 import type { IAmmoEffect } from "../data/ammo.ts";
 import { d6, rollD10Critical } from "./dice.ts";
 
@@ -112,16 +112,18 @@ export const enqueueAmmoEffect = (
  */
 export const tickAmmoEffects = (
   char: ICPRCharacter,
-): { damage: number; expired: IAmmoEffectState[]; remaining: IAmmoEffectState[] } => {
+): {
+  damage: number;
+  expired: IAmmoEffectState[];
+  remaining: IAmmoEffectState[];
+} => {
   const active = char.activeAmmoEffects ?? [];
   let damage = 0;
   const remaining: IAmmoEffectState[] = [];
   const expired: IAmmoEffectState[] = [];
   for (const e of active) {
     damage += e.damagePerTurn ?? 0;
-    const next = e.remainingTurns < 0
-      ? e.remainingTurns
-      : e.remainingTurns - 1;
+    const next = e.remainingTurns < 0 ? e.remainingTurns : e.remainingTurns - 1;
     if (next === 0) expired.push({ ...e, remainingTurns: 0 });
     else remaining.push({ ...e, remainingTurns: next });
   }
@@ -136,8 +138,8 @@ export const extinguishBurn = (state: IAmmoEffectState[]): IAmmoEffectState[] =>
 export interface ISmokeRoomEffect {
   type: "smoke";
   appliedAt: number;
-  expiresAtRound: number;   // current round + duration
-  taskPenalty: number;      // -4 to targeted actions inside (CPR p.347)
+  expiresAtRound: number; // current round + duration
+  taskPenalty: number; // -4 to targeted actions inside (CPR p.347)
 }
 
 export const smokeRoomEffect = (currentRound: number): ISmokeRoomEffect => ({
@@ -150,10 +152,15 @@ export const smokeRoomEffect = (currentRound: number): ISmokeRoomEffect => ({
 /** Human-readable label for an effect (display layer convenience). */
 export const effectLabel = (e: IAmmoEffectState): string => {
   switch (e.effect) {
-    case "burn":     return "Burning";
-    case "poison":   return "Poisoned";
-    case "emp":      return "EMP'd";
-    case "sleep":    return "Asleep";
-    case "biotoxin": return "Biotoxin";
+    case "burn":
+      return "Burning";
+    case "poison":
+      return "Poisoned";
+    case "emp":
+      return "EMP'd";
+    case "sleep":
+      return "Asleep";
+    case "biotoxin":
+      return "Biotoxin";
   }
 };

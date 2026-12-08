@@ -47,11 +47,14 @@ export const getOverlaysInRegion = async (
     throw new Error("getOverlaysInRegion: region too large");
   }
   const realm = realmOf(min);
-  const rows = await overlayIndex.getInRegion(min, max, (o) =>
-    realmOf(o) === realm &&
-    o.x >= xLo && o.x <= xHi &&
-    o.y >= yLo && o.y <= yHi &&
-    o.z >= zLo && o.z <= zHi
+  const rows = await overlayIndex.getInRegion(
+    min,
+    max,
+    (o) =>
+      realmOf(o) === realm &&
+      o.x >= xLo && o.x <= xHi &&
+      o.y >= yLo && o.y <= yHi &&
+      o.z >= zLo && o.z <= zHi,
   );
   return rows.map(stripId);
 };
@@ -74,8 +77,7 @@ export const clearOverlay = async (coord: Coord): Promise<void> => {
   overlayIndex.invalidate();
 };
 
-export const countOverlays = async (): Promise<number> =>
-  overlayIndex.size();
+export const countOverlays = async (): Promise<number> => overlayIndex.size();
 
 const isFiniteNumber = (v: unknown): v is number =>
   typeof v === "number" && Number.isFinite(v);

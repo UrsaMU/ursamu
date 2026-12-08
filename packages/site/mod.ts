@@ -11,92 +11,82 @@
 export { plugin as default } from "./src/index.ts";
 export { plugin } from "./src/index.ts";
 export {
-  readSiteConfig,
-  normalizeMount,
-  resolveSkinHref,
   applySkinDefaults,
   markNavActive,
   navHrefIsActive,
+  normalizeMount,
   normalizeNavPath,
+  readSiteConfig,
+  resolveSkinHref,
   SITE_ASSET_V,
 } from "./src/config.ts";
-export type {
-  SitePluginConfig,
-  SiteNavItem,
-} from "./src/config.ts";
+export type { SiteNavItem, SitePluginConfig } from "./src/config.ts";
 export { injectSiteHtml } from "./src/html.ts";
 export {
-  siteStaticHandler,
-  setSiteRuntime,
   getSiteRuntime,
-  siteConfigResponse,
-  resolvedSiteNav,
   liveSkinHref,
+  resolvedSiteNav,
+  setSiteRuntime,
+  siteConfigResponse,
+  siteStaticHandler,
 } from "./src/static.ts";
 
 // ── Plugin contribution APIs ─────────────────────────────────────
 export {
-  registerSiteMenuBlock,
-  unregisterSiteMenuBlock,
-  listSiteMenuBlocks,
   clearSiteMenuBlocks,
-  resolvePluginMenuBlocks,
-  expandLeftMenuTemplate,
   DEFAULT_LEFT_MENU,
+  expandLeftMenuTemplate,
+  listSiteMenuBlocks,
+  registerSiteMenuBlock,
+  resolvePluginMenuBlocks,
+  unregisterSiteMenuBlock,
 } from "./src/menu.ts";
 export type {
-  SiteMenuItem,
-  SiteMenuBlockResult,
+  ExpandMenuOptions,
   SiteMenuBlockContext,
   SiteMenuBlockHandler,
-  ExpandMenuOptions,
+  SiteMenuBlockResult,
+  SiteMenuItem,
 } from "./src/menu.ts";
 
 export {
-  registerSiteNav,
-  unregisterSiteNav,
-  listSiteNav,
   clearSiteNav,
-  mergeSiteNav,
   filterSiteNav,
+  listSiteNav,
+  mergeSiteNav,
+  registerSiteNav,
   siteNavRequireMet,
+  unregisterSiteNav,
 } from "./src/site-nav.ts";
-export type {
-  SiteNavRegistration,
-  SiteNavAuthCtx,
-} from "./src/site-nav.ts";
+export type { SiteNavAuthCtx, SiteNavRegistration } from "./src/site-nav.ts";
 
 export {
-  registerSiteStatic,
-  unregisterSiteStatic,
-  listSiteStatic,
   clearSiteStatic,
-  isSiteStaticId,
   getSiteStaticRoot,
+  isSiteStaticId,
+  listSiteStatic,
+  registerSiteStatic,
   safeJoinSiteStatic,
+  unregisterSiteStatic,
 } from "./src/site-static.ts";
 export type { SiteStaticRegistration } from "./src/site-static.ts";
 
+export { builtinSkinsDir, listBuiltinSkins, skinCssHref } from "./src/skins.ts";
 export {
-  listBuiltinSkins,
-  builtinSkinsDir,
-  skinCssHref,
-} from "./src/skins.ts";
-export {
-  registerSiteTheme,
-  unregisterSiteTheme,
   clearRegisteredThemes,
-  listRegisteredThemes,
+  installedThemesRoot,
+  installThemeZip,
+  isThemeId,
   listAllThemes,
   listBuiltinThemeEntries,
+  listRegisteredThemes,
+  registerSiteTheme,
   scanInstalledThemes,
-  installThemeZip,
   themeToSiteConfig,
-  installedThemesRoot,
-  isThemeId,
+  unregisterSiteTheme,
 } from "./src/themes.ts";
 export type {
-  SiteThemeManifest,
   InstallThemeResult,
+  SiteThemeManifest,
   ThemeListItem,
 } from "./src/themes.ts";

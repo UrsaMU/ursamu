@@ -20,11 +20,17 @@ export function effectiveRegions(cfg: MapConfig): Region[] {
   if (cfg.regions && cfg.regions.length > 0) return cfg.regions;
   if (!cfg.sectors) return [];
   return Object.entries(cfg.sectors).map(([slug, s]) => ({
-    slug, name: s.name, aabb: s.aabb,
+    slug,
+    name: s.name,
+    aabb: s.aabb,
   }));
 }
 
-function depth(region: Region, byslug: Map<string, Region>, seen = new Set<string>()): number {
+function depth(
+  region: Region,
+  byslug: Map<string, Region>,
+  seen = new Set<string>(),
+): number {
   if (!region.parent) return 0;
   if (seen.has(region.slug)) return 0; // cycle guard
   seen.add(region.slug);

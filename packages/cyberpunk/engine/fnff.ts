@@ -10,29 +10,36 @@ import { rollD10Critical } from "./dice.ts";
 
 export type CalledShotLocation = "arm" | "leg" | "hand" | "eye";
 export type LocationEffectType =
-  | "arm_disabled" | "leg_slowed" | "hand_disabled" | "eye_damaged"
-  | "grabbed" | "pinned";
+  | "arm_disabled"
+  | "leg_slowed"
+  | "hand_disabled"
+  | "eye_damaged"
+  | "grabbed"
+  | "pinned";
 
 export interface ILocationEffect {
   type: LocationEffectType;
-  source: string;      // player ID who applied it
-  appliedAt: number;   // timestamp
+  source: string; // player ID who applied it
+  appliedAt: number; // timestamp
 }
 
 /** Maps called shot location to the persistent effect type applied. */
-export const CALLED_SHOT_EFFECT: Record<CalledShotLocation, LocationEffectType> = {
-  arm:  "arm_disabled",
-  leg:  "leg_slowed",
+export const CALLED_SHOT_EFFECT: Record<
+  CalledShotLocation,
+  LocationEffectType
+> = {
+  arm: "arm_disabled",
+  leg: "leg_slowed",
   hand: "hand_disabled",
-  eye:  "eye_damaged",
+  eye: "eye_damaged",
 };
 
 /** In-game narrative description of each called shot effect. */
 export const CALLED_SHOT_NARRATIVE: Record<CalledShotLocation, string> = {
-  arm:  "target must pass BODY DV15 check or drop their weapon",
-  leg:  "target's MOVE is halved for this scene",
+  arm: "target must pass BODY DV15 check or drop their weapon",
+  leg: "target's MOVE is halved for this scene",
   hand: "target's affected hand is disabled for this scene",
-  eye:  "target takes -3 to all Awareness/Perception rolls",
+  eye: "target takes -3 to all Awareness/Perception rolls",
 };
 
 /** True if the character currently has the given location effect active. */
@@ -46,7 +53,11 @@ export const addLocationEffect = (
   effects: ILocationEffect[],
   type: LocationEffectType,
   sourceId: string,
-): ILocationEffect[] => [...effects, { type, source: sourceId, appliedAt: Date.now() }];
+): ILocationEffect[] => [...effects, {
+  type,
+  source: sourceId,
+  appliedAt: Date.now(),
+}];
 
 // -- Brawl Resolution ----------------------------------------------------------
 

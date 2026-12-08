@@ -8,28 +8,28 @@ jobs system **workflow** parity — see `docs/FEATURES.md`.
 
 - `deno check mod.ts --unstable-kv` must pass
 - `deno task test` must pass
-- REST auth helpers are unit-tested (no substring staff flags;
-  staffOnly comments stripped for players)
+- REST auth helpers are unit-tested (no substring staff flags; staffOnly
+  comments stripped for players)
 
 ## Stable exports
 
-| Export | Role |
-|--------|------|
-| default plugin | `init` / `remove` |
-| `registerJobBuckets` | Extend bucket names |
-| `jobHooks` | Lifecycle events |
-| `registerJobActionHook` | CRE/ADD/… aliases |
-| `runSelect` | Select DSL evaluator |
-| `jobGroups`, `expandJobGroup` | jgroups |
-| `jobs`, `jobArchive`, `jobAccess` | DBO collections |
-| `flagSetFromRaw`, `isStaffFlagSet` | Flag normalize |
-| `canViewJob`, `presentJob`, `stripStaffComments` | REST visibility |
-| Types `IJob`, `IJobComment`, `IJobAccess` | Domain model |
+| Export                                           | Role                 |
+| ------------------------------------------------ | -------------------- |
+| default plugin                                   | `init` / `remove`    |
+| `registerJobBuckets`                             | Extend bucket names  |
+| `jobHooks`                                       | Lifecycle events     |
+| `registerJobActionHook`                          | CRE/ADD/… aliases    |
+| `runSelect`                                      | Select DSL evaluator |
+| `jobGroups`, `expandJobGroup`                    | jgroups              |
+| `jobs`, `jobArchive`, `jobAccess`                | DBO collections      |
+| `flagSetFromRaw`, `isStaffFlagSet`               | Flag normalize       |
+| `canViewJob`, `presentJob`, `stripStaffComments` | REST visibility      |
+| Types `IJob`, `IJobComment`, `IJobAccess`        | Domain model         |
 
 ## Commands (1.0)
 
-**Players:** `+request`, `+requests`, `+myjobs`[/nospam],
-`+bug`, `+typo`, `+pitch`
+**Players:** `+request`, `+requests`, `+myjobs`[/nospam], `+bug`, `+typo`,
+`+pitch`
 
 **Staff lists:** `+jobs`[/all|mine|new|overdue|from|who|list|
 pri|due|date|sort|search|catchup|silence|nospam|credits]
@@ -51,8 +51,8 @@ addplayer|bucket|addaccess|removeaccess|listaccess|renumber]
 
 ## Version policy
 
-| Change | Bump |
-|--------|------|
-| Remove command or stable export | major |
+| Change                               | Bump  |
+| ------------------------------------ | ----- |
+| Remove command or stable export      | major |
 | New filter / switch, additive fields | minor |
-| Bugfix, docs | patch |
+| Bugfix, docs                         | patch |

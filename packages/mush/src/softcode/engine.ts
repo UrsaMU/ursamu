@@ -8,16 +8,12 @@
  */
 import { EvalEngine, registerStdlib } from "@ursamu/mushcode/eval";
 import type {
-  ObjectAccessor,
-  FunctionImpl,
   EvalThunk,
+  FunctionImpl,
+  ObjectAccessor,
 } from "@ursamu/mushcode/eval";
 import type { UrsaEvalContext } from "./context.ts";
-import {
-  snapshotRegisters,
-  restoreRegisters,
-  toLibCtx,
-} from "./context.ts";
+import { restoreRegisters, snapshotRegisters, toLibCtx } from "./context.ts";
 import { getAttributeValue } from "../world/get-attribute.ts";
 
 // Import all UrsaMU stdlib modules (side-effect registrations into _registry).
@@ -132,8 +128,8 @@ const bridgeAccessor: ObjectAccessor = {
     if (!ctx) return "THING";
     const obj = await ctx.db.queryById(id);
     if (!obj) return "THING";
-    if (obj.flags.has("room"))   return "ROOM";
-    if (obj.flags.has("exit"))   return "EXIT";
+    if (obj.flags.has("room")) return "ROOM";
+    if (obj.flags.has("exit")) return "EXIT";
     if (obj.flags.has("player")) return "PLAYER";
     return "THING";
   },
@@ -175,9 +171,17 @@ function wrapFn(fn: StdlibFn): FunctionImpl {
 // ── Override lazy functions with proper lazy FunctionImpl ─────────────────────
 
 function switchWildcard(str: string, pattern: string): boolean {
-  if (pattern.startsWith("<")) return parseFloat(str) < parseFloat(pattern.slice(1));
-  if (pattern.startsWith(">")) return parseFloat(str) > parseFloat(pattern.slice(1));
-  const re = "^" + pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$";
+  if (pattern.startsWith("<")) {
+    return parseFloat(str) < parseFloat(pattern.slice(1));
+  }
+  if (pattern.startsWith(">")) {
+    return parseFloat(str) > parseFloat(pattern.slice(1));
+  }
+  const re = "^" +
+    pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(
+      /\?/g,
+      ".",
+    ) + "$";
   return new RegExp(re, "i").test(str);
 }
 
@@ -230,7 +234,9 @@ _engine.registerFunction("while", {
 });
 
 // iter alias: "parse" is a TinyMUX alias for iter.
-const _iterImpl = ((_engine as unknown as { functions: Map<string, FunctionImpl> }).functions).get("iter");
+const _iterImpl =
+  (_engine as unknown as { functions: Map<string, FunctionImpl> }).functions
+    .get("iter");
 if (_iterImpl) {
   _engine.registerFunction("parse", _iterImpl);
 }
@@ -238,15 +244,51 @@ if (_iterImpl) {
 // ── Register all UrsaMU stdlib functions ──────────────────────────────────────
 
 const SKIP_NAMES = new Set([
-  "iter", "parse", "localize", "while",
-  "add", "sub", "mul", "div", "mod", "abs", "round", "floor", "ceil",
-  "max", "min", "power", "sqrt",
-  "strlen", "mid", "left", "right", "trim",
-  "ucstr", "lcstr", "capstr", "cat",
-  "eq", "neq", "gt", "gte", "lt", "lte",
-  "if", "ifelse", "and", "or", "not", "t",
-  "r", "setr",
-  "words", "word", "first", "last", "rest",
+  "iter",
+  "parse",
+  "localize",
+  "while",
+  "add",
+  "sub",
+  "mul",
+  "div",
+  "mod",
+  "abs",
+  "round",
+  "floor",
+  "ceil",
+  "max",
+  "min",
+  "power",
+  "sqrt",
+  "strlen",
+  "mid",
+  "left",
+  "right",
+  "trim",
+  "ucstr",
+  "lcstr",
+  "capstr",
+  "cat",
+  "eq",
+  "neq",
+  "gt",
+  "gte",
+  "lt",
+  "lte",
+  "if",
+  "ifelse",
+  "and",
+  "or",
+  "not",
+  "t",
+  "r",
+  "setr",
+  "words",
+  "word",
+  "first",
+  "last",
+  "rest",
 ]);
 
 for (const [name, fn] of entries()) {
@@ -272,10 +314,15 @@ _engine.registerSub("@", (_code, ctx) => {
   return uctx.caller ? `#${uctx.caller.id}` : "#-1";
 });
 
-_engine.registerSub("N", (_code, ctx) =>
-  (ctx as unknown as UrsaEvalContext).actor.name ?? "");
-_engine.registerSub("n", (_code, ctx) =>
-  ((ctx as unknown as UrsaEvalContext).actor.name ?? "").toLowerCase());
+_engine.registerSub(
+  "N",
+  (_code, ctx) => (ctx as unknown as UrsaEvalContext).actor.name ?? "",
+);
+_engine.registerSub(
+  "n",
+  (_code, ctx) =>
+    ((ctx as unknown as UrsaEvalContext).actor.name ?? "").toLowerCase(),
+);
 
 _engine.registerSub("L", (_code, ctx) => {
   const uctx = ctx as unknown as UrsaEvalContext;
@@ -283,16 +330,24 @@ _engine.registerSub("L", (_code, ctx) => {
 });
 
 type PronounSex = "male" | "female" | "neutral" | "plural";
-interface PronounSet { subj: string; obj: string; poss: string; abs: string; }
+interface PronounSet {
+  subj: string;
+  obj: string;
+  poss: string;
+  abs: string;
+}
 const PRONOUNS: Record<PronounSex, PronounSet> = {
-  male:    { subj: "he",   obj: "him",  poss: "his",   abs: "his"    },
-  female:  { subj: "she",  obj: "her",  poss: "her",   abs: "hers"   },
-  neutral: { subj: "it",   obj: "it",   poss: "its",   abs: "its"    },
-  plural:  { subj: "they", obj: "them", poss: "their", abs: "theirs" },
+  male: { subj: "he", obj: "him", poss: "his", abs: "his" },
+  female: { subj: "she", obj: "her", poss: "her", abs: "hers" },
+  neutral: { subj: "it", obj: "it", poss: "its", abs: "its" },
+  plural: { subj: "they", obj: "them", poss: "their", abs: "theirs" },
 };
-function cap(s: string): string { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+function cap(s: string): string {
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
 async function getSex(ctx: UrsaEvalContext): Promise<PronounSex> {
-  const raw = ((await ctx.db.getAttribute(ctx.actor, "SEX")) ?? "").toLowerCase();
+  const raw = ((await ctx.db.getAttribute(ctx.actor, "SEX")) ?? "")
+    .toLowerCase();
   if (raw.startsWith("m")) return "male";
   if (raw.startsWith("f")) return "female";
   if (raw.startsWith("p") || raw.startsWith("t")) return "plural";
@@ -300,17 +355,30 @@ async function getSex(ctx: UrsaEvalContext): Promise<PronounSex> {
 }
 
 _engine.registerSub(
-  (code) => ["s","S","o","O","p","P","a","A"].includes(code),
+  (code) => ["s", "S", "o", "O", "p", "P", "a", "A"].includes(code),
   async (code, ctx) => {
     const uctx = ctx as unknown as UrsaEvalContext;
     const sex = await getSex(uctx);
     const p = PRONOUNS[sex];
     switch (code) {
-      case "s": return p.subj;    case "S": return cap(p.subj);
-      case "o": return p.obj;     case "O": return cap(p.obj);
-      case "p": return p.poss;    case "P": return cap(p.poss);
-      case "a": return p.abs;     case "A": return cap(p.abs);
-      default:  return "";
+      case "s":
+        return p.subj;
+      case "S":
+        return cap(p.subj);
+      case "o":
+        return p.obj;
+      case "O":
+        return cap(p.obj);
+      case "p":
+        return p.poss;
+      case "P":
+        return cap(p.poss);
+      case "a":
+        return p.abs;
+      case "A":
+        return cap(p.abs);
+      default:
+        return "";
     }
   },
 );
@@ -331,13 +399,27 @@ _engine.registerSub(
 
 const ANSI_RESET = "\x1b[0m";
 const ANSI_MAP: Record<string, string> = {
-  r: "\x1b[31m", g: "\x1b[32m", y: "\x1b[33m",
-  b: "\x1b[34m", m: "\x1b[35m", c: "\x1b[36m",
-  w: "\x1b[37m", x: "\x1b[30m",
-  R: "\x1b[41m", G: "\x1b[42m", Y: "\x1b[43m",
-  B: "\x1b[44m", M: "\x1b[45m", C: "\x1b[46m",
-  W: "\x1b[47m", X: "\x1b[40m",
-  h: "\x1b[1m", i: "\x1b[3m", u: "\x1b[4m", f: "\x1b[5m", n: ANSI_RESET,
+  r: "\x1b[31m",
+  g: "\x1b[32m",
+  y: "\x1b[33m",
+  b: "\x1b[34m",
+  m: "\x1b[35m",
+  c: "\x1b[36m",
+  w: "\x1b[37m",
+  x: "\x1b[30m",
+  R: "\x1b[41m",
+  G: "\x1b[42m",
+  Y: "\x1b[43m",
+  B: "\x1b[44m",
+  M: "\x1b[45m",
+  C: "\x1b[46m",
+  W: "\x1b[47m",
+  X: "\x1b[40m",
+  h: "\x1b[1m",
+  i: "\x1b[3m",
+  u: "\x1b[4m",
+  f: "\x1b[5m",
+  n: ANSI_RESET,
 };
 function resolveAnsi(code: string): string {
   const letter = code.slice(1);
@@ -345,9 +427,9 @@ function resolveAnsi(code: string): string {
     const spec = letter.slice(1, -1);
     const hex = /^#([0-9a-fA-F]{6})$/.exec(spec);
     if (hex) {
-      const r = parseInt(hex[1].slice(0,2), 16);
-      const g = parseInt(hex[1].slice(2,4), 16);
-      const b = parseInt(hex[1].slice(4,6), 16);
+      const r = parseInt(hex[1].slice(0, 2), 16);
+      const g = parseInt(hex[1].slice(2, 4), 16);
+      const b = parseInt(hex[1].slice(4, 6), 16);
       // %X / %C = background, %x / %c = foreground (same as ANSI_MAP).
       const layer = code[0] === "X" || code[0] === "C" ? 48 : 38;
       return `\x1b[${layer};2;${r};${g};${b}m`;
@@ -357,8 +439,10 @@ function resolveAnsi(code: string): string {
   return ANSI_MAP[letter] ?? ANSI_RESET;
 }
 _engine.registerSub(
-  (code) => (code[0] === "x" || code[0] === "X" || code[0] === "c" || code[0] === "C") &&
-            code.length >= 2,
+  (code) =>
+    (code[0] === "x" || code[0] === "X" || code[0] === "c" ||
+      code[0] === "C") &&
+    code.length >= 2,
   (code) => resolveAnsi(code),
 );
 
@@ -367,7 +451,8 @@ _engine.registerSub(
   async (code, ctx) => {
     const handler = lookupSub(code);
     if (!handler) return "";
-    return (await handler(ctx as unknown as Parameters<typeof handler>[0])) ?? "";
+    return (await handler(ctx as unknown as Parameters<typeof handler>[0])) ??
+      "";
   },
 );
 
@@ -375,9 +460,9 @@ _engine.registerSub(
 
 _engine.registerCommandFallback((name, switches, object, value, ctx) => {
   const uctx = ctx as unknown as UrsaEvalContext;
-  const sw   = switches.map((s) => `/${s}`).join("");
+  const sw = switches.map((s) => `/${s}`).join("");
   const body = value !== null ? `${object ?? ""}=${value}` : (object ?? "");
-  const cmd  = `@${name}${sw}${body ? " " + body : ""}`;
+  const cmd = `@${name}${sw}${body ? " " + body : ""}`;
   uctx.output.send(`\x00atcmd\x00${cmd}`, uctx.actor.id);
   return Promise.resolve();
 });
@@ -387,9 +472,9 @@ _engine.registerCommandFallback((name, switches, object, value, ctx) => {
 _engine.registerCommand("&", {
   exec(_switches, object, value, ctx): Promise<void> {
     const uctx = ctx as unknown as UrsaEvalContext;
-    const eqIdx   = (value ?? "").indexOf("=");
+    const eqIdx = (value ?? "").indexOf("=");
     const attrName = eqIdx >= 0 ? (value ?? "").slice(0, eqIdx) : (value ?? "");
-    const attrVal  = eqIdx >= 0 ? (value ?? "").slice(eqIdx + 1) : "";
+    const attrVal = eqIdx >= 0 ? (value ?? "").slice(eqIdx + 1) : "";
     uctx.output.send(
       `\x00atcmd\x00&${attrName} ${object ?? ""}=${attrVal}`,
       uctx.actor.id,
@@ -425,53 +510,80 @@ export async function runSoftcode(
 export async function runSoftcodeSimple(
   code: string,
   opts: {
-    actorId:    string;
+    actorId: string;
     executorId: string;
-    args?:      string[];
-    socketId?:  string;
+    args?: string[];
+    socketId?: string;
   },
 ): Promise<string> {
   const { dbojs, hydrate } = await import("../world/dbobjs.ts");
   const { send } = await import("@ursamu/core");
 
-  const rawActor    = await dbojs.queryOne({ id: opts.actorId });
+  const rawActor = await dbojs.queryOne({ id: opts.actorId });
   const rawExecutor = opts.executorId !== opts.actorId
     ? await dbojs.queryOne({ id: opts.executorId })
     : rawActor;
 
-  const actor    = rawActor    ? hydrate(rawActor)    : { id: opts.actorId,    flags: new Set<string>(), state: {}, contents: [] };
-  const executor = rawExecutor ? hydrate(rawExecutor) : { id: opts.executorId, flags: new Set<string>(), state: {}, contents: [] };
+  const actor = rawActor
+    ? hydrate(rawActor)
+    : { id: opts.actorId, flags: new Set<string>(), state: {}, contents: [] };
+  const executor = rawExecutor ? hydrate(rawExecutor) : {
+    id: opts.executorId,
+    flags: new Set<string>(),
+    state: {},
+    contents: [],
+  };
 
   const ctx: UrsaEvalContext = {
-    enactor:      opts.actorId,
+    enactor: opts.actorId,
     actor,
     executor,
-    caller:       null,
-    args:         opts.args ?? [],
-    registers:    new Map(),
-    iterStack:    [],
-    depth:        0,
-    maxDepth:     100,
+    caller: null,
+    args: opts.args ?? [],
+    registers: new Map(),
+    iterStack: [],
+    depth: 0,
+    maxDepth: 100,
     maxOutputLen: 65_536,
-    deadline:     Date.now() + 5_000,
+    deadline: Date.now() + 5_000,
     _engine,
     db: {
-      queryById:         async (id)  => { const r = await dbojs.queryOne({ id }); return r ? hydrate(r) : null; },
-      queryByName:       async (name) => { const r = await dbojs.queryOne({ "data.name": new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") }); return r ? hydrate(r) : null; },
-      lcon:              async (locId) => (await dbojs.query({ location: locId })).map(hydrate),
-      lwho:              async () => (await dbojs.query({ flags: /connected/i })).filter((r) => r.flags.includes("player")).map(hydrate),
-      lattr:             async (objId) => { const r = await dbojs.queryOne({ id: objId }); return ((r?.data?.attributes as Array<{ name: string }> | undefined) ?? []).map((a) => a.name); },
+      queryById: async (id) => {
+        const r = await dbojs.queryOne({ id });
+        return r ? hydrate(r) : null;
+      },
+      queryByName: async (name) => {
+        const r = await dbojs.queryOne({
+          "data.name": new RegExp(
+            `^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+            "i",
+          ),
+        });
+        return r ? hydrate(r) : null;
+      },
+      lcon: async (locId) =>
+        (await dbojs.query({ location: locId })).map(hydrate),
+      lwho: async () =>
+        (await dbojs.query({ flags: /connected/i })).filter((r) =>
+          r.flags.includes("player")
+        ).map(hydrate),
+      lattr: async (objId) => {
+        const r = await dbojs.queryOne({ id: objId });
+        return ((r?.data?.attributes as Array<{ name: string }> | undefined) ??
+          []).map((a) => a.name);
+      },
       getAttribute: (obj, attr) => getAttributeValue(obj, attr),
-      getTagById:        async () => null,
-      getPlayerTagById:  async () => null,
-      lsearch:           async () => [],
-      children:          async (parentId) => (await dbojs.query({ "data.parent": parentId })).map(hydrate),
-      lchannels:         async () => "",
-      channelsFor:       async () => "",
-      mailCount:         async () => 0,
-      queueLength:       async () => 0,
-      getIdleSecs:       async () => 0,
-      getUserFn:         async () => null,
+      getTagById: async () => null,
+      getPlayerTagById: async () => null,
+      lsearch: async () => [],
+      children: async (parentId) =>
+        (await dbojs.query({ "data.parent": parentId })).map(hydrate),
+      lchannels: async () => "",
+      channelsFor: async () => "",
+      mailCount: async () => 0,
+      queueLength: async () => 0,
+      getIdleSecs: async () => 0,
+      getUserFn: async () => null,
     },
     output: {
       send: (msg: string, targetId?: string) => {
@@ -487,12 +599,8 @@ export async function runSoftcodeSimple(
             "../world/move.ts"
           );
           const dest = targetId ?? opts.socketId ?? opts.actorId;
-          const socks = dest
-            ? socketsForPlayer(dest)
-            : [];
-          const targets = socks.length
-            ? socks
-            : (dest ? [dest] : []);
+          const socks = dest ? socketsForPlayer(dest) : [];
+          const targets = socks.length ? socks : (dest ? [dest] : []);
           if (targets.length) send(targets, msg);
         })().catch(console.error);
       },

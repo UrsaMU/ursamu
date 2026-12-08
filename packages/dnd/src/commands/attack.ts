@@ -3,10 +3,7 @@
  * Starts room combat automatically if none is active.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  currentActor,
-  runCombatAction,
-} from "@ursamu/combat";
+import { currentActor, runCombatAction } from "@ursamu/combat";
 import { dndEncounterStore } from "../combat/ports.ts";
 import {
   passAndWalk,

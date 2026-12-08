@@ -1,0 +1,33 @@
+{
+  "key": "drama",
+  "label": "Full Drama Point system: spends, earning, debt, grief",
+  "steps": [
+    { "cmd": "+chargen/start" },
+    { "cmd": "+chargen/type hero" },
+    { "cmd": "+stat strength=3" },
+    { "cmd": "+stat willpower=3" },
+    { "cmd": "+stat intelligence=3" },
+    { "cmd": "+quality hero=3", "note": "Big Damn Hero (level 3)" },
+    { "cmd": "+xp Riley=4", "note": "admin grant (showcase runs as admin)" },
+    { "cmd": "+drama", "note": "10 points in the pool" },
+    { "cmd": "+drama/heroic", "note": "+10 to one roll (spent 1)" },
+    { "cmd": "+drama/fury", "note": "Righteous Fury, 2 pts (spent 3)" },
+    { "cmd": "+drama/twist", "note": "Plot Twist (spent 4)" },
+    { "cmd": "+drama/buy 1", "note": "2 XP buys 1 point (Hero rate)" },
+    { "cmd": "+drama/aid Riley", "note": "lend +10 to their next roll" },
+    { "cmd": "+roll strength", "note": "aid +10 consumed" },
+    { "cmd": "+drama/grief", "note": "tragedy strikes: -2, spends gated" },
+    { "cmd": "+roll strength", "note": "grief -2 applies" },
+    { "cmd": "+drama/heroic", "note": "blocked while grief-stricken" },
+    { "cmd": "+drama/console Riley", "note": "talked back from the edge" },
+    { "cmd": "+drama/calm", "note": "stand down from fury" },
+    { "cmd": "+damage 20", "note": "take a beating" },
+    { "cmd": "+drama/aid Riley", "note": "Big Damn Hero halves their wounds" },
+    { "cmd": "+drama/return now", "note": "costs 10, only 7 left — debt 3" },
+    { "cmd": "+drama", "note": "0 left, debt 3 owed" },
+    { "cmd": "+sheet", "note": "resurrection debt on the sheet" },
+    { "cmd": "+drama/award Riley=5", "note": "award pays debt first" },
+    { "cmd": "+drama", "note": "debt clear, remainder pooled" },
+    { "cmd": "+drama/fake", "note": "unknown use — rejected" }
+  ]
+}

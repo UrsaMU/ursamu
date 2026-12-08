@@ -4,17 +4,17 @@
  */
 import { gameHooks } from "@ursamu/mush";
 import type {
-  ICPRAttackPayload,
-  ICPRWoundPayload,
-  ICPRDeathSavePayload,
-  ICPRCritPayload,
   ICombatState,
+  ICPRAttackPayload,
+  ICPRCharacter,
+  ICPRCritPayload,
+  ICPRDeathSavePayload,
+  ICPRWoundPayload,
   ICraftProject,
   ICriticalInjury,
+  ICyberware,
   IJob,
   WoundState,
-  ICPRCharacter,
-  ICyberware,
 } from "../db/schemas.ts";
 import "./hooks-augment.ts";
 
@@ -24,7 +24,7 @@ type ActorRef = { id: string; name?: string };
 export const emitCombatStart = (
   roomId: string,
   startedBy: string,
-  participants: { actorId: string; name: string }[]
+  participants: { actorId: string; name: string }[],
 ) => gameHooks.emit("cpr:combat:start", { roomId, startedBy, participants });
 
 export const emitCombatEnd = (state: ICombatState) =>
@@ -38,7 +38,7 @@ export const emitCombatTurn = (
   roomId: string,
   actorId: string,
   actorName: string,
-  round: number
+  round: number,
 ) => gameHooks.emit("cpr:combat:turn", { roomId, actorId, actorName, round });
 
 export const emitAttackResolved = (payload: ICPRAttackPayload) =>
@@ -60,9 +60,8 @@ export const emitStabilized = (
   actorId: string,
   actorName: string,
   byId: string,
-  byName: string
-) =>
-  gameHooks.emit("cpr:stabilized", { actorId, actorName, byId, byName });
+  byName: string,
+) => gameHooks.emit("cpr:stabilized", { actorId, actorName, byId, byName });
 
 // -- Character ----------------------------------------------------------------
 
@@ -70,8 +69,9 @@ export const emitChargenComplete = (
   actorId: string,
   actorName: string,
   role: string,
-  method: string
-) => gameHooks.emit("cpr:chargen:complete", { actorId, actorName, role, method });
+  method: string,
+) =>
+  gameHooks.emit("cpr:chargen:complete", { actorId, actorName, role, method });
 
 export const emitCyberwareInstalled = (
   actor: ActorRef,
@@ -94,10 +94,13 @@ export const emitCyberpsychosisThreshold = (
   actorId: string,
   actorName: string,
   hl: number,
-  empCurrent: number
+  empCurrent: number,
 ) =>
   gameHooks.emit("cpr:cyberpsychosis:threshold", {
-    actorId, actorName, hl, empCurrent,
+    actorId,
+    actorName,
+    hl,
+    empCurrent,
   });
 
 export const emitCyberpsychosisReduced = (
@@ -105,10 +108,14 @@ export const emitCyberpsychosisReduced = (
   actorName: string,
   hlReduced: number,
   empGained: number,
-  newEmp: number
+  newEmp: number,
 ) =>
   gameHooks.emit("cpr:cyberpsychosis:reduced", {
-    actorId, actorName, hlReduced, empGained, newEmp,
+    actorId,
+    actorName,
+    hlReduced,
+    empGained,
+    newEmp,
   });
 
 /** Call site: emitReputationGained(actor, amount, deed) */
@@ -149,9 +156,7 @@ export const emitRoleAbility = (
   maybeRank?: number,
   context: Record<string, unknown> = {},
 ) => {
-  const abilityName = typeof rankOrAbility === "string"
-    ? rankOrAbility
-    : role;
+  const abilityName = typeof rankOrAbility === "string" ? rankOrAbility : role;
   const rank = typeof rankOrAbility === "number"
     ? rankOrAbility
     : (maybeRank ?? 0);
@@ -195,7 +200,7 @@ export const emitNetrunIceHit = (
   actorId: string,
   actorName: string,
   iceName: string,
-  damage: number
+  damage: number,
 ) =>
   gameHooks.emit("cpr:netrun:ice_hit", { actorId, actorName, iceName, damage });
 
@@ -203,10 +208,13 @@ export const emitNetrunComplete = (
   actorId: string,
   actorName: string,
   architectureId: string,
-  success: boolean
+  success: boolean,
 ) =>
   gameHooks.emit("cpr:netrun:complete", {
-    actorId, actorName, architectureId, success,
+    actorId,
+    actorName,
+    architectureId,
+    success,
   });
 
 // -- Economy ------------------------------------------------------------------
@@ -217,10 +225,15 @@ export const emitMarketOpened = (
   fixerId: string,
   fixerName: string,
   tier: "night" | "midnight",
-  fixerRank: number
+  fixerRank: number,
 ) =>
   gameHooks.emit("cpr:market:opened", {
-    marketId, roomId, fixerId, fixerName, tier, fixerRank,
+    marketId,
+    roomId,
+    fixerId,
+    fixerName,
+    tier,
+    fixerRank,
   });
 
 export const emitMarketClosed = (
@@ -229,10 +242,15 @@ export const emitMarketClosed = (
   fixerId: string,
   fixerName: string,
   tier: "night" | "midnight",
-  fixerRank: number
+  fixerRank: number,
 ) =>
   gameHooks.emit("cpr:market:closed", {
-    marketId, roomId, fixerId, fixerName, tier, fixerRank,
+    marketId,
+    roomId,
+    fixerId,
+    fixerName,
+    tier,
+    fixerRank,
   });
 
 export const emitMarketTransaction = (
@@ -242,10 +260,16 @@ export const emitMarketTransaction = (
   sellerId: string,
   sellerName: string,
   itemName: string,
-  price: number
+  price: number,
 ) =>
   gameHooks.emit("cpr:market:transaction", {
-    marketId, buyerId, buyerName, sellerId, sellerName, itemName, price,
+    marketId,
+    buyerId,
+    buyerName,
+    sellerId,
+    sellerName,
+    itemName,
+    price,
   });
 
 /** Call site: emitLifestylePaid(actor, tierName, cost) */
@@ -267,10 +291,13 @@ export const emitLifestyleDefaulted = (
   actorId: string,
   actorName: string,
   tier: string,
-  amountOwed: number
+  amountOwed: number,
 ) =>
   gameHooks.emit("cpr:lifestyle:defaulted", {
-    actorId, actorName, tier, amountOwed,
+    actorId,
+    actorName,
+    tier,
+    amountOwed,
   });
 
 // -- Crafting & Services ------------------------------------------------------
@@ -319,16 +346,20 @@ export const emitPharmaEffect = (
   actorName: string,
   drugName: string,
   effect: string,
-  expiresAt: number
+  expiresAt: number,
 ) =>
   gameHooks.emit("cpr:pharma:effect_applied", {
-    actorId, actorName, drugName, effect, expiresAt,
+    actorId,
+    actorName,
+    drugName,
+    effect,
+    expiresAt,
   });
 
 export const emitPharmaExpired = (
   actorId: string,
   actorName: string,
-  drugName: string
+  drugName: string,
 ) =>
   gameHooks.emit("cpr:pharma:effect_expired", { actorId, actorName, drugName });
 
@@ -362,20 +393,59 @@ export const emitJobCompleted = (actor: ActorRef, job: IJob) =>
 // -- GM Bridge ----------------------------------------------------------------
 // ICPRGMPayload events -- plain text, no MUSH codes, safe for LLM injection.
 
-export const emitGMRoll = (roomId: string, playerId: string, playerName: string, summary: string) =>
-  gameHooks.emit("cpr:roll", { roomId, playerId, playerName, summary });
+export const emitGMRoll = (
+  roomId: string,
+  playerId: string,
+  playerName: string,
+  summary: string,
+) => gameHooks.emit("cpr:roll", { roomId, playerId, playerName, summary });
 
-export const emitGMAttackHit = (roomId: string, playerId: string, playerName: string, summary: string) =>
+export const emitGMAttackHit = (
+  roomId: string,
+  playerId: string,
+  playerName: string,
+  summary: string,
+) =>
   gameHooks.emit("cpr:attack:hit", { roomId, playerId, playerName, summary });
 
-export const emitGMRestCompleted = (roomId: string, playerId: string, playerName: string, summary: string) =>
-  gameHooks.emit("cpr:rest:completed", { roomId, playerId, playerName, summary });
+export const emitGMRestCompleted = (
+  roomId: string,
+  playerId: string,
+  playerName: string,
+  summary: string,
+) =>
+  gameHooks.emit("cpr:rest:completed", {
+    roomId,
+    playerId,
+    playerName,
+    summary,
+  });
 
-export const emitGMHumanityGained = (roomId: string, playerId: string, playerName: string, summary: string) =>
-  gameHooks.emit("cpr:humanity:gained", { roomId, playerId, playerName, summary });
+export const emitGMHumanityGained = (
+  roomId: string,
+  playerId: string,
+  playerName: string,
+  summary: string,
+) =>
+  gameHooks.emit("cpr:humanity:gained", {
+    roomId,
+    playerId,
+    playerName,
+    summary,
+  });
 
-export const emitGMBrawlResolved = (roomId: string, playerId: string, playerName: string, summary: string) =>
-  gameHooks.emit("cpr:brawl:resolved", { roomId, playerId, playerName, summary });
+export const emitGMBrawlResolved = (
+  roomId: string,
+  playerId: string,
+  playerName: string,
+  summary: string,
+) =>
+  gameHooks.emit("cpr:brawl:resolved", {
+    roomId,
+    playerId,
+    playerName,
+    summary,
+  });
 
 // -- Missing emitters (referenced by command modules) -------------------------
 
@@ -389,10 +459,13 @@ export const emitBodysculptCompleted = (
   actorId: string,
   actorName: string,
   modification: string,
-  hlAdded: number
+  hlAdded: number,
 ) =>
   gameHooks.emit("cpr:bodysculpt:completed", {
-    actorId, actorName, modification, hlAdded,
+    actorId,
+    actorName,
+    modification,
+    hlAdded,
   });
 
 export const emitChopshopHarvest = (
@@ -401,10 +474,15 @@ export const emitChopshopHarvest = (
   targetId: string,
   targetName: string,
   item: string,
-  success: boolean
+  success: boolean,
 ) =>
   gameHooks.emit("cpr:chopshop:harvest", {
-    techId, techName, targetId, targetName, item, success,
+    techId,
+    techName,
+    targetId,
+    targetName,
+    item,
+    success,
   });
 
 export const emitChopshopInstallComplete = (
@@ -413,10 +491,15 @@ export const emitChopshopInstallComplete = (
   patientId: string,
   patientName: string,
   item: string,
-  success: boolean
+  success: boolean,
 ) =>
   gameHooks.emit("cpr:chopshop:install_complete", {
-    techId, techName, patientId, patientName, item, success,
+    techId,
+    techName,
+    patientId,
+    patientName,
+    item,
+    success,
   });
 
 export const emitJobAbandoned = (actor: ActorRef, job: IJob) =>
@@ -477,10 +560,17 @@ export const emitMarketHaggle = (
   roll: number,
   dv: number,
   success: boolean,
-  discount: number
+  discount: number,
 ) =>
   gameHooks.emit("cpr:market:haggle", {
-    marketId, buyerId, buyerName, listingId, roll, dv, success, discount,
+    marketId,
+    buyerId,
+    buyerName,
+    listingId,
+    roll,
+    dv,
+    success,
+    discount,
   });
 
 /** Call site: emitNetrunBreach(actor, archName, floor) */
@@ -516,9 +606,15 @@ export const emitScavengeRolled = (
   actorName: string,
   zoneId: string,
   roll: number,
-  dv: number
+  dv: number,
 ) =>
-  gameHooks.emit("cpr:scavenge:rolled", { actorId, actorName, zoneId, roll, dv });
+  gameHooks.emit("cpr:scavenge:rolled", {
+    actorId,
+    actorName,
+    zoneId,
+    roll,
+    dv,
+  });
 
 export const emitTherapySession = (
   techId: string,
@@ -528,10 +624,17 @@ export const emitTherapySession = (
   roll: number,
   dv: number,
   success: boolean,
-  hlReduced: number
+  hlReduced: number,
 ) =>
   gameHooks.emit("cpr:therapy:session", {
-    techId, techName, patientId, patientName, roll, dv, success, hlReduced,
+    techId,
+    techName,
+    patientId,
+    patientName,
+    roll,
+    dv,
+    success,
+    hlReduced,
   });
 
 // -- Scavenge -----------------------------------------------------------------
@@ -542,10 +645,16 @@ export const emitScavengeFound = (
   zoneId: string,
   roll: number,
   dv: number,
-  loot: string
+  loot: string,
 ) =>
   gameHooks.emit("cpr:scavenge:found", {
-    actorId, actorName, zoneId, roll, dv, success: true, loot,
+    actorId,
+    actorName,
+    zoneId,
+    roll,
+    dv,
+    success: true,
+    loot,
   });
 
 export const emitScavengeAmbush = (
@@ -553,8 +662,13 @@ export const emitScavengeAmbush = (
   actorName: string,
   zoneId: string,
   roll: number,
-  dv: number
+  dv: number,
 ) =>
   gameHooks.emit("cpr:scavenge:ambushed", {
-    actorId, actorName, zoneId, roll, dv, success: false,
+    actorId,
+    actorName,
+    zoneId,
+    roll,
+    dv,
+    success: false,
   });

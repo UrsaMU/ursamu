@@ -25,6 +25,10 @@ Deno.test("softcode ansi: uppercase hex is background", OPTS, async () => {
   assertEquals(await sc("%C<#003366>a"), "\x1b[48;2;0;51;102ma");
 });
 
-Deno.test("softcode ansi: single-letter case convention unchanged", OPTS, async () => {
-  assertEquals(await sc("%xr%XR"), "\x1b[31m\x1b[41m");
-});
+Deno.test(
+  "softcode ansi: single-letter case convention unchanged",
+  OPTS,
+  async () => {
+    assertEquals(await sc("%xr%XR"), "\x1b[31m\x1b[41m");
+  },
+);

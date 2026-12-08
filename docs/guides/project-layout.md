@@ -22,6 +22,8 @@ The monorepo is **not** a playable game. It holds the engine
 something: scaffold a game first. Running the engine bare (no plugins)
 is possible but rough — no help topics, no channels, no building verbs.
 
+Directory-by-directory tour of the monorepo:
+[Repo map](../development/repo-map.md) (also root `MAP.md`).
 ## Game project layout
 
 ```

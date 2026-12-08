@@ -11,8 +11,19 @@
 import { assert, assertEquals, assertMatch } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
-  W, bar, div, hdr, scan, gauge, pill,
-  frameTop, frameBot, runWithMode, withAscii, getMode, setGlyphs,
+  bar,
+  div,
+  frameBot,
+  frameTop,
+  gauge,
+  getMode,
+  hdr,
+  pill,
+  runWithMode,
+  scan,
+  setGlyphs,
+  W,
+  withAscii,
 } from "../commands/chargen.ts";
 
 /** Strip MUSH color/format codes so length checks see only visible chars. */
@@ -33,8 +44,9 @@ describe("glyph mode resolution", () => {
 
   it("withAscii forces ascii inside an outer utf8 scope", () => {
     setGlyphs(null);
-    const result = runWithMode("utf8", () =>
-      [getMode(), withAscii(() => getMode()), getMode()]
+    const result = runWithMode(
+      "utf8",
+      () => [getMode(), withAscii(() => getMode()), getMode()],
     );
     assertEquals(result, ["utf8", "ascii", "utf8"]);
   });
@@ -70,14 +82,18 @@ describe("78-char width invariant", () => {
   });
 
   it("div() is exactly 78 visible cells in both modes", () => {
-    setGlyphs("ascii"); assertEquals(plain(div()).length, W);
-    setGlyphs("utf8");  assertEquals(plain(div()).length, W);
+    setGlyphs("ascii");
+    assertEquals(plain(div()).length, W);
+    setGlyphs("utf8");
+    assertEquals(plain(div()).length, W);
     setGlyphs(null);
   });
 
   it("hdr() is exactly 78 visible cells in both modes", () => {
-    setGlyphs("ascii"); assertEquals(plain(hdr("CHARSHEET")).length, W);
-    setGlyphs("utf8");  assertEquals(plain(hdr("CHARSHEET")).length, W);
+    setGlyphs("ascii");
+    assertEquals(plain(hdr("CHARSHEET")).length, W);
+    setGlyphs("utf8");
+    assertEquals(plain(hdr("CHARSHEET")).length, W);
     setGlyphs(null);
   });
 
@@ -91,42 +107,58 @@ describe("78-char width invariant", () => {
 
   it("frameTop with title and right tag is exactly 78", () => {
     setGlyphs("utf8");
-    const line = frameTop({ title: "CHARSHEET", right: "NC-2045 :: V // SOLO" });
+    const line = frameTop({
+      title: "CHARSHEET",
+      right: "NC-2045 :: V // SOLO",
+    });
     assertEquals(plain(line).length, W);
     setGlyphs("ascii");
-    assertEquals(plain(frameTop({ title: "CHARSHEET", right: "NC-2045" })).length, W);
+    assertEquals(
+      plain(frameTop({ title: "CHARSHEET", right: "NC-2045" })).length,
+      W,
+    );
     setGlyphs(null);
   });
 
   it("frameTop with no tags is exactly 78", () => {
-    setGlyphs("utf8"); assertEquals(plain(frameTop()).length, W);
-    setGlyphs("ascii"); assertEquals(plain(frameTop()).length, W);
+    setGlyphs("utf8");
+    assertEquals(plain(frameTop()).length, W);
+    setGlyphs("ascii");
+    assertEquals(plain(frameTop()).length, W);
     setGlyphs(null);
   });
 
   it("frameBot with right tag is exactly 78", () => {
-    setGlyphs("utf8"); assertEquals(plain(frameBot({ right: "EOF :: 04:13:22" })).length, W);
-    setGlyphs("ascii"); assertEquals(plain(frameBot({ right: "EOF" })).length, W);
+    setGlyphs("utf8");
+    assertEquals(plain(frameBot({ right: "EOF :: 04:13:22" })).length, W);
+    setGlyphs("ascii");
+    assertEquals(plain(frameBot({ right: "EOF" })).length, W);
     setGlyphs(null);
   });
 
   it("scan() is 78 cells in utf8, empty in ascii", () => {
-    setGlyphs("utf8"); assertEquals(plain(scan()).length, W);
-    setGlyphs("ascii"); assertEquals(scan(), "");
+    setGlyphs("utf8");
+    assertEquals(plain(scan()).length, W);
+    setGlyphs("ascii");
+    assertEquals(scan(), "");
     setGlyphs(null);
   });
 });
 
 describe("glyph table selection", () => {
   it("bar() uses '═' in utf8 and '=' in ascii", () => {
-    setGlyphs("utf8");  assertMatch(plain(bar()), /═/);
-    setGlyphs("ascii"); assertMatch(plain(bar()), /=/);
+    setGlyphs("utf8");
+    assertMatch(plain(bar()), /═/);
+    setGlyphs("ascii");
+    assertMatch(plain(bar()), /=/);
     setGlyphs(null);
   });
 
   it("div() uses '─' in utf8 and '-' in ascii", () => {
-    setGlyphs("utf8");  assertMatch(plain(div()), /─/);
-    setGlyphs("ascii"); assertMatch(plain(div()), /-/);
+    setGlyphs("utf8");
+    assertMatch(plain(div()), /─/);
+    setGlyphs("ascii");
+    assertMatch(plain(div()), /-/);
     setGlyphs(null);
   });
 
@@ -198,10 +230,10 @@ describe("pill()", () => {
   });
 
   it("emits color codes for each tone", () => {
-    assertMatch(pill("OK",   "ok"),   /%cg/);
+    assertMatch(pill("OK", "ok"), /%cg/);
     assertMatch(pill("WARN", "warn"), /%cy/);
-    assertMatch(pill("BAD",  "bad"),  /%cr/);
+    assertMatch(pill("BAD", "bad"), /%cr/);
     assertMatch(pill("INFO", "info"), /%cc/);
-    assertMatch(pill("ALT",  "alt"),  /%cm/);
+    assertMatch(pill("ALT", "alt"), /%cm/);
   });
 });

@@ -271,9 +271,7 @@ export function formatCharactersFull(
   // Otherwise filter by room ids with # stripped.
   const scoped = inRoomIds.length === 0
     ? chars
-    : chars.filter((c) =>
-      inRoomIds.some((pid) => idsEqual(pid, c.playerId))
-    );
+    : chars.filter((c) => inRoomIds.some((pid) => idsEqual(pid, c.playerId)));
   // Last resort: if filter emptied a non-empty list, still show them
   // (ID shape mismatch should never blank the GM).
   const inRoom = scoped.length ? scoped : chars;
@@ -315,8 +313,9 @@ export function formatCharactersOneLiner(chars: ICharSheet[]): string {
     .map((c) => {
       if (isCprChar(c)) {
         const d = (c.data ?? {}) as Record<string, unknown>;
-        const hp = d.hp as { current?: number; max?: number } |
-          undefined;
+        const hp = d.hp as
+          | { current?: number; max?: number }
+          | undefined;
         return `${c.name} (${c.playbook ?? d.role ?? "?"}) — ` +
           `HP ${hp?.current ?? "?"}/${hp?.max ?? "?"} ` +
           `${d.woundState ?? "healthy"}`;

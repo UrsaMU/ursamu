@@ -4,7 +4,19 @@
   "vars": { "player": "V", "target": "Rogue" },
   "setup": {
     "character": {
-      "stats": { "int": 6, "ref": 8, "dex": 7, "tech": 5, "cool": 7, "will": 6, "luck": 6, "move": 6, "body": 7, "emp": 6, "empBase": 7 },
+      "stats": {
+        "int": 6,
+        "ref": 8,
+        "dex": 7,
+        "tech": 5,
+        "cool": 7,
+        "will": 6,
+        "luck": 6,
+        "move": 6,
+        "body": 7,
+        "emp": 6,
+        "empBase": 7
+      },
       "hp": { "max": 45, "current": 45 },
       "swThreshold": 23,
       "deathSave": 7,
@@ -12,11 +24,34 @@
       "role": "solo",
       "roleRank": 4,
       "roleData": {},
-      "skills": { "athletics": 6, "brawling": 4, "concentration": 3, "conversation": 2, "education": 2, "evasion": 6, "handgun": 6, "human_perception": 3, "interrogation": 4, "local_expert": 2, "perception": 6, "persuasion": 2, "shoulder_arms": 6, "stealth": 4, "streetwise": 4, "tactics": 4, "tracking": 2 },
+      "skills": {
+        "athletics": 6,
+        "brawling": 4,
+        "concentration": 3,
+        "conversation": 2,
+        "education": 2,
+        "evasion": 6,
+        "handgun": 6,
+        "human_perception": 3,
+        "interrogation": 4,
+        "local_expert": 2,
+        "perception": 6,
+        "persuasion": 2,
+        "shoulder_arms": 6,
+        "stealth": 4,
+        "streetwise": 4,
+        "tactics": 4,
+        "tracking": 2
+      },
       "luckRemaining": 6,
       "woundState": "healthy",
       "criticalInjuries": [],
-      "armorBody": { "name": "Light Armorjack", "sp": 11, "currentSp": 11, "penalty": 0 },
+      "armorBody": {
+        "name": "Light Armorjack",
+        "sp": 11,
+        "currentSp": 11,
+        "penalty": 0
+      },
       "armorHead": null,
       "cyberware": [],
       "humanityLoss": 0,
@@ -36,7 +71,19 @@
     },
     "targets": {
       "Ganger": {
-        "stats": { "int": 4, "ref": 6, "dex": 6, "tech": 3, "cool": 5, "will": 5, "luck": 3, "move": 6, "body": 6, "emp": 4, "empBase": 4 },
+        "stats": {
+          "int": 4,
+          "ref": 6,
+          "dex": 6,
+          "tech": 3,
+          "cool": 5,
+          "will": 5,
+          "luck": 3,
+          "move": 6,
+          "body": 6,
+          "emp": 4,
+          "empBase": 4
+        },
         "hp": { "max": 35, "current": 35 },
         "swThreshold": 18,
         "deathSave": 6,
@@ -44,11 +91,22 @@
         "role": "solo",
         "roleRank": 1,
         "roleData": {},
-        "skills": { "athletics": 3, "brawling": 3, "handgun": 4, "evasion": 3, "perception": 3 },
+        "skills": {
+          "athletics": 3,
+          "brawling": 3,
+          "handgun": 4,
+          "evasion": 3,
+          "perception": 3
+        },
         "luckRemaining": 3,
         "woundState": "healthy",
         "criticalInjuries": [],
-        "armorBody": { "name": "Kevlar", "sp": 7, "currentSp": 7, "penalty": 0 },
+        "armorBody": {
+          "name": "Kevlar",
+          "sp": 7,
+          "currentSp": 7,
+          "penalty": 0
+        },
         "armorHead": null,
         "cyberware": [],
         "humanityLoss": 0,

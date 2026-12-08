@@ -3,18 +3,15 @@
  */
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { HelpEntry } from "./registry.ts";
+import { filterTopicsForViewer, isStaffOnlyEntry } from "./visibility.ts";
 import {
-  filterTopicsForViewer,
-  isStaffOnlyEntry,
-} from "./visibility.ts";
-import {
+  act,
+  columnActions,
+  isStaff,
+  parseSeeAlso,
   prefersWebUi,
   sendLayout,
-  act,
-  isStaff,
   topicChip,
-  columnActions,
-  parseSeeAlso,
 } from "./help-ui.ts";
 
 export function sendHelpSectionUi(
@@ -94,11 +91,8 @@ export function sendHelpTopicUi(
     },
     {
       type: "text",
-      content:
-        `%ch${entry.section}%cn` +
-        (entry.tags?.length
-          ? ` · ${entry.tags.join(", ")}`
-          : ""),
+      content: `%ch${entry.section}%cn` +
+        (entry.tags?.length ? ` · ${entry.tags.join(", ")}` : ""),
     },
     { type: "markdown", content: body },
   ];
@@ -106,9 +100,7 @@ export function sendHelpTopicUi(
   if (refs.length) {
     components.push(columnActions(
       "See also",
-      refs.map((r) =>
-        topicChip(r.toUpperCase(), `help ${r}`)
-      ),
+      refs.map((r) => topicChip(r.toUpperCase(), `help ${r}`)),
       4,
     ));
   }

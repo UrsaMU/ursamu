@@ -121,28 +121,29 @@ export interface NpcTemplate {
 // Tables
 // ---------------------------------------------------------------------------
 
-export const CLASS_METADATA: Record<string, ClassData> =
-  classesJson as Record<string, ClassData>;
+export const CLASS_METADATA: Record<string, ClassData> = classesJson as Record<
+  string,
+  ClassData
+>;
 
 export const BACKGROUND_METADATA: Record<string, BackgroundData> =
   backgroundsJson as Record<string, BackgroundData>;
 
-export const FEATS: readonly FeatEntry[] =
-  featsJson as FeatEntry[];
+export const FEATS: readonly FeatEntry[] = featsJson as FeatEntry[];
 
 /** Slug list — matches historical ORIGIN_FEATS consumers. */
 export const ORIGIN_FEATS: string[] = FEATS.map((f) => f.slug);
 
-export const SPECIES: readonly SpeciesEntry[] =
-  speciesJson as SpeciesEntry[];
+export const SPECIES: readonly SpeciesEntry[] = speciesJson as SpeciesEntry[];
 
 export const SPECIES_NAMES: string[] = SPECIES.map((s) => s.name);
 
-export const SKILL_ENTRIES: readonly SkillEntry[] =
-  skillsJson as SkillEntry[];
+export const SKILL_ENTRIES: readonly SkillEntry[] = skillsJson as SkillEntry[];
 
-export const NPC_TEMPLATES: Record<string, NpcTemplate> =
-  npcsJson as Record<string, NpcTemplate>;
+export const NPC_TEMPLATES: Record<string, NpcTemplate> = npcsJson as Record<
+  string,
+  NpcTemplate
+>;
 
 export interface ConditionEntry {
   slug: string;
@@ -181,13 +182,15 @@ export interface SpellEntry {
 export const CONDITIONS: readonly ConditionEntry[] =
   conditionsJson as ConditionEntry[];
 
-export const CONDITION_BY_SLUG: Record<string, ConditionEntry> =
-  Object.fromEntries(
+export const CONDITION_BY_SLUG: Record<string, ConditionEntry> = Object
+  .fromEntries(
     CONDITIONS.map((c) => [c.slug, c]),
   );
 
-export const SPELLS: Record<string, SpellEntry> =
-  spellsJson as Record<string, SpellEntry>;
+export const SPELLS: Record<string, SpellEntry> = spellsJson as Record<
+  string,
+  SpellEntry
+>;
 
 // ---------------------------------------------------------------------------
 // Lookups

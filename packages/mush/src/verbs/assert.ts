@@ -19,8 +19,9 @@ Examples:
   @assert [gt(%0,0)]=Value must be positive.`,
   exec: async (u: IUrsamuSDK) => {
     const condition = (u.cmd.args[0] ?? "").trim();
-    const message   = (u.cmd.args[1] ?? "").trim();
-    const fails = !condition || condition === "0" || condition.toLowerCase() === "false";
+    const message = (u.cmd.args[1] ?? "").trim();
+    const fails = !condition || condition === "0" ||
+      condition.toLowerCase() === "false";
     if (fails && message) u.send(message);
   },
 });
@@ -54,7 +55,9 @@ Examples:
         try {
           const stat = await Deno.stat("./deno.json");
           if (stat.mtime) buildDate = stat.mtime.toUTCString();
-        } catch (e: unknown) { void e; }
+        } catch (e: unknown) {
+          void e;
+        }
       }
 
       let commitNum = "";
@@ -66,7 +69,9 @@ Examples:
         });
         const output = await proc.output();
         commitNum = " #" + new TextDecoder().decode(output.stdout).trim();
-      } catch (e: unknown) { void e; }
+      } catch (e: unknown) {
+        void e;
+      }
 
       u.send(`%chUrsaMU ${version}${commitNum}%cn\nBuild date: ${buildDate}`);
     } catch (e: unknown) {

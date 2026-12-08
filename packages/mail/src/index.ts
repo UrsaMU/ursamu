@@ -3,11 +3,11 @@ import "./commands.ts";
 
 import type { IPlugin, SessionEvent } from "@ursamu/mush";
 import {
-  registerPluginRoute,
-  gameHooks,
   dbojs,
-  sessions,
+  gameHooks,
+  registerPluginRoute,
   send,
+  sessions,
 } from "@ursamu/mush";
 import { registerHelpDir } from "@ursamu/help/register";
 import { getMyMail, runExpirySweep } from "./mailHelpers.ts";
@@ -67,8 +67,7 @@ const onLogin = async (
 
 // Plugin
 
-let _expirySweepTimer: ReturnType<typeof setInterval> | null =
-  null;
+let _expirySweepTimer: ReturnType<typeof setInterval> | null = null;
 
 const onEngineReady = (): void => {
   void registerMailStaffNav();
@@ -77,8 +76,7 @@ const onEngineReady = (): void => {
 export const plugin: IPlugin = {
   name: "mail",
   version: "2.7.0",
-  description:
-    "In-game mail — drafts, folders, REST, and staff console.",
+  description: "In-game mail — drafts, folders, REST, and staff console.",
   dependencies: [
     { name: "help", version: ">=1.0.0" },
   ],

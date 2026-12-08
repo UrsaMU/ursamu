@@ -5,10 +5,7 @@ import * as dpath from "@std/path";
 import denoConfig from "./deno.json" with { type: "json" };
 import { loadLanguages, setLanguagesDir } from "./src/langStore.ts";
 import { installScripts, restoreScripts } from "./src/install.ts";
-import {
-  installSpeechCmds,
-  restoreSpeechCmds,
-} from "./src/speech.ts";
+import { installSpeechCmds, restoreSpeechCmds } from "./src/speech.ts";
 import { registerHelp } from "./src/help.ts";
 
 interface LanguagePluginConfig {
@@ -23,7 +20,9 @@ export const plugin: IPlugin = {
     "quoted speech based on each listener's skill in the speaker's active language.",
 
   init: async () => {
-    const configured = getConfig<string>("plugins.sgp-language-plugin.languagesDir") ?? "data/languages";
+    const configured =
+      getConfig<string>("plugins.sgp-language-plugin.languagesDir") ??
+        "data/languages";
     const dir = dpath.isAbsolute(configured)
       ? configured
       : dpath.join(Deno.cwd(), configured);
@@ -67,7 +66,10 @@ async function seedSamples(dir: string): Promise<void> {
       if (!entry.isFile || !entry.name.endsWith(".json")) continue;
       const src = dpath.join(sampleDir, entry.name);
       const dest = dpath.join(dir, entry.name);
-      try { await Deno.stat(dest); continue; } catch { /* missing — copy */ }
+      try {
+        await Deno.stat(dest);
+        continue;
+      } catch { /* missing — copy */ }
       await Deno.copyFile(src, dest);
     }
   } catch { /* no bundled samples */ }

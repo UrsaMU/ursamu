@@ -26,9 +26,7 @@ function normExt(ext: string): string {
 function bustFromData(
   data?: Record<string, unknown> | null,
 ): string {
-  const rev = data?.imageRev != null
-    ? String(data.imageRev)
-    : "";
+  const rev = data?.imageRev != null ? String(data.imageRev) : "";
   return rev ? `?v=${encodeURIComponent(rev)}` : "";
 }
 
@@ -116,9 +114,7 @@ export async function resolveAvatarUrl(
   const bust = bustFromData(data);
 
   // 1. Explicit data.image — keep if remote or file exists
-  const img = typeof data?.image === "string"
-    ? data.image.trim()
-    : "";
+  const img = typeof data?.image === "string" ? data.image.trim() : "";
   if (img) {
     if (/^https?:\/\//i.test(img)) return img;
     const pathOnly = img.split("?")[0] ?? img;

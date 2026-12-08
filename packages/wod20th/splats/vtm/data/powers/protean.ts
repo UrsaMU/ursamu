@@ -1,6 +1,6 @@
 // Protean L1-5.
 
-import { p, type IPowerDef } from "./types.ts";
+import { type IPowerDef, p } from "./types.ts";
 
 export const PROTEAN_POWERS: readonly IPowerDef[] = [
   p({
@@ -20,8 +20,7 @@ export const PROTEAN_POWERS: readonly IPowerDef[] = [
     name: "Feral Claws",
     bloodCost: 1,
     effect: "claws",
-    blurb:
-      "Grow claws: Brawl deals aggravated, +1 damage die. " +
+    blurb: "Grow claws: Brawl deals aggravated, +1 damage die. " +
       "Toggle off with the same power.",
     book: "V20 p.199",
   }),

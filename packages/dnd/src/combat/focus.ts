@@ -9,11 +9,7 @@
  *   +attack #142         dbref
  */
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
-import {
-  listNameMatches,
-  parseNameOrdinal,
-  pickNameMatch,
-} from "@ursamu/mush";
+import { listNameMatches, parseNameOrdinal, pickNameMatch } from "@ursamu/mush";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -74,9 +70,7 @@ export function formatAmbiguous(
     const n = i + 1;
     const label = displayLabel(u, o);
     const hp = (o.state as Any)?.dnd?.hp;
-    const hpStr = hp
-      ? ` [${hp.current ?? "?"}/${hp.max ?? "?"}]`
-      : "";
+    const hpStr = hp ? ` [${hp.current ?? "?"}/${hp.max ?? "?"}]` : "";
     return `  ${n}. #${o.id} ${label}${hpStr}`;
   });
   return (
@@ -142,8 +136,7 @@ export async function matchRoomTargets(
       return {
         target: null,
         hits,
-        error:
-          `Only ${hits.length} match "${needle}". ` +
+        error: `Only ${hits.length} match "${needle}". ` +
           `Try 1.${needle}–${hits.length}.${needle}.\n` +
           formatAmbiguous(u, hits, needle),
       };
@@ -196,8 +189,7 @@ export async function resolveCombatTarget(
   if (!focus.focusId) {
     return {
       target: null,
-      error:
-        "No target. Look at a foe and +focus, or " +
+      error: "No target. Look at a foe and +focus, or " +
         "+attack <name> / 2.name / #id.",
     };
   }
@@ -213,8 +205,7 @@ export async function resolveCombatTarget(
     if (!t && r.hits.length > 1) {
       return {
         target: null,
-        error:
-          `Focus "${focus.focusName}" is ambiguous now.\n` +
+        error: `Focus "${focus.focusName}" is ambiguous now.\n` +
           formatAmbiguous(u, r.hits, focus.focusName),
       };
     }
@@ -223,8 +214,7 @@ export async function resolveCombatTarget(
     await clearFocus(u);
     return {
       target: null,
-      error:
-        "Your focus is gone. Look at a foe and choose again.",
+      error: "Your focus is gone. Look at a foe and choose again.",
     };
   }
   return { target: t };

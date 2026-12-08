@@ -26,7 +26,10 @@ describe("core/eq", () => {
 
   it("getEqMeta reads typed fields", () => {
     const sword = item("sword", {
-      kind: "weapon", weaponType: "melee", damage: 3, damageType: "L",
+      kind: "weapon",
+      weaponType: "melee",
+      damage: 3,
+      damageType: "L",
     });
     const meta = getEqMeta(sword);
     assertEquals(meta.kind, "weapon");
@@ -68,8 +71,8 @@ describe("core/eq", () => {
       contents: [
         item("jacket", { kind: "armor", worn: true, armorRating: 2 }),
         item("shield", { kind: "shield", worn: true, armorRating: 1 }),
-        item("helm",   { kind: "armor", worn: false, armorRating: 3 }), // not worn
-        item("sword",  { kind: "weapon", wielded: true, damage: 4 }),
+        item("helm", { kind: "armor", worn: false, armorRating: 3 }), // not worn
+        item("sword", { kind: "weapon", wielded: true, damage: 4 }),
       ],
     };
     assertEquals(totalArmorSoak(holder), 3);

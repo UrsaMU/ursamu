@@ -11,8 +11,8 @@ import {
 import {
   castRitual,
   forgetRitual,
-  knowsRitual,
   knownRituals,
+  knowsRitual,
   learnRitual,
   ritualCastTime,
   schoolRating,
@@ -78,8 +78,14 @@ Deno.test("ritual catalog: both schools, levels 1-5", OPTS, () => {
 });
 
 Deno.test("getRitual fuzzy lookup", OPTS, () => {
-  assertEquals(getRitual("pavis of foul presence")?.slug, "pavis-of-foul-presence");
-  assertEquals(getRitual("Pavis of Foul Presence")?.slug, "pavis-of-foul-presence");
+  assertEquals(
+    getRitual("pavis of foul presence")?.slug,
+    "pavis-of-foul-presence",
+  );
+  assertEquals(
+    getRitual("Pavis of Foul Presence")?.slug,
+    "pavis-of-foul-presence",
+  );
   assertEquals(getRitual("wake-with-evenings-freshness")?.level, 1);
   assertEquals(getRitual("nonsense-ritual"), undefined);
 });
@@ -134,19 +140,23 @@ Deno.test("castRitual: unknown ritual rejected", OPTS, () => {
   assert(/don't know/.test(r.message));
 });
 
-Deno.test("castRitual: Int+Occult vs 3+level, blood spent, flag set", OPTS, () => {
-  const c = mkTremere({ rituals: ["defense-of-the-sacred-haven"] });
-  // Int eff 4 + Occult 3 = 7 dice vs diff 4 (L1); blood cost 1
-  const r = castRitual(c, "defense of the sacred haven", {
-    rng: (pool, diff = 6) =>
-      evaluateRoll([8, 9, 7, 8, 2, 3, 4].slice(0, pool), diff, false),
-  });
-  assert(r.ok, r.message);
-  assertEquals(r.difficulty, 4);
-  assertEquals(c.bloodPool, 9);
-  assertEquals(c.powerFlags?.sacredHaven, true);
-  assert(r.rollLine?.includes("Int+Occult"), r.rollLine ?? "");
-});
+Deno.test(
+  "castRitual: Int+Occult vs 3+level, blood spent, flag set",
+  OPTS,
+  () => {
+    const c = mkTremere({ rituals: ["defense-of-the-sacred-haven"] });
+    // Int eff 4 + Occult 3 = 7 dice vs diff 4 (L1); blood cost 1
+    const r = castRitual(c, "defense of the sacred haven", {
+      rng: (pool, diff = 6) =>
+        evaluateRoll([8, 9, 7, 8, 2, 3, 4].slice(0, pool), diff, false),
+    });
+    assert(r.ok, r.message);
+    assertEquals(r.difficulty, 4);
+    assertEquals(c.bloodPool, 9);
+    assertEquals(c.powerFlags?.sacredHaven, true);
+    assert(r.rollLine?.includes("Int+Occult"), r.rollLine ?? "");
+  },
+);
 
 Deno.test("castRitual: L5 difficulty is 8 (3 + level, V20 p.230)", OPTS, () => {
   const c = mkTremere({
@@ -155,8 +165,7 @@ Deno.test("castRitual: L5 difficulty is 8 (3 + level, V20 p.230)", OPTS, () => {
     bloodPool: 11,
   });
   const r = castRitual(c, "blood contract", {
-    rng: (pool, diff = 6) =>
-      evaluateRoll(Array(pool).fill(9), diff, false),
+    rng: (pool, diff = 6) => evaluateRoll(Array(pool).fill(9), diff, false),
   });
   assert(r.ok, r.message);
   assertEquals(r.difficulty, 8);
@@ -165,7 +174,8 @@ Deno.test("castRitual: L5 difficulty is 8 (3 + level, V20 p.230)", OPTS, () => {
 Deno.test("castRitual: botch reports failure", OPTS, () => {
   const c = mkTremere({ rituals: ["blood-rush"] });
   const r = castRitual(c, "blood rush", {
-    rng: (pool, diff = 6) => evaluateRoll([1, 1, 2, 2, 3, 3, 2].slice(0, pool), diff, false),
+    rng: (pool, diff = 6) =>
+      evaluateRoll([1, 1, 2, 2, 3, 3, 2].slice(0, pool), diff, false),
   });
   assertEquals(r.ok, false);
   assertEquals(r.botch, true);
@@ -186,7 +196,11 @@ Deno.test("castRitual: frenzy blocks casting", OPTS, () => {
 });
 
 Deno.test("castRitual: insufficient blood", OPTS, () => {
-  const c = mkTremere({ rituals: ["enchant-talisman"], disciplines: { Thaumaturgy: 5 }, bloodPool: 3 });
+  const c = mkTremere({
+    rituals: ["enchant-talisman"],
+    disciplines: { Thaumaturgy: 5 },
+    bloodPool: 3,
+  });
   const r = castRitual(c, "enchant talisman"); // 28 BP
   assertEquals(r.ok, false);
   assert(/Insufficient/.test(r.message));
@@ -209,5 +223,8 @@ Deno.test("schoolRating reads disciplines", OPTS, () => {
 Deno.test("ritualCastTime default + override", OPTS, () => {
   assertEquals(ritualCastTime(getRitual("blood rush")!), "1 turn");
   assertEquals(ritualCastTime(getRitual("purity of flesh")!), "5 minutes");
-  assertEquals(ritualCastTime(getRitual("pavis of foul presence")!), "15 minutes");
+  assertEquals(
+    ritualCastTime(getRitual("pavis of foul presence")!),
+    "15 minutes",
+  );
 });

@@ -4,12 +4,12 @@
 import {
   DND_ABILITIES,
   DND_SKILLS,
+  type DndAbility,
+  type DndSheet,
+  type DndSkill,
   getAbilityMod,
   getProficiencyBonus,
   migrateSheet,
-  type DndSheet,
-  type DndAbility,
-  type DndSkill,
   SKILL_ABILITY_MAP,
 } from "../stats/dnd_sheet.ts";
 import { formatDeathStatus } from "../stats/death.ts";
@@ -52,11 +52,7 @@ export function buildSheetWebLayout(
   const dexM = getAbilityMod(s.abilities.dexterity ?? 10);
   const wisM = getAbilityMod(s.abilities.wisdom ?? 10);
   const percP = s.skillProficiency.perception ?? "none";
-  const percMult = percP === "expert"
-    ? 2
-    : percP === "proficient"
-    ? 1
-    : 0;
+  const percMult = percP === "expert" ? 2 : percP === "proficient" ? 1 : 0;
   const passive = 10 + wisM + prof * percMult;
   const sub = [
     `${s.class}${s.subclass ? ` (${s.subclass})` : ""} ${s.level}`,
@@ -129,11 +125,7 @@ export function buildSheetWebLayout(
     title: "Skills",
     content: DND_SKILLS.map((sk) => {
       const p = s.skillProficiency[sk] ?? "none";
-      const mark = p === "expert"
-        ? "[E]"
-        : p === "proficient"
-        ? "[X]"
-        : "[ ]";
+      const mark = p === "expert" ? "[E]" : p === "proficient" ? "[X]" : "[ ]";
       const ab = SKILL_ABILITY_MAP[sk].slice(0, 3).toUpperCase();
       const total = skillTotal(s, sk, prof);
       return `${mark} ${titleCase(sk)} (${ab}) ${fmtMod(total)}`;

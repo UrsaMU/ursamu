@@ -35,10 +35,9 @@ export function readAttr(
   obj: IDBObj,
   name: string,
 ): string | undefined {
-  const attrs =
-    (obj.state?.attributes as
-      | Array<{ name: string; value: string }>
-      | undefined) ?? [];
+  const attrs = (obj.state?.attributes as
+    | Array<{ name: string; value: string }>
+    | undefined) ?? [];
   const hit = attrs.find(
     (a) => a.name.toUpperCase() === name.toUpperCase(),
   );
@@ -59,14 +58,11 @@ export function readFingerField(
 export function readCustomFinger(
   obj: IDBObj,
 ): Array<[string, string]> {
-  const attrs =
-    (obj.state?.attributes as
-      | Array<{ name: string; value: string }>
-      | undefined) ?? [];
+  const attrs = (obj.state?.attributes as
+    | Array<{ name: string; value: string }>
+    | undefined) ?? [];
   return attrs
-    .filter((a) =>
-      a.name.toUpperCase().startsWith(FINGER_PREFIX),
-    )
+    .filter((a) => a.name.toUpperCase().startsWith(FINGER_PREFIX))
     .map(
       (a) =>
         [a.name.slice(FINGER_PREFIX.length), a.value] as [
@@ -124,8 +120,8 @@ export function dotLine(
   value: string,
   width = WIDTH,
 ): string {
-  const pre = ` ${label} `;
-  const dotsNeeded = Math.max(1, COLON_COL - pre.length);
+  const pre = ` %cy${label}%cn `;
+  const dotsNeeded = Math.max(1, COLON_COL - visLen(pre));
   const dots = ".".repeat(dotsNeeded);
   const head = `${pre}${dots}: `;
   const room = Math.max(0, width - visLen(head));

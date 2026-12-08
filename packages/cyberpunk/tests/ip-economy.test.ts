@@ -3,7 +3,7 @@
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { skillIpCost, roleIpCost } from "../commands/improve.ts";
+import { roleIpCost, skillIpCost } from "../commands/improve.ts";
 import { mockPlayer, mockU } from "./helpers/mockU.ts";
 import type { ICPRCharacter } from "../db/schemas.ts";
 
@@ -45,16 +45,49 @@ describe("roleIpCost()", () => {
 
 function makeCpr(overrides: Partial<ICPRCharacter> = {}): ICPRCharacter {
   return {
-    stats: { int: 5, ref: 5, dex: 5, tech: 5, cool: 5, will: 5, luck: 5, move: 5, body: 5, emp: 5, empBase: 5 },
-    hp: { max: 15, current: 15 }, swThreshold: 8, deathSave: 5, deathSavePenalty: 0,
-    role: "solo", roleRank: 4, roleData: {},
-    skills: { athletics: 3 }, luckRemaining: 5, woundState: "healthy",
-    criticalInjuries: [], armorBody: null, armorHead: null,
-    cyberware: [], humanityLoss: 0, bodysculpt: [], activeEffects: [],
-    reputation: 0, reputationDeeds: [], eurodollars: 0, lifestyle: null,
-    lifepath: {}, chargenComplete: true, chargenStage: null, chargenMethod: "streetrat",
-    restTimer: null, humanityGainedAt: null, locationEffects: [],
-    improvementPoints: 20, ipLifetime: 20,
+    stats: {
+      int: 5,
+      ref: 5,
+      dex: 5,
+      tech: 5,
+      cool: 5,
+      will: 5,
+      luck: 5,
+      move: 5,
+      body: 5,
+      emp: 5,
+      empBase: 5,
+    },
+    hp: { max: 15, current: 15 },
+    swThreshold: 8,
+    deathSave: 5,
+    deathSavePenalty: 0,
+    role: "solo",
+    roleRank: 4,
+    roleData: {},
+    skills: { athletics: 3 },
+    luckRemaining: 5,
+    woundState: "healthy",
+    criticalInjuries: [],
+    armorBody: null,
+    armorHead: null,
+    cyberware: [],
+    humanityLoss: 0,
+    bodysculpt: [],
+    activeEffects: [],
+    reputation: 0,
+    reputationDeeds: [],
+    eurodollars: 0,
+    lifestyle: null,
+    lifepath: {},
+    chargenComplete: true,
+    chargenStage: null,
+    chargenMethod: "streetrat",
+    restTimer: null,
+    humanityGainedAt: null,
+    locationEffects: [],
+    improvementPoints: 20,
+    ipLifetime: 20,
     ...overrides,
   } as ICPRCharacter;
 }
@@ -72,13 +105,18 @@ describe("+improve/skill — spend IP on skill advance", () => {
       dbModify: async (_id, op, patch) => {
         // Simulate the mutations applied to the in-memory object
         if (op === "$set") {
-          for (const [k, v] of Object.entries(patch as Record<string, unknown>)) {
+          for (
+            const [k, v] of Object.entries(patch as Record<string, unknown>)
+          ) {
             dbMutations[k] = v;
           }
         }
         if (op === "$inc") {
-          for (const [k, v] of Object.entries(patch as Record<string, unknown>)) {
-            dbMutations[k] = ((dbMutations[k] as number) ?? (k === "state.cpr.improvementPoints" ? 20 : 0)) + (v as number);
+          for (
+            const [k, v] of Object.entries(patch as Record<string, unknown>)
+          ) {
+            dbMutations[k] = ((dbMutations[k] as number) ??
+              (k === "state.cpr.improvementPoints" ? 20 : 0)) + (v as number);
           }
         }
       },
@@ -93,8 +131,12 @@ describe("+improve/skill — spend IP on skill advance", () => {
     assertEquals(cost, 6);
     assertEquals(ip >= cost, true, "Should have enough IP");
 
-    await u.db.modify(u.me.id, "$set",  { [`state.cpr.skills.${skillKey}`]: currentRank + 1 });
-    await u.db.modify(u.me.id, "$inc",  { "state.cpr.improvementPoints": -cost });
+    await u.db.modify(u.me.id, "$set", {
+      [`state.cpr.skills.${skillKey}`]: currentRank + 1,
+    });
+    await u.db.modify(u.me.id, "$inc", {
+      "state.cpr.improvementPoints": -cost,
+    });
 
     assertEquals(dbMutations[`state.cpr.skills.${skillKey}`], 4);
     assertEquals(dbMutations["state.cpr.improvementPoints"], 14); // 20 + (-6)
@@ -107,7 +149,9 @@ describe("+improve/skill — spend IP on skill advance", () => {
     const u = mockU({
       me: { state: { cpr } },
       args: ["skill", "athletics"],
-      dbModify: async (...a) => { dbCalls.push(a); },
+      dbModify: async (...a) => {
+        dbCalls.push(a);
+      },
     });
 
     const currentRank = cpr.skills["athletics"] ?? 0; // 5
@@ -136,13 +180,18 @@ describe("+improve/role — spend IP on role advance", () => {
       args: ["role", ""],
       dbModify: async (_id, op, patch) => {
         if (op === "$set") {
-          for (const [k, v] of Object.entries(patch as Record<string, unknown>)) {
+          for (
+            const [k, v] of Object.entries(patch as Record<string, unknown>)
+          ) {
             dbMutations[k] = v;
           }
         }
         if (op === "$inc") {
-          for (const [k, v] of Object.entries(patch as Record<string, unknown>)) {
-            const cur = (dbMutations[k] as number) ?? (k === "state.cpr.improvementPoints" ? 30 : 0);
+          for (
+            const [k, v] of Object.entries(patch as Record<string, unknown>)
+          ) {
+            const cur = (dbMutations[k] as number) ??
+              (k === "state.cpr.improvementPoints" ? 30 : 0);
             dbMutations[k] = cur + (v as number);
           }
         }
@@ -157,7 +206,9 @@ describe("+improve/role — spend IP on role advance", () => {
     assertEquals(ip >= cost, true, "Should have enough IP for role advance");
 
     await u.db.modify(u.me.id, "$set", { "state.cpr.roleRank": roleRank + 1 });
-    await u.db.modify(u.me.id, "$inc", { "state.cpr.improvementPoints": -cost });
+    await u.db.modify(u.me.id, "$inc", {
+      "state.cpr.improvementPoints": -cost,
+    });
 
     assertEquals(dbMutations["state.cpr.roleRank"], 3);
     assertEquals(dbMutations["state.cpr.improvementPoints"], 10); // 30 + (-20)
@@ -168,7 +219,11 @@ describe("+improve/role — spend IP on role advance", () => {
     const cost = roleIpCost(cpr.roleRank); // 40
     const ip = cpr.improvementPoints ?? 0; // 15
 
-    assertEquals(ip < cost, true, "Should have insufficient IP for role rank 4→5");
+    assertEquals(
+      ip < cost,
+      true,
+      "Should have insufficient IP for role rank 4→5",
+    );
   });
 });
 
@@ -185,7 +240,11 @@ describe("+ip admin award", () => {
       args: ["Rogue", "5"],
       targetResult: target,
       dbModify: async (id, op, patch) => {
-        dbCalls.push([id as string, op as string, patch as Record<string, number>]);
+        dbCalls.push([
+          id as string,
+          op as string,
+          patch as Record<string, number>,
+        ]);
       },
     });
 
@@ -193,7 +252,7 @@ describe("+ip admin award", () => {
     const amount = 5;
     await u.db.modify(target.id, "$inc", {
       "state.cpr.improvementPoints": amount,
-      "state.cpr.ipLifetime":        amount,
+      "state.cpr.ipLifetime": amount,
     });
 
     assertEquals(dbCalls.length, 1);

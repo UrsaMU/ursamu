@@ -4,8 +4,11 @@
 import { assert, assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
-  enqueueAmmoEffect, tickAmmoEffects, extinguishBurn,
-  smokeRoomEffect, effectLabel,
+  effectLabel,
+  enqueueAmmoEffect,
+  extinguishBurn,
+  smokeRoomEffect,
+  tickAmmoEffects,
 } from "../engine/effects.ts";
 import { buildNewCharacter } from "../engine/character.ts";
 import type { IAmmoEffectState, ICPRCharacter } from "../db/schemas.ts";
@@ -73,7 +76,11 @@ describe("enqueueAmmoEffect()", () => {
 
 describe("tickAmmoEffects()", () => {
   it("burn ticks 1 damage/turn and never expires until extinguished", () => {
-    let char = charWith([{ effect: "burn", remainingTurns: -1, damagePerTurn: 1 }]);
+    let char = charWith([{
+      effect: "burn",
+      remainingTurns: -1,
+      damagePerTurn: 1,
+    }]);
     for (let i = 0; i < 5; i++) {
       const r = tickAmmoEffects(char);
       assertEquals(r.damage, 1);
@@ -86,7 +93,9 @@ describe("tickAmmoEffects()", () => {
 
   it("poison ticks 1d6/turn, expires after listed duration", () => {
     let char = charWith([{
-      effect: "poison", remainingTurns: 3, damagePerTurn: 4,
+      effect: "poison",
+      remainingTurns: 3,
+      damagePerTurn: 4,
     }]);
     let totalDmg = 0;
     for (let i = 0; i < 3; i++) {
@@ -99,7 +108,11 @@ describe("tickAmmoEffects()", () => {
   });
 
   it("emp expires without damage", () => {
-    let char = charWith([{ effect: "emp", remainingTurns: 2, damagePerTurn: 0 }]);
+    let char = charWith([{
+      effect: "emp",
+      remainingTurns: 2,
+      damagePerTurn: 0,
+    }]);
     let totalDmg = 0;
     let ticks = 0;
     while ((char.activeAmmoEffects?.length ?? 0) > 0 && ticks < 10) {
@@ -115,7 +128,7 @@ describe("tickAmmoEffects()", () => {
   it("expired effects are partitioned correctly", () => {
     const char = charWith([
       { effect: "poison", remainingTurns: 1, damagePerTurn: 3 },
-      { effect: "burn",   remainingTurns: -1, damagePerTurn: 1 },
+      { effect: "burn", remainingTurns: -1, damagePerTurn: 1 },
     ]);
     const r = tickAmmoEffects(char);
     assertEquals(r.damage, 4);
@@ -129,9 +142,9 @@ describe("tickAmmoEffects()", () => {
 describe("extinguishBurn()", () => {
   it("removes all burn entries, keeps others", () => {
     const out = extinguishBurn([
-      { effect: "burn",   remainingTurns: -1, damagePerTurn: 1 },
-      { effect: "poison", remainingTurns: 2,  damagePerTurn: 3 },
-      { effect: "burn",   remainingTurns: -1, damagePerTurn: 1 },
+      { effect: "burn", remainingTurns: -1, damagePerTurn: 1 },
+      { effect: "poison", remainingTurns: 2, damagePerTurn: 3 },
+      { effect: "burn", remainingTurns: -1, damagePerTurn: 1 },
     ]);
     assertEquals(out.length, 1);
     assertEquals(out[0].effect, "poison");
@@ -149,8 +162,13 @@ describe("smokeRoomEffect()", () => {
 
 describe("effectLabel()", () => {
   it("returns a non-empty string for each effect kind", () => {
-    const kinds: IAmmoEffectState["effect"][] =
-      ["burn", "poison", "emp", "sleep", "biotoxin"];
+    const kinds: IAmmoEffectState["effect"][] = [
+      "burn",
+      "poison",
+      "emp",
+      "sleep",
+      "biotoxin",
+    ];
     for (const k of kinds) {
       const s = effectLabel({ effect: k, remainingTurns: 1 });
       assert(s.length > 0);

@@ -2,7 +2,7 @@
 
 import type { IWoDChar } from "./types.ts";
 import { applyDamage } from "./health.ts";
-import { maybeEnterTorpor, isKindred } from "./kindred.ts";
+import { isKindred, maybeEnterTorpor } from "./kindred.ts";
 import { sunDamageBonus } from "./clanWeakness.ts";
 
 export type HazardKind = "fire" | "sun";
@@ -85,8 +85,7 @@ export function applyHazard(
   if (isKindred(char) && maybeEnterTorpor(char)) {
     enteredTorpor = true;
   }
-  const fearHint =
-    `Resist Rötschreck: +beast/fear ${def.fearTrigger}`;
+  const fearHint = `Resist Rötschreck: +beast/fear ${def.fearTrigger}`;
   const torporNote = enteredTorpor ? " Entered torpor." : "";
   return {
     ok: true,
@@ -95,8 +94,7 @@ export function applyHazard(
     overflow,
     enteredTorpor,
     fearHint,
-    message:
-      `${def.label}: ${n} aggravated${clanNote}` +
+    message: `${def.label}: ${n} aggravated${clanNote}` +
       (overflow > 0 ? ` (${overflow} overflow)` : "") +
       `.${torporNote} ${fearHint}`,
   };

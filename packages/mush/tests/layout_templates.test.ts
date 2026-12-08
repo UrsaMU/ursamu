@@ -1,17 +1,14 @@
 /**
  * game.layout template expansion for header/divider/footer.
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@std/assert";
 import {
   applyLayoutFromConfig,
   clearLayoutTemplates,
   divider,
   expandLayoutTemplate,
-  header,
   footer,
+  header,
   markdownToAnsi,
 } from "../src/format/handlers.ts";
 
@@ -32,8 +29,7 @@ Deno.test(
   "expandLayoutTemplate: nested if/words/neq (COR divider)",
   OPTS,
   () => {
-    const tpl =
-      "[if(neq(words(%0),0), center(%ch%cy%b%0%b%cn,%1,%cg-%cn),)]";
+    const tpl = "[if(neq(words(%0),0), center(%ch%cy%b%0%b%cn,%1,%cg-%cn),)]";
     const withTitle = expandLayoutTemplate(tpl, [
       "Players",
       "40",
@@ -66,8 +62,7 @@ Deno.test("divider/header honor applied config", OPTS, () => {
   try {
     applyLayoutFromConfig({
       header: "[center(%ch%cy%b%0%b%cn,%1,%cg=%cn)]",
-      divider:
-        "[if(neq(words(%0),0), center(%ch%cy%b%0%b%cn,%1,%cg-%cn),)]",
+      divider: "[if(neq(words(%0),0), center(%ch%cy%b%0%b%cn,%1,%cg-%cn),)]",
       footer: "[repeat(%cg=%cn,%1)]",
     });
     const d = divider("Players", "-", 40);
@@ -148,8 +143,7 @@ Deno.test(
     try {
       applyLayoutFromConfig({
         header: "[center(%ch%cy%b%0%b%cn,%1,%cg=%cn)]",
-        divider:
-          "[if(neq(words(%0),0), center(%ch%cy%b%0%b%cn,%1,%cg-%cn),)]",
+        divider: "[if(neq(words(%0),0), center(%ch%cy%b%0%b%cn,%1,%cg-%cn),)]",
         footer: "[repeat(%cg=%cn,%1)]",
       });
       const plain = (s: string) =>
@@ -174,8 +168,7 @@ Deno.test(
     try {
       applyLayoutFromConfig({
         header: "[center(%ch%cy%b%0%b%cn,%1,%cg=%cn)]",
-        divider:
-          "[if(neq(words(%0),0), center(%ch%cy%b%0%b%cn,%1,%cg-%cn),)]",
+        divider: "[if(neq(words(%0),0), center(%ch%cy%b%0%b%cn,%1,%cg-%cn),)]",
         footer: "[repeat(%cg=%cn,%1)]",
       });
       const plain = (s: string) =>
@@ -204,8 +197,7 @@ Deno.test(
       applyLayoutFromConfig({
         header: "[center(%ch%cy%b%0%b%cn,%1,%cg=%cn)]",
       });
-      const g =
-        "<#ff0000>D<#ff4400>i<#ff8800>a<#ffcc00>b" +
+      const g = "<#ff0000>D<#ff4400>i<#ff8800>a<#ffcc00>b" +
         "<#ffff00>l<#ccff00>e<#88ff00>r<#44ff00>i" +
         "<#00ff00>e%cn";
       const title = `Character Sheet for: ${g}`;

@@ -1,7 +1,7 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter, IGearItem } from "../db/schemas.ts";
-import { OK, row, val, dim, ERR, ARR } from "./chargen.ts";
+import { ARR, dim, ERR, OK, row, val } from "./chargen.ts";
 
 const SCRAP_VALUE: Record<string, number> = {
   super_luxury: 10000,
@@ -18,7 +18,7 @@ function findItem(gear: IGearItem[], query: string): IGearItem | undefined {
   const lower = query.toLowerCase();
   return (
     gear.find((g) => g.id.startsWith(query)) ??
-    gear.find((g) => g.name.toLowerCase().includes(lower))
+      gear.find((g) => g.name.toLowerCase().includes(lower))
   );
 }
 
@@ -38,7 +38,9 @@ Examples:
   exec: async (u: IUrsamuSDK) => {
     const inWorkshop = await u.canEdit(u.me, u.here);
     if (!inWorkshop) {
-      u.send(`${ERR}Scrapping requires a workshop — a room you own or control.`);
+      u.send(
+        `${ERR}Scrapping requires a workshop — a room you own or control.`,
+      );
       return;
     }
 
@@ -67,10 +69,10 @@ Examples:
 
     u.send([
       `${OK}Stripped for parts.`,
-      row("ITEM",     val(item.name)),
+      row("ITEM", val(item.name)),
       row("CATEGORY", cpr ? dim(tier) : dim("cheap")),
       row("RECEIVED", val(`${scrapValue} eb`)),
-      row("BALANCE",  val(`${newBalance.toLocaleString()} eb`)),
+      row("BALANCE", val(`${newBalance.toLocaleString()} eb`)),
     ].join("\r\n"));
   },
 });

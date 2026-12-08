@@ -4,13 +4,13 @@ import type { IUrsamuSDK } from "@ursamu/mush";
 
 import { cgProblems, formatCg } from "../src/cg.ts";
 import { formatSheet } from "../src/display.ts";
-import { readChar, type ICinChar } from "../src/types.ts";
+import { type ICinChar, readChar } from "../src/types.ts";
 import { saveChar } from "./chargen.ts";
 import {
   addTrait,
+  catalog,
   done,
   info,
-  catalog,
   removeTrait,
   setAttr,
   setSkill,
@@ -19,6 +19,7 @@ import {
 } from "./cg-actions.ts";
 import {
   setContact,
+  setSpecies,
   setStatus,
   setTier,
   setType,
@@ -39,7 +40,7 @@ Switches:
   /template=<Name>    Buy/clear the supernatural template.
   /attr <A>=<N>       Set an attribute rating (dex, int…).
   /skill <S>=<N>      Set a skill rating (0 removes).
-  /quality <Q>=<N>    Add a quality (levels x cost).
+  /quality <Q>=<N>    Add or re-level a quality.
   /power <N>=<N>      Buy a power (prereqs enforced).
   /status <Org>=<n>   Set social status.
   /contact <G>=<n>    Add a contact.
@@ -63,7 +64,9 @@ Examples:
       const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
       const rest = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
       const c = readChar(u.me.state);
-      if (c.status === "approved") {
+      // Reading is always allowed; only building is locked.
+      const readOnly = ["info", "catalog", "sheet"].includes(sw);
+      if (c.status === "approved" && !readOnly) {
         u.send("Character is locked.");
         return;
       }
@@ -81,6 +84,9 @@ Examples:
           return;
         case "status":
           await setStatus(u, c, rest);
+          return;
+        case "species":
+          await setSpecies(u, c, rest);
           return;
         case "contact":
           await setContact(u, c, rest);
@@ -159,7 +165,6 @@ async function advance(u: IUrsamuSDK, c: ICinChar): Promise<void> {
     u.send(`%cr${problem}%cn`);
     return;
   }
-  c.step = Math.min((c.step || 1) + 1, 7);
+  c.step = Math.min((c.step || 1) + 1, 10);
   await done(u, c);
 }
-

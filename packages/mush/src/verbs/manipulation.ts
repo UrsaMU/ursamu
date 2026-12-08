@@ -1,5 +1,5 @@
 import { addCmd } from "../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../commands/types.ts";
+import type { IDBObj, IUrsamuSDK } from "../commands/types.ts";
 import { evaluateLock } from "../world/locks.ts";
 import { gameHooks } from "@ursamu/core";
 import {
@@ -50,8 +50,8 @@ async function checkBasicLock(
   actor: IDBObj,
   thing: IDBObj,
 ): Promise<boolean> {
-  const basicLock =
-    (thing.state?.locks as Record<string, string> | undefined)?.basic;
+  const basicLock = (thing.state?.locks as Record<string, string> | undefined)
+    ?.basic;
   if (!basicLock) return true;
   const allowed = await evaluateLock(basicLock, actor, thing);
   if (allowed) return true;
@@ -100,7 +100,10 @@ async function takeThing(
 export async function execGet(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const arg = u.util.stripSubs(u.cmd.args[0] || "").trim();
-  if (!arg) { u.send("Get what?"); return; }
+  if (!arg) {
+    u.send("Get what?");
+    return;
+  }
 
   // get <item> from <container>
   const fromMatch = arg.match(/^(.+?)\s+from\s+(.+)$/i);
@@ -295,19 +298,26 @@ export async function execPut(u: IUrsamuSDK): Promise<void> {
 export async function execDrop(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const arg = u.util.stripSubs(u.cmd.args[0] || "").trim();
-  if (!arg) { u.send("Drop what?"); return; }
+  if (!arg) {
+    u.send("Drop what?");
+    return;
+  }
 
   const thing = await u.util.target(actor, arg);
-  if (!thing || thing.location !== actor.id) { u.send("You aren't carrying that."); return; }
+  if (!thing || thing.location !== actor.id) {
+    u.send("You aren't carrying that.");
+    return;
+  }
 
   await u.db.modify(thing.id, "$set", { location: actor.location });
-  await (gameHooks as unknown as { emit(e: string, p: unknown): Promise<void> }).emit("object:moved", {
-    objectId: thing.id,
-    from: actor.id,
-    to: actor.location ?? null,
-    cause: "drop",
-    actorId: actor.id,
-  });
+  await (gameHooks as unknown as { emit(e: string, p: unknown): Promise<void> })
+    .emit("object:moved", {
+      objectId: thing.id,
+      from: actor.id,
+      to: actor.location ?? null,
+      cause: "drop",
+      actorId: actor.id,
+    });
 
   const thingName = u.util.displayName(thing, actor);
   const actorName = u.util.displayName(actor, actor);
@@ -328,11 +338,20 @@ export async function execDrop(u: IUrsamuSDK): Promise<void> {
 export async function execGive(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const [itemArg, receiverArg] = u.cmd.args;
-  if (!itemArg || !receiverArg) { u.send("Give what to whom?"); return; }
+  if (!itemArg || !receiverArg) {
+    u.send("Give what to whom?");
+    return;
+  }
 
   const receiver = await u.util.target(actor, receiverArg);
-  if (!receiver || receiver.location !== actor.location) { u.send("They aren't here."); return; }
-  if (!receiver.flags.has("player")) { u.send("You can only give things to players."); return; }
+  if (!receiver || receiver.location !== actor.location) {
+    u.send("They aren't here.");
+    return;
+  }
+  if (!receiver.flags.has("player")) {
+    u.send("You can only give things to players.");
+    return;
+  }
 
   if (/^\d+$/.test(itemArg.trim())) {
     const amount = parseInt(itemArg.trim(), 10);
@@ -341,10 +360,17 @@ export async function execGive(u: IUrsamuSDK): Promise<void> {
       return;
     }
     const currentMoney = (actor.state.money as number) || 0;
-    if (currentMoney < amount) { u.send("You don't have that much money."); return; }
+    if (currentMoney < amount) {
+      u.send("You don't have that much money.");
+      return;
+    }
     const receiverMoney = (receiver.state.money as number) || 0;
-    await u.db.modify(actor.id, "$set", { "data.money": currentMoney - amount });
-    await u.db.modify(receiver.id, "$set", { "data.money": receiverMoney + amount });
+    await u.db.modify(actor.id, "$set", {
+      "data.money": currentMoney - amount,
+    });
+    await u.db.modify(receiver.id, "$set", {
+      "data.money": receiverMoney + amount,
+    });
     const actorName = u.util.displayName(actor, actor);
     const receiverName = u.util.displayName(receiver, actor);
     u.send(`You give ${amount} coins to ${receiverName}.`);
@@ -357,16 +383,20 @@ export async function execGive(u: IUrsamuSDK): Promise<void> {
   }
 
   const thing = await u.util.target(actor, itemArg.trim());
-  if (!thing || thing.location !== actor.id) { u.send("You aren't carrying that."); return; }
+  if (!thing || thing.location !== actor.id) {
+    u.send("You aren't carrying that.");
+    return;
+  }
 
   await u.db.modify(thing.id, "$set", { location: receiver.id });
-  await (gameHooks as unknown as { emit(e: string, p: unknown): Promise<void> }).emit("object:moved", {
-    objectId: thing.id,
-    from: actor.id,
-    to: receiver.id,
-    cause: "give",
-    actorId: actor.id,
-  });
+  await (gameHooks as unknown as { emit(e: string, p: unknown): Promise<void> })
+    .emit("object:moved", {
+      objectId: thing.id,
+      from: actor.id,
+      to: receiver.id,
+      cause: "give",
+      actorId: actor.id,
+    });
 
   const thingName = u.util.displayName(thing, actor);
   const actorName = u.util.displayName(actor, actor);
@@ -378,7 +408,9 @@ export async function execGive(u: IUrsamuSDK): Promise<void> {
 
   const osucc = await u.eval(thing.id, "OSUCC");
   u.here.broadcast(
-    osucc ? `${actorName} ${osucc}` : `${actorName} gives ${thingName} to ${receiverName}.`,
+    osucc
+      ? `${actorName} ${osucc}`
+      : `${actorName} gives ${thingName} to ${receiverName}.`,
     { exclude: [actor.id, receiver.id] } as Record<string, unknown>,
   );
 
@@ -492,8 +524,7 @@ export async function execUse(u: IUrsamuSDK): Promise<void> {
     defaultSelf: (n) => `You use ${n}.`,
     defaultRoom: (a, n) => `${a} uses ${n}.`,
     defaultFail: (n) => `You can't use ${n}.`,
-    defaultOFail: (a, n) =>
-      `${a} tries to use ${n}, but can't.`,
+    defaultOFail: (a, n) => `${a} tries to use ${n}, but can't.`,
   });
 }
 
@@ -507,8 +538,7 @@ export async function execOpen(u: IUrsamuSDK): Promise<void> {
     defaultSelf: (n) => `You open ${n}.`,
     defaultRoom: (a, n) => `${a} opens ${n}.`,
     defaultFail: (n) => `You can't open ${n}.`,
-    defaultOFail: (a, n) =>
-      `${a} tries to open ${n}, but can't.`,
+    defaultOFail: (a, n) => `${a} tries to open ${n}, but can't.`,
   });
 }
 
@@ -522,8 +552,7 @@ export async function execClose(u: IUrsamuSDK): Promise<void> {
     defaultSelf: (n) => `You close ${n}.`,
     defaultRoom: (a, n) => `${a} closes ${n}.`,
     defaultFail: (n) => `You can't close ${n}.`,
-    defaultOFail: (a, n) =>
-      `${a} tries to close ${n}, but can't.`,
+    defaultOFail: (a, n) => `${a} tries to close ${n}, but can't.`,
   });
 }
 
@@ -638,15 +667,21 @@ Examples:
 export async function execCreateObject(u: IUrsamuSDK): Promise<void> {
   const actor = u.me;
   const input = (u.cmd.args[0] || "").trim();
-  if (!input) { u.send("Usage: @create <name>[=<cost>]"); return; }
+  if (!input) {
+    u.send("Usage: @create <name>[=<cost>]");
+    return;
+  }
 
-  const eqIdx  = input.indexOf("=");
+  const eqIdx = input.indexOf("=");
   const objName = (eqIdx === -1 ? input : input.slice(0, eqIdx)).trim();
-  const objCost = eqIdx === -1 ? 0 : parseInt(input.slice(eqIdx + 1).trim(), 10) || 0;
+  const objCost = eqIdx === -1
+    ? 0
+    : parseInt(input.slice(eqIdx + 1).trim(), 10) || 0;
 
-  const isStaff = actor.flags.has("wizard") || actor.flags.has("admin") || actor.flags.has("superuser");
-  const quota   = (actor.state.quota as number) || 0;
-  const cost    = 1;
+  const isStaff = actor.flags.has("wizard") || actor.flags.has("admin") ||
+    actor.flags.has("superuser");
+  const quota = (actor.state.quota as number) || 0;
+  const cost = 1;
 
   if (!isStaff && quota < cost) {
     u.send(`You don't have enough quota. Cost: ${cost}, You have: ${quota}.`);
@@ -654,9 +689,9 @@ export async function execCreateObject(u: IUrsamuSDK): Promise<void> {
   }
 
   const thing = await u.db.create({
-    flags:    new Set(["thing"]),
+    flags: new Set(["thing"]),
     location: actor.id,
-    state:    { name: objName, owner: actor.id, value: objCost },
+    state: { name: objName, owner: actor.id, value: objCost },
   });
 
   if (!isStaff) {

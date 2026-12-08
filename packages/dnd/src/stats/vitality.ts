@@ -4,7 +4,10 @@
 export {
   applyDamage,
   applyHeal,
+  type DamageResult,
   deathOf,
+  type DeathSaveResult,
+  type DeathState,
   defaultDeath,
   formatDeathStatus,
   isDead,
@@ -13,13 +16,6 @@ export {
   isUnconscious,
   rollDeathSave,
   stabilize,
-  type DamageResult,
-  type DeathSaveResult,
-  type DeathState,
 } from "./death.ts";
 
-export {
-  longRest,
-  shortRest,
-  type RestResult,
-} from "./rest.ts";
+export { longRest, type RestResult, shortRest } from "./rest.ts";

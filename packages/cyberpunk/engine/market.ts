@@ -1,8 +1,8 @@
 /**
  * Cyberpunk RED -- Night Market and Economy Utilities
  */
-import { skillCheck, d6 } from "./dice.ts";
-import type { IMarket, IListing, ICPRCharacter } from "../db/schemas.ts";
+import { d6, skillCheck } from "./dice.ts";
+import type { ICPRCharacter, IListing, IMarket } from "../db/schemas.ts";
 import { WEAPONS } from "../data/weapons.ts";
 import { ARMOR_CATALOG } from "../data/armor.ts";
 import { DRUGS } from "../data/drugs.ts";
@@ -32,7 +32,7 @@ export interface IHaggleResult {
   roll: number;
   total: number;
   defenseTotal: number;
-  discount: number;  // percentage (positive = buyer saves, negative = seller earns more)
+  discount: number; // percentage (positive = buyer saves, negative = seller earns more)
   newPrice: number;
 }
 
@@ -45,10 +45,13 @@ export const resolveHaggle = (
   originalPrice: number,
   sellerCool = 5,
   sellerTrading = 4,
-  sellerOperatorRank = 0
+  sellerOperatorRank = 0,
 ): IHaggleResult => {
   const tradingSkill = buyer.skills["trading"] ?? 0;
-  const buyerResult = skillCheck(buyer.stats.cool, tradingSkill + buyer.roleRank);
+  const buyerResult = skillCheck(
+    buyer.stats.cool,
+    tradingSkill + buyer.roleRank,
+  );
   const defResult = skillCheck(sellerCool, sellerTrading + sellerOperatorRank);
 
   const success = buyerResult.total > defResult.total;
@@ -69,9 +72,9 @@ export const resolveHaggle = (
 
 /** Discount percentage by Fixer Operator rank tier. */
 const haggledDiscount = (rank: number): number => {
-  if (rank >= 9) return 20;  // 20% off
-  if (rank >= 5) return 15;  // 20% of job pay (simplified to 15% generic)
-  return 10;                  // 10% off
+  if (rank >= 9) return 20; // 20% off
+  if (rank >= 5) return 15; // 20% of job pay (simplified to 15% generic)
+  return 10; // 10% off
 };
 
 // -- Reach Validation ---------------------------------------------------------
@@ -82,13 +85,17 @@ const haggledDiscount = (rank: number): number => {
  */
 export const canReachPriceCategory = (
   fixerRank: number,
-  category: string
+  category: string,
 ): boolean => {
   const tierMap: Record<string, number> = {
-    cheap: 1, everyday: 1,
-    costly: 3, premium: 3,
-    expensive: 3, very_expensive: 7,
-    luxury: 9, super_luxury: 10,
+    cheap: 1,
+    everyday: 1,
+    costly: 3,
+    premium: 3,
+    expensive: 3,
+    very_expensive: 7,
+    luxury: 9,
+    super_luxury: 10,
   };
   const required = tierMap[category.toLowerCase()] ?? 10;
   return fixerRank >= required;
@@ -104,7 +111,7 @@ export const createListing = (
   description: string,
   price: number,
   priceCategory: string,
-  quantity = 1
+  quantity = 1,
 ): IListing => ({
   id: crypto.randomUUID(),
   marketId,
@@ -141,33 +148,63 @@ export const addEB = (current: number, amount: number): number =>
 
 type StockTier = "night" | "midnight";
 
-interface IStockCandidate { name: string; price: number; category: string; }
+interface IStockCandidate {
+  name: string;
+  price: number;
+  category: string;
+}
 
-const NIGHT_TIERS    = new Set(["cheap", "everyday", "costly"]);
+const NIGHT_TIERS = new Set(["cheap", "everyday", "costly"]);
 const MIDNIGHT_TIERS = new Set(["premium", "expensive", "very_expensive"]);
 
 function buildCandidates(tier: StockTier): IStockCandidate[] {
   const allowed = tier === "midnight" ? MIDNIGHT_TIERS : NIGHT_TIERS;
   const items: IStockCandidate[] = [];
   for (const w of WEAPONS) {
-    if (allowed.has(w.priceCategory))
-      items.push({ name: w.name.replace(/_/g, " "), price: w.costEb, category: w.priceCategory });
+    if (allowed.has(w.priceCategory)) {
+      items.push({
+        name: w.name.replace(/_/g, " "),
+        price: w.costEb,
+        category: w.priceCategory,
+      });
+    }
   }
   for (const a of ARMOR_CATALOG) {
-    if (allowed.has(a.priceCategory))
-      items.push({ name: a.name.replace(/_/g, " "), price: a.costEb, category: a.priceCategory });
+    if (allowed.has(a.priceCategory)) {
+      items.push({
+        name: a.name.replace(/_/g, " "),
+        price: a.costEb,
+        category: a.priceCategory,
+      });
+    }
   }
   for (const d of DRUGS) {
-    if (allowed.has(d.priceCategory))
-      items.push({ name: d.displayName, price: d.costEb, category: d.priceCategory });
+    if (allowed.has(d.priceCategory)) {
+      items.push({
+        name: d.displayName,
+        price: d.costEb,
+        category: d.priceCategory,
+      });
+    }
   }
   const cwPriceMap: Record<string, number> = {
-    cheap: 10, everyday: 50, costly: 100, premium: 500,
-    expensive: 1000, very_expensive: 5000, luxury: 10000, super_luxury: 100000,
+    cheap: 10,
+    everyday: 50,
+    costly: 100,
+    premium: 500,
+    expensive: 1000,
+    very_expensive: 5000,
+    luxury: 10000,
+    super_luxury: 100000,
   };
   for (const c of CYBERWARE_CATALOG) {
-    if (allowed.has(c.priceCategory))
-      items.push({ name: c.name.replace(/_/g, " "), price: cwPriceMap[c.priceCategory] ?? 100, category: c.priceCategory });
+    if (allowed.has(c.priceCategory)) {
+      items.push({
+        name: c.name.replace(/_/g, " "),
+        price: cwPriceMap[c.priceCategory] ?? 100,
+        category: c.priceCategory,
+      });
+    }
   }
   return items;
 }
@@ -184,7 +221,7 @@ export const rollStartingStock = (
 ): IListing[] => {
   const pool = buildCandidates(tier);
   if (pool.length === 0) return [];
-  const count = 2 + (d6() % 4);   // 2–5 items
+  const count = 2 + (d6() % 4); // 2–5 items
   const listings: IListing[] = [];
   const used = new Set<string>();
   let attempts = 0;
@@ -193,7 +230,17 @@ export const rollStartingStock = (
     const item = pickRandom(pool);
     if (used.has(item.name)) continue;
     used.add(item.name);
-    listings.push(createListing(marketId, sellerId, sellerName, item.name, "", item.price, item.category));
+    listings.push(
+      createListing(
+        marketId,
+        sellerId,
+        sellerName,
+        item.name,
+        "",
+        item.price,
+        item.category,
+      ),
+    );
   }
   return listings;
 };
@@ -202,8 +249,7 @@ export const rollStartingStock = (
 
 import { ONE_MONTH_MS } from "../data/lifestyles.ts";
 
-export const nextLifestyleDueDate = (): number =>
-  Date.now() + ONE_MONTH_MS;
+export const nextLifestyleDueDate = (): number => Date.now() + ONE_MONTH_MS;
 
 export const isLifestyleOverdue = (nextDueDate: number): boolean =>
   Date.now() >= nextDueDate;

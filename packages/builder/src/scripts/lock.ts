@@ -22,18 +22,27 @@ export const aliases = ["lock", "unlock"];
  *   @unlock/use chest
  */
 export default async (u: IUrsamuSDK) => {
-  const cmdName  = (u.cmd.original || u.cmd.name || "").toLowerCase().trimStart().replace(/^@/, "");
+  const cmdName = (u.cmd.original || u.cmd.name || "").toLowerCase().trimStart()
+    .replace(/^@/, "");
   const isUnlock = cmdName.startsWith("unlock");
-  const type     = (u.cmd.switches?.[0] || "basic").toLowerCase();
+  const type = (u.cmd.switches?.[0] || "basic").toLowerCase();
 
-  const fullArgs   = (u.cmd.args[0] || "");
-  const eqIdx      = fullArgs.indexOf("=");
-  const targetName = eqIdx === -1 ? fullArgs.trim() : fullArgs.slice(0, eqIdx).trim();
-  const key        = eqIdx === -1 ? "" : fullArgs.slice(eqIdx + 1).trim();
+  const fullArgs = u.cmd.args[0] || "";
+  const eqIdx = fullArgs.indexOf("=");
+  const targetName = eqIdx === -1
+    ? fullArgs.trim()
+    : fullArgs.slice(0, eqIdx).trim();
+  const key = eqIdx === -1 ? "" : fullArgs.slice(eqIdx + 1).trim();
 
   const target = await u.util.target(u.me, targetName);
-  if (!target) { u.send("I can't find that."); return; }
-  if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+  if (!target) {
+    u.send("I can't find that.");
+    return;
+  }
+  if (!(await u.canEdit(u.me, target))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   if (isUnlock) {
     if (type === "basic") {
@@ -48,18 +57,28 @@ export default async (u: IUrsamuSDK) => {
     return;
   }
 
-  if (!key) { u.send("You must specify a key."); return; }
+  if (!key) {
+    u.send("You must specify a key.");
+    return;
+  }
 
   // Validate: balanced parens, no malformed operators
   let depth = 0;
   for (const ch of key) {
     if (ch === "(") depth++;
     else if (ch === ")") depth--;
-    if (depth < 0) { u.send("Invalid lock: unbalanced parentheses."); return; }
+    if (depth < 0) {
+      u.send("Invalid lock: unbalanced parentheses.");
+      return;
+    }
   }
-  if (depth !== 0) { u.send("Invalid lock: unbalanced parentheses."); return; }
+  if (depth !== 0) {
+    u.send("Invalid lock: unbalanced parentheses.");
+    return;
+  }
   if (/^[&|]|[&|]$|[&|]{2,}/.test(key.replace(/\s/g, ""))) {
-    u.send("Invalid lock: malformed operators."); return;
+    u.send("Invalid lock: malformed operators.");
+    return;
   }
 
   if (type === "basic") {

@@ -6,8 +6,8 @@ import {
   type CombatPorts,
   type Encounter,
   type EncounterStore,
-  type Participant,
   jsonStrategyBrain,
+  type Participant,
   registerCombatBrain,
   registerEncounterStore,
   unregisterEncounterStore,
@@ -45,8 +45,8 @@ export const dndEncounterStore: EncounterStore = {
     if (!rows.length) return null;
     return (
       rows.find((e) => e.status === "active") ??
-      rows[0] ??
-      null
+        rows[0] ??
+        null
     );
   },
   async advanceTurn(id) {
@@ -280,9 +280,7 @@ export function makeDndPorts(u: IUrsamuSDK): CombatPorts {
       if (!slot) return { ok: false };
 
       const abilityId = action.abilityId ||
-        (typeof action.weaponId === "string"
-          ? action.weaponId
-          : undefined);
+        (typeof action.weaponId === "string" ? action.weaponId : undefined);
       const result = await executeDndAttack(u, atk, def, slot, {
         abilityId,
       });
@@ -300,8 +298,7 @@ export function makeDndPorts(u: IUrsamuSDK): CombatPorts {
             { isOut: true },
           );
           if (!result.killed && (sheet.hp?.current ?? 0) <= 0) {
-            message +=
-              `\n%ch${slot.name}%cn drops to %ch0 HP%cn!`;
+            message += `\n%ch${slot.name}%cn drops to %ch0 HP%cn!`;
           }
         }
       }

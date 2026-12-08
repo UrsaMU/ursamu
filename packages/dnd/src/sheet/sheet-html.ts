@@ -5,12 +5,12 @@
 import {
   DND_ABILITIES,
   DND_SKILLS,
+  type DndAbility,
+  type DndSheet,
+  type DndSkill,
   getAbilityMod,
   getProficiencyBonus,
   migrateSheet,
-  type DndSheet,
-  type DndAbility,
-  type DndSkill,
   SKILL_ABILITY_MAP,
 } from "../stats/dnd_sheet.ts";
 import { formatDeathStatus } from "../stats/death.ts";
@@ -162,11 +162,7 @@ export function buildSheetHtml(
   const dexM = getAbilityMod(s.abilities.dexterity ?? 10);
   const wisM = getAbilityMod(s.abilities.wisdom ?? 10);
   const percP = s.skillProficiency.perception ?? "none";
-  const percMult = percP === "expert"
-    ? 2
-    : percP === "proficient"
-    ? 1
-    : 0;
+  const percMult = percP === "expert" ? 2 : percP === "proficient" ? 1 : 0;
   const passive = 10 + wisM + prof * percMult;
   const clsLine = [
     titleCase(s.class || "—"),
@@ -180,11 +176,9 @@ export function buildSheetHtml(
   // Monikers often carry %cy…%cn — render as palette spans, not raw codes
   html += `<p class="dnd-sheet__name">${mushToHtml(playerName)}</p>`;
   html += `<p class="dnd-sheet__class">${esc(clsLine)}</p>`;
-  html += `<p class="dnd-sheet__meta">${
-    esc(titleCase(s.species || "—"))
-  } · ${esc(titleCase(s.background || "—"))} · XP ${
-    esc(String(s.xp ?? 0))
-  }</p></header>`;
+  html += `<p class="dnd-sheet__meta">${esc(titleCase(s.species || "—"))} · ${
+    esc(titleCase(s.background || "—"))
+  } · XP ${esc(String(s.xp ?? 0))}</p></header>`;
 
   html += '<div class="dnd-sheet__combat" aria-label="Combat">';
   const combat: [string, string][] = [
@@ -209,16 +203,14 @@ export function buildSheetHtml(
       esc(String(s.hp.max))
     }` +
     (s.hp.temp
-      ? ` <span class="dnd-sheet__temp">+${
-        esc(String(s.hp.temp))
-      } temp</span>`
+      ? ` <span class="dnd-sheet__temp">+${esc(String(s.hp.temp))} temp</span>`
       : "") +
     "</span></div>";
   html += '<div class="dnd-sheet__hd">' +
     '<span class="dnd-sheet__stat-l">Hit Dice</span>' +
-    `<span class="dnd-sheet__stat-v">${
-      esc(String(s.hitDice.current))
-    } / ${esc(String(s.hitDice.max))}</span></div>`;
+    `<span class="dnd-sheet__stat-v">${esc(String(s.hitDice.current))} / ${
+      esc(String(s.hitDice.max))
+    }</span></div>`;
   html += '<div class="dnd-sheet__gold">' +
     '<span class="dnd-sheet__stat-l">Gold</span>' +
     `<span class="dnd-sheet__stat-v">${
@@ -258,8 +250,7 @@ export function buildSheetHtml(
   }
   html += "</ul></section>";
 
-  html +=
-    '<section class="dnd-sheet__panel dnd-sheet__panel--wide">' +
+  html += '<section class="dnd-sheet__panel dnd-sheet__panel--wide">' +
     '<h3 class="dnd-sheet__h">Skills</h3>' +
     '<ul class="dnd-sheet__checks dnd-sheet__checks--4">';
   for (const sk of DND_SKILLS) {
@@ -294,8 +285,7 @@ export function buildSheetHtml(
   html += '<section class="dnd-sheet__panel">' +
     '<h3 class="dnd-sheet__h">Equipment</h3>';
   if (!gear.length) {
-    html +=
-      '<p class="dnd-sheet__empty">See inventory (+inv).</p>';
+    html += '<p class="dnd-sheet__empty">See inventory (+inv).</p>';
   } else {
     html += '<ul class="dnd-sheet__list">';
     for (const g of gear) {
@@ -311,8 +301,7 @@ export function buildSheetHtml(
     if ((s.spellSlotsMax[si] || 0) > 0) hasSlots = true;
   }
   if (spells.length || hasSlots) {
-    html +=
-      '<section class="dnd-sheet__panel dnd-sheet__panel--wide">' +
+    html += '<section class="dnd-sheet__panel dnd-sheet__panel--wide">' +
       '<h3 class="dnd-sheet__h">Spellcasting</h3>';
     if (hasSlots) {
       html += '<ul class="dnd-sheet__slots">';

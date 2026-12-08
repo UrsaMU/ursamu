@@ -8,7 +8,6 @@ cd games/cpr && deno task start
 
 Ports: telnet **4301**, ws/http **4302**, api **4303**.
 
-
 ## 1. Connect and chargen
 
 ```
@@ -16,8 +15,7 @@ Ports: telnet **4301**, ws/http **4302**, api **4303**.
 +chargen/method streetrat
 ```
 
-Follow prompts (`+chargen/next`, role, stats, skills, chrome, gear).
-When ready:
+Follow prompts (`+chargen/next`, role, stats, skills, chrome, gear). When ready:
 
 ```
 +chargen/done
@@ -52,8 +50,8 @@ Buy from a Night Market stall or a `@ursamu/vendor` shop (EB).
 +combat/end
 ```
 
-Brawl: `+brawl`. Autofire: `+fnff`. Heal: `+heal` / `+rest`.
-NPC AI uses `@ursamu/combat` JSON brains (`aggressive` default).
+Brawl: `+brawl`. Autofire: `+fnff`. Heal: `+heal` / `+rest`. NPC AI uses
+`@ursamu/combat` JSON brains (`aggressive` default).
 
 ## 5. Work the street
 
@@ -72,5 +70,5 @@ NPC AI uses `@ursamu/combat` JSON brains (`aggressive` default).
 +job/list CGEN
 ```
 
-`+gig` is the **IC mission board**. Staff request tickets use
-`@ursamu/jobs` (`CGEN`, `SHEET`, …).
+`+gig` is the **IC mission board**. Staff request tickets use `@ursamu/jobs`
+(`CGEN`, `SHEET`, …).

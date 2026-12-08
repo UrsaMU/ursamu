@@ -50,7 +50,11 @@ const ownerKey = (e: MapEntity): string =>
   e.factionId ?? e.controllerId ?? e.id;
 
 function buildTiles(
-  centre: Coord, w: number, h: number, overlays: TileOverlay[], topo: Topo,
+  centre: Coord,
+  w: number,
+  h: number,
+  overlays: TileOverlay[],
+  topo: Topo,
 ): RenderTile[][] {
   const realm = realmOf(centre);
   const lookup = new Map<string, TileOverlay>();
@@ -66,9 +70,11 @@ function buildTiles(
       const coord: Coord = { x: centre.x + (col - halfW), y, z: centre.z };
       if (realm !== DEFAULT_REALM) coord.realm = realm;
       const ov = lookup.get(coordKey(coord));
-      line.push(ov?.glyph
-        ? { coord, glyph: ov.glyph, authored: true }
-        : { coord, glyph: topo.sample(coord).biome.glyph, authored: false });
+      line.push(
+        ov?.glyph
+          ? { coord, glyph: ov.glyph, authored: true }
+          : { coord, glyph: topo.sample(coord).biome.glyph, authored: false },
+      );
     }
     grid.push(line);
   }
@@ -89,7 +95,11 @@ async function resolveViewParty(subject: MapEntity): Promise<MapEntity[]> {
 }
 
 function tileGlyphAt(
-  c: Coord, tiles: RenderTile[][], centre: Coord, w: number, h: number,
+  c: Coord,
+  tiles: RenderTile[][],
+  centre: Coord,
+  w: number,
+  h: number,
 ): string | null {
   if (c.z !== centre.z) return null;
   const col = c.x - centre.x + Math.floor(w / 2);
@@ -99,13 +109,21 @@ function tileGlyphAt(
 }
 
 function filterEntityMarkers(
-  pool: MapEntity[], live: Set<string>, viewer: Pick<MapEntity, "factionId">,
+  pool: MapEntity[],
+  live: Set<string>,
+  viewer: Pick<MapEntity, "factionId">,
 ): EntityMarker[] {
   const out: EntityMarker[] = [];
   for (const e of pool) {
     if (!live.has(coordKey(e.coord))) continue;
     if (!isEntityVisibleTo(e, viewer)) continue;
-    out.push({ glyph: e.glyph, name: e.name, faction: e.factionId, status: e.status, groupKey: e.kind });
+    out.push({
+      glyph: e.glyph,
+      name: e.name,
+      faction: e.factionId,
+      status: e.status,
+      groupKey: e.kind,
+    });
   }
   return out;
 }
@@ -156,7 +174,10 @@ export const descFormatHandler: FormatHandler = async (
   const regionOverlays = await getOverlaysInRegion(min, max);
   const centreOverlay = await getOverlay(centre);
   const merged = centreOverlay
-    ? [...regionOverlays.filter((o) => o.key !== centreOverlay.key), centreOverlay]
+    ? [
+      ...regionOverlays.filter((o) => o.key !== centreOverlay.key),
+      centreOverlay,
+    ]
     : regionOverlays;
 
   const tiles = buildTiles(centre, w, h, merged, topo);
@@ -189,10 +210,16 @@ export const descFormatHandler: FormatHandler = async (
       o.x === c.x && o.y === c.y && o.z === c.z && realmOf(o) === realm
     );
     updates.push({
-      key: `${owner}|${k}`, ownerId: owner,
+      key: `${owner}|${k}`,
+      ownerId: owner,
       realm: realm !== DEFAULT_REALM ? realm : undefined,
-      x: c.x, y: c.y, z: c.z,
-      glyph, kind: ov?.kind, name: ov?.name, lastSeenAt: now,
+      x: c.x,
+      y: c.y,
+      z: c.z,
+      glyph,
+      kind: ov?.kind,
+      name: ov?.name,
+      lastSeenAt: now,
     });
   }
   if (updates.length > 0) await writeMemoryBatch(updates);

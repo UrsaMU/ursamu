@@ -1,8 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@^1.0.0";
-import {
-  listBuiltinSkins,
-  skinCssHref,
-} from "../src/skins.ts";
+import { listBuiltinSkins, skinCssHref } from "../src/skins.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

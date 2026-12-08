@@ -1,11 +1,11 @@
 import { assertEquals } from "@std/assert";
-import { describe, it, beforeAll, afterAll } from "@std/testing/bdd";
-import { clean, stripMushMarkup, resolveAvatar } from "../src/helpers.ts";
+import { afterAll, beforeAll, describe, it } from "@std/testing/bdd";
+import { clean, resolveAvatar, stripMushMarkup } from "../src/helpers.ts";
 import {
-  getDiscordConfig,
-  setWebhook,
   clearWebhook,
+  getDiscordConfig,
   setPublicUrl,
+  setWebhook,
 } from "../src/config.ts";
 import { discordRouteHandler } from "../src/router.ts";
 import { dbojs } from "@ursamu/mush";
@@ -21,14 +21,12 @@ describe("Discord Plugin — Helpers", () => {
   });
 
   it("clean strips truecolor moniker tags", () => {
-    const moniker =
-      "<#ff0000>D<#ff1905>i<#ff320a>a%cn";
+    const moniker = "<#ff0000>D<#ff1905>i<#ff320a>a%cn";
     assertEquals(clean(moniker), "Dia");
   });
 
   it("stripMushMarkup drops truecolor and keeps text", () => {
-    const raw =
-      "<#ff0000>D<#ff1905>i<#ff320a>a%cn tests.";
+    const raw = "<#ff0000>D<#ff1905>i<#ff320a>a%cn tests.";
     assertEquals(stripMushMarkup(raw), "Dia tests.");
   });
 

@@ -12,14 +12,9 @@ import {
   setPath,
 } from "../core/humanity.ts";
 import { isKindred } from "../core/kindred.ts";
-import { frame, header, footer } from "../core/format.ts";
+import { footer, frame, header } from "../core/format.ts";
 import { emitStatChanged } from "../hooks.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 addCmd({
   name: "+humanity",
@@ -217,16 +212,19 @@ SEE ALSO: +help beast, +help diablerie, +help sheet`,
 
     const path = pathForChar(char.path);
     const v = char.virtues ?? {};
-    u.send(frame(path.name, [
-      `  Path:      ${path.name}`,
-      `  Rating:    ${char.humanity ?? 0}`,
-      `  Check:     ${path.checkVirtue} (${
-        v[path.checkVirtue] ?? v.Conscience ?? 1
-      })`,
-      (char.diablerieStains ?? 0) > 0
-        ? `  Stains:    ${char.diablerieStains} (diablerie)`
-        : "",
-      "  %cx+humanity/check <n> | /sins | /paths | /path <name>%cn",
-    ].filter(Boolean)));
+    u.send(frame(
+      path.name,
+      [
+        `  Path:      ${path.name}`,
+        `  Rating:    ${char.humanity ?? 0}`,
+        `  Check:     ${path.checkVirtue} (${
+          v[path.checkVirtue] ?? v.Conscience ?? 1
+        })`,
+        (char.diablerieStains ?? 0) > 0
+          ? `  Stains:    ${char.diablerieStains} (diablerie)`
+          : "",
+        "  %cx+humanity/check <n> | /sins | /paths | /path <name>%cn",
+      ].filter(Boolean),
+    ));
   },
 });

@@ -65,7 +65,8 @@ Deno.test({
 });
 
 Deno.test({
-  name: "SECURITY: GET /api/gm/sessions/:id must not return exchanges from unrelated sessions",
+  name:
+    "SECURITY: GET /api/gm/sessions/:id must not return exchanges from unrelated sessions",
   sanitizeResources: false,
   sanitizeOps: false,
   fn: () =>

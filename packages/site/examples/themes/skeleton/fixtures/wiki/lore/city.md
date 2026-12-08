@@ -8,9 +8,8 @@ tags: [lore, place]
 
 ## Overview
 
-Sample **featured** wiki page. It should show in the left
-**Featured** menu on home and under **Related** when you are
-elsewhere in `lore/`.
+Sample **featured** wiki page. It should show in the left **Featured** menu on
+home and under **Related** when you are elsewhere in `lore/`.
 
 ### Districts
 

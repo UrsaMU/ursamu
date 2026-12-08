@@ -63,8 +63,9 @@ function withEnv(value: string | null, fn: () => void): void {
   try {
     fn();
   } finally {
-    if (prev === undefined) Deno.env.delete("URSAMU_MAP_DISABLE_DEFAULT_COMMANDS");
-    else Deno.env.set("URSAMU_MAP_DISABLE_DEFAULT_COMMANDS", prev);
+    if (prev === undefined) {
+      Deno.env.delete("URSAMU_MAP_DISABLE_DEFAULT_COMMANDS");
+    } else Deno.env.set("URSAMU_MAP_DISABLE_DEFAULT_COMMANDS", prev);
   }
 }
 
@@ -83,56 +84,103 @@ Deno.test("plugin-config: local file alone disables move", OPTS, async () => {
   });
 });
 
-Deno.test("plugin-config: engine config alone disables move", OPTS, async () => {
-  await withEngineMap({ defaultCommands: { move: false } }, () => {
-    withEnv(null, () => {
-      assertEquals(resolveDefaultCommandToggle(), { map: true, move: false });
-    });
-  });
-});
-
-Deno.test("plugin-config: engine config wins over local (per-key merge)", OPTS, async () => {
-  // Local says skip both. Engine config says register map only.
-  // Expect: map=true (engine wins for map), move=false (local provides default, engine has no override for move).
-  await withLocalFile({ defaultCommands: { map: false, move: false } }, async () => {
-    await withEngineMap({ defaultCommands: { map: true } }, () => {
+Deno.test(
+  "plugin-config: engine config alone disables move",
+  OPTS,
+  async () => {
+    await withEngineMap({ defaultCommands: { move: false } }, () => {
       withEnv(null, () => {
         assertEquals(resolveDefaultCommandToggle(), { map: true, move: false });
       });
     });
-  });
-});
+  },
+);
 
-Deno.test("plugin-config: engine config fully overrides local for keys it sets", OPTS, async () => {
-  await withLocalFile({ defaultCommands: { map: true, move: true } }, async () => {
-    await withEngineMap({ defaultCommands: { map: false, move: false } }, () => {
-      withEnv(null, () => {
-        assertEquals(resolveDefaultCommandToggle(), { map: false, move: false });
-      });
-    });
-  });
-});
+Deno.test(
+  "plugin-config: engine config wins over local (per-key merge)",
+  OPTS,
+  async () => {
+    // Local says skip both. Engine config says register map only.
+    // Expect: map=true (engine wins for map), move=false (local provides default, engine has no override for move).
+    await withLocalFile(
+      { defaultCommands: { map: false, move: false } },
+      async () => {
+        await withEngineMap({ defaultCommands: { map: true } }, () => {
+          withEnv(null, () => {
+            assertEquals(resolveDefaultCommandToggle(), {
+              map: true,
+              move: false,
+            });
+          });
+        });
+      },
+    );
+  },
+);
 
-Deno.test("plugin-config: env var kills both regardless of files", OPTS, async () => {
-  await withLocalFile({ defaultCommands: { map: true, move: true } }, async () => {
-    await withEngineMap({ defaultCommands: { map: true, move: true } }, () => {
-      withEnv("1", () => {
-        assertEquals(resolveDefaultCommandToggle(), { map: false, move: false });
-      });
-    });
-  });
-});
+Deno.test(
+  "plugin-config: engine config fully overrides local for keys it sets",
+  OPTS,
+  async () => {
+    await withLocalFile(
+      { defaultCommands: { map: true, move: true } },
+      async () => {
+        await withEngineMap(
+          { defaultCommands: { map: false, move: false } },
+          () => {
+            withEnv(null, () => {
+              assertEquals(resolveDefaultCommandToggle(), {
+                map: false,
+                move: false,
+              });
+            });
+          },
+        );
+      },
+    );
+  },
+);
 
-Deno.test("plugin-config: explicit opts beat env var and config files", OPTS, async () => {
-  await withEngineMap({ defaultCommands: { map: false, move: false } }, () => {
-    withEnv("1", () => {
-      assertEquals(
-        resolveDefaultCommandToggle({ map: true, move: true }),
-        { map: true, move: true },
-      );
-    });
-  });
-});
+Deno.test(
+  "plugin-config: env var kills both regardless of files",
+  OPTS,
+  async () => {
+    await withLocalFile(
+      { defaultCommands: { map: true, move: true } },
+      async () => {
+        await withEngineMap(
+          { defaultCommands: { map: true, move: true } },
+          () => {
+            withEnv("1", () => {
+              assertEquals(resolveDefaultCommandToggle(), {
+                map: false,
+                move: false,
+              });
+            });
+          },
+        );
+      },
+    );
+  },
+);
+
+Deno.test(
+  "plugin-config: explicit opts beat env var and config files",
+  OPTS,
+  async () => {
+    await withEngineMap(
+      { defaultCommands: { map: false, move: false } },
+      () => {
+        withEnv("1", () => {
+          assertEquals(
+            resolveDefaultCommandToggle({ map: true, move: true }),
+            { map: true, move: true },
+          );
+        });
+      },
+    );
+  },
+);
 
 Deno.test("plugin-config: missing files → defaults", OPTS, () => {
   invalidatePluginConfigCache();

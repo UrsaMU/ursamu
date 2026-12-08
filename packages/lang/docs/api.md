@@ -17,29 +17,29 @@ import sgpLanguage from "@lhi/sgp-language-plugin";
 sgpLanguage.config = { languagesDir: "data/languages" };
 ```
 
-| Field         | Type                              | Notes                          |
-|---------------|-----------------------------------|--------------------------------|
-| `name`        | `"sgp-language-plugin"`           | —                              |
-| `version`     | `string`                          | Sourced from `deno.json`.      |
-| `description` | `string`                          | —                              |
-| `config`      | `{ languagesDir?: string }`       | Set before `init` runs.        |
-| `init`        | `() => Promise<boolean>`          | Called by the host.            |
-| `remove`      | `() => Promise<void>`             | Called by the host on unload.  |
+| Field         | Type                        | Notes                         |
+| ------------- | --------------------------- | ----------------------------- |
+| `name`        | `"sgp-language-plugin"`     | —                             |
+| `version`     | `string`                    | Sourced from `deno.json`.     |
+| `description` | `string`                    | —                             |
+| `config`      | `{ languagesDir?: string }` | Set before `init` runs.       |
+| `init`        | `() => Promise<boolean>`    | Called by the host.           |
+| `remove`      | `() => Promise<void>`       | Called by the host on unload. |
 
 ## Engine
 
 ### `garble(text: string, def: LangDef, skill: number): string`
 
-The core function. Returns a garbled version of `text` per the
-language and listener skill.
+The core function. Returns a garbled version of `text` per the language and
+listener skill.
 
 - `text` — any string. Whitespace and punctuation pass through.
 - `def` — a validated `LangDef`.
-- `skill` — 0–100. Out-of-range values are clamped via the tier
-  function (`Math.max(0, Math.min(100, Math.floor(skill)))`).
+- `skill` — 0–100. Out-of-range values are clamped via the tier function
+  (`Math.max(0, Math.min(100, Math.floor(skill)))`).
 
-Determinism: equal `(text, def.name, tierFor(skill).bucket)` always
-produces the same output.
+Determinism: equal `(text, def.name, tierFor(skill).bucket)` always produces the
+same output.
 
 ### `tierFor(skill: number): SkillTier`
 
@@ -47,10 +47,10 @@ Returns the tier descriptor for a given skill.
 
 ```ts
 interface SkillTier {
-  bucket: number;          // 0..4
-  passThrough: number;     // 0..1
+  bucket: number; // 0..4
+  passThrough: number; // 0..1
   preserveLength: boolean; // tier ≥ 1
-  accent: boolean;         // tier 2 and 3
+  accent: boolean; // tier 2 and 3
 }
 ```
 
@@ -65,19 +65,18 @@ const t = tierFor(50);
 
 ### `genWord(def: LangDef, rng: () => number, approxLen?: number): string`
 
-Builds a fake word. If `approxLen` is set, uses it as the syllable
-count; otherwise weighted-picks from `def.wordLenWeights`.
+Builds a fake word. If `approxLen` is set, uses it as the syllable count;
+otherwise weighted-picks from `def.wordLenWeights`.
 
 ### `genSyllable(def: LangDef, rng: () => number, isLast: boolean): string`
 
-Builds a single syllable. `isLast` controls whether the trailing `C`
-in a pattern draws from `codas` (`true` and `codas.length > 0`) or
-from `onsets`.
+Builds a single syllable. `isLast` controls whether the trailing `C` in a
+pattern draws from `codas` (`true` and `codas.length > 0`) or from `onsets`.
 
 ### `syllableCountFor(wordLen: number): number`
 
-Maps original word length → target syllable count for length-preserving
-tiers. See the table in [authoring-languages](./authoring-languages.md).
+Maps original word length → target syllable count for length-preserving tiers.
+See the table in [authoring-languages](./authoring-languages.md).
 
 ## RNG
 
@@ -87,13 +86,12 @@ FNV-1a 32-bit hash. Output is `>>> 0` (unsigned).
 
 ### `mulberry32(seed: number): () => number`
 
-Returns a deterministic PRNG seeded with `seed`. Each call returns
-`[0, 1)`.
+Returns a deterministic PRNG seeded with `seed`. Each call returns `[0, 1)`.
 
 ### `seedFor(word: string, langName: string, skillBucket: number): number`
 
-The seed used by `garble`. Equal arguments → equal output. The
-`word` is lowercased before hashing.
+The seed used by `garble`. Equal arguments → equal output. The `word` is
+lowercased before hashing.
 
 ## Schema
 
@@ -107,8 +105,8 @@ interface LangDef {
   onsets: string[];
   nuclei: string[];
   codas: string[];
-  syllablePatterns: string[];     // strings of C / V
-  wordLenWeights: number[];       // index = syllable count
+  syllablePatterns: string[]; // strings of C / V
+  wordLenWeights: number[]; // index = syllable count
   capitalize?: "first" | "all" | "none";
   accentSubs?: Record<string, string>;
   description?: string;
@@ -124,16 +122,15 @@ interface ValidationResult {
 }
 ```
 
-Strict — rejects any extra/missing/invalid field and reports every
-error it finds in one pass. `fileLabel` is prepended to each error
-message.
+Strict — rejects any extra/missing/invalid field and reports every error it
+finds in one pass. `fileLabel` is prepended to each error message.
 
 ## Language store
 
 ### `loadLanguages(dir?: string): Promise<LoadReport>`
 
-Walks `dir` for `*.json`, validates each, and replaces the in-memory
-store. Returns `{ loaded: string[], errors: string[] }`.
+Walks `dir` for `*.json`, validates each, and replaces the in-memory store.
+Returns `{ loaded: string[], errors: string[] }`.
 
 ### `listLangs(): LangDef[]`
 
@@ -149,8 +146,8 @@ Empty the store.
 
 ### `setLanguagesDir(dir: string): void` / `getLanguagesDir(): string`
 
-Configure / read the default directory used by `loadLanguages()` when
-called without arguments.
+Configure / read the default directory used by `loadLanguages()` when called
+without arguments.
 
 ### `registerLangForTest(def: LangDef): void`
 
@@ -163,12 +160,12 @@ Inject a def into the store without disk I/O. For unit tests.
 ```ts
 interface PlayerLangs {
   known: Record<string, number>; // lowercased name → 0-100
-  active?: string;                // lowercased name
+  active?: string; // lowercased name
 }
 ```
 
-Reads `dbo.state.languages` with normalization and clamping. Safe to
-call on a player with no language state — returns `{ known: {} }`.
+Reads `dbo.state.languages` with normalization and clamping. Safe to call on a
+player with no language state — returns `{ known: {} }`.
 
 ### `skillIn(dbo: IDBObj, langName: string): number`
 
@@ -180,8 +177,8 @@ Convenience: `getPlayerLangs(dbo).known[langName.toLowerCase()] ?? 0`.
 
 ### `setSkill(u, dbo, langName, skill): Promise<void>`
 
-Persist a player's skill. Updates both the in-memory `dbo.state`
-mirror and the database via `u.db.modify(... "$set" ...)`.
+Persist a player's skill. Updates both the in-memory `dbo.state` mirror and the
+database via `u.db.modify(... "$set" ...)`.
 
 ### `setActive(u, dbo, langName | null): Promise<void>`
 

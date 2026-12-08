@@ -10,9 +10,7 @@ export async function compressJobs(u: IUrsamuSDK): Promise<void> {
     u.send(">JOBS: Wizard only.");
     return;
   }
-  const all = (await jobs.find({})).sort((a, b) =>
-    a.number - b.number
-  );
+  const all = (await jobs.find({})).sort((a, b) => a.number - b.number);
   for (const j of all) await jobs.delete({ id: j.id });
   let n = 1;
   for (const j of all) {

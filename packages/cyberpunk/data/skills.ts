@@ -7,9 +7,9 @@ import type { StatKey } from "../db/schemas.ts";
 export interface ISkillDef {
   name: string;
   stat: StatKey;
-  cost: 1 | 2;           // 1 = normal, 2 = x2 cost per level
+  cost: 1 | 2; // 1 = normal, 2 = x2 cost per level
   category: string;
-  basic: boolean;        // basic skills must start at level 2
+  basic: boolean; // basic skills must start at level 2
   description: string;
 }
 
@@ -443,7 +443,8 @@ export const SKILLS: ISkillDef[] = [
     cost: 1,
     category: "social",
     basic: false,
-    description: "Speak and understand Spanish. (Generic Language skill — choose any language.)",
+    description:
+      "Speak and understand Spanish. (Generic Language skill — choose any language.)",
   },
   {
     name: "language_chinese",
@@ -451,7 +452,8 @@ export const SKILLS: ISkillDef[] = [
     cost: 1,
     category: "social",
     basic: false,
-    description: "Speak and understand Chinese (Mandarin or Cantonese). (Generic Language skill — choose any language.)",
+    description:
+      "Speak and understand Chinese (Mandarin or Cantonese). (Generic Language skill — choose any language.)",
   },
   {
     name: "language_japanese",
@@ -459,7 +461,8 @@ export const SKILLS: ISkillDef[] = [
     cost: 1,
     category: "social",
     basic: false,
-    description: "Speak and understand Japanese. (Generic Language skill — choose any language.)",
+    description:
+      "Speak and understand Japanese. (Generic Language skill — choose any language.)",
   },
   {
     name: "language_german",
@@ -467,7 +470,8 @@ export const SKILLS: ISkillDef[] = [
     cost: 1,
     category: "social",
     basic: false,
-    description: "Speak and understand German. (Generic Language skill — choose any language.)",
+    description:
+      "Speak and understand German. (Generic Language skill — choose any language.)",
   },
   {
     name: "language_french",
@@ -475,7 +479,8 @@ export const SKILLS: ISkillDef[] = [
     cost: 1,
     category: "social",
     basic: false,
-    description: "Speak and understand French. (Generic Language skill — choose any language.)",
+    description:
+      "Speak and understand French. (Generic Language skill — choose any language.)",
   },
 
   // ── Technique ────────────────────────────────────────────────────────────
@@ -517,7 +522,8 @@ export const SKILLS: ISkillDef[] = [
     cost: 2,
     category: "technique",
     basic: false,
-    description: "Complex electronics, computers, cyberdecks, security systems.",
+    description:
+      "Complex electronics, computers, cyberdecks, security systems.",
   },
   {
     name: "first_aid",
@@ -525,7 +531,8 @@ export const SKILLS: ISkillDef[] = [
     cost: 1,
     category: "technique",
     basic: true,
-    description: "Apply basic medical treatment; treat minor critical injuries.",
+    description:
+      "Apply basic medical treatment; treat minor critical injuries.",
   },
   {
     name: "forgery",
@@ -631,7 +638,8 @@ export const SKILLS: ISkillDef[] = [
     cost: 1,
     category: "role",
     basic: false,
-    description: "Netrunner only: Interface with cyberdecks and NET architectures.",
+    description:
+      "Netrunner only: Interface with cyberdecks and NET architectures.",
   },
 ];
 

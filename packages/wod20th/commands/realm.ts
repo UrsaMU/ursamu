@@ -31,13 +31,19 @@ EXAMPLES
 SEE ALSO: +help stepside, +help spirit`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim().toLowerCase();
 
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +realm/info <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +realm/info <slug>");
+        return;
+      }
       const r = getRealm(arg);
-      if (!r) { u.send(`No realm with slug "${arg}". Try +realm to list.`); return; }
+      if (!r) {
+        u.send(`No realm with slug "${arg}". Try +realm to list.`);
+        return;
+      }
       const lines: string[] = [
         header(`Realm: ${r.name}`),
         `  Depth:  ${r.depth === "near" ? "Near Umbra" : "Deep Umbra"}`,
@@ -54,14 +60,16 @@ SEE ALSO: +help stepside, +help spirit`,
       return;
     }
 
-    const set =
-      sw === "near" ? realmsByDepth("near") :
-      sw === "deep" ? realmsByDepth("deep") :
-      allRealms();
-    const title =
-      sw === "near" ? "Near Umbra" :
-      sw === "deep" ? "Deep Umbra" :
-      "Umbral Realms";
+    const set = sw === "near"
+      ? realmsByDepth("near")
+      : sw === "deep"
+      ? realmsByDepth("deep")
+      : allRealms();
+    const title = sw === "near"
+      ? "Near Umbra"
+      : sw === "deep"
+      ? "Deep Umbra"
+      : "Umbral Realms";
 
     const lines: string[] = [header(title)];
     let lastDepth: string | null = null;

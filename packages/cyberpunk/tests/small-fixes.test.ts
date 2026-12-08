@@ -1,7 +1,7 @@
 /**
  * Tests — Small Fixes (facedown, rockerboy DV, admin EB guard, language skills)
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import { facedownTotal } from "../engine/combat.ts";
 import { SKILLS } from "../data/skills.ts";
@@ -73,7 +73,9 @@ describe("Rockerboy DV tiers", () => {
 // ---------------------------------------------------------------------------
 
 /** Mirrors the guard logic in adminSetEB */
-function ebGuard(valStr: string): { ok: boolean; error?: string; value?: number } {
+function ebGuard(
+  valStr: string,
+): { ok: boolean; error?: string; value?: number } {
   const ebVal = parseInt(valStr, 10);
   if (isNaN(ebVal)) return { ok: false, error: "not a number" };
   if (ebVal < 0) return { ok: false, error: "EB cannot be set below 0." };
@@ -112,21 +114,34 @@ describe("admin EB guard", () => {
 describe("Language skills in SKILLS", () => {
   const names = SKILLS.map((s) => s.name);
 
-  it("language_spanish is present", () => assert(names.includes("language_spanish")));
-  it("language_chinese is present", () => assert(names.includes("language_chinese")));
-  it("language_japanese is present", () => assert(names.includes("language_japanese")));
-  it("language_german is present", () => assert(names.includes("language_german")));
-  it("language_french is present", () => assert(names.includes("language_french")));
+  it("language_spanish is present", () =>
+    assert(names.includes("language_spanish")));
+  it("language_chinese is present", () =>
+    assert(names.includes("language_chinese")));
+  it("language_japanese is present", () =>
+    assert(names.includes("language_japanese")));
+  it("language_german is present", () =>
+    assert(names.includes("language_german")));
+  it("language_french is present", () =>
+    assert(names.includes("language_french")));
 
   it("all language skills are in 'social' category", () => {
-    const langs = SKILLS.filter((s) => s.name.startsWith("language_") && s.name !== "language_streetslang");
+    const langs = SKILLS.filter((s) =>
+      s.name.startsWith("language_") && s.name !== "language_streetslang"
+    );
     for (const lang of langs) {
-      assertEquals(lang.category, "social", `${lang.name} should be in social category`);
+      assertEquals(
+        lang.category,
+        "social",
+        `${lang.name} should be in social category`,
+      );
     }
   });
 
   it("all language skills use INT stat", () => {
-    const langs = SKILLS.filter((s) => s.name.startsWith("language_") && s.name !== "language_streetslang");
+    const langs = SKILLS.filter((s) =>
+      s.name.startsWith("language_") && s.name !== "language_streetslang"
+    );
     for (const lang of langs) {
       assertEquals(lang.stat, "int", `${lang.name} should use INT`);
     }

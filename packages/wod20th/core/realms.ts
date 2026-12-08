@@ -1,5 +1,5 @@
 // core/realms.ts -- safe lookup helpers for the Umbral Realm catalog.
-import { WTA_REALMS, type IRealmDef } from "../splats/wta/data/realms.ts";
+import { type IRealmDef, WTA_REALMS } from "../splats/wta/data/realms.ts";
 
 /** Lookup with own-property guard (no prototype pollution). */
 export function getRealm(slug: string): IRealmDef | undefined {

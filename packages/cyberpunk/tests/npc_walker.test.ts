@@ -1,14 +1,13 @@
 /**
  * +npc spawn shape + walker advances NPC turns.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { buildNpc } from "../engine/npc.ts";
 import { getNpcTemplate } from "../data/npcs.ts";
-import { actorToView, kindOfActor } from
-  "../src/combat/ports.ts";
+import { actorToView, kindOfActor } from "../src/combat/ports.ts";
 import {
-  createCprEncounter,
   cprEncounterStore,
+  createCprEncounter,
   initCprCombat,
   makeCprPorts,
   removeCprCombat,

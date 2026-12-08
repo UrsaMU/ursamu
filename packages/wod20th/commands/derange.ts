@@ -4,19 +4,14 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
 import {
-  DERANGEMENTS,
   addDerangement,
+  DERANGEMENTS,
   listDerangements,
   removeDerangement,
 } from "../core/derangement.ts";
 import { isKindred } from "../core/kindred.ts";
 import { footer, header } from "../core/format.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 addCmd({
   name: "+derange",
@@ -31,6 +26,12 @@ SYNTAX
   +derange/add <name> [<tgt>]  Add (self or staff->target).
   +derange/remove <name> [<tgt>]
                                Remove (Malkavian keeps >=1).
+
+EXAMPLES
+  +derange
+  +derange/list
+  +derange/gain paranoid
+  +derange/resolve 1 (Staff)
 
 SEE ALSO: +help humanity, +help beast`,
 

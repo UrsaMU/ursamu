@@ -7,12 +7,7 @@ import "../splats/vtm/index.ts";
 import "../splats/mortal/index.ts";
 import "../commands/blood.ts";
 
-import {
-  createChar,
-  findByPlayer,
-  saveChar,
-  setStatus,
-} from "../db/charDb.ts";
+import { createChar, findByPlayer, saveChar, setStatus } from "../db/charDb.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

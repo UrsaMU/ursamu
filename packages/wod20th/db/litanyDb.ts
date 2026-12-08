@@ -12,7 +12,11 @@
 
 import { DBO } from "@ursamu/ursamu";
 
-export type LitanyChargeStatus = "pending" | "upheld" | "dismissed" | "withdrawn";
+export type LitanyChargeStatus =
+  | "pending"
+  | "upheld"
+  | "dismissed"
+  | "withdrawn";
 
 export interface ILitanyCharge {
   id: string;
@@ -53,14 +57,18 @@ export async function findCharge(id: string): Promise<ILitanyCharge | null> {
   return r[0] ?? null;
 }
 
-export async function findChargesByTarget(charId: string): Promise<ILitanyCharge[]> {
+export async function findChargesByTarget(
+  charId: string,
+): Promise<ILitanyCharge[]> {
   const all = await db.find({});
   return all
     .filter((c) => c.targetCharId === charId)
     .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export async function findOpenChargesByAccuser(charId: string): Promise<ILitanyCharge[]> {
+export async function findOpenChargesByAccuser(
+  charId: string,
+): Promise<ILitanyCharge[]> {
   const all = await db.find({});
   return all
     .filter((c) => c.accuserCharId === charId && c.status === "pending")
@@ -85,7 +93,10 @@ export async function saveCharge(c: ILitanyCharge): Promise<void> {
 }
 
 /** Convenience: set status=withdrawn with timestamp + resolver. */
-export async function withdrawCharge(id: string, resolverCharId: string): Promise<ILitanyCharge | null> {
+export async function withdrawCharge(
+  id: string,
+  resolverCharId: string,
+): Promise<ILitanyCharge | null> {
   const c = await findCharge(id);
   if (!c) return null;
   c.status = "withdrawn";

@@ -1,6 +1,6 @@
 /** Partial-name resolution for attributes and skills. */
 import { SKILLS } from "./data.ts";
-import { ATTRS, type AttrKey } from "./types.ts";
+import { type AttrKey, ATTRS } from "./types.ts";
 
 /** Normalize a name to a catalog slug: "cop/detective" and
  * "Mr. Fix-It" both resolve. */
@@ -18,9 +18,7 @@ export function slugify(input: string): string {
 export function resolveAttr(input: string): AttrKey | undefined {
   const q = input.trim().toLowerCase().replace(/\s+/g, "");
   if (!q) return undefined;
-  const exact = ATTRS.find((a) =>
-    a === q || a.startsWith(q) && a === q
-  );
+  const exact = ATTRS.find((a) => a === q || a.startsWith(q) && a === q);
   if (exact) return exact;
   const matches = ATTRS.filter((a) => a.startsWith(q));
   return matches.length === 1 ? matches[0] : undefined;

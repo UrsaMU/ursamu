@@ -21,14 +21,13 @@ Stable freeze on the UrsaMU **1.x engine floor**.
 
 ### Changed
 
-- Depends on `@ursamu/mush@^1.0.0`, `@ursamu/core@^1.0.0`,
-  `@ursamu/help@^1.0.0`
+- Depends on `@ursamu/mush@^1.0.0`, `@ursamu/core@^1.0.0`, `@ursamu/help@^1.0.0`
 - Plugin version aligned with package **2.5.0**
 
 ### Notes
 
-- Package was already **2.4.0** on JSR; this is not a new 1.0 line.
-  Breaking API changes still require **3.0.0**.
+- Package was already **2.4.0** on JSR; this is not a new 1.0 line. Breaking API
+  changes still require **3.0.0**.
 
 ## [2.4.0] - 2026
 

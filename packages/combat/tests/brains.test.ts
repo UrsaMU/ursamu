@@ -1,6 +1,8 @@
 import { assertEquals } from "@std/assert";
 import {
+  type BrainCtx,
   clearCombatBrains,
+  type CombatDecideHookCtx,
   decideAction,
   isLlmAiKey,
   isManualAiKey,
@@ -9,13 +11,8 @@ import {
   registerCombatBrain,
   setCombatDecideEmitter,
   unregisterCombatBrain,
-  type BrainCtx,
-  type CombatDecideHookCtx,
 } from "../src/brains.ts";
-import {
-  resetCombatConfig,
-  setCombatConfig,
-} from "../src/config.ts";
+import { resetCombatConfig, setCombatConfig } from "../src/config.ts";
 import type { Participant } from "../src/types.ts";
 import type { CombatActorView } from "../src/ports.ts";
 

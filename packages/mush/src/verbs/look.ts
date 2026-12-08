@@ -1,11 +1,11 @@
 import { addCmd } from "../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../commands/types.ts";
+import type { IDBObj, IUrsamuSDK } from "../commands/types.ts";
 import {
-  resolveFormat,
-  header,
   divider,
   footer,
+  header,
   registerFormatHandler,
+  resolveFormat,
 } from "../format/handlers.ts";
 import { getConfig } from "@ursamu/core";
 import { dbrefWithFlags } from "../world/flags.ts";
@@ -165,8 +165,7 @@ function conformatCells(
   const NAME_W = 25;
   const ROLE_W = 8;
   const IDLE_W = 4;
-  const prefix =
-    " " +
+  const prefix = " " +
     padVisual(name, NAME_W) + " " +
     padVisual(role || "", ROLE_W) + " " +
     padVisual(idle || "", IDLE_W) + " ";
@@ -195,19 +194,33 @@ function normalizeDescNewlines(text: string): string {
 function wordWrap(text: string, width: number): string {
   const out: string[] = [];
   for (const paragraph of normalizeDescNewlines(text).split("\n")) {
-    if (paragraph.trim() === "") { out.push(""); continue; }
+    if (paragraph.trim() === "") {
+      out.push("");
+      continue;
+    }
     let i = 0;
-    while (i < paragraph.length && (paragraph[i] === " " || paragraph[i] === "\t")) i++;
+    while (
+      i < paragraph.length && (paragraph[i] === " " || paragraph[i] === "\t")
+    ) i++;
     const indent = paragraph.slice(0, i);
     const indentW = visualLen(indent);
-    if (visualLen(paragraph) <= width) { out.push(paragraph); continue; }
+    if (visualLen(paragraph) <= width) {
+      out.push(paragraph);
+      continue;
+    }
     const words = paragraph.slice(i).split(" ");
     let line = indent + words[0];
     let lineLen = indentW + visualLen(words[0]);
     for (let w = 1; w < words.length; w++) {
       const wl = visualLen(words[w]);
-      if (lineLen + 1 + wl > width) { out.push(line); line = words[w]; lineLen = wl; }
-      else { line += " " + words[w]; lineLen += 1 + wl; }
+      if (lineLen + 1 + wl > width) {
+        out.push(line);
+        line = words[w];
+        lineLen = wl;
+      } else {
+        line += " " + words[w];
+        lineLen += 1 + wl;
+      }
     }
     if (line.length > 0) out.push(line);
   }
@@ -306,16 +319,30 @@ export async function visibleExitsForLook(
   return out;
 }
 
-async function renderRoom(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showContents: boolean, canEdit: boolean): Promise<string> {
+async function renderRoom(
+  u: IUrsamuSDK,
+  actor: IDBObj,
+  target: IDBObj,
+  showContents: boolean,
+  canEdit: boolean,
+): Promise<string> {
   const lines: string[] = [];
 
   const displayName = headerName(target, actor, canEdit);
-  const nameOverride = await resolveFormat(u, target, "NAMEFORMAT", displayName);
+  const nameOverride = await resolveFormat(
+    u,
+    target,
+    "NAMEFORMAT",
+    displayName,
+  );
   lines.push(nameOverride ?? header(displayName, "=", WIDTH));
   lines.push("");
 
-  const idescRaw = actor.location === target.id ? await u.attr.get(target.id, "IDESC") : null;
-  const rawDesc = idescRaw || (target.state.description as string) || NO_DESCRIPTION;
+  const idescRaw = actor.location === target.id
+    ? await u.attr.get(target.id, "IDESC")
+    : null;
+  const rawDesc = idescRaw || (target.state.description as string) ||
+    NO_DESCRIPTION;
   const parsedDesc = u.util.parseDesc
     ? await u.util.parseDesc(rawDesc, actor, target)
     : rawDesc;
@@ -324,12 +351,16 @@ async function renderRoom(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showCont
     lines.push(descOverride);
   } else {
     const wrapped = wordWrap(parsedDesc, WIDTH - 1);
-    const indented = wrapped.split("\n").map((line) => line.trim() ? " " + line : "").join("\n");
+    const indented = wrapped.split("\n").map((line) =>
+      line.trim() ? " " + line : ""
+    ).join("\n");
     lines.push(indented);
   }
 
   const contents = target.contents || [];
-  const characters = contents.filter((o) => o.flags.has("player") && o.flags.has("connected"));
+  const characters = contents.filter((o) =>
+    o.flags.has("player") && o.flags.has("connected")
+  );
   const objects = contents.filter((o) =>
     !o.flags.has("player") && !isExitObj(o) && !o.flags.has("room")
   );
@@ -358,11 +389,13 @@ async function renderRoom(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showCont
             const disp = u.util.displayName(c, actor);
             const canEditChar = await u.canEdit(actor, c);
             lines.push(
-              ` ${nameWithDbref(
-                disp,
-                c,
-                showStaffDbref(actor, canEditChar),
-              )}`,
+              ` ${
+                nameWithDbref(
+                  disp,
+                  c,
+                  showStaffDbref(actor, canEditChar),
+                )
+              }`,
             );
           }
         }
@@ -370,15 +403,15 @@ async function renderRoom(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showCont
           lines.push(divider("Contents", "-", WIDTH));
           for (const s of stackThingsByName(u, actor, objects)) {
             const canEditObj = await u.canEdit(actor, s.rep);
-            const base = s.count > 1
-              ? `${s.label} ×${s.count}`
-              : s.label;
+            const base = s.count > 1 ? `${s.label} ×${s.count}` : s.label;
             lines.push(
-              ` ${nameWithDbref(
-                base,
-                s.rep,
-                showStaffDbref(actor, canEditObj),
-              )}`,
+              ` ${
+                nameWithDbref(
+                  base,
+                  s.rep,
+                  showStaffDbref(actor, canEditObj),
+                )
+              }`,
             );
           }
         }
@@ -414,16 +447,30 @@ async function renderRoom(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showCont
   return lines.join("\n");
 }
 
-async function renderSingle(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showContents: boolean, canEdit: boolean): Promise<string> {
+async function renderSingle(
+  u: IUrsamuSDK,
+  actor: IDBObj,
+  target: IDBObj,
+  showContents: boolean,
+  canEdit: boolean,
+): Promise<string> {
   const lines: string[] = [];
 
   const displayName = headerName(target, actor, canEdit);
-  const nameOverride = await resolveFormat(u, target, "NAMEFORMAT", displayName);
+  const nameOverride = await resolveFormat(
+    u,
+    target,
+    "NAMEFORMAT",
+    displayName,
+  );
   lines.push(nameOverride ?? header(displayName, "=", WIDTH));
   lines.push("");
 
-  const idescRaw = actor.location === target.id ? await u.attr.get(target.id, "IDESC") : null;
-  const rawDesc = idescRaw || (target.state.description as string) || NO_DESCRIPTION;
+  const idescRaw = actor.location === target.id
+    ? await u.attr.get(target.id, "IDESC")
+    : null;
+  const rawDesc = idescRaw || (target.state.description as string) ||
+    NO_DESCRIPTION;
   const parsedDesc = u.util.parseDesc
     ? await u.util.parseDesc(rawDesc, actor, target)
     : rawDesc;
@@ -432,13 +479,17 @@ async function renderSingle(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showCo
     lines.push(descOverride);
   } else {
     const wrapped = wordWrap(parsedDesc, WIDTH - 1);
-    const indented = wrapped.split("\n").map((line) => line.trim() ? " " + line : "").join("\n");
+    const indented = wrapped.split("\n").map((line) =>
+      line.trim() ? " " + line : ""
+    ).join("\n");
     lines.push(indented);
   }
 
   if (showContents && target.contents && target.contents.length > 0) {
     const players = target.contents.filter((c) => c.flags.has("player"));
-    const things = target.contents.filter((c) => !c.flags.has("player") && !c.flags.has("exit"));
+    const things = target.contents.filter((c) =>
+      !c.flags.has("player") && !c.flags.has("exit")
+    );
     const visible = [...players, ...things];
     if (visible.length > 0) {
       const idList = visible.map((o) => `#${o.id}`).join(" ");
@@ -452,11 +503,13 @@ async function renderSingle(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showCo
             const disp = u.util.displayName(c, actor);
             const canEditChar = await u.canEdit(actor, c);
             lines.push(
-              ` ${nameWithDbref(
-                disp,
-                c,
-                showStaffDbref(actor, canEditChar),
-              )}`,
+              ` ${
+                nameWithDbref(
+                  disp,
+                  c,
+                  showStaffDbref(actor, canEditChar),
+                )
+              }`,
             );
           }
         }
@@ -464,15 +517,15 @@ async function renderSingle(u: IUrsamuSDK, actor: IDBObj, target: IDBObj, showCo
           lines.push(divider("Carrying", "-", WIDTH));
           for (const s of stackThingsByName(u, actor, things)) {
             const canEditObj = await u.canEdit(actor, s.rep);
-            const base = s.count > 1
-              ? `${s.label} ×${s.count}`
-              : s.label;
+            const base = s.count > 1 ? `${s.label} ×${s.count}` : s.label;
             lines.push(
-              ` ${nameWithDbref(
-                base,
-                s.rep,
-                showStaffDbref(actor, canEditObj),
-              )}`,
+              ` ${
+                nameWithDbref(
+                  base,
+                  s.rep,
+                  showStaffDbref(actor, canEditObj),
+                )
+              }`,
             );
           }
         }
@@ -489,12 +542,10 @@ async function lookDescription(
   actor: IDBObj,
   target: IDBObj,
 ): Promise<string> {
-  const idescRaw =
-    actor.location === target.id
-      ? await u.attr.get(target.id, "IDESC")
-      : null;
-  const rawDesc =
-    idescRaw ||
+  const idescRaw = actor.location === target.id
+    ? await u.attr.get(target.id, "IDESC")
+    : null;
+  const rawDesc = idescRaw ||
     (target.state.description as string) ||
     NO_DESCRIPTION;
   return u.util.parseDesc
@@ -673,7 +724,8 @@ addCmd({
   pattern: /^(?:look|l)(?:\s+(.*))?$/i,
   lock: "connected",
   category: "Navigation",
-  help: `look [<object>]  — Look at your surroundings or examine a specific object.
+  help:
+    `look [<object>]  — Look at your surroundings or examine a specific object.
 
 Without an argument, looks at the room you are in.
 Aliases: l
@@ -690,10 +742,10 @@ Examples:
 // ---------------------------------------------------------------------------
 
 const ROLE_TAGS = [
-  { flag: "wizard",    display: "(Wizard)" },
-  { flag: "superuser", display: "(Root)"   },
-  { flag: "admin",     display: "(Admin)"  },
-  { flag: "staff",     display: "(Staff)"  },
+  { flag: "wizard", display: "(Wizard)" },
+  { flag: "superuser", display: "(Root)" },
+  { flag: "admin", display: "(Admin)" },
+  { flag: "staff", display: "(Staff)" },
 ];
 
 // Keep short — long prompt + name/role/idle overflows narrow terms.
@@ -732,8 +784,7 @@ function getShortDesc(obj: IDBObj): string {
   );
   if (sd?.value) return sd.value;
   // Flat state keys used by some plugins / set commands.
-  const flat =
-    (obj.state?.["short-desc"] as string | undefined) ||
+  const flat = (obj.state?.["short-desc"] as string | undefined) ||
     (obj.state?.shortdesc as string | undefined);
   return flat || "";
 }
@@ -743,10 +794,9 @@ function roleTag(obj: IDBObj): string {
   const configured = getConfig<
     Array<{ flag: string; display: string }>
   >("plugins.globals.theme.look.roleTags");
-  const tags =
-    Array.isArray(configured) && configured.length > 0
-      ? configured
-      : ROLE_TAGS;
+  const tags = Array.isArray(configured) && configured.length > 0
+    ? configured
+    : ROLE_TAGS;
   for (const t of tags) {
     if (obj.flags?.has(t.flag)) return t.display;
   }
@@ -758,7 +808,9 @@ export const defaultConformatHandler = async (
   target: IDBObj,
   idList: string,
 ): Promise<string | null> => {
-  const ids = idList.split(" ").map((id) => id.replace("#", "").trim()).filter(Boolean);
+  const ids = idList.split(" ").map((id) => id.replace("#", "").trim()).filter(
+    Boolean,
+  );
   const contents = target.contents || [];
   const visibleObjs = ids
     .map((id) => contents.find((c) => c.id === id))
@@ -766,8 +818,12 @@ export const defaultConformatHandler = async (
 
   const actor = u.me;
   const width = rowWidth(actor);
-  const characters = visibleObjs.filter((o) => o.flags.has("player") && o.flags.has("connected"));
-  const objects = visibleObjs.filter((o) => !o.flags.has("player") && !o.flags.has("exit") && !o.flags.has("room"));
+  const characters = visibleObjs.filter((o) =>
+    o.flags.has("player") && o.flags.has("connected")
+  );
+  const objects = visibleObjs.filter((o) =>
+    !o.flags.has("player") && !o.flags.has("exit") && !o.flags.has("room")
+  );
 
   const lines: string[] = [];
 
@@ -791,9 +847,7 @@ export const defaultConformatHandler = async (
   if (objects.length > 0) {
     lines.push(divider("Contents", "-", width));
     for (const s of stackThingsByName(u, actor, objects)) {
-      const disp = s.count > 1
-        ? `${s.label} ×${s.count}`
-        : s.label;
+      const disp = s.count > 1 ? `${s.label} ×${s.count}` : s.label;
       const canEditObj = await u.canEdit(actor, s.rep);
       const name = nameWithDbref(
         disp,

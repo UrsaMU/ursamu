@@ -40,16 +40,16 @@ describe("/tdd-audit @desc", () => {
     assertFalse(PLANE_RX.test("../etc"));
     assertFalse(PLANE_RX.test("../../passwd"));
     assertFalse(PLANE_RX.test("<script>"));
-    assertFalse(PLANE_RX.test("Penumbra"));      // uppercase
+    assertFalse(PLANE_RX.test("Penumbra")); // uppercase
     assertFalse(PLANE_RX.test("PENUMBRA"));
-    assertFalse(PLANE_RX.test("deep umbra"));    // space
-    assertFalse(PLANE_RX.test("deep.umbra"));    // dot
-    assertFalse(PLANE_RX.test("-leading"));      // must start with [a-z]
-    assertFalse(PLANE_RX.test("9digit"));        // must start with [a-z]
-    assertFalse(PLANE_RX.test(""));              // empty
-    assertFalse(PLANE_RX.test("plane/sub"));     // slash
-    assertFalse(PLANE_RX.test("plane$"));        // mongo operator
-    assertFalse(PLANE_RX.test("__proto__"));     // proto pollution form
+    assertFalse(PLANE_RX.test("deep umbra")); // space
+    assertFalse(PLANE_RX.test("deep.umbra")); // dot
+    assertFalse(PLANE_RX.test("-leading")); // must start with [a-z]
+    assertFalse(PLANE_RX.test("9digit")); // must start with [a-z]
+    assertFalse(PLANE_RX.test("")); // empty
+    assertFalse(PLANE_RX.test("plane/sub")); // slash
+    assertFalse(PLANE_RX.test("plane$")); // mongo operator
+    assertFalse(PLANE_RX.test("__proto__")); // proto pollution form
 
     // and source must reference the same regex, with a clear rejection path:
     assert(
@@ -88,7 +88,9 @@ describe("/tdd-audit @desc", () => {
     );
     // Source must NOT contain a silent slice/substring of value down to MAX_DESC.
     assertFalse(
-      /value\.slice\(0,\s*MAX_DESC\)|value\.substring\(0,\s*MAX_DESC\)/.test(DESC_SRC),
+      /value\.slice\(0,\s*MAX_DESC\)|value\.substring\(0,\s*MAX_DESC\)/.test(
+        DESC_SRC,
+      ),
       "value must never be silently truncated to MAX_DESC",
     );
     // sanity: cap is what we expect
@@ -101,7 +103,9 @@ describe("/tdd-audit @desc", () => {
     //   fieldKey = "state.description"
     //   fieldKey = `state.${switchArg}Description`
     const explicit = /fieldKey\s*=\s*"state\.description"/.test(DESC_SRC);
-    const planeKey = /fieldKey\s*=\s*`state\.\$\{switchArg\}Description`/.test(DESC_SRC);
+    const planeKey = /fieldKey\s*=\s*`state\.\$\{switchArg\}Description`/.test(
+      DESC_SRC,
+    );
     assert(explicit, "no-switch path must write to state.description");
     assert(planeKey, "switch path must always suffix `Description`");
 

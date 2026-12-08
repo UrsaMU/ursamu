@@ -19,25 +19,44 @@ const GIFT_SRC = await Deno.readTextFile(
 
 function mkChar(over: Partial<IWoDChar> = {}): IWoDChar {
   return {
-    id: "c", playerId: "p", splat: "wta", status: "approved", chargenStep: 6,
+    id: "c",
+    playerId: "p",
+    splat: "wta",
+    status: "approved",
+    chargenStep: 6,
     concept: "",
     attributePriority: ["", "", ""] as [string, string, string],
     attributes: {
-      Strength: 2, Dexterity: 2, Stamina: 2,
-      Charisma: 2, Manipulation: 2, Appearance: 2,
-      Perception: 3, Intelligence: 3, Wits: 3,
+      Strength: 2,
+      Dexterity: 2,
+      Stamina: 2,
+      Charisma: 2,
+      Manipulation: 2,
+      Appearance: 2,
+      Perception: 3,
+      Intelligence: 3,
+      Wits: 3,
     },
     attributeSpecialties: {},
     abilityPriority: ["", "", ""] as [string, string, string],
     abilities: { Empathy: 2, Occult: 2, "Primal-Urge": 1 },
     abilitySpecialties: {},
     backgrounds: {},
-    willpower: 6, willpowerCurrent: 6,
-    rage: 3, rageCurrent: 3,
-    gnosis: 4, gnosisCurrent: 4,
-    freebiesRemaining: 0, freebiesLog: [],
-    xpTotal: 0, xpSpent: 0, notes: [], staffNotes: "",
-    statLog: [], createdAt: 0, updatedAt: 0,
+    willpower: 6,
+    willpowerCurrent: 6,
+    rage: 3,
+    rageCurrent: 3,
+    gnosis: 4,
+    gnosisCurrent: 4,
+    freebiesRemaining: 0,
+    freebiesLog: [],
+    xpTotal: 0,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     gifts: [],
     ...over,
   };
@@ -96,9 +115,11 @@ describe("/tdd-audit gift action data", () => {
   // 3. Action-bearing gift still blocked by frenzy gate at command layer.
   it("frenzy gate runs BEFORE activateGift in command source", () => {
     const frenIdx = GIFT_SRC.indexOf("frenzyBlockMessage(char");
-    const actIdx  = GIFT_SRC.indexOf("activateGift(char");
-    assert(frenIdx > 0 && actIdx > frenIdx,
-      "frenzy gate must precede activateGift");
+    const actIdx = GIFT_SRC.indexOf("activateGift(char");
+    assert(
+      frenIdx > 0 && actIdx > frenIdx,
+      "frenzy gate must precede activateGift",
+    );
     const c = mkChar({ frenzyState: "berserk", gifts: ["Mother's Touch"] });
     assert(frenzyBlockMessage(c, "activate a gift")?.includes("berserk"));
   });
@@ -115,12 +136,18 @@ describe("/tdd-audit gift action data", () => {
   it("hook emits with action fields and follows saveChar", () => {
     const saveIdx = GIFT_SRC.indexOf("await saveChar(char)");
     const hookIdx = GIFT_SRC.indexOf('gameHooks.emit("wod20th:gift-used"');
-    assert(saveIdx > 0 && hookIdx > saveIdx,
-      "wod20th:gift-used hook must fire AFTER saveChar(char)");
-    assert(/costBreakdown:\s*breakdown/.test(GIFT_SRC),
-      "hook payload must include the structured costBreakdown");
-    assert(/netSuccesses:\s*result\.roll\?\.netSuccesses/.test(GIFT_SRC),
-      "hook payload must include roll netSuccesses when present");
+    assert(
+      saveIdx > 0 && hookIdx > saveIdx,
+      "wod20th:gift-used hook must fire AFTER saveChar(char)",
+    );
+    assert(
+      /costBreakdown:\s*breakdown/.test(GIFT_SRC),
+      "hook payload must include the structured costBreakdown",
+    );
+    assert(
+      /netSuccesses:\s*result\.roll\?\.netSuccesses/.test(GIFT_SRC),
+      "hook payload must include roll netSuccesses when present",
+    );
   });
 
   // 6. Successful activation returns roll + description.
@@ -159,11 +186,38 @@ describe("/tdd-audit gift action data", () => {
   // 9. Audit: declared roll pools must reference valid traits.
   it("every action.roll.pool resolves on a fully-statted character", () => {
     const stocked = mkChar({
-      attributes: { Strength: 5, Dexterity: 5, Stamina: 5, Charisma: 5, Manipulation: 5, Appearance: 5, Perception: 5, Intelligence: 5, Wits: 5 },
-      abilities: { Empathy: 3, Occult: 3, "Primal-Urge": 3, Medicine: 3, Leadership: 3, Crafts: 3, Survival: 3, Enigmas: 3, Performance: 3, Intimidation: 3, Brawl: 3, Firearms: 3, Technology: 3 },
-      gnosis: 10, gnosisCurrent: 10,
-      rage: 10, rageCurrent: 10,
-      willpower: 10, willpowerCurrent: 10,
+      attributes: {
+        Strength: 5,
+        Dexterity: 5,
+        Stamina: 5,
+        Charisma: 5,
+        Manipulation: 5,
+        Appearance: 5,
+        Perception: 5,
+        Intelligence: 5,
+        Wits: 5,
+      },
+      abilities: {
+        Empathy: 3,
+        Occult: 3,
+        "Primal-Urge": 3,
+        Medicine: 3,
+        Leadership: 3,
+        Crafts: 3,
+        Survival: 3,
+        Enigmas: 3,
+        Performance: 3,
+        Intimidation: 3,
+        Brawl: 3,
+        Firearms: 3,
+        Technology: 3,
+      },
+      gnosis: 10,
+      gnosisCurrent: 10,
+      rage: 10,
+      rageCurrent: 10,
+      willpower: 10,
+      willpowerCurrent: 10,
     });
     for (const [slug, def] of Object.entries(WTA_GIFTS)) {
       if (!def.action?.roll) continue;

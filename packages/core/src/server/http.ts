@@ -13,14 +13,24 @@ type RouteHandler = (
   remoteAddr?: string,
 ) => Promise<Response>;
 
-interface RouteEntry { method: string; path: string; handler: RouteHandler; }
-interface RateEntry  { count: number; resetAt: number; }
+interface RouteEntry {
+  method: string;
+  path: string;
+  handler: RouteHandler;
+}
+interface RateEntry {
+  count: number;
+  resetAt: number;
+}
 
-const HTTP_RATE_LIMIT    = 10;
-const HTTP_RATE_WINDOW   = 1000;
+const HTTP_RATE_LIMIT = 10;
+const HTTP_RATE_WINDOW = 1000;
 
 const _routes: RouteEntry[] = [];
-const _sseStreams = new Map<string, ReadableStreamDefaultController<Uint8Array>>();
+const _sseStreams = new Map<
+  string,
+  ReadableStreamDefaultController<Uint8Array>
+>();
 const _rateLimits = new Map<string, RateEntry>();
 const enc = new TextEncoder();
 
@@ -43,7 +53,7 @@ export function formatRemoteAddr(addr: Deno.Addr | undefined): string {
 }
 
 function isRateLimited(socketId: string): boolean {
-  const now   = Date.now();
+  const now = Date.now();
   const entry = _rateLimits.get(socketId);
   if (!entry || now >= entry.resetAt) {
     _rateLimits.set(socketId, { count: 1, resetAt: now + HTTP_RATE_WINDOW });
@@ -53,7 +63,11 @@ function isRateLimited(socketId: string): boolean {
   return entry.count > HTTP_RATE_LIMIT;
 }
 
-export function registerRoute(method: string, path: string, handler: RouteHandler): void {
+export function registerRoute(
+  method: string,
+  path: string,
+  handler: RouteHandler,
+): void {
   _routes.push({ method: method.toUpperCase(), path, handler });
 }
 
@@ -61,7 +75,10 @@ function sseEvent(msg: string): Uint8Array {
   return enc.encode(`data: ${msg}\n\n`);
 }
 
-function matchRoute(method: string, pathname: string): { entry: RouteEntry; params: Record<string, string> } | null {
+function matchRoute(
+  method: string,
+  pathname: string,
+): { entry: RouteEntry; params: Record<string, string> } | null {
   for (const entry of _routes) {
     if (entry.method !== method) continue;
     if (entry.path === pathname) return { entry, params: {} };
@@ -88,11 +105,11 @@ function handleSse(socketId: string): Response {
   });
   return new Response(stream, {
     headers: {
-      "content-type":  "text/event-stream",
+      "content-type": "text/event-stream",
       "cache-control": "no-cache",
-      "connection":    "keep-alive",
+      "connection": "keep-alive",
       // Client reads this to learn its server-assigned ID for POST /input.
-      "x-socket-id":   socketId,
+      "x-socket-id": socketId,
     },
   });
 }
@@ -138,7 +155,9 @@ async function handleInput(req: Request): Promise<Response> {
     send: (msg: string) => {
       const ctrl = _sseStreams.get(socketId);
       if (ctrl) {
-        try { ctrl.enqueue(sseEvent(msg)); } catch { /* stream closed */ }
+        try {
+          ctrl.enqueue(sseEvent(msg));
+        } catch { /* stream closed */ }
       }
     },
   };
@@ -165,8 +184,7 @@ function sendSse(socketId: string, msg: string): void {
 }
 
 /** Default CSP: lock down third parties; allow same-origin app assets. */
-const DEFAULT_CSP =
-  "default-src 'none'; script-src 'self'; " +
+const DEFAULT_CSP = "default-src 'none'; script-src 'self'; " +
   "style-src 'self' https://fonts.googleapis.com; " +
   "img-src 'self' data:; " +
   "font-src 'self' data: https://fonts.gstatic.com; " +
@@ -178,7 +196,9 @@ function corsAllowOrigin(req: Request): string {
     getConfig<string>("server.corsOrigins", "*")).trim() || "*";
   const origin = req.headers.get("origin") ?? "";
   if (configured === "*") return origin || "*";
-  const allowed = configured.split(",").map((item) => item.trim()).filter(Boolean);
+  const allowed = configured.split(",").map((item) => item.trim()).filter(
+    Boolean,
+  );
   if (origin && allowed.includes(origin)) return origin;
   return allowed[0] ?? "*";
 }
@@ -186,8 +206,14 @@ function corsAllowOrigin(req: Request): string {
 function applyCors(req: Request, h: Headers): void {
   const allow = corsAllowOrigin(req);
   h.set("access-control-allow-origin", allow);
-  h.set("access-control-allow-methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-  h.set("access-control-allow-headers", "Content-Type, Authorization, X-Socket-Id");
+  h.set(
+    "access-control-allow-methods",
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  );
+  h.set(
+    "access-control-allow-headers",
+    "Content-Type, Authorization, X-Socket-Id",
+  );
   h.set("access-control-max-age", "86400");
   if (allow !== "*") {
     const vary = h.get("vary");
@@ -292,9 +318,13 @@ export const httpTransport: ITransport = {
   name: "http",
 
   async start(): Promise<void> {
-    const port = getConfig<number>("server.apiPort", getConfig<number>("server.port", 4203));
-    _server = Deno.serve({ port }, (req, info) =>
-      secureRequestHandler(req, info)
+    const port = getConfig<number>(
+      "server.apiPort",
+      getConfig<number>("server.port", 4203),
+    );
+    _server = Deno.serve(
+      { port },
+      (req, info) => secureRequestHandler(req, info),
     );
     // Register SSE sender so broadcast/send.ts can reach SSE streams
     const { registerSender } = await import("../broadcast/send.ts");

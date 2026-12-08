@@ -73,8 +73,7 @@ export async function handleHelpCommand(
     return ephemeralEmbeds([{
       color: 0xe74c3c,
       title: "Help error",
-      description:
-        "Something went wrong loading help. Try again in a moment.",
+      description: "Something went wrong loading help. Try again in a moment.",
     }]);
   }
 }

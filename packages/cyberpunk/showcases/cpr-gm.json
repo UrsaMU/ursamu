@@ -5,7 +5,19 @@
   "setup": {
     "targets": {
       "V": {
-        "stats": { "int": 6, "ref": 8, "dex": 7, "tech": 5, "cool": 7, "will": 6, "luck": 6, "move": 6, "body": 7, "emp": 6, "empBase": 7 },
+        "stats": {
+          "int": 6,
+          "ref": 8,
+          "dex": 7,
+          "tech": 5,
+          "cool": 7,
+          "will": 6,
+          "luck": 6,
+          "move": 6,
+          "body": 7,
+          "emp": 6,
+          "empBase": 7
+        },
         "hp": { "max": 45, "current": 30 },
         "swThreshold": 23,
         "deathSave": 7,
@@ -13,11 +25,24 @@
         "role": "solo",
         "roleRank": 4,
         "roleData": {},
-        "skills": { "athletics": 6, "brawling": 4, "evasion": 6, "handgun": 6, "perception": 6, "shoulder_arms": 6, "stealth": 4 },
+        "skills": {
+          "athletics": 6,
+          "brawling": 4,
+          "evasion": 6,
+          "handgun": 6,
+          "perception": 6,
+          "shoulder_arms": 6,
+          "stealth": 4
+        },
         "luckRemaining": 6,
         "woundState": "lightly",
         "criticalInjuries": [],
-        "armorBody": { "name": "Light Armorjack", "sp": 11, "currentSp": 9, "penalty": 0 },
+        "armorBody": {
+          "name": "Light Armorjack",
+          "sp": 11,
+          "currentSp": 9,
+          "penalty": 0
+        },
         "armorHead": null,
         "cyberware": [],
         "humanityLoss": 0,
@@ -27,7 +52,10 @@
         "reputationDeeds": [],
         "eurodollars": 2550,
         "lifestyle": { "tier": "streetrat", "nextDueDate": 9999999999999 },
-        "lifepath": { "culturalOrigin": "North American", "language": "English" },
+        "lifepath": {
+          "culturalOrigin": "North American",
+          "language": "English"
+        },
         "chargenComplete": true,
         "chargenStage": "complete",
         "chargenMethod": "complete",
@@ -38,18 +66,62 @@
         "ipLifetime": 0
       },
       "T-Bug": {
-        "stats": { "int": 7, "ref": 6, "dex": 5, "tech": 9, "cool": 5, "will": 6, "luck": 5, "move": 5, "body": 5, "emp": 6, "empBase": 7 },
+        "stats": {
+          "int": 7,
+          "ref": 6,
+          "dex": 5,
+          "tech": 9,
+          "cool": 5,
+          "will": 6,
+          "luck": 5,
+          "move": 5,
+          "body": 5,
+          "emp": 6,
+          "empBase": 7
+        },
         "hp": { "max": 35, "current": 35 },
-        "swThreshold": 18, "deathSave": 5, "deathSavePenalty": 0,
-        "role": "tech", "roleRank": 4, "roleData": { "specialty": "fabrication", "specialtyRank": 0 },
-        "skills": { "athletics": 3, "basic_tech": 6, "brawling": 2, "education": 5, "electronics": 6, "evasion": 3, "fabrication": 6, "handgun": 3, "perception": 4 },
-        "luckRemaining": 5, "woundState": "healthy", "criticalInjuries": [],
-        "armorBody": { "name": "Kevlar", "sp": 7, "currentSp": 7, "penalty": 0 }, "armorHead": null,
-        "cyberware": [], "humanityLoss": 0, "bodysculpt": [], "activeEffects": [],
-        "reputation": 2, "reputationDeeds": [], "eurodollars": 3000,
-        "lifestyle": { "tier": "streetrat", "nextDueDate": 9999999999999 }, "lifepath": {},
-        "chargenComplete": true, "chargenStage": "complete", "chargenMethod": "complete",
-        "restTimer": null, "humanityGainedAt": null, "locationEffects": []
+        "swThreshold": 18,
+        "deathSave": 5,
+        "deathSavePenalty": 0,
+        "role": "tech",
+        "roleRank": 4,
+        "roleData": { "specialty": "fabrication", "specialtyRank": 0 },
+        "skills": {
+          "athletics": 3,
+          "basic_tech": 6,
+          "brawling": 2,
+          "education": 5,
+          "electronics": 6,
+          "evasion": 3,
+          "fabrication": 6,
+          "handgun": 3,
+          "perception": 4
+        },
+        "luckRemaining": 5,
+        "woundState": "healthy",
+        "criticalInjuries": [],
+        "armorBody": {
+          "name": "Kevlar",
+          "sp": 7,
+          "currentSp": 7,
+          "penalty": 0
+        },
+        "armorHead": null,
+        "cyberware": [],
+        "humanityLoss": 0,
+        "bodysculpt": [],
+        "activeEffects": [],
+        "reputation": 2,
+        "reputationDeeds": [],
+        "eurodollars": 3000,
+        "lifestyle": { "tier": "streetrat", "nextDueDate": 9999999999999 },
+        "lifepath": {},
+        "chargenComplete": true,
+        "chargenStage": "complete",
+        "chargenMethod": "complete",
+        "restTimer": null,
+        "humanityGainedAt": null,
+        "locationEffects": []
       }
     }
   },

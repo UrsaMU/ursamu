@@ -5,11 +5,33 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter } from "../db/schemas.ts";
 import { LIFESTYLES } from "../data/lifestyles.ts";
-import { applyDrug, pruneExpiredEffects, isDrugActive, purgeAllDrugEffects } from "../engine/economy.ts";
+import {
+  applyDrug,
+  isDrugActive,
+  pruneExpiredEffects,
+  purgeAllDrugEffects,
+} from "../engine/economy.ts";
 import { getDrug } from "../data/drugs.ts";
-import { emitLifestylePaid, emitDrugEffectApplied } from "../engine/emitters.ts";
+import {
+  emitDrugEffectApplied,
+  emitLifestylePaid,
+} from "../engine/emitters.ts";
 import { parsePositiveInt } from "../engine/validation.ts";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row, wrap, grid } from "./chargen.ts";
+import {
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  grid,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+  wrap,
+} from "./chargen.ts";
 
 // -- +eb -----------------------------------------------------------------------
 
@@ -34,15 +56,18 @@ Examples:
     const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     if (!sw) {
       u.send([
         bar(),
         hdr("ACCOUNT BALANCE"),
         bar(),
-        row("HANDLE",  val(u.util.displayName(u.me, u.me))),
-        row("EDDIES",  `${val(cpr.eurodollars.toLocaleString())} ${dim("eb")}`),
+        row("HANDLE", val(u.util.displayName(u.me, u.me))),
+        row("EDDIES", `${val(cpr.eurodollars.toLocaleString())} ${dim("eb")}`),
         bar(),
       ].join("\r\n"));
       return;
@@ -52,49 +77,96 @@ Examples:
       const [targetName, amtStr] = arg.split("=");
       const amount = parseInt(amtStr, 10);
       if (!targetName || isNaN(amount) || amount < 1) {
-        u.send(`${ERR}Usage: ${val("+eb/pay <target>=<amount>")}`); return;
+        u.send(`${ERR}Usage: ${val("+eb/pay <target>=<amount>")}`);
+        return;
       }
       if (cpr.eurodollars < amount) {
-        u.send(`${ERR}Insufficient funds. You have ${val(cpr.eurodollars.toLocaleString())} ${dim("eb")}.`); return;
+        u.send(
+          `${ERR}Insufficient funds. You have ${
+            val(cpr.eurodollars.toLocaleString())
+          } ${dim("eb")}.`,
+        );
+        return;
       }
 
       const target = await u.util.target(u.me, targetName.trim(), false);
-      if (!target) { u.send(`${ERR}Target not found nearby.`); return; }
+      if (!target) {
+        u.send(`${ERR}Target not found nearby.`);
+        return;
+      }
       const targetCpr = target.state.cpr as ICPRCharacter | undefined;
       if (!targetCpr?.chargenComplete) {
-        u.send(`${ERR}${u.util.displayName(target, u.me)} has no active account.`); return;
+        u.send(
+          `${ERR}${u.util.displayName(target, u.me)} has no active account.`,
+        );
+        return;
       }
 
       await u.db.modify(u.me.id, "$inc", { "state.cpr.eurodollars": -amount });
       await u.db.modify(target.id, "$inc", { "state.cpr.eurodollars": amount });
-      u.send(`${OK}Wired ${val(amount.toLocaleString())} ${dim("eb")} to ${acc(u.util.displayName(target, u.me))}.`);
-      u.send(`${OK}${acc(u.util.displayName(u.me, target))} wired you ${val(amount.toLocaleString())} ${dim("eb")}.`, target.id);
+      u.send(
+        `${OK}Wired ${val(amount.toLocaleString())} ${dim("eb")} to ${
+          acc(u.util.displayName(target, u.me))
+        }.`,
+      );
+      u.send(
+        `${OK}${acc(u.util.displayName(u.me, target))} wired you ${
+          val(amount.toLocaleString())
+        } ${dim("eb")}.`,
+        target.id,
+      );
       return;
     }
 
     const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard");
-    if (!isAdmin) { u.send(`${ERR}Only admins can use that switch.`); return; }
+    if (!isAdmin) {
+      u.send(`${ERR}Only admins can use that switch.`);
+      return;
+    }
 
     if (sw === "give") {
       const [targetName, amtStr] = arg.split("=");
       const amount = parsePositiveInt(amtStr ?? "");
       if (!targetName || amount === null) {
-        u.send(`${ERR}Usage: ${val("+eb/give <target>=<amount>")}  ${dim("(amount must be a positive integer)")}`); return;
+        u.send(
+          `${ERR}Usage: ${val("+eb/give <target>=<amount>")}  ${
+            dim("(amount must be a positive integer)")
+          }`,
+        );
+        return;
       }
       const target = await u.util.target(u.me, targetName.trim(), true);
-      if (!target) { u.send(`${ERR}Target not found.`); return; }
+      if (!target) {
+        u.send(`${ERR}Target not found.`);
+        return;
+      }
       await u.db.modify(target.id, "$inc", { "state.cpr.eurodollars": amount });
-      u.send(`${OK}Injected ${val(amount.toLocaleString())} ${dim("eb")} into ${acc(u.util.displayName(target, u.me))}'s account.`);
+      u.send(
+        `${OK}Injected ${val(amount.toLocaleString())} ${dim("eb")} into ${
+          acc(u.util.displayName(target, u.me))
+        }'s account.`,
+      );
       return;
     }
 
     if (sw === "receive") {
       const amount = parsePositiveInt(arg);
       if (amount === null) {
-        u.send(`${ERR}Usage: ${val("+eb/receive <amount>")}  ${dim("(amount must be a positive integer)")}`); return;
+        u.send(
+          `${ERR}Usage: ${val("+eb/receive <amount>")}  ${
+            dim("(amount must be a positive integer)")
+          }`,
+        );
+        return;
       }
       await u.db.modify(u.me.id, "$inc", { "state.cpr.eurodollars": amount });
-      u.send(`${OK}${val("+" + amount.toLocaleString())} ${dim("eb")} -- new balance: ${val((cpr.eurodollars + amount).toLocaleString())} ${dim("eb")}`);
+      u.send(
+        `${OK}${val("+" + amount.toLocaleString())} ${
+          dim("eb")
+        } -- new balance: ${val((cpr.eurodollars + amount).toLocaleString())} ${
+          dim("eb")
+        }`,
+      );
     }
   },
 });
@@ -124,24 +196,40 @@ Examples:
     const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     if (!sw || sw === "view") {
       const ls = LIFESTYLES.find((l) => l.name === cpr.lifestyle?.tier);
       if (!ls) {
-        u.send(`${ARR}No lifestyle set. Use ${val("+lifestyle/set <tier>")} to choose one.`); return;
+        u.send(
+          `${ARR}No lifestyle set. Use ${
+            val("+lifestyle/set <tier>")
+          } to choose one.`,
+        );
+        return;
       }
-      const dueDate = cpr.lifestyle ? new Date(cpr.lifestyle.nextDueDate).toLocaleDateString() : "N/A";
-      const overdue = cpr.lifestyle ? Date.now() >= cpr.lifestyle.nextDueDate : false;
+      const dueDate = cpr.lifestyle
+        ? new Date(cpr.lifestyle.nextDueDate).toLocaleDateString()
+        : "N/A";
+      const overdue = cpr.lifestyle
+        ? Date.now() >= cpr.lifestyle.nextDueDate
+        : false;
       u.send([
         bar(),
         hdr("LIFESTYLE STATUS"),
         bar(),
-        row("TIER",      val(ls.displayName)),
-        row("MONTHLY",   `${val(ls.monthlyCostEb.toLocaleString())} ${dim("eb/month")}`),
-        row("NEXT DUE",  overdue
-          ? `${val(dueDate)} %cr[OVERDUE]%cn`
-          : val(dueDate)),
+        row("TIER", val(ls.displayName)),
+        row(
+          "MONTHLY",
+          `${val(ls.monthlyCostEb.toLocaleString())} ${dim("eb/month")}`,
+        ),
+        row(
+          "NEXT DUE",
+          overdue ? `${val(dueDate)} %cr[OVERDUE]%cn` : val(dueDate),
+        ),
         bar(),
       ].join("\r\n"));
       return;
@@ -150,26 +238,58 @@ Examples:
     if (sw === "set") {
       const ls = LIFESTYLES.find((l) => l.name === arg.toLowerCase());
       if (!ls) {
-        u.send(`${ERR}Unknown tier. Valid: ${LIFESTYLES.map((l) => acc(l.name)).join(dim(", "))}`); return;
+        u.send(
+          `${ERR}Unknown tier. Valid: ${
+            LIFESTYLES.map((l) => acc(l.name)).join(dim(", "))
+          }`,
+        );
+        return;
       }
       const nextDueDate = Date.now() + 30 * 24 * 60 * 60 * 1000;
-      await u.db.modify(u.me.id, "$set", { "state.cpr.lifestyle": { tier: ls.name, nextDueDate } });
-      u.send(`${OK}Lifestyle set to ${val(ls.displayName)}. First payment due in ${dim("30 days")}.`);
+      await u.db.modify(u.me.id, "$set", {
+        "state.cpr.lifestyle": { tier: ls.name, nextDueDate },
+      });
+      u.send(
+        `${OK}Lifestyle set to ${val(ls.displayName)}. First payment due in ${
+          dim("30 days")
+        }.`,
+      );
       return;
     }
 
     if (sw === "pay") {
-      if (!cpr.lifestyle) { u.send(`${ERR}No lifestyle set.`); return; }
+      if (!cpr.lifestyle) {
+        u.send(`${ERR}No lifestyle set.`);
+        return;
+      }
       const ls = LIFESTYLES.find((l) => l.name === cpr.lifestyle!.tier);
-      if (!ls) { u.send(`${ERR}Lifestyle data not found.`); return; }
+      if (!ls) {
+        u.send(`${ERR}Lifestyle data not found.`);
+        return;
+      }
       if (cpr.eurodollars < ls.monthlyCostEb) {
-        u.send(`${ERR}Insufficient funds. ${val(ls.monthlyCostEb.toLocaleString())} ${dim("eb")} required, you have ${val(cpr.eurodollars.toLocaleString())} ${dim("eb")}.`); return;
+        u.send(
+          `${ERR}Insufficient funds. ${
+            val(ls.monthlyCostEb.toLocaleString())
+          } ${dim("eb")} required, you have ${
+            val(cpr.eurodollars.toLocaleString())
+          } ${dim("eb")}.`,
+        );
+        return;
       }
       const nextDueDate = Date.now() + 30 * 24 * 60 * 60 * 1000;
-      await u.db.modify(u.me.id, "$inc", { "state.cpr.eurodollars": -ls.monthlyCostEb });
-      await u.db.modify(u.me.id, "$set", { "state.cpr.lifestyle.nextDueDate": nextDueDate });
+      await u.db.modify(u.me.id, "$inc", {
+        "state.cpr.eurodollars": -ls.monthlyCostEb,
+      });
+      await u.db.modify(u.me.id, "$set", {
+        "state.cpr.lifestyle.nextDueDate": nextDueDate,
+      });
       await emitLifestylePaid(u.me, ls.name, ls.monthlyCostEb);
-      u.send(`${OK}Paid ${val(ls.monthlyCostEb.toLocaleString())} ${dim("eb")} for ${val(ls.displayName)} lifestyle. Next due in ${dim("30 days")}.`);
+      u.send(
+        `${OK}Paid ${val(ls.monthlyCostEb.toLocaleString())} ${dim("eb")} for ${
+          val(ls.displayName)
+        } lifestyle. Next due in ${dim("30 days")}.`,
+      );
     }
   },
 });
@@ -198,7 +318,10 @@ Examples:
     const sw = (u.cmd.args[0] ?? "list").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim().toLowerCase();
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     if (sw === "list") {
       const { DRUGS } = await import("../data/drugs.ts");
@@ -208,19 +331,23 @@ Examples:
         bar(),
       ];
       for (const d of DRUGS) {
-        const dur = d.durationMs === 0 ? dim("instant") : dim(`${Math.round(d.durationMs / 60000)}m`);
+        const dur = d.durationMs === 0
+          ? dim("instant")
+          : dim(`${Math.round(d.durationMs / 60000)}m`);
         const name = acc(d.name.replace(/_/g, " "));
         lines.push(`  ${name}  [${dur}]`);
         lines.push(...wrap(d.effects, 74, "    "));
       }
       lines.push(bar());
-      u.send(lines.join("\r\n")); return;
+      u.send(lines.join("\r\n"));
+      return;
     }
 
     if (sw === "active") {
       const cleaned = pruneExpiredEffects(cpr.activeEffects);
       if (cleaned.length === 0) {
-        u.send(`${ARR}No active drug effects.`); return;
+        u.send(`${ARR}No active drug effects.`);
+        return;
       }
       const lines: string[] = [
         bar(),
@@ -228,32 +355,55 @@ Examples:
         bar(),
       ];
       for (const eff of cleaned) {
-        const remaining = Math.max(0, Math.round((eff.expiresAt - Date.now()) / 60000));
-        lines.push(row(acc(eff.drug), `${dim(eff.effect)}  ${val(remaining + "m")} ${dim("remaining")}`));
+        const remaining = Math.max(
+          0,
+          Math.round((eff.expiresAt - Date.now()) / 60000),
+        );
+        lines.push(
+          row(
+            acc(eff.drug),
+            `${dim(eff.effect)}  ${val(remaining + "m")} ${dim("remaining")}`,
+          ),
+        );
       }
       lines.push(bar());
-      u.send(lines.join("\r\n")); return;
+      u.send(lines.join("\r\n"));
+      return;
     }
 
     if (sw === "use") {
-      if (!arg) { u.send(`${ARR}Specify a drug: ${val("+drug/use <name>")}`); return; }
+      if (!arg) {
+        u.send(`${ARR}Specify a drug: ${val("+drug/use <name>")}`);
+        return;
+      }
       const drugName = arg.replace(/ /g, "_");
       const def = getDrug(drugName);
       if (!def) {
-        u.send(`${ERR}Unknown drug ${val('"' + arg + '"')}. Type ${val("+drug/list")}.`); return;
+        u.send(
+          `${ERR}Unknown drug ${val('"' + arg + '"')}. Type ${
+            val("+drug/list")
+          }.`,
+        );
+        return;
       }
 
       const { newEffects, isInstant, effect } = applyDrug(cpr, drugName);
       if (isInstant) {
-        u.send(`${OK}You use ${val(def.name.replace(/_/g, " "))} -- ${dim(effect)}`);
+        u.send(
+          `${OK}You use ${val(def.name.replace(/_/g, " "))} -- ${dim(effect)}`,
+        );
         if (drugName === "rapidetox") {
           await u.db.modify(u.me.id, "$set", { "state.cpr.activeEffects": [] });
           u.send(`${OK}All drug effects purged by ${acc("Rapidetox")}.`);
         }
       } else {
-        await u.db.modify(u.me.id, "$set", { "state.cpr.activeEffects": newEffects });
+        await u.db.modify(u.me.id, "$set", {
+          "state.cpr.activeEffects": newEffects,
+        });
         await emitDrugEffectApplied(u.me, drugName, effect);
-        u.send(`${OK}You use ${val(def.name.replace(/_/g, " "))} -- ${dim(effect)}`);
+        u.send(
+          `${OK}You use ${val(def.name.replace(/_/g, " "))} -- ${dim(effect)}`,
+        );
       }
       return;
     }

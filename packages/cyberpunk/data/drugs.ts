@@ -81,7 +81,8 @@ export const DRUGS: IDrugDef[] = [
     costEb: 50,
     durationMs: 60 * 60 * 1000, // 1 hour
     durationDisplay: "1 hour",
-    effects: "Ignore Seriously Wounded penalties (-2 Actions, -6 MOVE) for 1 hour.",
+    effects:
+      "Ignore Seriously Wounded penalties (-2 Actions, -6 MOVE) for 1 hour.",
   },
   {
     name: "surge",
@@ -95,7 +96,8 @@ export const DRUGS: IDrugDef[] = [
     costEb: 50,
     durationMs: 24 * 60 * 60 * 1000, // 24 hours
     durationDisplay: "24 hours",
-    effects: "Function normally without sleep for 24 hours. After: must sleep 12 hours.",
+    effects:
+      "Function normally without sleep for 24 hours. After: must sleep 12 hours.",
   },
   {
     name: "synthcoke",
@@ -124,7 +126,8 @@ export const DRUGS: IDrugDef[] = [
     costEb: 10,
     durationMs: 4 * 60 * 60 * 1000, // 4 hours
     durationDisplay: "4 hours",
-    effects: "Powerful narcotic. All DEX, REF actions at -2. Pain insensitivity.",
+    effects:
+      "Powerful narcotic. All DEX, REF actions at -2. Pain insensitivity.",
     sideEffects: "Highly addictive. HL 1d6 per binge.",
     hl: 0,
   },
@@ -138,7 +141,8 @@ export const DRUGS: IDrugDef[] = [
     costEb: 10,
     durationMs: 2 * 60 * 60 * 1000, // 2 hours
     durationDisplay: "2 hours",
-    effects: "Endorphin booster. +1 to all actions. Ignores wound penalties for 1 round.",
+    effects:
+      "Endorphin booster. +1 to all actions. Ignores wound penalties for 1 round.",
     sideEffects: "Addictive. Crash: -1 to all actions for 4 hours after.",
   },
   {
@@ -151,8 +155,10 @@ export const DRUGS: IDrugDef[] = [
     costEb: 50,
     durationMs: 24 * 60 * 60 * 1000, // 24 hours
     durationDisplay: "24 hours",
-    effects: "+2 REF, +2 BODY while active. Ignore pain penalties. Extremely aggressive.",
-    sideEffects: "Extremely addictive. HL 2d6 per use. Avoiding secondary effect returns 2d6 Humanity Loss. May trigger cyberpsychosis-like behavior.",
+    effects:
+      "+2 REF, +2 BODY while active. Ignore pain penalties. Extremely aggressive.",
+    sideEffects:
+      "Extremely addictive. HL 2d6 per use. Avoiding secondary effect returns 2d6 Humanity Loss. May trigger cyberpsychosis-like behavior.",
     hl: 0,
   },
   {
@@ -183,7 +189,8 @@ export const DRUGS: IDrugDef[] = [
     durationMs: 24 * 60 * 60 * 1000, // 24 hours
     durationDisplay: "24 hours",
     effects: "+2 INT for duration.",
-    sideEffects: "After duration: Seriously Wounded penalties apply regardless of HP for 1 hour.",
+    sideEffects:
+      "After duration: Seriously Wounded penalties apply regardless of HP for 1 hour.",
   },
   {
     name: "smash",
@@ -195,8 +202,10 @@ export const DRUGS: IDrugDef[] = [
     costEb: 100,
     durationMs: 8 * 60 * 60 * 1000, // 8 hours
     durationDisplay: "8 hours",
-    effects: "+2 to Performance, Conversation, Persuasion, Acting, Dance checks. Social euphoric.",
-    sideEffects: "Highly addictive. Crash causes mood crash and mild depression.",
+    effects:
+      "+2 to Performance, Conversation, Persuasion, Acting, Dance checks. Social euphoric.",
+    sideEffects:
+      "Highly addictive. Crash causes mood crash and mild depression.",
   },
   {
     name: "blue_glass",
@@ -208,8 +217,10 @@ export const DRUGS: IDrugDef[] = [
     costEb: 20,
     durationMs: 0, // duration varies; narrative effect only
     durationDisplay: "Varies",
-    effects: "User experiences vivid hallucinations (narrative effect, no stat modifier).",
-    sideEffects: "Disorienting. May cause panic or euphoria depending on set and setting.",
+    effects:
+      "User experiences vivid hallucinations (narrative effect, no stat modifier).",
+    sideEffects:
+      "Disorienting. May cause panic or euphoria depending on set and setting.",
   },
 ];
 

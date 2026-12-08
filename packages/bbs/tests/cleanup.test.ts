@@ -8,13 +8,22 @@ import { describe, it } from "@std/testing/bdd";
 // Stubs
 // ---------------------------------------------------------------------------
 
-interface IPost { id: string; createdAt: number; timeout: number; }
-interface IBoard { num: number; timeout: number; archiveTo?: string; type: string; }
+interface IPost {
+  id: string;
+  createdAt: number;
+  timeout: number;
+}
+interface IBoard {
+  num: number;
+  timeout: number;
+  archiveTo?: string;
+  type: string;
+}
 
 function isExpired(post: IPost, boardTimeout: number, now: number): boolean {
   const postTimeout = post.timeout || boardTimeout;
   if (postTimeout <= 0) return false;
-  const ageMs   = now - post.createdAt;
+  const ageMs = now - post.createdAt;
   const limitMs = postTimeout * 24 * 60 * 60 * 1000;
   return ageMs > limitMs;
 }
@@ -63,13 +72,20 @@ describe("archive board behavior", () => {
       { num: 1, timeout: 30, type: "normal" },
       { num: 2, timeout: 30, type: "archive" },
     ];
-    const toProcess = boards.filter((b) => b.type !== "archive" && b.timeout > 0);
+    const toProcess = boards.filter((b) =>
+      b.type !== "archive" && b.timeout > 0
+    );
     assertEquals(toProcess.length, 1);
     assertEquals(toProcess[0].num, 1);
   });
 
   it("boards with archiveTo route expired posts to archive board", () => {
-    const board: IBoard = { num: 1, timeout: 30, archiveTo: "board-2", type: "normal" };
+    const board: IBoard = {
+      num: 1,
+      timeout: 30,
+      archiveTo: "board-2",
+      type: "normal",
+    };
     assertEquals(typeof board.archiveTo, "string");
     assertEquals(board.archiveTo, "board-2");
   });

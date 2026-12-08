@@ -5,9 +5,9 @@
 import { assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
+  canReadPageRest,
   isAdmin,
   isValidReadLock,
-  canReadPageRest,
 } from "../src/permissions.ts";
 import type { IUrsamuSDK } from "@ursamu/mush";
 
@@ -16,9 +16,12 @@ import type { IUrsamuSDK } from "@ursamu/mush";
 function mockU(flags: string[]): IUrsamuSDK {
   return {
     me: {
-      id: "p1", name: "TestPlayer",
+      id: "p1",
+      name: "TestPlayer",
       flags: new Set(flags),
-      state: {}, location: "2", contents: [],
+      state: {},
+      location: "2",
+      contents: [],
     },
     cmd: { name: "", original: "", args: [], switches: [] },
     send: () => {},

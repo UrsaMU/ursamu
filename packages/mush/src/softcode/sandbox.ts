@@ -9,17 +9,26 @@ import type { SDKContext } from "./sdk-service.ts";
 import { SDKService } from "./sdk-service.ts";
 import { runInWorker } from "./worker-runner.ts";
 import {
-  handleSend, handleBroadcast, handleNotify, handleRoomBroadcast,
-  handlePatch, handleTeleport, emitResultHooks,
+  emitResultHooks,
+  handleBroadcast,
+  handleNotify,
+  handlePatch,
+  handleRoomBroadcast,
+  handleSend,
+  handleTeleport,
 } from "./handlers/output.ts";
-import { handleDbMessage, handleAuthMessage } from "./handlers/db.ts";
+import { handleAuthMessage, handleDbMessage } from "./handlers/db.ts";
 import { handleSysMessage, handleTextMessage } from "./handlers/sys.ts";
 import { handleChanMessage } from "./handlers/chan.ts";
 import {
-  handleAttrMessage, handleFlagsMessage, handleUtilTargetMessage,
-  handleUtilParseDescMessage, handleTriggerMessage, handleEventsMessage,
+  handleAttrMessage,
+  handleEventsMessage,
+  handleFlagsMessage,
+  handleTriggerMessage,
+  handleUtilParseDescMessage,
+  handleUtilTargetMessage,
 } from "./handlers/objects.ts";
-import { handleForceMessage, handleEvalMessage } from "./handlers/exec.ts";
+import { handleEvalMessage, handleForceMessage } from "./handlers/exec.ts";
 
 // ---------------------------------------------------------------------------
 // Transpile cache
@@ -32,7 +41,10 @@ const _TRANSPILE_CACHE_MAX = 200;
 // Scoped DB update helper
 // ---------------------------------------------------------------------------
 
-export async function scopedUpdate(id: string, fields: Record<string, unknown>): Promise<void> {
+export async function scopedUpdate(
+  id: string,
+  fields: Record<string, unknown>,
+): Promise<void> {
   const { dbojs } = await import("../world/dbobjs.ts");
   await dbojs.modify({ id }, "$set", fields);
 }
@@ -46,7 +58,10 @@ const WORKER_URL = new URL("./worker.ts", import.meta.url);
 class LocalSandbox {
   private terminated = false;
 
-  eval(code: string, options?: { sdk?: unknown; context?: SDKContext }): Promise<unknown> {
+  eval(
+    code: string,
+    options?: { sdk?: unknown; context?: SDKContext },
+  ): Promise<unknown> {
     if (this.terminated) throw new Error("Sandbox is terminated");
     const context = options?.context;
 
@@ -58,53 +73,104 @@ class LocalSandbox {
 
         if (type === "result") {
           emitResultHooks(msg.data, context)
-            .catch(e => console.error("[GameHooks] emit error:", e));
+            .catch((e) => console.error("[GameHooks] emit error:", e));
           resolve(msg.data);
           return;
         }
-        if (type === "error")  { reject(new Error(String(msg.data))); return; }
-        if (type === "patch")  { handlePatch(msg, context); return; }
+        if (type === "error") {
+          reject(new Error(String(msg.data)));
+          return;
+        }
+        if (type === "patch") {
+          handlePatch(msg, context);
+          return;
+        }
 
-        if (type === "send")           { handleSend(msg, context); return; }
-        if (type === "notify")         { handleNotify(msg, worker); return; }
+        if (type === "send") {
+          handleSend(msg, context);
+          return;
+        }
+        if (type === "notify") {
+          handleNotify(msg, worker);
+          return;
+        }
         if (type === "broadcast") {
           await handleBroadcast(msg);
           return;
         }
-        if (type === "room:broadcast") { await handleRoomBroadcast(msg); return; }
-        if (type === "teleport")       { handleTeleport(msg, context); return; }
+        if (type === "room:broadcast") {
+          await handleRoomBroadcast(msg);
+          return;
+        }
+        if (type === "teleport") {
+          handleTeleport(msg, context);
+          return;
+        }
 
         if (type.startsWith("db:") || type === "lock:check") {
-          await handleDbMessage(msg, worker, context); return;
+          await handleDbMessage(msg, worker, context);
+          return;
         }
-        if (type.startsWith("auth:")) { await handleAuthMessage(msg, worker, context); return; }
+        if (type.startsWith("auth:")) {
+          await handleAuthMessage(msg, worker, context);
+          return;
+        }
 
-        if (type.startsWith("sys:"))  { await handleSysMessage(msg, worker, context); return; }
-        if (type.startsWith("chan:")) { await handleChanMessage(msg, worker, context); return; }
-        if (type.startsWith("text:")) { await handleTextMessage(msg, worker); return; }
+        if (type.startsWith("sys:")) {
+          await handleSysMessage(msg, worker, context);
+          return;
+        }
+        if (type.startsWith("chan:")) {
+          await handleChanMessage(msg, worker, context);
+          return;
+        }
+        if (type.startsWith("text:")) {
+          await handleTextMessage(msg, worker);
+          return;
+        }
 
-        if (type.startsWith("attr:"))    { await handleAttrMessage(msg, worker, context); return; }
-        if (type === "flags:set")        { await handleFlagsMessage(msg, worker, context); return; }
-        if (type === "util:target")      { await handleUtilTargetMessage(msg, worker, context); return; }
-        if (type === "util:parseDesc")   { await handleUtilParseDescMessage(msg, worker); return; }
+        if (type.startsWith("attr:")) {
+          await handleAttrMessage(msg, worker, context);
+          return;
+        }
+        if (type === "flags:set") {
+          await handleFlagsMessage(msg, worker, context);
+          return;
+        }
+        if (type === "util:target") {
+          await handleUtilTargetMessage(msg, worker, context);
+          return;
+        }
+        if (type === "util:parseDesc") {
+          await handleUtilParseDescMessage(msg, worker);
+          return;
+        }
 
         if (type === "util:resolveFormat") {
-          const { handleUtilResolveFormatMessage } = await import("./handlers/format.ts");
+          const { handleUtilResolveFormatMessage } = await import(
+            "./handlers/format.ts"
+          );
           await handleUtilResolveFormatMessage(msg, worker);
           return;
         }
         if (type === "util:resolveFormatOr") {
-          const { handleUtilResolveFormatOrMessage } = await import("./handlers/format.ts");
+          const { handleUtilResolveFormatOrMessage } = await import(
+            "./handlers/format.ts"
+          );
           await handleUtilResolveFormatOrMessage(msg, worker);
           return;
         }
         if (type === "util:resolveGlobalFormat") {
-          const { handleUtilResolveGlobalFormatMessage } = await import("./handlers/format.ts");
+          const { handleUtilResolveGlobalFormatMessage } = await import(
+            "./handlers/format.ts"
+          );
           await handleUtilResolveGlobalFormatMessage(msg, worker);
           return;
         }
         if (type === "util:resolveGlobalFormatOr") {
-          const { handleUtilResolveGlobalFormatOrMessage } = await import("./handlers/format.ts");
+          const { handleUtilResolveGlobalFormatOrMessage } = await import(
+            "./handlers/format.ts"
+          );
           await handleUtilResolveGlobalFormatOrMessage(msg, worker);
           return;
         }
@@ -116,25 +182,46 @@ class LocalSandbox {
           return;
         }
 
-        if (type === "trigger:attr")     { await handleTriggerMessage(msg, worker, context); return; }
-        if (type.startsWith("events:")) { await handleEventsMessage(msg, worker, context); return; }
+        if (type === "trigger:attr") {
+          await handleTriggerMessage(msg, worker, context);
+          return;
+        }
+        if (type.startsWith("events:")) {
+          await handleEventsMessage(msg, worker, context);
+          return;
+        }
 
         if (type === "execute" || type === "force" || type === "force:as") {
-          await handleForceMessage(msg, worker, context); return;
+          await handleForceMessage(msg, worker, context);
+          return;
         }
-        if (type.startsWith("eval:")) { await handleEvalMessage(msg, worker, context); return; }
+        if (type.startsWith("eval:")) {
+          await handleEvalMessage(msg, worker, context);
+          return;
+        }
 
         const customHandler = SandboxService.getRpcHandler(type);
         if (customHandler) {
           try {
             const out = await customHandler(msg, worker, context);
             if (msg.msgId !== undefined) {
-              worker.postMessage({ type: "response", msgId: msg.msgId, data: out });
+              worker.postMessage({
+                type: "response",
+                msgId: msg.msgId,
+                data: out,
+              });
             }
           } catch (e: unknown) {
-            console.error(`[Sandbox] Dynamic RPC handler failed for "${type}":`, e);
+            console.error(
+              `[Sandbox] Dynamic RPC handler failed for "${type}":`,
+              e,
+            );
             if (msg.msgId !== undefined) {
-              worker.postMessage({ type: "response", msgId: msg.msgId, data: { error: String(e) } });
+              worker.postMessage({
+                type: "response",
+                msgId: msg.msgId,
+                data: { error: String(e) },
+              });
             }
           }
           return;
@@ -149,7 +236,11 @@ class LocalSandbox {
   }
 }
 
-export type SandboxRpcHandler = (msg: unknown, worker: Worker, context?: SDKContext) => Promise<unknown> | unknown;
+export type SandboxRpcHandler = (
+  msg: unknown,
+  worker: Worker,
+  context?: SDKContext,
+) => Promise<unknown> | unknown;
 
 // ---------------------------------------------------------------------------
 // SandboxService
@@ -168,13 +259,15 @@ export class SandboxService {
   }
 
   private pool: LocalSandbox[] = [];
-  private readonly poolSize       = 5;
+  private readonly poolSize = 5;
   private readonly defaultTimeout = 10_000;
 
   private constructor() {}
 
   static getInstance(): SandboxService {
-    if (!SandboxService.instance) SandboxService.instance = new SandboxService();
+    if (!SandboxService.instance) {
+      SandboxService.instance = new SandboxService();
+    }
     return SandboxService.instance;
   }
 
@@ -193,7 +286,11 @@ export class SandboxService {
     return new LocalSandbox();
   }
 
-  async runScript(code: string, context: SDKContext, config?: { timeout?: number }): Promise<unknown> {
+  async runScript(
+    code: string,
+    context: SDKContext,
+    config?: { timeout?: number },
+  ): Promise<unknown> {
     const sandbox = this.getSandbox();
     const timeout = config?.timeout || this.defaultTimeout;
 
@@ -219,7 +316,10 @@ export class SandboxService {
       const result = await Promise.race([
         sandbox.eval(execCode, { sdk: sdkData, context }),
         new Promise<never>((_, reject) => {
-          timeoutId = setTimeout(() => reject(new Error("Script execution timed out")), timeout);
+          timeoutId = setTimeout(
+            () => reject(new Error("Script execution timed out")),
+            timeout,
+          );
         }),
       ]);
       return result;

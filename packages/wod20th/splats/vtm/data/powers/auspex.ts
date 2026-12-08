@@ -1,6 +1,6 @@
 // Auspex L1-5.
 
-import { p, type IPowerDef } from "./types.ts";
+import { type IPowerDef, p } from "./types.ts";
 
 export const AUSPEX_POWERS: readonly IPowerDef[] = [
   p({
@@ -24,8 +24,7 @@ export const AUSPEX_POWERS: readonly IPowerDef[] = [
     difficulty: 8,
     effect: "roll_pose",
     needsTarget: true,
-    blurb:
-      "Read emotional colors in a subject's aura. " +
+    blurb: "Read emotional colors in a subject's aura. " +
       "Diablerie stains appear as black veins.",
     book: "V20 p.135",
   }),
@@ -65,8 +64,7 @@ export const AUSPEX_POWERS: readonly IPowerDef[] = [
     shapeForm: "mist",
     flagKey: "astral",
     flagValue: true,
-    blurb:
-      "Project your senses as an astral form (body helpless). " +
+    blurb: "Project your senses as an astral form (body helpless). " +
       "Toggle off with the same power.",
     book: "V20 p.138",
   }),

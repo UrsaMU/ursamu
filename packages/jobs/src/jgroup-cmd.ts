@@ -3,7 +3,7 @@
  */
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { isStaffFlags, header, divider, footer } from "./format.ts";
+import { divider, footer, header, isStaffFlags } from "./format.ts";
 import {
   addMember,
   createGroup,

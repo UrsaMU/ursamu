@@ -2,12 +2,7 @@
  * Shared unread listing for +bbnew / scans.
  */
 import type { IUrsamuSDK } from "@ursamu/mush";
-import {
-  getAllBoards,
-  findBoard,
-  getBoardPosts,
-  resolveKey,
-} from "./query.ts";
+import { findBoard, getAllBoards, getBoardPosts, resolveKey } from "./query.ts";
 import { canRead } from "./permissions.ts";
 import { getUnreadKeys, isMember } from "./tracking.ts";
 import { bbDate } from "./display.ts";

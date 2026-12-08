@@ -17,9 +17,16 @@ function seqRng(vals: number[]): () => number {
 
 describe("combatFlavor", () => {
   it("pickVerb returns v1/v3 for each mode", () => {
-    for (const mode of [
-      "brawl", "melee", "firearms", "claws", "bite", "psychic",
-    ] as const) {
+    for (
+      const mode of [
+        "brawl",
+        "melee",
+        "firearms",
+        "claws",
+        "bite",
+        "psychic",
+      ] as const
+    ) {
       const v = pickVerb(mode, "homid", () => 0);
       assert(v.v1.length > 0 && v.v3.length > 0);
     }

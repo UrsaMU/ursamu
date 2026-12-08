@@ -2,7 +2,10 @@
  * NPC engine -- spawn from template, apply damage, normalize for combat.
  */
 import type {
-  ICPRNpc, ICPRStats, IArmorState, WoundState,
+  IArmorState,
+  ICPRNpc,
+  ICPRStats,
+  WoundState,
 } from "../db/schemas.ts";
 import type { NpcTemplate } from "../data/npcs.ts";
 import { calcSWThreshold, deriveWoundState } from "./character.ts";

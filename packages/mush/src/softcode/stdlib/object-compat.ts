@@ -29,27 +29,27 @@ import { lookup } from "./registry.ts";
 // Like u() but runs the attr with a different enactor (actor).
 
 register("ueval", async (a, ctx) => {
-  const uctx     = ctx as unknown as UrsaEvalContext;
+  const uctx = ctx as unknown as UrsaEvalContext;
   if (isTooDeep(uctx)) return "#-1 TOO DEEP";
   const newActor = await resolveObj(a[0] ?? "me", ctx);
   if (!newActor) return "#-1 NOT FOUND";
-  const spec     = a[1] ?? "";
-  const args     = a.slice(2);
-  const slashI   = spec.indexOf("/");
-  const objRef   = slashI >= 0 ? spec.slice(0, slashI) : "me";
+  const spec = a[1] ?? "";
+  const args = a.slice(2);
+  const slashI = spec.indexOf("/");
+  const objRef = slashI >= 0 ? spec.slice(0, slashI) : "me";
   const attrName = slashI >= 0 ? spec.slice(slashI + 1) : spec;
-  const obj      = await resolveObj(objRef, ctx);
+  const obj = await resolveObj(objRef, ctx);
   if (!obj) return "#-1 NOT FOUND";
   const code = await uctx.db.getAttribute(obj, attrName);
   if (code === null) return "";
   const subCtx: UrsaEvalContext = {
     ...uctx,
-    enactor:  newActor.id,
-    actor:    newActor,
+    enactor: newActor.id,
+    actor: newActor,
     executor: obj,
-    caller:   uctx.executor,
+    caller: uctx.executor,
     args,
-    depth:    uctx.depth + 1,
+    depth: uctx.depth + 1,
   };
   return uctx._engine.evalString(code, toLibCtx(subCtx));
 });
@@ -63,15 +63,19 @@ type PronounKey = "subj" | "obj" | "poss" | "abs";
 type Sex = "male" | "female" | "neutral" | "plural";
 
 const PRONOUNS: Record<Sex, Record<PronounKey, string>> = {
-  male:    { subj: "he",   obj: "him",  poss: "his",   abs: "his"    },
-  female:  { subj: "she",  obj: "her",  poss: "her",   abs: "hers"   },
-  neutral: { subj: "it",   obj: "it",   poss: "its",   abs: "its"    },
-  plural:  { subj: "they", obj: "them", poss: "their", abs: "theirs" },
+  male: { subj: "he", obj: "him", poss: "his", abs: "his" },
+  female: { subj: "she", obj: "her", poss: "her", abs: "hers" },
+  neutral: { subj: "it", obj: "it", poss: "its", abs: "its" },
+  plural: { subj: "they", obj: "them", poss: "their", abs: "theirs" },
 };
 
-async function pronounFor(key: PronounKey, a: string[], ctx: EvalContext): Promise<string> {
+async function pronounFor(
+  key: PronounKey,
+  a: string[],
+  ctx: EvalContext,
+): Promise<string> {
   const uctx = ctx as unknown as UrsaEvalContext;
-  const obj  = a[0] ? await resolveObj(a[0], ctx) : uctx.actor;
+  const obj = a[0] ? await resolveObj(a[0], ctx) : uctx.actor;
   if (!obj) return "#-1 NOT FOUND";
   const raw = ((await uctx.db.getAttribute(obj, "SEX")) ?? "").toLowerCase();
   let sex: Sex = "neutral";
@@ -83,9 +87,9 @@ async function pronounFor(key: PronounKey, a: string[], ctx: EvalContext): Promi
 }
 
 register("subj", async (a, ctx) => pronounFor("subj", a, ctx));
-register("obj",  async (a, ctx) => pronounFor("obj",  a, ctx));
+register("obj", async (a, ctx) => pronounFor("obj", a, ctx));
 register("poss", async (a, ctx) => pronounFor("poss", a, ctx));
-register("aposs",async (a, ctx) => pronounFor("abs",  a, ctx));
+register("aposs", async (a, ctx) => pronounFor("abs", a, ctx));
 
 // ── set(obj, attr=value) / wipe(obj, attr-pattern) — command wrappers ─────────
 // These emit the @set / @wipe @command via the sentinel channel and return "1".
@@ -94,16 +98,15 @@ register("aposs",async (a, ctx) => pronounFor("abs",  a, ctx));
 register("set", async (a, ctx) => {
   const uctx = ctx as unknown as UrsaEvalContext;
   const target = a[0] ?? "";
-  const spec   = a[1] ?? "";
+  const spec = a[1] ?? "";
   uctx.output.send(`\x00atcmd\x00@set ${target}/${spec}`, uctx.actor.id);
   return "1";
 });
 
 register("wipe", async (a, ctx) => {
-  const uctx    = ctx as unknown as UrsaEvalContext;
-  const target  = a[0] ?? "";
+  const uctx = ctx as unknown as UrsaEvalContext;
+  const target = a[0] ?? "";
   const pattern = a[1] ?? "*";
   uctx.output.send(`\x00atcmd\x00@wipe ${target}/${pattern}`, uctx.actor.id);
   return "1";
 });
-

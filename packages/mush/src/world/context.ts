@@ -6,7 +6,7 @@
  * hydrates the actor/room from the database and binds the send/broadcast
  * helpers to the calling socket.
  */
-import type { IDBObj, IDBOBJ } from "./types.ts";
+import type { IDBOBJ, IDBObj } from "./types.ts";
 import { dbojs, hydrate } from "./dbobjs.ts";
 import { send as sendFn } from "@ursamu/core";
 
@@ -38,7 +38,11 @@ export interface GameContext {
    * Send a message to this socket, or to a specific `target` socket ID
    * when `target` is provided.
    */
-  send(message: string, target?: string, options?: Record<string, unknown>): void;
+  send(
+    message: string,
+    target?: string,
+    options?: Record<string, unknown>,
+  ): void;
   /**
    * Broadcast a message to everyone in the actor's current room.
    * No-ops when the actor has no location.
@@ -60,8 +64,8 @@ export async function buildContext(
     switches?: string[];
   },
 ): Promise<GameContext> {
-  const rawActor: IDBOBJ | null =
-    (await dbojs.queryOne({ id: actorId })) ?? null;
+  const rawActor: IDBOBJ | null = (await dbojs.queryOne({ id: actorId })) ??
+    null;
 
   const rawRoom: IDBOBJ | null = rawActor?.location
     ? (await dbojs.queryOne({ id: rawActor.location })) ?? null

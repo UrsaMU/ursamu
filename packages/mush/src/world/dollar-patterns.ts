@@ -19,9 +19,9 @@ import type { IDBOBJ } from "./types.ts";
 
 /** Attribute entry shape used in IDBOBJ.data.attributes arrays. */
 export interface IAttribute {
-  name:    string;
-  value:   string;
-  type?:   string;
+  name: string;
+  value: string;
+  type?: string;
   setter?: string;
 }
 

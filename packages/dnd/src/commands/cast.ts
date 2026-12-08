@@ -3,15 +3,10 @@
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
 import { currentActor } from "@ursamu/combat";
-import { migrateSheet, type DndSheet } from
-  "../stats/dnd_sheet.ts";
+import { type DndSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import { startConcentration } from "../stats/concentration.ts";
 import { spellBySlug } from "../data/catalog.ts";
-import {
-  passAndWalk,
-  roomEncounter,
-  roomIdOf,
-} from "../combat/session.ts";
+import { passAndWalk, roomEncounter, roomIdOf } from "../combat/session.ts";
 import { resolveSpell } from "./cast-resolve.ts";
 
 function knowsSpell(sheet: DndSheet, slug: string): boolean {

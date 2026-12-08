@@ -1,7 +1,4 @@
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "jsr:@std/assert@^1.0.0";
+import { assertEquals, assertStringIncludes } from "jsr:@std/assert@^1.0.0";
 import {
   clearSiteMenuBlocks,
   expandLeftMenuTemplate,
@@ -18,10 +15,10 @@ import {
 } from "../src/site-nav.ts";
 import {
   clearSiteStatic,
+  getSiteStaticRoot,
   isSiteStaticId,
   registerSiteStatic,
   safeJoinSiteStatic,
-  getSiteStaticRoot,
   unregisterSiteStatic,
 } from "../src/site-static.ts";
 import { fromFileUrl } from "jsr:@std/path@^0.224.0";

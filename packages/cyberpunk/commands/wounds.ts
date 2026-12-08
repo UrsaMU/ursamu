@@ -5,11 +5,35 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter } from "../db/schemas.ts";
 import { rollD10Critical } from "../engine/dice.ts";
-import { applyDamageToChar, applyHealingToChar, totalDeathSavePenalty } from "../engine/character.ts";
-import { MAX_CRIT_INJURIES, canSelfStabilize, canReceiveHealing } from "../engine/validation.ts";
-import { getCritEntry, buildCritInjury } from "../data/critical-injuries.ts";
-import { emitCombatWound, emitDeathSave, emitStabilized } from "../engine/emitters.ts";
-import { bar, div, hdr, lbl, val, acc, dim, bad, ERR, OK, row } from "./chargen.ts";
+import {
+  applyDamageToChar,
+  applyHealingToChar,
+  totalDeathSavePenalty,
+} from "../engine/character.ts";
+import {
+  canReceiveHealing,
+  canSelfStabilize,
+  MAX_CRIT_INJURIES,
+} from "../engine/validation.ts";
+import { buildCritInjury, getCritEntry } from "../data/critical-injuries.ts";
+import {
+  emitCombatWound,
+  emitDeathSave,
+  emitStabilized,
+} from "../engine/emitters.ts";
+import {
+  acc,
+  bad,
+  bar,
+  dim,
+  div,
+  ERR,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+} from "./chargen.ts";
 
 addCmd({
   name: "+wound",
@@ -27,19 +51,35 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard");
-    if (!isAdmin) { u.send(`${ERR}Only admins can apply wounds directly.`); return; }
+    if (!isAdmin) {
+      u.send(`${ERR}Only admins can apply wounds directly.`);
+      return;
+    }
 
     const targetName = u.util.stripSubs(u.cmd.args[0]).trim();
     const damage = parseInt(u.cmd.args[1], 10);
-    const location = ((u.cmd.args[2] ?? "body").toLowerCase()) as "head" | "body";
+    const location = ((u.cmd.args[2] ?? "body").toLowerCase()) as
+      | "head"
+      | "body";
 
     const target = await u.util.target(u.me, targetName || "", true);
-    if (!target) { u.send(`${ERR}Target not found.`); return; }
+    if (!target) {
+      u.send(`${ERR}Target not found.`);
+      return;
+    }
 
     const cpr = target.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}${u.util.displayName(target, u.me)} has no character sheet.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(
+        `${ERR}${u.util.displayName(target, u.me)} has no character sheet.`,
+      );
+      return;
+    }
 
-    if (isNaN(damage) || damage < 0) { u.send(`${ERR}Damage must be a non-negative number.`); return; }
+    if (isNaN(damage) || damage < 0) {
+      u.send(`${ERR}Damage must be a non-negative number.`);
+      return;
+    }
 
     const { char: updated, newWoundState } = applyDamageToChar(cpr, damage);
     await u.db.modify(target.id, "$set", {
@@ -51,18 +91,27 @@ Examples:
     u.send([
       div(),
       `  ${lbl("WOUND APPLIED")}`,
-      row("TARGET",   val(name)),
+      row("TARGET", val(name)),
       row("LOCATION", acc(location.toUpperCase())),
-      row("DAMAGE",   val(String(damage))),
-      row("HP",       `${val(String(updated.hp.current))} / ${dim(String(updated.hp.max))}`),
-      row("STATUS",   val(newWoundState.toUpperCase())),
+      row("DAMAGE", val(String(damage))),
+      row(
+        "HP",
+        `${val(String(updated.hp.current))} / ${dim(String(updated.hp.max))}`,
+      ),
+      row("STATUS", val(newWoundState.toUpperCase())),
       div(),
     ].join("\r\n"));
-    u.send([
-      `  ${ERR}You take ${val(String(damage))} damage! (${location})`,
-      row("HP",     `${val(String(updated.hp.current))} / ${dim(String(updated.hp.max))}`),
-      row("STATUS", val(newWoundState.toUpperCase())),
-    ].join("\r\n"), target.id);
+    u.send(
+      [
+        `  ${ERR}You take ${val(String(damage))} damage! (${location})`,
+        row(
+          "HP",
+          `${val(String(updated.hp.current))} / ${dim(String(updated.hp.max))}`,
+        ),
+        row("STATUS", val(newWoundState.toUpperCase())),
+      ].join("\r\n"),
+      target.id,
+    );
     await emitCombatWound({
       actorId: target.id,
       actorName: name,
@@ -90,43 +139,59 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
-    const location = ((u.cmd.args[0] ?? "body").toLowerCase()) as "head" | "body";
+    const location = ((u.cmd.args[0] ?? "body").toLowerCase()) as
+      | "head"
+      | "body";
     const die1 = Math.floor(Math.random() * 6) + 1;
     const die2 = Math.floor(Math.random() * 6) + 1;
     const roll = die1 + die2;
 
     const entry = getCritEntry(location, roll);
-    if (!entry) { u.send(`${ERR}No critical injury entry for roll ${roll}.`); return; }
+    if (!entry) {
+      u.send(`${ERR}No critical injury entry for roll ${roll}.`);
+      return;
+    }
 
     if (cpr.criticalInjuries.length >= MAX_CRIT_INJURIES) {
-      u.send(`${ERR}Cannot add more than ${MAX_CRIT_INJURIES} critical injuries.`);
+      u.send(
+        `${ERR}Cannot add more than ${MAX_CRIT_INJURIES} critical injuries.`,
+      );
       return;
     }
     const injury = buildCritInjury(location, roll);
     const updatedInjuries = [...cpr.criticalInjuries, injury];
 
-    await u.db.modify(u.me.id, "$set", { "state.cpr.criticalInjuries": updatedInjuries });
+    await u.db.modify(u.me.id, "$set", {
+      "state.cpr.criticalInjuries": updatedInjuries,
+    });
 
     const name = u.util.displayName(u.me, u.me);
     const lines = [
       bar(),
       hdr("CRITICAL INJURY"),
       bar(),
-      row("MEAT",     val(name)),
+      row("MEAT", val(name)),
       row("LOCATION", acc(location.toUpperCase())),
-      row("ROLL",     val(`${die1} + ${die2} = ${roll}`)),
-      row("INJURY",   val(injury.name)),
+      row("ROLL", val(`${die1} + ${die2} = ${roll}`)),
+      row("INJURY", val(injury.name)),
       div(),
       ...injury.effects.split(/\r?\n/).map((l) => `  ${dim(l)}`),
     ];
     if (injury.deathSavePenalty > 0) {
-      lines.push(`  ${ERR}Death Save Penalty: ${acc(`-${injury.deathSavePenalty}`)}`);
+      lines.push(
+        `  ${ERR}Death Save Penalty: ${acc(`-${injury.deathSavePenalty}`)}`,
+      );
     }
     lines.push(bar());
     u.send(lines.join("\r\n"));
-    u.here.broadcast?.(`${ERR}${acc("[CRITICAL INJURY]")} ${val(name)}: ${val(injury.name)}`);
+    u.here.broadcast?.(
+      `${ERR}${acc("[CRITICAL INJURY]")} ${val(name)}: ${val(injury.name)}`,
+    );
   },
 });
 
@@ -147,8 +212,14 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
-    if (cpr.woundState !== "mortally") { u.send(`${ERR}You are not mortally wounded.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
+    if (cpr.woundState !== "mortally") {
+      u.send(`${ERR}You are not mortally wounded.`);
+      return;
+    }
 
     const penalty = totalDeathSavePenalty(cpr);
     const threshold = cpr.deathSave - penalty;
@@ -169,9 +240,14 @@ Examples:
       bar(),
       hdr("DEATH SAVE"),
       bar(),
-      row("MEAT",      val(name)),
-      row("ROLL",      val(String(roll))),
-      row("THRESHOLD", `${val(String(threshold))}  ${dim(`(BODY:${cpr.deathSave} - penalty:${penalty})`)}`),
+      row("MEAT", val(name)),
+      row("ROLL", val(String(roll))),
+      row(
+        "THRESHOLD",
+        `${val(String(threshold))}  ${
+          dim(`(BODY:${cpr.deathSave} - penalty:${penalty})`)
+        }`,
+      ),
       div(),
       resultLine,
       bar(),
@@ -195,7 +271,8 @@ addCmd({
   pattern: /^\+stabilize\s+(.*)/i,
   lock: "connected",
   category: "Cyberpunk RED",
-  help: `+stabilize <target>  -- Attempt to stabilize a mortally wounded character.
+  help:
+    `+stabilize <target>  -- Attempt to stabilize a mortally wounded character.
 
 Requires First Aid or Paramedic skill. Roll vs DV15 (First Aid) or DV13 (Paramedic).
 Success stops death saves for 1 hour.
@@ -205,11 +282,17 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     const targetName = u.util.stripSubs(u.cmd.args[0]).trim();
     const target = await u.util.target(u.me, targetName || "", false);
-    if (!target) { u.send(`${ERR}Target not found nearby.`); return; }
+    if (!target) {
+      u.send(`${ERR}Target not found nearby.`);
+      return;
+    }
 
     if (!canSelfStabilize(u.me.id, target.id)) {
       u.send(`${ERR}You cannot stabilize yourself. (CPR core rules, p. 227)`);
@@ -217,8 +300,18 @@ Examples:
     }
 
     const targetCpr = target.state.cpr as ICPRCharacter | undefined;
-    if (!targetCpr?.chargenComplete) { u.send(`${ERR}${u.util.displayName(target, u.me)} has no character sheet.`); return; }
-    if (targetCpr.woundState !== "mortally") { u.send(`${ERR}${u.util.displayName(target, u.me)} is not mortally wounded.`); return; }
+    if (!targetCpr?.chargenComplete) {
+      u.send(
+        `${ERR}${u.util.displayName(target, u.me)} has no character sheet.`,
+      );
+      return;
+    }
+    if (targetCpr.woundState !== "mortally") {
+      u.send(
+        `${ERR}${u.util.displayName(target, u.me)} is not mortally wounded.`,
+      );
+      return;
+    }
 
     const hasParamedic = (cpr.skills["paramedic"] ?? 0) > 0;
     const skillName = hasParamedic ? "paramedic" : "first_aid";
@@ -249,8 +342,8 @@ Examples:
       div(),
       `  ${lbl("STABILIZE")}  ${val(healer)} -> ${val(patient)}`,
       row("SKILL", acc(skillName.replace("_", " "))),
-      row("ROLL",  val(String(total))),
-      row("DV",    val(String(dv))),
+      row("ROLL", val(String(total))),
+      row("DV", val(String(dv))),
       div(),
       resultLine,
       div(),
@@ -266,7 +359,8 @@ addCmd({
   pattern: /^\+firstaid(?:\s+(.*))?$/i,
   lock: "connected",
   category: "Cyberpunk RED",
-  help: `+firstaid [<target>]  -- Attempt to heal a nearby character with First Aid or Paramedic.
+  help:
+    `+firstaid [<target>]  -- Attempt to heal a nearby character with First Aid or Paramedic.
 
 Roll TECH + First Aid (DV 15) or TECH + Paramedic (DV 13) — Paramedic preferred if skill > 0.
 On success, restore 1d6 HP to the target. Cannot use on yourself.
@@ -277,24 +371,44 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     const targetName = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-    if (!targetName) { u.send(`${ERR}Usage: +firstaid <target>`); return; }
+    if (!targetName) {
+      u.send(`${ERR}Usage: +firstaid <target>`);
+      return;
+    }
 
     const target = await u.util.target(u.me, targetName || "", false);
-    if (!target) { u.send(`${ERR}Target not found nearby.`); return; }
+    if (!target) {
+      u.send(`${ERR}Target not found nearby.`);
+      return;
+    }
 
     if (!canSelfStabilize(u.me.id, target.id)) {
-      u.send(`${ERR}You cannot administer First Aid to yourself. (CPR core rules, p. 227)`);
+      u.send(
+        `${ERR}You cannot administer First Aid to yourself. (CPR core rules, p. 227)`,
+      );
       return;
     }
 
     const targetCpr = target.state.cpr as ICPRCharacter | undefined;
-    if (!targetCpr?.chargenComplete) { u.send(`${ERR}${u.util.displayName(target, u.me)} has no character sheet.`); return; }
+    if (!targetCpr?.chargenComplete) {
+      u.send(
+        `${ERR}${u.util.displayName(target, u.me)} has no character sheet.`,
+      );
+      return;
+    }
 
     if (!canReceiveHealing(targetCpr)) {
-      u.send(`${ERR}${u.util.displayName(target, u.me)} is flatlined. First aid does not work on dead characters.`);
+      u.send(
+        `${ERR}${
+          u.util.displayName(target, u.me)
+        } is flatlined. First aid does not work on dead characters.`,
+      );
       return;
     }
 
@@ -318,12 +432,19 @@ Examples:
         "state.cpr.hp.current": newHp,
         "state.cpr.woundState": newWoundState,
       });
-      resultLine = `  ${OK}${acc("SUCCESS!")}  ${val(String(heal))} HP restored.  ${dim(`(${newWoundState.toUpperCase()})`)}`;
-      u.send([
-        `  ${OK}${val(healer)} patches you up -- ${val(String(heal))} HP restored.`,
-        row("HP",     `${val(String(newHp))} / ${dim(String(targetCpr.hp.max))}`),
-        row("STATUS", val(newWoundState.toUpperCase())),
-      ].join("\r\n"), target.id);
+      resultLine = `  ${OK}${acc("SUCCESS!")}  ${
+        val(String(heal))
+      } HP restored.  ${dim(`(${newWoundState.toUpperCase()})`)}`;
+      u.send(
+        [
+          `  ${OK}${val(healer)} patches you up -- ${
+            val(String(heal))
+          } HP restored.`,
+          row("HP", `${val(String(newHp))} / ${dim(String(targetCpr.hp.max))}`),
+          row("STATUS", val(newWoundState.toUpperCase())),
+        ].join("\r\n"),
+        target.id,
+      );
     } else {
       resultLine = `  ${ERR}Failed. The wound won't close.`;
     }
@@ -332,8 +453,8 @@ Examples:
       div(),
       `  ${lbl("FIRST AID")}  ${val(healer)} -> ${val(patient)}`,
       row("SKILL", acc(skillName.replace("_", " "))),
-      row("ROLL",  val(String(total))),
-      row("DV",    val(String(dv))),
+      row("ROLL", val(String(total))),
+      row("DV", val(String(dv))),
       div(),
       resultLine,
       div(),
@@ -373,34 +494,58 @@ Examples:
     const target = targetName
       ? await u.util.target(u.me, targetName || "", isAdmin)
       : u.me;
-    if (!target) { u.send(`${ERR}Target not found.`); return; }
+    if (!target) {
+      u.send(`${ERR}Target not found.`);
+      return;
+    }
 
-    if (target.id !== u.me.id && !isAdmin) { u.send(`${ERR}Only admins can heal others directly.`); return; }
+    if (target.id !== u.me.id && !isAdmin) {
+      u.send(`${ERR}Only admins can heal others directly.`);
+      return;
+    }
 
     const cpr = target.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character sheet found.`); return; }
-    if (isNaN(amount) || amount < 1) { u.send(`${ERR}Amount must be a positive number.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character sheet found.`);
+      return;
+    }
+    if (isNaN(amount) || amount < 1) {
+      u.send(`${ERR}Amount must be a positive number.`);
+      return;
+    }
 
     if (!canReceiveHealing(cpr)) {
-      u.send(`${ERR}${u.util.displayName(target, u.me)} is flatlined. Cannot heal a dead character.`);
+      u.send(
+        `${ERR}${
+          u.util.displayName(target, u.me)
+        } is flatlined. Cannot heal a dead character.`,
+      );
       return;
     }
 
     const { newHp, newWoundState } = applyHealingToChar(cpr, amount);
-    await u.db.modify(target.id, "$set", { "state.cpr.hp.current": newHp, "state.cpr.woundState": newWoundState });
+    await u.db.modify(target.id, "$set", {
+      "state.cpr.hp.current": newHp,
+      "state.cpr.woundState": newWoundState,
+    });
 
     const name = u.util.displayName(target, u.me);
     u.send([
       `  ${OK}${val(name)} patched up -- ${val(String(amount))} HP restored.`,
-      row("HP",     `${val(String(newHp))} / ${dim(String(cpr.hp.max))}`),
+      row("HP", `${val(String(newHp))} / ${dim(String(cpr.hp.max))}`),
       row("STATUS", val(newWoundState.toUpperCase())),
     ].join("\r\n"));
     if (target.id !== u.me.id) {
-      u.send([
-        `  ${OK}${val(u.util.displayName(u.me, target))} patches you up -- ${val(String(amount))} HP.`,
-        row("HP",     `${val(String(newHp))} / ${dim(String(cpr.hp.max))}`),
-        row("STATUS", val(newWoundState.toUpperCase())),
-      ].join("\r\n"), target.id);
+      u.send(
+        [
+          `  ${OK}${val(u.util.displayName(u.me, target))} patches you up -- ${
+            val(String(amount))
+          } HP.`,
+          row("HP", `${val(String(newHp))} / ${dim(String(cpr.hp.max))}`),
+          row("STATUS", val(newWoundState.toUpperCase())),
+        ].join("\r\n"),
+        target.id,
+      );
     }
   },
 });
@@ -426,25 +571,40 @@ Examples:
     const target = targetArg
       ? await u.util.target(u.me, targetArg, true)
       : u.me;
-    if (!target) { u.send(`${ERR}Target not found.`); return; }
-
-    const cpr = target.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No active character sheet found.`); return; }
-
-    if (!canReceiveHealing(cpr)) {
-      const name = u.util.displayName(target, u.me);
-      u.send(`${ERR}${val(name)} is flatlined. Stims do not work on dead characters.`);
+    if (!target) {
+      u.send(`${ERR}Target not found.`);
       return;
     }
 
-    const lastUsed = (cpr as ICPRCharacter & { stimLastUsed?: number }).stimLastUsed ?? 0;
+    const cpr = target.state.cpr as ICPRCharacter | undefined;
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No active character sheet found.`);
+      return;
+    }
+
+    if (!canReceiveHealing(cpr)) {
+      const name = u.util.displayName(target, u.me);
+      u.send(
+        `${ERR}${
+          val(name)
+        } is flatlined. Stims do not work on dead characters.`,
+      );
+      return;
+    }
+
+    const lastUsed =
+      (cpr as ICPRCharacter & { stimLastUsed?: number }).stimLastUsed ?? 0;
     const elapsed = Date.now() - lastUsed;
     if (elapsed < STIM_COOLDOWN_MS) {
       const remaining = STIM_COOLDOWN_MS - elapsed;
-      const hrs  = Math.floor(remaining / 3_600_000);
+      const hrs = Math.floor(remaining / 3_600_000);
       const mins = Math.floor((remaining % 3_600_000) / 60_000);
       const name = u.util.displayName(target, u.me);
-      u.send(`${ERR}${val(name)} has already used a stim. Available again in ${val(String(hrs))}h ${val(String(mins))}m.`);
+      u.send(
+        `${ERR}${val(name)} has already used a stim. Available again in ${
+          val(String(hrs))
+        }h ${val(String(mins))}m.`,
+      );
       return;
     }
 
@@ -458,15 +618,20 @@ Examples:
     const name = u.util.displayName(target, u.me);
     u.send([
       `  ${OK}${val(name)} slams a Speedheal -- ${val("10")} HP restored.`,
-      row("HP",     `${val(String(newHp))} / ${dim(String(cpr.hp.max))}`),
+      row("HP", `${val(String(newHp))} / ${dim(String(cpr.hp.max))}`),
       row("STATUS", val(newWoundState.toUpperCase())),
     ].join("\r\n"));
     if (target.id !== u.me.id) {
-      u.send([
-        `  ${OK}${val(u.util.displayName(u.me, target))} jabs you with a Speedheal -- ${val("10")} HP.`,
-        row("HP",     `${val(String(newHp))} / ${dim(String(cpr.hp.max))}`),
-        row("STATUS", val(newWoundState.toUpperCase())),
-      ].join("\r\n"), target.id);
+      u.send(
+        [
+          `  ${OK}${
+            val(u.util.displayName(u.me, target))
+          } jabs you with a Speedheal -- ${val("10")} HP.`,
+          row("HP", `${val(String(newHp))} / ${dim(String(cpr.hp.max))}`),
+          row("STATUS", val(newWoundState.toUpperCase())),
+        ].join("\r\n"),
+        target.id,
+      );
     }
   },
 });

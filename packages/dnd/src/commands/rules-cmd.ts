@@ -2,31 +2,18 @@
  * +condition, +inspiration — conditions and heroic inspiration.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  addCondition,
-  removeCondition,
-} from "../stats/conditions.ts";
-import {
-  setInspiration,
-  setExhaustion,
-} from "../stats/rules.ts";
-import { clearConcentration } from
-  "../stats/concentration.ts";
+import { addCondition, removeCondition } from "../stats/conditions.ts";
+import { setExhaustion, setInspiration } from "../stats/rules.ts";
+import { clearConcentration } from "../stats/concentration.ts";
 import { CONDITIONS } from "../data/catalog.ts";
-import {
-  sheetOf,
-  saveSheet,
-  isStaff,
-  resolveTarget,
-} from "./rules-helpers.ts";
+import { isStaff, resolveTarget, saveSheet, sheetOf } from "./rules-helpers.ts";
 
 addCmd({
   name: "+condition",
   pattern: /^\+(?:condition|cond)(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+condition [<player>] — List conditions.\n` +
+  help: `+condition [<player>] — List conditions.\n` +
     `+condition/add <cond> [=player]\n` +
     `+condition/remove <cond> [=player]\n` +
     `+condition/clear [=player]\n` +
@@ -72,9 +59,7 @@ addCmd({
       const conc = s.concentration?.spell
         ? ` Conc: ${s.concentration.spell}`
         : "";
-      const exh = (s.exhaustion ?? 0) > 0
-        ? ` Exhaustion ${s.exhaustion}`
-        : "";
+      const exh = (s.exhaustion ?? 0) > 0 ? ` Exhaustion ${s.exhaustion}` : "";
       u.send(
         `%ch%ccCOND>>%cn ${name}: ${list}.${conc}${exh}`,
       );
@@ -151,8 +136,7 @@ addCmd({
   pattern: /^\+(?:inspiration|insp)(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+inspiration [<player>] — Show inspiration.\n` +
+  help: `+inspiration [<player>] — Show inspiration.\n` +
     `+inspiration/give|take [<player>]\n` +
     `Spend with +roll/insp <check>.`,
   exec: async (u: IUrsamuSDK) => {

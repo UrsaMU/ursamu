@@ -21,16 +21,11 @@ import {
   findSeptById,
   findSeptByName,
   findSeptByPack,
-  saveSept,
   type ISept,
+  saveSept,
 } from "../db/septDb.ts";
 import { divider, footer, header } from "../core/format.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function rankLabel(rank: number | undefined): string {
   if (!rank) return "-";
@@ -50,19 +45,29 @@ async function renderInfo(sept: ISept): Promise<string> {
   ];
   if (sept.caernId) {
     const c = await findCaernById(sept.caernId);
-    lines.push(`  Caern:    ${c ? `${c.name} (L${c.level} ${c.type})` : "(missing)"}`);
+    lines.push(
+      `  Caern:    ${c ? `${c.name} (L${c.level} ${c.type})` : "(missing)"}`,
+    );
   } else {
     lines.push(`  Caern:    (unbound)`);
   }
   if (sept.leader) {
     const lc = await findById(sept.leader);
-    lines.push(`  Sept Alpha: ${lc ? (lc.moniker || lc.fullName || lc.deedName || sept.leader) : `(missing ${sept.leader})`}`);
+    lines.push(
+      `  Sept Alpha: ${
+        lc
+          ? (lc.moniker || lc.fullName || lc.deedName || sept.leader)
+          : `(missing ${sept.leader})`
+      }`,
+    );
   }
   if (Object.keys(sept.positions).length > 0) {
     lines.push(divider("Positions"));
     for (const [cid, pos] of Object.entries(sept.positions)) {
       const c = await findById(cid);
-      const name = c ? (c.moniker || c.fullName || c.deedName || cid) : `(missing)`;
+      const name = c
+        ? (c.moniker || c.fullName || c.deedName || cid)
+        : `(missing)`;
       lines.push(`  %ch${pos.padEnd(22)}%cn ${name}`);
     }
   }
@@ -81,8 +86,10 @@ async function renderList(septs: ISept[]): Promise<string> {
   } else {
     for (const s of septs) {
       const c = s.caernId ? await findCaernById(s.caernId) : null;
-      lines.push(`  %ch${s.name.padEnd(28)}%cn  ${s.packIds.length} pack(s)` +
-        (c ? `   Caern: ${c.name} (L${c.level})` : "   (no caern)"));
+      lines.push(
+        `  %ch${s.name.padEnd(28)}%cn  ${s.packIds.length} pack(s)` +
+          (c ? `   Caern: ${c.name} (L${c.level})` : "   (no caern)"),
+      );
     }
   }
   lines.push(footer());
@@ -99,7 +106,14 @@ interface IRosterOpts {
   filterTribe?: string;
 }
 
-const ROSTER_SORTS = new Set(["name", "rank", "auspice", "breed", "pack", "position"]);
+const ROSTER_SORTS = new Set([
+  "name",
+  "rank",
+  "auspice",
+  "breed",
+  "pack",
+  "position",
+]);
 
 function parseRosterOpts(rhs: string): IRosterOpts | string {
   const out: IRosterOpts = {};
@@ -119,12 +133,23 @@ function parseRosterOpts(rhs: string): IRosterOpts | string {
         }
         out.sort = val.toLowerCase() as IRosterOpts["sort"];
         break;
-      case "auspice":  out.filterAuspice  = val.toLowerCase(); break;
-      case "breed":    out.filterBreed    = val.toLowerCase(); break;
-      case "pack":     out.filterPack     = val.toLowerCase(); break;
-      case "position": out.filterPosition = val.toLowerCase(); break;
-      case "tribe":    out.filterTribe    = val.toLowerCase(); break;
-      default: return `Unknown roster option: ${key}.`;
+      case "auspice":
+        out.filterAuspice = val.toLowerCase();
+        break;
+      case "breed":
+        out.filterBreed = val.toLowerCase();
+        break;
+      case "pack":
+        out.filterPack = val.toLowerCase();
+        break;
+      case "position":
+        out.filterPosition = val.toLowerCase();
+        break;
+      case "tribe":
+        out.filterTribe = val.toLowerCase();
+        break;
+      default:
+        return `Unknown roster option: ${key}.`;
     }
   }
   return out;
@@ -159,7 +184,11 @@ async function renderRoster(sept: ISept, opts: IRosterOpts): Promise<string> {
   if (sept.leader) {
     const lc = await findById(sept.leader);
     if (lc) {
-      lines.push(`  %chSept Alpha:%cn ${lc.moniker || lc.fullName || lc.deedName || sept.leader}`);
+      lines.push(
+        `  %chSept Alpha:%cn ${
+          lc.moniker || lc.fullName || lc.deedName || sept.leader
+        }`,
+      );
     }
   }
 
@@ -188,11 +217,16 @@ async function renderRoster(sept: ISept, opts: IRosterOpts): Promise<string> {
 
   // Filter.
   const filtered = rows.filter((r) => {
-    if (opts.filterAuspice  && r.auspice  !== opts.filterAuspice)  return false;
-    if (opts.filterBreed    && r.breed    !== opts.filterBreed)    return false;
-    if (opts.filterTribe    && r.tribe    !== opts.filterTribe)    return false;
-    if (opts.filterPack     && r.packName.toLowerCase() !== opts.filterPack) return false;
-    if (opts.filterPosition && !r.position.toLowerCase().includes(opts.filterPosition)) return false;
+    if (opts.filterAuspice && r.auspice !== opts.filterAuspice) return false;
+    if (opts.filterBreed && r.breed !== opts.filterBreed) return false;
+    if (opts.filterTribe && r.tribe !== opts.filterTribe) return false;
+    if (opts.filterPack && r.packName.toLowerCase() !== opts.filterPack) {
+      return false;
+    }
+    if (
+      opts.filterPosition &&
+      !r.position.toLowerCase().includes(opts.filterPosition)
+    ) return false;
     return true;
   });
 
@@ -211,19 +245,21 @@ async function renderRoster(sept: ISept, opts: IRosterOpts): Promise<string> {
   // Render.
   const modSummary: string[] = [];
   if (opts.sort) modSummary.push(`sort:${opts.sort}`);
-  if (opts.filterAuspice)  modSummary.push(`auspice:${opts.filterAuspice}`);
-  if (opts.filterBreed)    modSummary.push(`breed:${opts.filterBreed}`);
-  if (opts.filterTribe)    modSummary.push(`tribe:${opts.filterTribe}`);
-  if (opts.filterPack)     modSummary.push(`pack:${opts.filterPack}`);
+  if (opts.filterAuspice) modSummary.push(`auspice:${opts.filterAuspice}`);
+  if (opts.filterBreed) modSummary.push(`breed:${opts.filterBreed}`);
+  if (opts.filterTribe) modSummary.push(`tribe:${opts.filterTribe}`);
+  if (opts.filterPack) modSummary.push(`pack:${opts.filterPack}`);
   if (opts.filterPosition) modSummary.push(`position:${opts.filterPosition}`);
   lines.push(divider(
     modSummary.length ? `Members (${modSummary.join(", ")})` : "Members",
   ));
 
   if (filtered.length === 0) {
-    lines.push(rows.length === 0
-      ? "  (No members in this sept.)"
-      : "  (No members match the filter.)");
+    lines.push(
+      rows.length === 0
+        ? "  (No members in this sept.)"
+        : "  (No members match the filter.)",
+    );
     lines.push(footer());
     return lines.join("%r");
   }
@@ -233,12 +269,14 @@ async function renderRoster(sept: ISept, opts: IRosterOpts): Promise<string> {
   // positions like "Master of the Rite" / "Caller of the Wyld" = 18.
   const COL = { name: 24, rank: 12, auspice: 12, breed: 10 };
   const MAX_POSITION = 78 - 2 - COL.name - COL.rank - COL.auspice - COL.breed; // 18
-  lines.push("  " +
-    "Name".padEnd(COL.name) +
-    "Rank".padEnd(COL.rank) +
-    "Auspice".padEnd(COL.auspice) +
-    "Breed".padEnd(COL.breed) +
-    "Position");
+  lines.push(
+    "  " +
+      "Name".padEnd(COL.name) +
+      "Rank".padEnd(COL.rank) +
+      "Auspice".padEnd(COL.auspice) +
+      "Breed".padEnd(COL.breed) +
+      "Position",
+  );
   for (const r of filtered) {
     // Pack alpha is not annotated in the sept roster -- pack is no longer
     // a column here and Sept Alpha rides in the Position column instead.
@@ -260,12 +298,14 @@ async function renderRoster(sept: ISept, opts: IRosterOpts): Promise<string> {
     const positionTrim = positionRaw.length > MAX_POSITION
       ? positionRaw.slice(0, MAX_POSITION - 1) + "…"
       : positionRaw;
-    lines.push("  " +
-      namePadded +
-      rankLabel(r.rank).padEnd(COL.rank) +
-      titleCase(r.auspice).padEnd(COL.auspice) +
-      titleCase(r.breed).padEnd(COL.breed) +
-      positionTrim);
+    lines.push(
+      "  " +
+        namePadded +
+        rankLabel(r.rank).padEnd(COL.rank) +
+        titleCase(r.auspice).padEnd(COL.auspice) +
+        titleCase(r.breed).padEnd(COL.breed) +
+        positionTrim,
+    );
   }
   lines.push(`  (${filtered.length}/${rows.length} shown)`);
   lines.push(footer());
@@ -296,7 +336,7 @@ Examples:
   +sept/join Sept of the Pines`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- /list ----------------------------------------------------------------
@@ -307,9 +347,15 @@ Examples:
 
     // -- /info ----------------------------------------------------------------
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +sept/info <name>"); return; }
+      if (!arg) {
+        u.send("Usage: +sept/info <name>");
+        return;
+      }
       const s = await findSeptByName(arg);
-      if (!s) { u.send(`No sept named "${arg}".`); return; }
+      if (!s) {
+        u.send(`No sept named "${arg}".`);
+        return;
+      }
       u.send(await renderInfo(s));
       return;
     }
@@ -325,12 +371,18 @@ Examples:
         rhs = arg.slice(eq + 1).trim();
       }
       const parsed = parseRosterOpts(rhs);
-      if (typeof parsed === "string") { u.send(`%cr${parsed}%cn`); return; }
+      if (typeof parsed === "string") {
+        u.send(`%cr${parsed}%cn`);
+        return;
+      }
 
       let sept: ISept | null = null;
       if (septName) {
         sept = await findSeptByName(septName);
-        if (!sept) { u.send(`No sept named "${septName}".`); return; }
+        if (!sept) {
+          u.send(`No sept named "${septName}".`);
+          return;
+        }
       } else {
         const char = await findByPlayer(u.me.id);
         if (char?.packId) sept = await findSeptByPack(char.packId);
@@ -345,10 +397,19 @@ Examples:
 
     // -- /create <name>  (staff) ---------------------------------------------
     if (sw === "create") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
-      if (!arg) { u.send("Usage: +sept/create <name>"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +sept/create <name>");
+        return;
+      }
       const existing = await findSeptByName(arg);
-      if (existing) { u.send(`A sept named "${existing.name}" already exists.`); return; }
+      if (existing) {
+        u.send(`A sept named "${existing.name}" already exists.`);
+        return;
+      }
       const sept = await createSept(arg.trim());
       u.send(`%cgSept "${sept.name}" founded.%cn`);
       return;
@@ -356,21 +417,38 @@ Examples:
 
     // -- /bind <sept>/<caern>  (staff) ---------------------------------------
     if (sw === "bind") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       // Slash-key form: <sept>/<caern> (no value).
       const slashIdx = arg.lastIndexOf("/");
-      if (slashIdx < 0) { u.send("Usage: +sept/bind <sept>/<caern>"); return; }
+      if (slashIdx < 0) {
+        u.send("Usage: +sept/bind <sept>/<caern>");
+        return;
+      }
       const sname = arg.slice(0, slashIdx).trim();
       const cname = arg.slice(slashIdx + 1).trim();
-      if (!sname || !cname) { u.send("Usage: +sept/bind <sept>/<caern>"); return; }
+      if (!sname || !cname) {
+        u.send("Usage: +sept/bind <sept>/<caern>");
+        return;
+      }
       const sept = await findSeptByName(sname);
-      if (!sept) { u.send(`No sept named "${sname}".`); return; }
+      if (!sept) {
+        u.send(`No sept named "${sname}".`);
+        return;
+      }
       const caern = await findCaernByName(cname);
-      if (!caern) { u.send(`No caern named "${cname}".`); return; }
+      if (!caern) {
+        u.send(`No caern named "${cname}".`);
+        return;
+      }
       // Reject if the caern is bound to a different sept already.
       const other = await findSeptByCaern(caern.id);
       if (other && other.id !== sept.id) {
-        u.send(`%crCaern "${caern.name}" is already bound to sept "${other.name}".%cn`);
+        u.send(
+          `%crCaern "${caern.name}" is already bound to sept "${other.name}".%cn`,
+        );
         return;
       }
       sept.caernId = caern.id;
@@ -381,14 +459,29 @@ Examples:
 
     // -- /join <sept>  (alpha or staff) --------------------------------------
     if (sw === "join") {
-      if (!arg) { u.send("Usage: +sept/join <sept>"); return; }
+      if (!arg) {
+        u.send("Usage: +sept/join <sept>");
+        return;
+      }
       const sept = await findSeptByName(arg);
-      if (!sept) { u.send(`No sept named "${arg}".`); return; }
+      if (!sept) {
+        u.send(`No sept named "${arg}".`);
+        return;
+      }
       const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("You have no character on file."); return; }
-      if (!char.packId) { u.send("You are not in a pack."); return; }
+      if (!char) {
+        u.send("You have no character on file.");
+        return;
+      }
+      if (!char.packId) {
+        u.send("You are not in a pack.");
+        return;
+      }
       const pack = await findPackById(char.packId);
-      if (!pack) { u.send("Your pack record is missing -- ask staff."); return; }
+      if (!pack) {
+        u.send("Your pack record is missing -- ask staff.");
+        return;
+      }
       if (pack.alpha !== char.id && !isStaff(u)) {
         u.send("Only the pack alpha (or staff) may bring a pack into a sept.");
         return;
@@ -412,15 +505,28 @@ Examples:
     // -- /leave  (alpha) -----------------------------------------------------
     if (sw === "leave") {
       const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("You have no character on file."); return; }
-      if (!char.packId) { u.send("You are not in a pack."); return; }
+      if (!char) {
+        u.send("You have no character on file.");
+        return;
+      }
+      if (!char.packId) {
+        u.send("You are not in a pack.");
+        return;
+      }
       const pack = await findPackById(char.packId);
-      if (!pack) { u.send("Your pack record is missing -- ask staff."); return; }
+      if (!pack) {
+        u.send("Your pack record is missing -- ask staff.");
+        return;
+      }
       if (pack.alpha !== char.id && !isStaff(u)) {
-        u.send("Only the pack alpha (or staff) may withdraw a pack."); return;
+        u.send("Only the pack alpha (or staff) may withdraw a pack.");
+        return;
       }
       const sept = await findSeptByPack(pack.id);
-      if (!sept) { u.send(`Pack "${pack.name}" is not in a sept.`); return; }
+      if (!sept) {
+        u.send(`Pack "${pack.name}" is not in a sept.`);
+        return;
+      }
       sept.packIds = sept.packIds.filter((p) => p !== pack.id);
       await saveSept(sept);
       u.send(`%cyPack "${pack.name}" withdraws from sept "${sept.name}".%cn`);
@@ -430,23 +536,43 @@ Examples:
     // -- /alpha <sept>=<player>  (staff) -------------------------------------
     //   Sets the Sept Alpha. /leader is kept as an alias for back-compat.
     if (sw === "alpha" || sw === "leader") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const eqIdx = arg.indexOf("=");
-      if (eqIdx < 0) { u.send("Usage: +sept/alpha <sept>=<player>"); return; }
+      if (eqIdx < 0) {
+        u.send("Usage: +sept/alpha <sept>=<player>");
+        return;
+      }
       const sname = arg.slice(0, eqIdx).trim();
       const pname = arg.slice(eqIdx + 1).trim();
-      if (!sname || !pname) { u.send("Usage: +sept/alpha <sept>=<player>"); return; }
+      if (!sname || !pname) {
+        u.send("Usage: +sept/alpha <sept>=<player>");
+        return;
+      }
       const sept = await findSeptByName(sname);
-      if (!sept) { u.send(`No sept named "${sname}".`); return; }
+      if (!sept) {
+        u.send(`No sept named "${sname}".`);
+        return;
+      }
       const target = await u.util.target(u.me, pname, true);
-      if (!target) { u.send(`Player "${pname}" not found.`); return; }
+      if (!target) {
+        u.send(`Player "${pname}" not found.`);
+        return;
+      }
       const tchar = await findByPlayer(target.id);
       if (!tchar) {
-        u.send(`${u.util.displayName(target, u.me)} has no character on file.`); return;
+        u.send(`${u.util.displayName(target, u.me)} has no character on file.`);
+        return;
       }
       sept.leader = tchar.id;
       await saveSept(sept);
-      u.send(`%cgSept Alpha of "${sept.name}" is now ${u.util.displayName(target, u.me)}.%cn`);
+      u.send(
+        `%cgSept Alpha of "${sept.name}" is now ${
+          u.util.displayName(target, u.me)
+        }.%cn`,
+      );
       return;
     }
 
@@ -474,55 +600,90 @@ Examples:
       }
       const slashIdx = lhs.lastIndexOf("/");
       if (slashIdx < 0) {
-        u.send(setting
-          ? "Usage: +sept/position <sept>/<player>=<position>"
-          : "Usage: +sept/unposition <sept>/<player>");
+        u.send(
+          setting
+            ? "Usage: +sept/position <sept>/<player>=<position>"
+            : "Usage: +sept/unposition <sept>/<player>",
+        );
         return;
       }
       const sname = lhs.slice(0, slashIdx).trim();
       const pname = lhs.slice(slashIdx + 1).trim();
       if (!sname || !pname) {
-        u.send(setting
-          ? "Usage: +sept/position <sept>/<player>=<position>"
-          : "Usage: +sept/unposition <sept>/<player>");
+        u.send(
+          setting
+            ? "Usage: +sept/position <sept>/<player>=<position>"
+            : "Usage: +sept/unposition <sept>/<player>",
+        );
         return;
       }
       const sept = await findSeptByName(sname);
-      if (!sept) { u.send(`No sept named "${sname}".`); return; }
+      if (!sept) {
+        u.send(`No sept named "${sname}".`);
+        return;
+      }
       if (!await isSeptAuthority(u, sept)) {
         u.send("Only the sept leader (or staff) may set positions.");
         return;
       }
       const target = await u.util.target(u.me, pname, true);
-      if (!target) { u.send(`Player "${pname}" not found.`); return; }
+      if (!target) {
+        u.send(`Player "${pname}" not found.`);
+        return;
+      }
       const tchar = await findByPlayer(target.id);
       if (!tchar) {
-        u.send(`${u.util.displayName(target, u.me)} has no character on file.`); return;
+        u.send(`${u.util.displayName(target, u.me)} has no character on file.`);
+        return;
       }
       if (setting) {
         sept.positions[tchar.id] = posRaw;
         await saveSept(sept);
-        u.send(`%cgPosition set: ${u.util.displayName(target, u.me)} is %ch${posRaw}%cn%cg in "${sept.name}".%cn`);
+        u.send(
+          `%cgPosition set: ${
+            u.util.displayName(target, u.me)
+          } is %ch${posRaw}%cn%cg in "${sept.name}".%cn`,
+        );
       } else {
         if (!sept.positions[tchar.id]) {
-          u.send(`${u.util.displayName(target, u.me)} holds no position in "${sept.name}".`); return;
+          u.send(
+            `${
+              u.util.displayName(target, u.me)
+            } holds no position in "${sept.name}".`,
+          );
+          return;
         }
         delete sept.positions[tchar.id];
         await saveSept(sept);
-        u.send(`%cyCleared position for ${u.util.displayName(target, u.me)} in "${sept.name}".%cn`);
+        u.send(
+          `%cyCleared position for ${
+            u.util.displayName(target, u.me)
+          } in "${sept.name}".%cn`,
+        );
       }
       return;
     }
 
     // -- /disband <name>  (staff) --------------------------------------------
     if (sw === "disband") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
-      if (!arg) { u.send("Usage: +sept/disband <name>"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +sept/disband <name>");
+        return;
+      }
       const sept = await findSeptByName(arg);
-      if (!sept) { u.send(`No sept named "${arg}".`); return; }
+      if (!sept) {
+        u.send(`No sept named "${arg}".`);
+        return;
+      }
       if (sept.packIds.length > 0) {
-        u.send(`%crSept "${sept.name}" still has ${sept.packIds.length} pack(s). ` +
-          `Have them /leave first.%cn`);
+        u.send(
+          `%crSept "${sept.name}" still has ${sept.packIds.length} pack(s). ` +
+            `Have them /leave first.%cn`,
+        );
         return;
       }
       await deleteSept(sept.id);
@@ -530,17 +691,24 @@ Examples:
       return;
     }
 
-    if (sw) { u.send(`Unknown switch /${sw}. See +help sept.`); return; }
+    if (sw) {
+      u.send(`Unknown switch /${sw}. See +help sept.`);
+      return;
+    }
 
     // No switch -- show actor's sept.
     const char = await findByPlayer(u.me.id);
     if (!char || !char.packId) {
-      u.send("You are not in a sept (not in a pack). Use +sept/list to browse.");
+      u.send(
+        "You are not in a sept (not in a pack). Use +sept/list to browse.",
+      );
       return;
     }
     const sept = await findSeptByPack(char.packId);
     if (!sept) {
-      u.send("Your pack is not affiliated with a sept. Use +sept/list to browse.");
+      u.send(
+        "Your pack is not affiliated with a sept. Use +sept/list to browse.",
+      );
       return;
     }
     u.send(await renderInfo(sept));

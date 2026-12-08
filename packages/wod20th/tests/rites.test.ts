@@ -2,18 +2,20 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { describe, it } from "jsr:@std/testing@^1.0.0/bdd";
 
-import { WTA_RITES, type RiteCategory } from "../splats/wta/data/rites.ts";
-import {
-  castRite,
-  forgetRite,
-  knowsRite,
-  learnRite,
-} from "../core/rites.ts";
+import { type RiteCategory, WTA_RITES } from "../splats/wta/data/rites.ts";
+import { castRite, forgetRite, knowsRite, learnRite } from "../core/rites.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 const VALID_CATEGORIES: ReadonlySet<RiteCategory> = new Set([
-  "mystic", "minor", "seasonal", "accord", "caern",
-  "death", "renown", "punishment", "passage",
+  "mystic",
+  "minor",
+  "seasonal",
+  "accord",
+  "caern",
+  "death",
+  "renown",
+  "punishment",
+  "passage",
 ]);
 
 function makeChar(overrides: Partial<IWoDChar> = {}): IWoDChar {
@@ -56,13 +58,19 @@ describe("WTA_RITES database", () => {
 
   it("every entry has a valid level 1-5", () => {
     for (const r of entries) {
-      assert([1, 2, 3, 4, 5].includes(r.level), `${r.name} has bad level ${r.level}`);
+      assert(
+        [1, 2, 3, 4, 5].includes(r.level),
+        `${r.name} has bad level ${r.level}`,
+      );
     }
   });
 
   it("every entry has a valid category", () => {
     for (const r of entries) {
-      assert(VALID_CATEGORIES.has(r.category), `${r.name} has bad category "${r.category}"`);
+      assert(
+        VALID_CATEGORIES.has(r.category),
+        `${r.name} has bad category "${r.category}"`,
+      );
     }
   });
 

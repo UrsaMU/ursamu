@@ -2,23 +2,14 @@
  * +event — roll local color / boons / ambushes.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  EVENT_TABLES,
-  listEventTables,
-  rollEvent,
-} from "../world/events.ts";
+import { EVENT_TABLES, listEventTables, rollEvent } from "../world/events.ts";
 import { applyEventBand } from "../world/event-apply.ts";
 import { countParty } from "../adventure/party.ts";
 import { NPC_TEMPLATES } from "../combat/npc-templates.ts";
-import { defaultSheet, migrateSheet } from
-  "../stats/dnd_sheet.ts";
-import {
-  listHostiles,
-  startRoomFight,
-} from "../combat/start-fight.ts";
+import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
+import { listHostiles, startRoomFight } from "../combat/start-fight.ts";
 import { roomIdOf } from "../combat/session.ts";
-import { getSeedRecord, getTownSeed, WORLD } from
-  "../world/seed.ts";
+import { getSeedRecord, getTownSeed, WORLD } from "../world/seed.ts";
 import { listCampaignTowns } from "../world/campaign.ts";
 
 async function spawnMob(
@@ -83,8 +74,7 @@ addCmd({
   pattern: /^\+event(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+event — Roll a local happening here.\n` +
+  help: `+event — Roll a local happening here.\n` +
     `+event/town · /road · /wild — Force table.\n` +
     `+event/tables — List tables.`,
   exec: async (u: IUrsamuSDK) => {

@@ -1,7 +1,7 @@
 /**
  * Web +sheet HTML — in-line compact (deep browse is /chargen).
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { buildNewCharacter } from "../engine/character.ts";
 import {
   buildScoreWebHtml,
@@ -24,8 +24,7 @@ Deno.test("sheetCmd builds switches and target", OPTS, () => {
 });
 
 Deno.test("mushToHtml renders moniker truecolor", OPTS, () => {
-  const raw =
-    "<#ff0000>g<#ff1604>L<#ffffff>x%cn";
+  const raw = "<#ff0000>g<#ff1604>L<#ffffff>x%cn";
   const html = mushToHtml(raw);
   assert(html.includes("mush-fg-ff0000"), html);
   assert(html.includes(">g<") || html.includes(">g</"), html);
@@ -38,8 +37,7 @@ Deno.test("mushToHtml renders moniker truecolor", OPTS, () => {
 Deno.test("sheet header uses moniker HTML not raw codes", OPTS, () => {
   const cpr = buildNewCharacter("solo");
   cpr.chargenComplete = true;
-  const mon =
-    "<#ff0000>g<#ff1604>L<#ff2c09>i%cn";
+  const mon = "<#ff0000>g<#ff1604>L<#ff2c09>i%cn";
   const html = buildSheetHtml(mon, cpr, { view: "overview" });
   assert(html.includes("mush-fg-"), html);
   assert(!html.includes("<#ff0000>"), html);

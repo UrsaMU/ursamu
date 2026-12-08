@@ -1,7 +1,7 @@
 // tests/vtm_depth.test.ts -- Priorities 1-6: powers, clan, diablerie, paths,
 // social pure helpers, merits, derange, ghoul.
 import { assert, assertEquals } from "@std/assert";
-import { initTrack, applyDamage } from "../core/health.ts";
+import { applyDamage, initTrack } from "../core/health.ts";
 import type { IWoDChar } from "../core/types.ts";
 import "../splats/vtm/index.ts";
 import {
@@ -12,39 +12,36 @@ import {
 import { useDisciplinePower } from "../core/disciplineUse.ts";
 import { evaluateRoll } from "../core/dice.ts";
 import {
+  applyGangrelFrenzyScar,
+  feedPerTurnMax,
   frenzyDiffBonus,
   sunDamageBonus,
-  feedPerTurnMax,
   ventrueFeedBlock,
-  applyGangrelFrenzyScar,
 } from "../core/clanWeakness.ts";
 import { applyHazard } from "../core/hazard.ts";
 import { feedFromVessel } from "../core/feed.ts";
 import { attemptDiablerie } from "../core/diablerie.ts";
 import {
-  humanityCheck,
-  setPath,
-  pathForChar,
   ALL_PATHS,
+  humanityCheck,
+  pathForChar,
+  setPath,
 } from "../core/humanity.ts";
 import { deepenBond } from "../core/bond.ts";
 import {
   addDerangement,
-  removeDerangement,
   ensureMalkavianDerangement,
+  removeDerangement,
 } from "../core/derangement.ts";
+import { embraceMortal, makeGhoul } from "../core/embrace.ts";
 import {
-  makeGhoul,
-  embraceMortal,
-} from "../core/embrace.ts";
-import {
-  feedGhoulVitae,
   applyGhoulWithdrawal,
+  feedGhoulVitae,
+  GHOUL_VITAE_MS,
   ghoulStatus,
   setGhoulDiscipline,
-  GHOUL_VITAE_MS,
 } from "../core/ghoul.ts";
-import { resistBeast, applyBeastOutcome } from "../core/kindred.ts";
+import { applyBeastOutcome, resistBeast } from "../core/kindred.ts";
 import { isInClanDiscipline } from "../core/xp.ts";
 import { parseBoonWeight } from "../db/boonDb.ts";
 
@@ -125,12 +122,15 @@ Deno.test("1: power catalog covers L1-5 for commons + clan", () => {
   assert(getPower("mist-form"));
   assert(getPower("thaumaturgy-cauldron-of-blood"));
   assert(getPower("necromancy-ex-nihilo"));
-  assert(getPower("dagon-s-call") || getPower("dagons-call") ||
-    getPower("dagon-s-call") === undefined);
+  assert(
+    getPower("dagon-s-call") || getPower("dagons-call") ||
+      getPower("dagon-s-call") === undefined,
+  );
   // Dagon's Call slug
-  assert(getPower("dagon-s-call") || ACTIVE_POWERS.some((p) =>
-    p.name.includes("Dagon")
-  ));
+  assert(
+    getPower("dagon-s-call") ||
+      ACTIVE_POWERS.some((p) => p.name.includes("Dagon")),
+  );
 });
 
 Deno.test("1: force_blood and damage effects apply", () => {
@@ -249,8 +249,10 @@ Deno.test("3: diablerie lowers gen and stains", () => {
   });
   // incap victim
   applyDamage(vic, "L", 7);
-  const r = attemptDiablerie(pred, vic, (pool, diff = 6) =>
-    evaluateRoll(Array(pool).fill(10), diff, false)
+  const r = attemptDiablerie(
+    pred,
+    vic,
+    (pool, diff = 6) => evaluateRoll(Array(pool).fill(10), diff, false),
   );
   assert(r.ok);
   assertEquals(pred.generation, 11);
@@ -266,8 +268,10 @@ Deno.test("3: paths of enlightenment", () => {
   assertEquals(pathForChar(c.path).id, "night");
   assert(c.virtues?.Conviction !== undefined);
   // sin check uses Conviction path
-  const chk = humanityCheck(c, 3, (pool, diff = 6) =>
-    evaluateRoll(Array(pool).fill(2), diff, false)
+  const chk = humanityCheck(
+    c,
+    3,
+    (pool, diff = 6) => evaluateRoll(Array(pool).fill(2), diff, false),
   );
   assert(chk.ok);
   assert(chk.lost);
@@ -363,8 +367,11 @@ Deno.test("2: Brujah resistBeast uses higher difficulty", () => {
     return evaluateRoll(Array(pool).fill(10), diff, false);
   });
   assert(r.ok);
-  const failed = resistBeast(b, "frenzy", "hunger", (pool, diff = 6) =>
-    evaluateRoll(Array(pool).fill(1), diff, false)
+  const failed = resistBeast(
+    b,
+    "frenzy",
+    "hunger",
+    (pool, diff = 6) => evaluateRoll(Array(pool).fill(1), diff, false),
   );
   assertEquals(failed.ok, false);
   const next = applyBeastOutcome(b, failed);

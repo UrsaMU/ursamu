@@ -2,14 +2,8 @@
  * +approve / +deny / +unapprove — staff CGEN review.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  approvePlayer,
-  unapprovePlayer,
-} from "../chargen/approve_core.ts";
-import {
-  commentCgenJob,
-  parseTargetAndNotes,
-} from "../chargen/job_helpers.ts";
+import { approvePlayer, unapprovePlayer } from "../chargen/approve_core.ts";
+import { commentCgenJob, parseTargetAndNotes } from "../chargen/job_helpers.ts";
 import { readCg } from "../chargen/state.ts";
 
 function isStaff(u: IUrsamuSDK): boolean {

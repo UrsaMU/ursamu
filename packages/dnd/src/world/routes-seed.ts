@@ -2,12 +2,7 @@
  * Materialize overland road legs between seeded towns.
  */
 import { DBO, dbojs } from "@ursamu/mush";
-import {
-  createExit,
-  createRoom,
-  exitExists,
-  getTownSeed,
-} from "./seed.ts";
+import { createExit, createRoom, exitExists, getTownSeed } from "./seed.ts";
 import { listRoutes, type RouteDef } from "./routes.ts";
 
 export interface RouteSeedRec {

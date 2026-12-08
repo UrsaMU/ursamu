@@ -128,9 +128,7 @@ export function clearRegisteredThemes(): void {
 }
 
 export function listRegisteredThemes(): SiteThemeManifest[] {
-  return [..._registered.values()].sort((a, b) =>
-    a.id.localeCompare(b.id)
-  );
+  return [..._registered.values()].sort((a, b) => a.id.localeCompare(b.id));
 }
 
 export function installedThemesRoot(cwd: string = Deno.cwd()): string {
@@ -168,9 +166,7 @@ function stripZipRoot(
     k === "theme.json"
   );
   if (
-    allPrefixed && hasManifest && keys.some((k) =>
-      k.startsWith(first + "/")
-    )
+    allPrefixed && hasManifest && keys.some((k) => k.startsWith(first + "/"))
   ) {
     const out: Record<string, Uint8Array> = {};
     for (const [k, v] of Object.entries(files)) {
@@ -203,9 +199,7 @@ function parseManifest(raw: Uint8Array): SiteThemeManifest {
     bannerImage: typeof j.bannerImage === "string"
       ? j.bannerImage.trim()
       : undefined,
-    logoImage: typeof j.logoImage === "string"
-      ? j.logoImage.trim()
-      : undefined,
+    logoImage: typeof j.logoImage === "string" ? j.logoImage.trim() : undefined,
     title: typeof j.title === "string" ? j.title.trim() : undefined,
     plainBg: j.plainBg === true,
     description: typeof j.description === "string"
@@ -296,9 +290,7 @@ export async function installThemeZip(
   }
 
   unpacked = stripZipRoot(unpacked);
-  const entries = Object.entries(unpacked).filter(([k]) =>
-    !k.endsWith("/")
-  );
+  const entries = Object.entries(unpacked).filter(([k]) => !k.endsWith("/"));
   if (entries.length > MAX_FILES) {
     return { ok: false, error: `Too many files (max ${MAX_FILES})` };
   }
@@ -413,19 +405,16 @@ export async function scanInstalledThemes(
         const raw = await Deno.readFile(manPath);
         const m = parseManifest(raw);
         const cssName = (m.css ?? "site.css").replace(/^\/+/, "");
-        const skinCss =
-          `/site/theme/installed/${m.id}/${cssName}`;
+        const skinCss = `/site/theme/installed/${m.id}/${cssName}`;
         let bannerHref: string | undefined;
         if (m.bannerImage) {
           const b = m.bannerImage.replace(/^\/+/, "");
-          bannerHref =
-            `/site/theme/installed/${m.id}/${b}`;
+          bannerHref = `/site/theme/installed/${m.id}/${b}`;
         }
         let logoHref: string | undefined;
         if (m.logoImage) {
           const l = m.logoImage.replace(/^\/+/, "");
-          logoHref =
-            `/site/theme/installed/${m.id}/${l}`;
+          logoHref = `/site/theme/installed/${m.id}/${l}`;
         }
         const full: SiteThemeManifest = {
           ...m,

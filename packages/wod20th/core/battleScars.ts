@@ -16,52 +16,83 @@ export interface IBattleScarDef {
 
 export const BATTLE_SCARS: Record<string, IBattleScarDef> = {
   "superficial-scars": {
-    slug: "superficial-scars", name: "Superficial Scars", glory: 1,
+    slug: "superficial-scars",
+    name: "Superficial Scars",
+    glory: 1,
     description: "Visible scarring across face or body; cosmetic only.",
   },
   "deep-scar": {
-    slug: "deep-scar", name: "Deep Scar", glory: 1,
+    slug: "deep-scar",
+    name: "Deep Scar",
+    glory: 1,
     description: "A single deep scar that aches in cold weather.",
   },
   "improper-bone-setting": {
-    slug: "improper-bone-setting", name: "Improper Bone Setting", glory: 1,
+    slug: "improper-bone-setting",
+    name: "Improper Bone Setting",
+    glory: 1,
     description: "A limb healed crooked; -1 die to one Dexterity pool.",
   },
   "broken-jaw": {
-    slug: "broken-jaw", name: "Broken Jaw", glory: 1,
-    description: "Jaw never quite healed; -1 die to Social rolls involving speech.",
+    slug: "broken-jaw",
+    name: "Broken Jaw",
+    glory: 1,
+    description:
+      "Jaw never quite healed; -1 die to Social rolls involving speech.",
   },
   "collapsed-lung": {
-    slug: "collapsed-lung", name: "Collapsed Lung", glory: 1,
-    description: "Reduced Stamina for endurance tasks; -1 die to extended Stamina rolls.",
+    slug: "collapsed-lung",
+    name: "Collapsed Lung",
+    glory: 1,
+    description:
+      "Reduced Stamina for endurance tasks; -1 die to extended Stamina rolls.",
   },
   "cosmetic-damage": {
-    slug: "cosmetic-damage", name: "Cosmetic Damage", glory: 2,
-    description: "Disfiguring; -1 die to Appearance-based Social rolls (Garou see Glory).",
+    slug: "cosmetic-damage",
+    name: "Cosmetic Damage",
+    glory: 2,
+    description:
+      "Disfiguring; -1 die to Appearance-based Social rolls (Garou see Glory).",
   },
   "missing-eye": {
-    slug: "missing-eye", name: "Missing Eye", glory: 2,
-    description: "One eye gone; -2 dice to ranged attacks and depth-perception rolls.",
+    slug: "missing-eye",
+    name: "Missing Eye",
+    glory: 2,
+    description:
+      "One eye gone; -2 dice to ranged attacks and depth-perception rolls.",
   },
   "missing-fingers": {
-    slug: "missing-fingers", name: "Missing Fingers", glory: 2,
-    description: "Fingers lost from one hand; -1 die to fine-manipulation Dex rolls.",
+    slug: "missing-fingers",
+    name: "Missing Fingers",
+    glory: 2,
+    description:
+      "Fingers lost from one hand; -1 die to fine-manipulation Dex rolls.",
   },
   "spinal-damage": {
-    slug: "spinal-damage", name: "Spinal Damage", glory: 2,
+    slug: "spinal-damage",
+    name: "Spinal Damage",
+    glory: 2,
     description: "Chronic pain; Dexterity capped at 4 in homid form.",
   },
   "brain-damage": {
-    slug: "brain-damage", name: "Brain Damage", glory: 2,
+    slug: "brain-damage",
+    name: "Brain Damage",
+    glory: 2,
     description: "Head trauma; -1 die to one Mental Attribute pool (ST picks).",
   },
   "missing-limb": {
-    slug: "missing-limb", name: "Missing Limb", glory: 3,
-    description: "An arm or leg gone; severe penalty to physical actions involving it.",
+    slug: "missing-limb",
+    name: "Missing Limb",
+    glory: 3,
+    description:
+      "An arm or leg gone; severe penalty to physical actions involving it.",
   },
   "maimed": {
-    slug: "maimed", name: "Maimed", glory: 3,
-    description: "Multiple lasting injuries; -1 die to all Physical pools in homid.",
+    slug: "maimed",
+    name: "Maimed",
+    glory: 3,
+    description:
+      "Multiple lasting injuries; -1 die to all Physical pools in homid.",
   },
 };
 
@@ -71,7 +102,9 @@ const SCARS_LIST: IBattleScarDef[] = Object.values(BATTLE_SCARS);
 export function getScar(slug: string): IBattleScarDef | undefined {
   const key = (slug ?? "").toLowerCase().trim();
   if (!key) return undefined;
-  if (!Object.prototype.hasOwnProperty.call(BATTLE_SCARS, key)) return undefined;
+  if (!Object.prototype.hasOwnProperty.call(BATTLE_SCARS, key)) {
+    return undefined;
+  }
   return BATTLE_SCARS[key];
 }
 
@@ -87,7 +120,10 @@ export function rollBattleScar(
   rng: () => number = Math.random,
   cause?: string,
 ): IBattleScar {
-  const idx = Math.min(SCARS_LIST.length - 1, Math.floor(rng() * SCARS_LIST.length));
+  const idx = Math.min(
+    SCARS_LIST.length - 1,
+    Math.floor(rng() * SCARS_LIST.length),
+  );
   const def = SCARS_LIST[idx];
   return {
     slug: def.slug,

@@ -223,9 +223,7 @@ Deno.test("sendChannelHistoryUi: panels", OPTS, () => {
   });
   const ls = layoutsOf(u);
   assertEquals(ls[0].meta.type, "channels-history");
-  const panels = ls[0].components.filter((c) =>
-    c.type === "panel"
-  );
+  const panels = ls[0].components.filter((c) => c.type === "panel");
   assertEquals(panels.length, 1);
   assertEquals(
     String((panels[0] as { content?: string }).content),

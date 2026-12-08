@@ -2,7 +2,7 @@
  * Phase 4 proof: D&D CombatPorts drive @ursamu/combat walker
  * with zero CofD imports.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { advanceTurnSmart } from "../src/combat/walker.ts";
 import {
   addDndParticipant,
@@ -71,9 +71,7 @@ function seed(
   // deno-lint-ignore no-explicit-any
   (sheet as any).aiKey = isNpc ? "aggressive" : undefined;
   const flags = new Set(
-    isNpc
-      ? ["npc", "thing"]
-      : ["player", "connected"],
+    isNpc ? ["npc", "thing"] : ["player", "connected"],
   );
   return store.put({
     id,

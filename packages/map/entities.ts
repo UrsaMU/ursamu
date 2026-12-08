@@ -1,8 +1,8 @@
 import { DBO, dbojs } from "ursamu";
 import type { IUrsamuSDK } from "ursamu";
 import {
-  type Coord,
   CONTROLLING_STATE_FIELD,
+  type Coord,
   ENTITY_COLLECTION,
   MAP_CAPABLE_FLAG,
   type MapEntity,
@@ -53,11 +53,17 @@ export const validateEntity = (e: MapEntity): boolean => {
   }
   if (typeof e.glyph !== "string" || e.glyph.length !== 1) return false;
   if (e.glyph.charCodeAt(0) > 0xff) return false;
-  if (typeof e.kind !== "string" || e.kind.length === 0 || e.kind.length > KIND_MAX) {
+  if (
+    typeof e.kind !== "string" || e.kind.length === 0 ||
+    e.kind.length > KIND_MAX
+  ) {
     return false;
   }
   if (hasBrackets(e.kind)) return false;
-  if (typeof e.name !== "string" || e.name.length === 0 || e.name.length > NAME_MAX) {
+  if (
+    typeof e.name !== "string" || e.name.length === 0 ||
+    e.name.length > NAME_MAX
+  ) {
     return false;
   }
   if (hasBrackets(e.name)) return false;
@@ -65,12 +71,18 @@ export const validateEntity = (e: MapEntity): boolean => {
     return false;
   }
   if (e.factionId !== undefined) {
-    if (typeof e.factionId !== "string" || e.factionId.length === 0) return false;
+    if (typeof e.factionId !== "string" || e.factionId.length === 0) {
+      return false;
+    }
     if (e.factionId.length > NAME_MAX || hasBrackets(e.factionId)) return false;
   }
   if (!checkText(e.status, STATUS_MAX)) return false;
-  if (e.containerId !== undefined && typeof e.containerId !== "string") return false;
-  if (e.controllerId !== undefined && typeof e.controllerId !== "string") return false;
+  if (e.containerId !== undefined && typeof e.containerId !== "string") {
+    return false;
+  }
+  if (e.controllerId !== undefined && typeof e.controllerId !== "string") {
+    return false;
+  }
   if (e.lastDock !== undefined && typeof e.lastDock !== "string") return false;
   if (e.hidden !== undefined && typeof e.hidden !== "boolean") return false;
   return true;
@@ -106,8 +118,7 @@ export const listAllEntities = async (): Promise<MapEntity[]> => {
   return all.map(stripId);
 };
 
-export const countEntities = async (): Promise<number> =>
-  entityIndex.size();
+export const countEntities = async (): Promise<number> => entityIndex.size();
 
 function flagSet(flags: unknown): Set<string> {
   if (flags instanceof Set) {
@@ -226,11 +237,14 @@ export const getEntitiesInRegion = async (
     throw new Error("getEntitiesInRegion: region too large");
   }
   const realm = realmOf(min);
-  const rows = await entityIndex.getInRegion(min, max, (e) =>
-    realmOf(e.coord) === realm &&
-    e.coord.x >= xLo && e.coord.x <= xHi &&
-    e.coord.y >= yLo && e.coord.y <= yHi &&
-    e.coord.z >= zLo && e.coord.z <= zHi
+  const rows = await entityIndex.getInRegion(
+    min,
+    max,
+    (e) =>
+      realmOf(e.coord) === realm &&
+      e.coord.x >= xLo && e.coord.x <= xHi &&
+      e.coord.y >= yLo && e.coord.y <= yHi &&
+      e.coord.z >= zLo && e.coord.z <= zHi,
   );
   return rows.map(stripId);
 };
@@ -275,7 +289,9 @@ const hasFlag = (flags: unknown, name: string): boolean => {
 
 export const getActiveEntity = async (
   u: IUrsamuSDK,
-): Promise<{ entity: MapEntity; mode: "container" | "link" | "spectate" } | null> => {
+): Promise<
+  { entity: MapEntity; mode: "container" | "link" | "spectate" } | null
+> => {
   const me = u.me as unknown as {
     id: string;
     flags?: unknown;

@@ -3,12 +3,7 @@
  * Play stays locked until staff closes/resolves the job
  * (or +approve).
  */
-import {
-  getNextJobNumber,
-  jobs,
-  jobHooks,
-  type IJob,
-} from "@ursamu/jobs";
+import { getNextJobNumber, type IJob, jobHooks, jobs } from "@ursamu/jobs";
 import type { ICPRCharacter } from "../../db/schemas.ts";
 
 function snapshot(
@@ -29,9 +24,7 @@ function snapshot(
     `COOL${s.cool} WILL${s.will} LUCK${s.luck} MOVE${s.move} ` +
     `BODY${s.body} EMP${s.emp}/${s.empBase}`,
     `HP ${cpr.hp.current}/${cpr.hp.max}  EB ${cpr.eurodollars}`,
-    `HL ${cpr.humanityLoss}  Chrome: ${
-      (cpr.cyberware ?? []).length
-    }`,
+    `HL ${cpr.humanityLoss}  Chrome: ${(cpr.cyberware ?? []).length}`,
     noteBlock,
     `Close/resolve this job to APPROVE and unlock play.`,
     `Or: +approve ${name}  /  +reject ${name}=reason`,

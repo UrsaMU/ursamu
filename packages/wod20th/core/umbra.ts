@@ -20,8 +20,8 @@ export const DEFAULT_GAUNTLET = 6;
 export type StepOutcome = "entered" | "exited" | "failed" | "botched";
 
 export interface IStepSidewaysResult {
-  ok:      boolean;
-  roll:    IDiceRoll;
+  ok: boolean;
+  roll: IDiceRoll;
   outcome: StepOutcome;
 }
 

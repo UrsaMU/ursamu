@@ -200,8 +200,7 @@ export async function traverseExit(
 
   const exitName = exitLabel(exit);
   const actorName = actorDisplayName(actor);
-  const destName =
-    (destRoom.data?.name as string) ||
+  const destName = (destRoom.data?.name as string) ||
     destRoom.id ||
     "the room";
   const defaults = defaultExitMsgs({ exitName, destName });
@@ -218,14 +217,12 @@ export async function traverseExit(
         original: msg,
         args: [],
       });
-      const fail =
-        (await uFail.eval(exit.id, "FAIL").catch(() => "")) ||
+      const fail = (await uFail.eval(exit.id, "FAIL").catch(() => "")) ||
         (await resolveExitAttr(exit, "FAIL")) ||
         defaults.fail;
       send([socketId], fail);
 
-      const ofail =
-        (await resolveExitAttr(exit, "OFAIL")) || defaults.ofail;
+      const ofail = (await resolveExitAttr(exit, "OFAIL")) || defaults.ofail;
       await sendToConnected(
         fromId,
         othersMsg(actorName, ofail, defaults.ofail),
@@ -251,14 +248,12 @@ export async function traverseExit(
     args: [],
   });
 
-  const succ =
-    (await u.eval(exit.id, "SUCC").catch(() => "")) ||
+  const succ = (await u.eval(exit.id, "SUCC").catch(() => "")) ||
     (await resolveExitAttr(exit, "SUCC")) ||
     defaults.succ;
   send([socketId], succ);
 
-  const osucc =
-    (await resolveExitAttr(exit, "OSUCC")) || defaults.osucc;
+  const osucc = (await resolveExitAttr(exit, "OSUCC")) || defaults.osucc;
   await sendToConnected(
     fromId,
     othersMsg(actorName, osucc, defaults.osucc),
@@ -290,13 +285,11 @@ export async function traverseExit(
   });
 
   // ── Arrival messages (destination) ────────────────────────────────────
-  const drop =
-    (await uDest.eval(exit.id, "DROP").catch(() => "")) ||
+  const drop = (await uDest.eval(exit.id, "DROP").catch(() => "")) ||
     (await resolveExitAttr(exit, "DROP"));
   if (drop) send([socketId], drop);
 
-  const odrop =
-    (await resolveExitAttr(exit, "ODROP")) || defaults.odrop;
+  const odrop = (await resolveExitAttr(exit, "ODROP")) || defaults.odrop;
   await sendToConnected(
     destination,
     othersMsg(actorName, odrop, defaults.odrop),

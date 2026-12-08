@@ -4,23 +4,21 @@ End-to-end loop for a local house game.
 
 ## 1. Local game (monorepo)
 
-A ready house game lives at **`games/dnd`** (local package
-links for D&D, help, jobs, combat, vendor, bbs, mail,
-channels, builder, wiki, map, web, site).
+A ready house game lives at **`games/dnd`** (local package links for D&D, help,
+jobs, combat, vendor, bbs, mail, channels, builder, wiki, map, web, site).
 
 ```bash
 cd /path/to/ursamu/games/dnd
 deno task start
 ```
 
-| Service | URL / port |
-|---------|------------|
-| Site / play | http://localhost:4203/ |
-| WebSocket | ws://localhost:4202/ |
-| Telnet | `telnet localhost 4201` |
+| Service     | URL / port              |
+| ----------- | ----------------------- |
+| Site / play | http://localhost:4203/  |
+| WebSocket   | ws://localhost:4202/    |
+| Telnet      | `telnet localhost 4201` |
 
-Register in the browser or telnet — first account is
-**superuser**.
+Register in the browser or telnet — first account is **superuser**.
 
 To re-scaffold from scratch (destructive):
 
@@ -31,7 +29,7 @@ rm -rf games/dnd
 
 ## 2. First character
 
-**Web (recommended):** http://localhost:4203/chargen  
+**Web (recommended):** http://localhost:4203/chargen\
 Log in → Character tab → guided D&D stepper → Submit.
 
 **Telnet / play client:**
@@ -72,8 +70,8 @@ east                 # Market → Forge
 # T2/T3: ogre-den · haunted-keep · troll-bridge
 ```
 
-Foe counts scale with PCs + hirelings. Combat **auto-starts**
-if the entry room has hostiles.
+Foe counts scale with PCs + hirelings. Combat **auto-starts** if the entry room
+has hostiles.
 
 ## 5. Fight & loot
 
@@ -163,12 +161,12 @@ Staff multi-town:
 
 ## Troubleshooting
 
-| Symptom | Fix |
-|---------|-----|
-| No Havenbrook | Staff `+dnd/world/seed` |
-| Delve no fight | `+combat/start` in the room |
-| Hireling idle | Must be in fight; AI attacks foes |
-| Can't level | `+level/status` — need XP; clear ASI |
-| `+inv` wrong | Use `+inventory` (core `+i` steals it) |
-| Travel quiet | Chance-based; try path/ruins again |
-| Attune fail | Max 3; item needs attunement flag |
+| Symptom        | Fix                                    |
+| -------------- | -------------------------------------- |
+| No Havenbrook  | Staff `+dnd/world/seed`                |
+| Delve no fight | `+combat/start` in the room            |
+| Hireling idle  | Must be in fight; AI attacks foes      |
+| Can't level    | `+level/status` — need XP; clear ASI   |
+| `+inv` wrong   | Use `+inventory` (core `+i` steals it) |
+| Travel quiet   | Chance-based; try path/ruins again     |
+| Attune fail    | Max 3; item needs attunement flag      |

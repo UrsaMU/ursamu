@@ -1,19 +1,9 @@
 // commands/notes.ts -- +notes character background/personality notes.
 import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
-import {
-  divider,
-  footer,
-  header,
-  WIDTH,
-  clipVis,
-} from "../core/format.ts";
+import { clipVis, divider, footer, header, WIDTH } from "../core/format.ts";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
-import {
-  applyNote,
-  deleteNote,
-  setNotePublic,
-} from "../core/chargen.ts";
+import { applyNote, deleteNote, setNotePublic } from "../core/chargen.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 addCmd({

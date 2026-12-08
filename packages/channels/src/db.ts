@@ -1,7 +1,7 @@
 /** Shared channel DBO accessors. */
 
 import { DBO, getConfig } from "@ursamu/mush";
-import type { IChannel, IChanMessage } from "./types.ts";
+import type { IChanMessage, IChannel } from "./types.ts";
 
 export function chansDb(): DBO<IChannel> {
   return new DBO<IChannel>(() =>

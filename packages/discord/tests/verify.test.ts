@@ -1,8 +1,8 @@
 import { assertEquals } from "@std/assert";
 import nacl from "tweetnacl";
 import {
-  verifyDiscordSignature,
   readSignatureHeaders,
+  verifyDiscordSignature,
 } from "../src/interactions/verify.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

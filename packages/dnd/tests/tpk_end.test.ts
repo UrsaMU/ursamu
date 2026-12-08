@@ -1,12 +1,12 @@
 /**
  * When the only PC drops, walker resolves instead of spinning.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
+  advanceTurnSmart,
   beginEncounter,
   joinEncounter,
   startEncounter,
-  advanceTurnSmart,
 } from "@ursamu/combat";
 import {
   dndEncounterStore,
@@ -43,9 +43,7 @@ function world() {
       id,
       name,
       flags: new Set(
-        kind === "npc"
-          ? ["npc", "thing"]
-          : ["player", "connected"],
+        kind === "npc" ? ["npc", "thing"] : ["player", "connected"],
       ),
       location: "r1",
       contents: [],

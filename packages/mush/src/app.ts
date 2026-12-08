@@ -8,8 +8,10 @@
 
 import { authenticate } from "./routes/authMiddleware.ts";
 import {
-  registerMushRoutes, handleRequest as _mushHandleRequest,
-  setAuthenticator, MAX_API_TRACKED_IPS,
+  handleRequest as _mushHandleRequest,
+  MAX_API_TRACKED_IPS,
+  registerMushRoutes,
+  setAuthenticator,
 } from "./routes/index.ts";
 import { registerRoute, verifyToken } from "@ursamu/core";
 
@@ -35,7 +37,7 @@ export function setupRoutes(): void {
   if (configured === "*") {
     console.warn(
       "[app] WARNING: CORS is configured to allow all origins ('*'). " +
-      "Set CORS_ORIGINS to a comma-separated list of allowed origins for production."
+        "Set CORS_ORIGINS to a comma-separated list of allowed origins for production.",
     );
   }
 
@@ -43,7 +45,10 @@ export function setupRoutes(): void {
 }
 
 /** Full HTTP request dispatcher — used by registerFallback and tests. */
-export async function handleRequest(req: Request, remoteAddr?: string): Promise<Response> {
+export async function handleRequest(
+  req: Request,
+  remoteAddr?: string,
+): Promise<Response> {
   const url = new URL(req.url);
 
   if (url.pathname === "/api/v1/ui-manifest" && req.method === "GET") {
@@ -63,12 +68,24 @@ export async function handleRequest(req: Request, remoteAddr?: string): Promise<
     } catch { /* unauthenticated */ }
 
     const components = getRegisteredUIComponents(userFlags);
-    type PComp = { element: string; slot: string; script: string; label?: string; order: number };
+    type PComp = {
+      element: string;
+      slot: string;
+      script: string;
+      label?: string;
+      order: number;
+    };
     const slots: Record<string, PComp[]> = {};
     for (const comp of components) {
       const slot = comp.slot ?? "default";
       if (!slots[slot]) slots[slot] = [];
-      slots[slot].push({ element: comp.element, slot: comp.slot, script: comp.script, label: comp.label, order: comp.order ?? 0 });
+      slots[slot].push({
+        element: comp.element,
+        slot: comp.slot,
+        script: comp.script,
+        label: comp.label,
+        order: comp.order ?? 0,
+      });
     }
     for (const slot of Object.values(slots)) {
       slot.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -106,7 +123,11 @@ export { addCmd } from "./commands/addCmd.ts";
 const _uiComponents = new Map<string, IUIComponent>();
 
 export function registerUIComponent(component: IUIComponent): void {
-  _uiComponents.set(component.element, { lock: "connected", order: 0, ...component });
+  _uiComponents.set(component.element, {
+    lock: "connected",
+    order: 0,
+    ...component,
+  });
 }
 
 export function unregisterUIComponent(element: string): void {
@@ -118,9 +139,17 @@ export function getRegisteredUIComponents(userFlags = ""): IUIComponent[] {
     const lock = c.lock ?? "connected";
     if (!lock) return true;
     if (lock === "connected") return userFlags.includes("connected");
-    if (lock.includes("admin+")) return userFlags.includes("admin") || userFlags.includes("wizard") || userFlags.includes("superuser");
-    if (lock.includes("wizard")) return userFlags.includes("wizard") || userFlags.includes("superuser");
-    if (lock.includes("builder+")) return userFlags.includes("builder") || userFlags.includes("admin") || userFlags.includes("wizard") || userFlags.includes("superuser");
+    if (lock.includes("admin+")) {
+      return userFlags.includes("admin") || userFlags.includes("wizard") ||
+        userFlags.includes("superuser");
+    }
+    if (lock.includes("wizard")) {
+      return userFlags.includes("wizard") || userFlags.includes("superuser");
+    }
+    if (lock.includes("builder+")) {
+      return userFlags.includes("builder") || userFlags.includes("admin") ||
+        userFlags.includes("wizard") || userFlags.includes("superuser");
+    }
     return true;
   });
 }

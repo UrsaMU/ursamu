@@ -1,11 +1,14 @@
 // db/charDb.ts -- Typed DBO wrapper for wod20th.chars collection.
 import { DBO } from "@ursamu/ursamu";
-import type { IWoDChar, SplatId, CharStatus } from "../core/types.ts";
+import type { CharStatus, IWoDChar, SplatId } from "../core/types.ts";
 
 const db = new DBO<IWoDChar>("wod20th.chars");
 
 /** Create a brand-new character record (draft, step 1). */
-export async function createChar(playerId: string, splat: SplatId): Promise<IWoDChar> {
+export async function createChar(
+  playerId: string,
+  splat: SplatId,
+): Promise<IWoDChar> {
   const now = Date.now();
   const rec: IWoDChar = {
     id: crypto.randomUUID(),
@@ -100,60 +103,108 @@ export async function saveChar(char: IWoDChar): Promise<void> {
     ...(char.comboGifts !== undefined ? { comboGifts: char.comboGifts } : {}),
     ...(char.scars !== undefined ? { scars: char.scars } : {}),
     ...(char.isNpc !== undefined ? { isNpc: char.isNpc } : {}),
-    ...(char.npcTemplate !== undefined ? { npcTemplate: char.npcTemplate } : {}),
+    ...(char.npcTemplate !== undefined
+      ? { npcTemplate: char.npcTemplate }
+      : {}),
     ...(char.npcRoomId !== undefined ? { npcRoomId: char.npcRoomId } : {}),
     ...(char.npcKind !== undefined ? { npcKind: char.npcKind } : {}),
     ...(char.npcKills !== undefined ? { npcKills: char.npcKills } : {}),
     ...(char.titles !== undefined ? { titles: char.titles } : {}),
     ...(char.pronouns !== undefined ? { pronouns: char.pronouns } : {}),
-    ...(char.ignoreWoundsUntil !== undefined ? { ignoreWoundsUntil: char.ignoreWoundsUntil } : {}),
+    ...(char.ignoreWoundsUntil !== undefined
+      ? { ignoreWoundsUntil: char.ignoreWoundsUntil }
+      : {}),
     ...(char.renown !== undefined ? { renown: char.renown } : {}),
     ...(char.renownTemp !== undefined ? { renownTemp: char.renownTemp } : {}),
     ...(char.rage !== undefined ? { rage: char.rage } : {}),
     ...(char.gnosis !== undefined ? { gnosis: char.gnosis } : {}),
     ...(char.rank !== undefined ? { rank: char.rank } : {}),
-    ...(char.attributesTemp !== undefined ? { attributesTemp: char.attributesTemp } : {}),
-    ...(char.abilitiesTemp !== undefined ? { abilitiesTemp: char.abilitiesTemp } : {}),
-    ...(char.rageCurrent !== undefined ? { rageCurrent: char.rageCurrent } : {}),
-    ...(char.gnosisCurrent !== undefined ? { gnosisCurrent: char.gnosisCurrent } : {}),
-    ...(char.willpowerCurrent !== undefined ? { willpowerCurrent: char.willpowerCurrent } : {}),
-    ...(char.healthTrack !== undefined ? { healthTrack: char.healthTrack } : {}),
-    ...(char.noRegenLethal !== undefined ? { noRegenLethal: char.noRegenLethal } : {}),
-    ...(char.currentForm !== undefined ? { currentForm: char.currentForm } : {}),
-    ...(char.frenzyState !== undefined ? { frenzyState: char.frenzyState } : {}),
-    ...(char.frenzyUntil !== undefined ? { frenzyUntil: char.frenzyUntil } : {}),
+    ...(char.attributesTemp !== undefined
+      ? { attributesTemp: char.attributesTemp }
+      : {}),
+    ...(char.abilitiesTemp !== undefined
+      ? { abilitiesTemp: char.abilitiesTemp }
+      : {}),
+    ...(char.rageCurrent !== undefined
+      ? { rageCurrent: char.rageCurrent }
+      : {}),
+    ...(char.gnosisCurrent !== undefined
+      ? { gnosisCurrent: char.gnosisCurrent }
+      : {}),
+    ...(char.willpowerCurrent !== undefined
+      ? { willpowerCurrent: char.willpowerCurrent }
+      : {}),
+    ...(char.healthTrack !== undefined
+      ? { healthTrack: char.healthTrack }
+      : {}),
+    ...(char.noRegenLethal !== undefined
+      ? { noRegenLethal: char.noRegenLethal }
+      : {}),
+    ...(char.currentForm !== undefined
+      ? { currentForm: char.currentForm }
+      : {}),
+    ...(char.frenzyState !== undefined
+      ? { frenzyState: char.frenzyState }
+      : {}),
+    ...(char.frenzyUntil !== undefined
+      ? { frenzyUntil: char.frenzyUntil }
+      : {}),
     ...(char.inUmbra !== undefined ? { inUmbra: char.inUmbra } : {}),
     ...(char.deedName !== undefined ? { deedName: char.deedName } : {}),
-    ...(char.voteHistory !== undefined ? { voteHistory: char.voteHistory } : {}),
+    ...(char.voteHistory !== undefined
+      ? { voteHistory: char.voteHistory }
+      : {}),
     ...(char.packId !== undefined ? { packId: char.packId } : {}),
-    ...(char.packInvites !== undefined ? { packInvites: char.packInvites } : {}),
-    ...(char.pendingDefense !== undefined ? { pendingDefense: char.pendingDefense } : {}),
-    ...(char.pendingChallengeDuel !== undefined ? { pendingChallengeDuel: char.pendingChallengeDuel } : {}),
+    ...(char.packInvites !== undefined
+      ? { packInvites: char.packInvites }
+      : {}),
+    ...(char.pendingDefense !== undefined
+      ? { pendingDefense: char.pendingDefense }
+      : {}),
+    ...(char.pendingChallengeDuel !== undefined
+      ? { pendingChallengeDuel: char.pendingChallengeDuel }
+      : {}),
     ...(char.actionDecl !== undefined ? { actionDecl: char.actionDecl } : {}),
     // -- VtM fields -----------------------------------------------------------
     ...(char.clan !== undefined ? { clan: char.clan } : {}),
     ...(char.generation !== undefined ? { generation: char.generation } : {}),
-    ...(char.disciplines !== undefined ? { disciplines: char.disciplines } : {}),
+    ...(char.disciplines !== undefined
+      ? { disciplines: char.disciplines }
+      : {}),
     ...(char.virtues !== undefined ? { virtues: char.virtues } : {}),
     ...(char.humanity !== undefined ? { humanity: char.humanity } : {}),
     ...(char.path !== undefined ? { path: char.path } : {}),
     ...(char.bloodPool !== undefined ? { bloodPool: char.bloodPool } : {}),
     ...(char.bloodMax !== undefined ? { bloodMax: char.bloodMax } : {}),
-    ...(char.bloodPerTurn !== undefined ? { bloodPerTurn: char.bloodPerTurn } : {}),
+    ...(char.bloodPerTurn !== undefined
+      ? { bloodPerTurn: char.bloodPerTurn }
+      : {}),
     ...(char.inTorpor !== undefined ? { inTorpor: char.inTorpor } : {}),
     ...(char.staked !== undefined ? { staked: char.staked } : {}),
-    ...(char.feralWeapons !== undefined ? { feralWeapons: char.feralWeapons } : {}),
+    ...(char.feralWeapons !== undefined
+      ? { feralWeapons: char.feralWeapons }
+      : {}),
     ...(char.obfuscated !== undefined ? { obfuscated: char.obfuscated } : {}),
-    ...(char.heightenedSenses !== undefined ? { heightenedSenses: char.heightenedSenses } : {}),
-    ...(char.proteanForm !== undefined ? { proteanForm: char.proteanForm } : {}),
-    ...(char.diablerieStains !== undefined ? { diablerieStains: char.diablerieStains } : {}),
+    ...(char.heightenedSenses !== undefined
+      ? { heightenedSenses: char.heightenedSenses }
+      : {}),
+    ...(char.proteanForm !== undefined
+      ? { proteanForm: char.proteanForm }
+      : {}),
+    ...(char.diablerieStains !== undefined
+      ? { diablerieStains: char.diablerieStains }
+      : {}),
     ...(char.bloodBuff !== undefined ? { bloodBuff: char.bloodBuff } : {}),
     ...(char.powerFlags !== undefined ? { powerFlags: char.powerFlags } : {}),
-    ...(char.primaryPaths !== undefined ? { primaryPaths: char.primaryPaths } : {}),
+    ...(char.primaryPaths !== undefined
+      ? { primaryPaths: char.primaryPaths }
+      : {}),
     ...(char.rituals !== undefined ? { rituals: char.rituals } : {}),
     updatedAt: now,
     ...(char.approvedBy !== undefined ? { approvedBy: char.approvedBy } : {}),
-    ...(char.deniedReason !== undefined ? { deniedReason: char.deniedReason } : {}),
+    ...(char.deniedReason !== undefined
+      ? { deniedReason: char.deniedReason }
+      : {}),
   } as Partial<IWoDChar>);
 }
 

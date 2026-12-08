@@ -1,15 +1,10 @@
 /**
  * Shared helpers for CPR combat + walker on @ursamu/combat.
  */
-import {
-  currentActor,
-  endFight,
-  type Encounter,
-} from "@ursamu/combat";
+import { currentActor, type Encounter, endFight } from "@ursamu/combat";
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import { rollD10Critical } from "../../engine/dice.ts";
-import type { ICombatActor, ICombatState } from
-  "../../db/schemas.ts";
+import type { ICombatActor, ICombatState } from "../../db/schemas.ts";
 import { npcOf } from "./resolve.ts";
 import {
   cprEncounterStore,
@@ -143,4 +138,4 @@ export async function endEncounterFight(
   });
 }
 
-export { kindOfActor, currentActor };
+export { currentActor, kindOfActor };

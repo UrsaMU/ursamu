@@ -8,6 +8,7 @@ import { dbojs, gameHooks, registerPluginRoute } from "@ursamu/mush";
 import { registerHelpDir } from "@ursamu/help/register";
 import { readChar } from "./src/types.ts";
 import { cinematicSystem } from "./src/game-system.ts";
+import { registerGearHooks, unregisterGearHooks } from "./src/gear-hooks.ts";
 
 async function routeHandler(
   // deno-lint-ignore no-explicit-any
@@ -84,6 +85,7 @@ export const plugin: IPlugin = {
     registerPluginRoute("/api/v1/cinematic", routeHandler);
     gameHooks.on("player:login", onLogin);
     gameHooks.on("engine:ready", onReady);
+    registerGearHooks();
     try {
       registerHelpDir(
         new URL("./help", import.meta.url),
@@ -97,6 +99,7 @@ export const plugin: IPlugin = {
   remove: () => {
     gameHooks.off("player:login", onLogin);
     gameHooks.off("engine:ready", onReady);
+    unregisterGearHooks();
   },
 };
 

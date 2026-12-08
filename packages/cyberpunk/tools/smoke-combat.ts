@@ -186,7 +186,11 @@ class PlaySession {
       : test instanceof RegExp
       ? (s: string) => test.test(s)
       : test;
-    for (let i = this.lines.length - 1; i >= Math.max(0, this.lines.length - 30); i--) {
+    for (
+      let i = this.lines.length - 1;
+      i >= Math.max(0, this.lines.length - 30);
+      i--
+    ) {
       if (fn(this.lines[i])) return Promise.resolve(this.lines[i]);
     }
     return new Promise((resolve, reject) => {
@@ -197,9 +201,7 @@ class PlaySession {
           new Error(
             this.name + " wait timeout: " + String(test) +
               " last=" +
-              JSON.stringify(this.lines.slice(-6).map((l) =>
-                l.slice(0, 100)
-              )),
+              JSON.stringify(this.lines.slice(-6).map((l) => l.slice(0, 100))),
           ),
         );
       }, ms);

@@ -145,6 +145,15 @@ templateEngine: [vto, md]
       </a>
     </li>
     <li>
+      <a href="/development/repo-map/" class="home-stack__link">
+        <span class="home-stack__meta">
+          <span class="home-stack__label">Repo map</span>
+          <span class="home-stack__desc">Monorepo tour — where code lives</span>
+        </span>
+        <span class="home-stack__path">/development/repo-map/</span>
+      </a>
+    </li>
+    <li>
       <a href="/development/contributing/" class="home-stack__link">
         <span class="home-stack__meta">
           <span class="home-stack__label">Contributing</span>

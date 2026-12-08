@@ -76,7 +76,9 @@ Examples:
     if (filter && kept.length === 0) {
       const cats = [...new Set(list.map((c) => c.category))].sort();
       u.send(
-        `No commands in category '${filter}'. Categories: ${cats.join(", ") || "(none)"}.`,
+        `No commands in category '${filter}'. Categories: ${
+          cats.join(", ") || "(none)"
+        }.`,
       );
       return;
     }
@@ -92,7 +94,9 @@ Examples:
         firstLine ? `  ${c.name} — ${firstLine}` : `  ${c.name}`,
       );
     }
-    lines.push(`%ch${kept.length} command(s).%cn Try 'help <command>' for detail.`);
+    lines.push(
+      `%ch${kept.length} command(s).%cn Try 'help <command>' for detail.`,
+    );
     u.send(lines.join("%r"));
   },
 });
@@ -126,7 +130,8 @@ export function ensureHelpFallback(): void {
     pattern: HELP_FALLBACK_PATTERN,
     lock: "connected",
     category: "General",
-    help: `help [<topic>]  — Show help for a topic or command (built-in fallback).`,
+    help:
+      `help [<topic>]  — Show help for a topic or command (built-in fallback).`,
     exec: async (u: IUrsamuSDK) => {
       const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
       const raw = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
@@ -141,7 +146,9 @@ export function ensureHelpFallback(): void {
         if (!topic) {
           const cats = [...new Set(list.map((c) => c.category))].sort();
           u.send(
-            `Help sections: ${cats.join(", ") || "(none)"}.%rUse 'help/section <name>' or 'help <command>'.`,
+            `Help sections: ${
+              cats.join(", ") || "(none)"
+            }.%rUse 'help/section <name>' or 'help <command>'.`,
           );
           return;
         }

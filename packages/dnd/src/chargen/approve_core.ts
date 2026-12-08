@@ -4,24 +4,21 @@
  */
 import {
   dbojs,
-  send,
-  sessions,
   type IDBObj,
   type IUrsamuSDK,
+  send,
+  sessions,
 } from "@ursamu/mush";
 import type { DndSheet } from "../stats/dnd_sheet.ts";
 import { CLASS_METADATA } from "../data/catalog.ts";
 import {
+  type DndCgState,
   hasLiveSheet,
   isApprovedFlag,
   readCg,
-  type DndCgState,
 } from "./state.ts";
 import { buildSheetFromCg } from "./build_sheet.ts";
-import {
-  completeCgenJob,
-  type JobTouchResult,
-} from "./job_helpers.ts";
+import { completeCgenJob, type JobTouchResult } from "./job_helpers.ts";
 
 export type ApproveOpts = {
   playerId: string;
@@ -118,9 +115,7 @@ async function spawnStartingGearSdk(
     if (type === "weapon") {
       dndData.damage = parts[1] || "1d6";
       dndData.damageType = parts[2] || "slashing";
-      dndData.properties = parts.slice(3).map((p) =>
-        p.toLowerCase()
-      );
+      dndData.properties = parts.slice(3).map((p) => p.toLowerCase());
       dndData.weaponType = dndData.properties.includes("ranged")
         ? "ranged"
         : "melee";
@@ -192,8 +187,7 @@ export async function approvePlayer(
   if (!cg.isSubmitted && !cg.pendingSheet) {
     return {
       ok: false,
-      error:
-        "Draft is not submitted. Player must +cg/submit first.",
+      error: "Draft is not submitted. Player must +cg/submit first.",
     };
   }
 
@@ -283,8 +277,9 @@ export async function unapprovePlayer(
   }
   if (!row) {
     try {
-      row = (await dbojs.queryOne({ id: playerId })) as
-        unknown as IDBObj | null;
+      row = (await dbojs.queryOne({ id: playerId })) as unknown as
+        | IDBObj
+        | null;
     } catch {
       row = null;
     }

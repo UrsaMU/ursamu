@@ -13,9 +13,12 @@ type IDBObj = {
 
 export function mockPlayer(overrides: Partial<IDBObj> = {}): IDBObj {
   return {
-    id: "1", name: "TestPlayer",
+    id: "1",
+    name: "TestPlayer",
     flags: new Set(["player", "connected"]),
-    state: {}, location: "2", contents: [],
+    state: {},
+    location: "2",
+    contents: [],
     ...overrides,
   };
 }
@@ -31,22 +34,33 @@ export function mockU(opts: {
   const dbCalls: unknown[][] = [];
   return Object.assign({
     me: mockPlayer(opts.me ?? {}),
-    here: { ...mockPlayer({ id: "2", name: "Room", flags: new Set(["room"]) }),
-            broadcast: () => {} },
+    here: {
+      ...mockPlayer({ id: "2", name: "Room", flags: new Set(["room"]) }),
+      broadcast: () => {},
+    },
     cmd: { name: "", original: "", args: opts.args ?? [], switches: [] },
     send: (m: string) => sent.push(m),
     broadcast: () => {},
     canEdit: async () => opts.canEditResult ?? true,
     db: {
-      modify: async (...a: unknown[]) => { dbCalls.push(a); await opts.dbModify?.(...a); },
+      modify: async (...a: unknown[]) => {
+        dbCalls.push(a);
+        await opts.dbModify?.(...a);
+      },
       search: async () => [],
-      create: async (d: unknown) => ({ ...(d as object), id: "99", flags: new Set(), contents: [] }),
+      create: async (d: unknown) => ({
+        ...(d as object),
+        id: "99",
+        flags: new Set(),
+        contents: [],
+      }),
       destroy: async () => {},
     },
     util: {
       target: async () => opts.targetResult ?? null,
       displayName: (o: IDBObj) => o.name ?? "Unknown",
-      stripSubs: (s: string) => s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),
       rjust: (s: string, w: number) => s.padStart(w),

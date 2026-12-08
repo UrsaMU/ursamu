@@ -21,7 +21,7 @@ import { LIFESTYLES } from "../data/lifestyles.ts";
 import { WEAPONS } from "../data/weapons.ts";
 import { ARMOR_CATALOG } from "../data/armor.ts";
 import { ROLES } from "../data/roles.ts";
-import { getSkill, BASIC_SKILLS } from "../data/skills.ts";
+import { BASIC_SKILLS, getSkill } from "../data/skills.ts";
 import {
   CAREER_SKILLS,
   d10,
@@ -245,9 +245,7 @@ export function applyStreetratStats(
   role: Role,
   roll?: number,
 ): ICPRCharacter {
-  const n = roll != null && roll >= 1 && roll <= 10
-    ? Math.floor(roll)
-    : d10();
+  const n = roll != null && roll >= 1 && roll <= 10 ? Math.floor(roll) : d10();
   const row = streetratStatRow(role, n);
   const stats = {
     ...base.stats,
@@ -468,8 +466,10 @@ export function applyStat(
   if (_blk) return fail(_blk, 409);
   const stat = statRaw.toLowerCase() as StatKey;
   const n = Math.floor(Number(value));
-  if (!STAT_KEYS.includes(stat) || n < CHARGEN_STAT_MIN ||
-    n > CHARGEN_STAT_MAX) {
+  if (
+    !STAT_KEYS.includes(stat) || n < CHARGEN_STAT_MIN ||
+    n > CHARGEN_STAT_MAX
+  ) {
     return fail("Invalid stat (2–8)");
   }
   if (cpr.chargenMethod === "streetrat") {
@@ -547,9 +547,9 @@ export function applySkill(
   if (pool < 0) {
     const oldSpent = skillPointsSpent(cpr.skills, billable);
     return fail(
-      `Not enough skill points (need ${
-        spent - oldSpent
-      }, have ${Math.max(0, CHARGEN_SKILL_POINTS - oldSpent)})`,
+      `Not enough skill points (need ${spent - oldSpent}, have ${
+        Math.max(0, CHARGEN_SKILL_POINTS - oldSpent)
+      })`,
     );
   }
 
@@ -788,9 +788,11 @@ export function installChrome(
   const { def, hl } = check;
   const itemName = def.name;
   const installed = [...(cpr.cyberware ?? [])];
-  const id = `cg_${itemName}_${Date.now()}_${Math.random()
-    .toString(36)
-    .slice(2, 8)}`;
+  const id = `cg_${itemName}_${Date.now()}_${
+    Math.random()
+      .toString(36)
+      .slice(2, 8)
+  }`;
   const piece: ICyberware = {
     id,
     name: itemName,
@@ -839,14 +841,17 @@ export function removeChrome(
       slug === "skin_weave" ||
       slug.includes("subdermal");
     if (isSub && (cpr.subdermalArmorSp ?? 0) > 0) {
-      return ok(recalcDerived({
-        ...cpr,
-        subdermalArmorSp: 0,
-      }), {
-        removed: slug || "subdermal",
-        refundHL: 0,
-        clearedOrphanSp: true,
-      });
+      return ok(
+        recalcDerived({
+          ...cpr,
+          subdermalArmorSp: 0,
+        }),
+        {
+          removed: slug || "subdermal",
+          refundHL: 0,
+          clearedOrphanSp: true,
+        },
+      );
     }
     const have = installed.map((c) => c.name).slice(0, 12);
     return fail(
@@ -899,10 +904,13 @@ export function removeChrome(
     cyberware: nextList,
     humanityLoss: newHL,
   };
-  return ok(recalcDerived({
-    ...draft,
-    subdermalArmorSp: syncSubdermalSp(draft),
-  }), { removed: itemName, refundHL: refund });
+  return ok(
+    recalcDerived({
+      ...draft,
+      subdermalArmorSp: syncSubdermalSp(draft),
+    }),
+    { removed: itemName, refundHL: refund },
+  );
 }
 
 export function addGear(
@@ -961,9 +969,7 @@ export function removeGear(
 export function listChromeCatalog(cpr?: ICPRCharacter) {
   return catalogForChargen().map((c) => {
     const hl = effectiveHL(c);
-    const avail = cpr
-      ? chromeAvailability(cpr, c)
-      : { canInstall: true, hl };
+    const avail = cpr ? chromeAvailability(cpr, c) : { canInstall: true, hl };
     return {
       name: c.name,
       category: c.category,
@@ -990,10 +996,9 @@ export function listGearCatalog(cpr: ICPRCharacter) {
   const budget = cpr.eurodollars ?? 0;
   const role = (cpr.role ?? "solo") as Role;
   const skills = ROLE_WEAPON_SKILLS[role] ?? ["handgun"];
-  const loadout =
-    ((cpr.roleData as Record<string, unknown>)?.startingGear as
-      | string[]
-      | undefined) ?? [];
+  const loadout = ((cpr.roleData as Record<string, unknown>)?.startingGear as
+    | string[]
+    | undefined) ?? [];
 
   const costOf = (name: string): number => {
     const w = WEAPONS.find((x) => x.name === name);
@@ -1004,9 +1009,7 @@ export function listGearCatalog(cpr: ICPRCharacter) {
   const spent = loadout.reduce((s, n) => s + costOf(n), 0);
 
   const weapons = WEAPONS
-    .filter((w) =>
-      loadout.includes(w.name) || w.costEb <= CHARGEN_GEAR_MAX_EB
-    )
+    .filter((w) => loadout.includes(w.name) || w.costEb <= CHARGEN_GEAR_MAX_EB)
     .map((w) => ({
       name: w.name,
       kind: "weapon" as const,
@@ -1029,9 +1032,7 @@ export function listGearCatalog(cpr: ICPRCharacter) {
     });
 
   const armor = ARMOR_CATALOG
-    .filter((a) =>
-      loadout.includes(a.name) || a.costEb <= CHARGEN_GEAR_MAX_EB
-    )
+    .filter((a) => loadout.includes(a.name) || a.costEb <= CHARGEN_GEAR_MAX_EB)
     .map((a) => ({
       name: a.name,
       kind: "armor" as const,

@@ -189,7 +189,11 @@ describe("maybeAdvanceRank (per-auspice)", () => {
     assertEquals(maybeAdvanceRank(c).advanced, false);
   });
   it("does not demote: pre-set high rank with low renown stays put", () => {
-    const c = wtaChar({ auspice: "ahroun", rank: 4, renown: { glory: 1, honor: 0, wisdom: 0 } });
+    const c = wtaChar({
+      auspice: "ahroun",
+      rank: 4,
+      renown: { glory: 1, honor: 0, wisdom: 0 },
+    });
     const r = maybeAdvanceRank(c);
     assertEquals(r.advanced, false);
     assertEquals(c.rank, 4);

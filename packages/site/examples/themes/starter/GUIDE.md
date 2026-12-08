@@ -1,7 +1,7 @@
 # UrsaMU FE starter theme
 
-Colored **violet-night** starter for `@ursamu/site`.
-Fork, recolor, swap art, pack, upload.
+Colored **violet-night** starter for `@ursamu/site`. Fork, recolor, swap art,
+pack, upload.
 
 > Full docs: **[README.md](./README.md)** · Studio:
 > https://github.com/UrsaMU/theme-studio
@@ -28,5 +28,5 @@ starter/
   deno.json
 ```
 
-Asset URLs in `site.css` use `/site/theme/installed/starter/…`.
-Change `id` in theme.json when you rename the folder.
+Asset URLs in `site.css` use `/site/theme/installed/starter/…`. Change `id` in
+theme.json when you rename the folder.

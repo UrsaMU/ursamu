@@ -1,12 +1,26 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import {
-  mailList, mailRead, mailTrash, mailRestore, mailPurge,
-  mailSave, mailUnsave,
+  mailList,
+  mailPurge,
+  mailRead,
+  mailRestore,
+  mailSave,
+  mailTrash,
+  mailUnsave,
 } from "./mailInboxActions.ts";
 import {
-  mailDraftNew, mailAppend, mailSubject, mailCC, mailBCC,
-  mailAttach, mailProof, mailAbort, mailSend, mailReply, mailForward,
+  mailAbort,
+  mailAppend,
+  mailAttach,
+  mailBCC,
+  mailCC,
+  mailDraftNew,
+  mailForward,
+  mailProof,
+  mailReply,
+  mailSend,
+  mailSubject,
 } from "./mailComposeActions.ts";
 import { mailDb } from "./mailDbo.ts";
 
@@ -52,7 +66,7 @@ Examples:
   @mail/reply 3               Reply to message #3.`,
 
   exec: (u: IUrsamuSDK) => {
-    const sw      = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const subArgs = (u.cmd.args[1] ?? "").trim();
 
     // @mail <number> — read shorthand
@@ -63,26 +77,46 @@ Examples:
 
     switch (sw) {
       case "":
-      case "list":    return mailList(u, "inbox");
-      case "trash":   return subArgs ? mailTrash(u, subArgs) : mailList(u, "trash");
-      case "read":    return mailRead(u, subArgs);
-      case "reply":   return mailReply(u, subArgs, false);
-      case "replyall":return mailReply(u, subArgs, true);
-      case "forward": return mailForward(u, subArgs);
-      case "subject": return mailSubject(u, subArgs);
-      case "cc":      return mailCC(u, subArgs);
-      case "bcc":     return mailBCC(u, subArgs);
-      case "attach":  return mailAttach(u, subArgs);
-      case "proof":   return mailProof(u);
-      case "send":    return mailSend(u);
-      case "abort":   return mailAbort(u);
-      case "save":    return mailSave(u, subArgs);
-      case "unsave":  return mailUnsave(u, subArgs);
-      case "delete":  return mailTrash(u, subArgs);
-      case "restore": return mailRestore(u, subArgs);
-      case "purge":   return mailPurge(u);
+      case "list":
+        return mailList(u, "inbox");
+      case "trash":
+        return subArgs ? mailTrash(u, subArgs) : mailList(u, "trash");
+      case "read":
+        return mailRead(u, subArgs);
+      case "reply":
+        return mailReply(u, subArgs, false);
+      case "replyall":
+        return mailReply(u, subArgs, true);
+      case "forward":
+        return mailForward(u, subArgs);
+      case "subject":
+        return mailSubject(u, subArgs);
+      case "cc":
+        return mailCC(u, subArgs);
+      case "bcc":
+        return mailBCC(u, subArgs);
+      case "attach":
+        return mailAttach(u, subArgs);
+      case "proof":
+        return mailProof(u);
+      case "send":
+        return mailSend(u);
+      case "abort":
+        return mailAbort(u);
+      case "save":
+        return mailSave(u, subArgs);
+      case "unsave":
+        return mailUnsave(u, subArgs);
+      case "delete":
+        return mailTrash(u, subArgs);
+      case "restore":
+        return mailRestore(u, subArgs);
+      case "purge":
+        return mailPurge(u);
       default:
-        u.send(`%chMAIL:%cn Unknown switch '${sw}'. Type 'help @mail' for usage.`);
+        u.send(
+          `%chMAIL:%cn Unknown switch '${sw}'. Type 'help @mail' for usage.`,
+        );
     }
   },
 });
@@ -110,10 +144,10 @@ addCmd({
 Examples:
   @mailstat    Show total messages, unread count, and trash count.`,
   exec: async (u: IUrsamuSDK) => {
-    const all   = await mailDb.find({});
-    const inbox = all.filter(m => (m.folder ?? "inbox") === "inbox");
-    const trash = all.filter(m => m.folder === "trash");
-    const unread = inbox.filter(m => !m.read);
+    const all = await mailDb.find({});
+    const inbox = all.filter((m) => (m.folder ?? "inbox") === "inbox");
+    const trash = all.filter((m) => m.folder === "trash");
+    const unread = inbox.filter((m) => !m.read);
     u.send(`%ch--- Mail System Statistics ---%cn`);
     u.send(`Total messages : ${all.length}`);
     u.send(`Inbox          : ${inbox.length} (${unread.length} unread)`);

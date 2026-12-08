@@ -22,21 +22,37 @@ function item(name: string, state: Record<string, any>): any {
   return { id: "i-" + name, name, state, contents: [] };
 }
 // deno-lint-ignore no-explicit-any
-function holder(contents: any[]): any { return { id: "h", contents }; }
+function holder(contents: any[]): any {
+  return { id: "h", contents };
+}
 
 function mkChar(over: Partial<IWoDChar> = {}): IWoDChar {
   return {
-    id: "c", playerId: "p", splat: "wta", status: "approved", chargenStep: 6,
+    id: "c",
+    playerId: "p",
+    splat: "wta",
+    status: "approved",
+    chargenStep: 6,
     concept: "",
     attributePriority: ["", "", ""] as [string, string, string],
-    attributes: { Dexterity: 2, Strength: 2, Stamina: 2 }, attributeSpecialties: {},
+    attributes: { Dexterity: 2, Strength: 2, Stamina: 2 },
+    attributeSpecialties: {},
     abilityPriority: ["", "", ""] as [string, string, string],
-    abilities: { Brawl: 2, Melee: 2, Firearms: 2 }, abilitySpecialties: {},
+    abilities: { Brawl: 2, Melee: 2, Firearms: 2 },
+    abilitySpecialties: {},
     backgrounds: {},
-    willpower: 5, rage: 3, gnosis: 3,
-    freebiesRemaining: 0, freebiesLog: [],
-    xpTotal: 0, xpSpent: 0, notes: [], staffNotes: "",
-    statLog: [], createdAt: 0, updatedAt: 0,
+    willpower: 5,
+    rage: 3,
+    gnosis: 3,
+    freebiesRemaining: 0,
+    freebiesLog: [],
+    xpTotal: 0,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     ...over,
   };
 }
@@ -60,7 +76,9 @@ describe("/tdd-audit +attack weapon flow", () => {
   // A-2: /firearms without wielded firearm -> reject.
   it("A-2: pickWielded returns undefined for /firearms w/o firearm", () => {
     const a = holder([item("sword", {
-      kind: "weapon", weaponType: "melee", wielded: true,
+      kind: "weapon",
+      weaponType: "melee",
+      wielded: true,
     })]);
     assertEquals(pickWielded(a, "firearms"), undefined);
   });
@@ -82,8 +100,18 @@ describe("/tdd-audit +attack weapon flow", () => {
   // A-4: deterministic pick when multiple wielded weapons match.
   it("A-4: picks the first matching wielded weapon (deterministic)", () => {
     const a = holder([
-      item("axe",   { kind: "weapon", weaponType: "melee", damage: 2, wielded: true }),
-      item("knife", { kind: "weapon", weaponType: "melee", damage: 1, wielded: true }),
+      item("axe", {
+        kind: "weapon",
+        weaponType: "melee",
+        damage: 2,
+        wielded: true,
+      }),
+      item("knife", {
+        kind: "weapon",
+        weaponType: "melee",
+        damage: 1,
+        wielded: true,
+      }),
     ]);
     assertEquals(pickWielded(a, "melee")?.name, "axe");
   });
@@ -95,15 +123,27 @@ describe("/tdd-audit +attack weapon flow", () => {
     assertEquals(defaultDamageType("firearms"), "L");
     assertEquals(defaultDamageType("thrown"), "L");
     // Source: buildOpts uses (meta.damageType ?? "L") for melee and firearms.
-    const meleeBlock = ATTACK_SRC.match(/case "melee":[\s\S]*?return\s*\{[\s\S]*?\};/);
-    assert(meleeBlock && /damageType: \(meta\.damageType \?\? "L"\)/.test(meleeBlock[0]),
-      "/melee must default damageType to L");
-    const fireBlock = ATTACK_SRC.match(/case "firearms":[\s\S]*?return\s*\{[\s\S]*?\};/);
-    assert(fireBlock && /damageType: \(meta\.damageType \?\? "L"\)/.test(fireBlock[0]),
-      "/firearms must default damageType to L");
+    const meleeBlock = ATTACK_SRC.match(
+      /case "melee":[\s\S]*?return\s*\{[\s\S]*?\};/,
+    );
+    assert(
+      meleeBlock &&
+        /damageType: \(meta\.damageType \?\? "L"\)/.test(meleeBlock[0]),
+      "/melee must default damageType to L",
+    );
+    const fireBlock = ATTACK_SRC.match(
+      /case "firearms":[\s\S]*?return\s*\{[\s\S]*?\};/,
+    );
+    assert(
+      fireBlock &&
+        /damageType: \(meta\.damageType \?\? "L"\)/.test(fireBlock[0]),
+      "/firearms must default damageType to L",
+    );
     // Default brawl path: caller passes no weapon -> "B".
     assert(
-      /default:\s*return \{ abilityName: "Brawl", damageType: "B"/.test(ATTACK_SRC),
+      /default:\s*return \{ abilityName: "Brawl", damageType: "B"/.test(
+        ATTACK_SRC,
+      ),
       "brawl default must keep damageType=B",
     );
   });
@@ -121,14 +161,21 @@ describe("/tdd-audit +attack weapon flow", () => {
         call++;
         const d = difficulty ?? 6;
         if (call === 1) return evaluateRoll([8, 9, 2], d, false); // net=1, no botch
-        if (call === 2) { damagePoolSeen = pool; return evaluateRoll([1], d, false); }
+        if (call === 2) {
+          damagePoolSeen = pool;
+          return evaluateRoll([1], d, false);
+        }
         return evaluateRoll([1], d, false);
       };
     })();
     const attacker = mkChar();
     const defender = mkChar();
     const r = resolveAttack(attacker, defender, {
-      abilityName: "Melee", damageType: "L", weaponBonus: 3, noDefense: true, roller,
+      abilityName: "Melee",
+      damageType: "L",
+      weaponBonus: 3,
+      noDefense: true,
+      roller,
     });
     assert(r.damageRoll, "damage roll must be produced after net success");
     // Damage pool = Strength + weaponBonus + netSuccesses. With weaponBonus=3
@@ -142,15 +189,25 @@ describe("/tdd-audit +attack weapon flow", () => {
         call++;
         const d = difficulty ?? 6;
         if (call === 1) return evaluateRoll([8, 9, 2], d, false);
-        if (call === 2) { damagePoolSeen = pool; return evaluateRoll([1], d, false); }
+        if (call === 2) {
+          damagePoolSeen = pool;
+          return evaluateRoll([1], d, false);
+        }
         return evaluateRoll([1], d, false);
       };
     })();
     resolveAttack(attacker, defender, {
-      abilityName: "Melee", damageType: "L", weaponBonus: 0, noDefense: true, roller: rollerBaseline,
+      abilityName: "Melee",
+      damageType: "L",
+      weaponBonus: 0,
+      noDefense: true,
+      roller: rollerBaseline,
     });
-    assertEquals(seenWith - damagePoolSeen, 3,
-      "weaponBonus must add directly to the damage pool");
+    assertEquals(
+      seenWith - damagePoolSeen,
+      3,
+      "weaponBonus must add directly to the damage pool",
+    );
   });
 
   // A-7: silver flag does not change mechanic (regression guard).
@@ -210,7 +267,10 @@ describe("/tdd-audit +attack weapon flow", () => {
   // Sanity: firearms damage roll uses fixed numbers under a deterministic roller.
   it("resolveAttack threads damage type to result", () => {
     const r = resolveAttack(mkChar(), mkChar(), {
-      damageType: "L", weaponBonus: 0, noDefense: true, roller: fixed([8]),
+      damageType: "L",
+      weaponBonus: 0,
+      noDefense: true,
+      roller: fixed([8]),
     });
     assertEquals(r.damageType, "L");
   });

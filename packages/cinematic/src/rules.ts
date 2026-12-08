@@ -1,21 +1,21 @@
-/** Core Cinematic Unisystem math (Cinematic Unisystem RPG, pp. 5-47). */
+/** Core Cinematic Unisystem math (Cinematic Unisystem RPG). */
 import { traitDef } from "./data.ts";
 import type { AttrKey, ICinChar } from "./types.ts";
 
-/** Human cap on Attributes at chargen (p.4). */
+/** Human cap on Attributes at chargen. */
 export const ATTR_HUMAN_MAX = 6;
 export const ATTR_SOFT_CAP = 5;
 
-/** Skill cap at chargen (unwritten; practical mastery range 7-10, p.8). */
+/** Skill cap at chargen (unwritten; practical mastery range 7-10). */
 export const SKILL_MAX = 10;
 
-/** Max drawback points at chargen (p.6). */
+/** Max drawback points at chargen. */
 export const DRAWBACK_CAP = 10;
 
-/** Success threshold (p.43). */
+/** Success threshold. */
 export const TARGET = 9;
 
-/** Cost to buy an Attribute at `level` (p.4): 1/level to 5, 8 for 6. */
+/** Cost to buy an Attribute at `level`: 1/level to 5, 8 for 6. */
 export function attrCost(level: number): number {
   if (level <= 0) return 0;
   if (level <= ATTR_SOFT_CAP) return level;
@@ -31,7 +31,7 @@ export function attrSpent(c: ICinChar): number {
   );
 }
 
-/** Cost to buy a Skill at `level` (p.8): 1/level to 5, +3 after. */
+/** Cost to buy a Skill at `level`: 1/level to 5, +3 after. */
 export function skillCost(level: number): number {
   if (level <= 0) return 0;
   if (level <= 5) return level;
@@ -45,33 +45,66 @@ export function skillSpent(c: ICinChar): number {
   );
 }
 
+/** Cost of a trait at a given level. */
+export function traitCost(
+  slug: string,
+  level: number,
+): number {
+  const def = traitDef(slug);
+  if (!def) return 0;
+  // Alternative tiers (base rules "1-, 3-, or 6-point Quality"): the
+  // level replaces the cost of the tier below rather than adding to it.
+  // Past the last listed tier the cost climbs by one per level, which is
+  // how "two points, then an extra point per level" reads.
+  // Three shapes, and only three:
+  //   - a tier schedule ("5- or 8-point"): the level picks the version.
+  //   - a rating ("1-point/level"): cost times level.
+  //   - a package (everything else): one flat price, bought once.
+  const tiered = "levelCosts" in def ? def.levelCosts : undefined;
+  if (tiered?.length) {
+    const at = tiered[Math.min(level, tiered.length) - 1] ?? 0;
+    return at + Math.max(0, level - tiered.length);
+  }
+  const rated = "perLevel" in def && def.perLevel;
+  if (!rated) return def.cost ?? 0;
+  return (def.cost ?? 0) * level;
+}
+
 /** Quality points spent — cost x level per entry;
  * template-granted entries are free. */
 export function qualitySpent(c: ICinChar): number {
-  return c.qualities.reduce(
-    (sum, e) =>
-      e.granted
-        ? sum
-        : sum + (traitDef(e.slug)?.cost ?? 0) * e.level,
-    0,
-  );
+  return c.qualities.reduce((sum, e) => {
+    if (e.granted) {
+      // A package's levels are free; levels bought on top are charged.
+      const extra = e.level - (e.grantedLevel ?? e.level);
+      return sum + (extra > 0 ? traitCost(e.slug, extra) : 0);
+    }
+    return sum + traitCost(e.slug, e.level);
+  }, 0);
 }
 
 /** Drawback points gained. */
 export function drawbackSpent(c: ICinChar): number {
   return c.drawbacks.reduce(
-    (sum, e) => sum + (traitDef(e.slug)?.cost ?? 0) * e.level,
+    (sum, e) => sum + traitCost(e.slug, e.level),
     0,
   );
 }
 
-/** Life Points = (Str+Con)x4+10; +3 per Hard to Kill level (p.6/14). */
+/** Life Points = (Str+Con)x4+10; +3 per Hard to Kill level (/14).
+ *  Template and power Attribute bonuses apply (supplement Ch.1: bonuses are
+ *  applied after purchasing base Attributes). */
 export function lifePoints(c: ICinChar, htkLevels = 0): number {
-  return (c.attrs.strength + c.attrs.constitution) * 4 + 10 +
+  return (attrTotal(c, "strength") + attrTotal(c, "constitution")) * 4 + 10 +
     htkLevels * 3;
 }
 
-/** Success Level from a roll total (p.44). */
+/** Purchased Attribute plus template/power bonuses (supplement Ch.1). */
+export function attrTotal(c: ICinChar, key: AttrKey): number {
+  return (c.attrs[key] ?? 0) + (c.attrBonus?.[key] ?? 0);
+}
+
+/** Success Level from a roll total. */
 export function successLevels(total: number): number {
   if (total < TARGET) return 0;
   if (total <= 10) return 1;
@@ -104,7 +137,7 @@ export function slLabel(sl: number): string {
   return SL_LABELS[Math.min(Math.max(sl, 1), 10) - 1] ?? "?";
 }
 
-/** NPC Ability Scores (p.47). */
+/** NPC Ability Scores. */
 export function muscleScore(str: number): number {
   return str * 2 + 6;
 }
@@ -131,7 +164,7 @@ export function brainsScore(
   return Math.round(mAvg + sAvg) + 6;
 }
 
-/** Drama Point costs for Back From the Dead (p.68). */
+/** Drama Point costs for Back From the Dead. */
 export const BFD_COSTS = { nextSeason: 1, nextEpisode: 5, sameEpisode: 10 };
 
 export function dramaRemaining(c: ICinChar): number {
@@ -140,7 +173,7 @@ export function dramaRemaining(c: ICinChar): number {
 
 export type AttrOrSkill = AttrKey | string;
 
-/** Highest appropriate defense skill slug for a dodge (p.52). */
+/** Highest appropriate defense skill slug for a dodge. */
 export function bestDefenseSkill(c: ICinChar): string {
   const opts = ["acrobatics", "kung-fu", "getting-medieval"];
   let best = "";

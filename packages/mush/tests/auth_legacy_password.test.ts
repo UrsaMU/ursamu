@@ -47,8 +47,7 @@ Deno.test("legacy plaintext mismatch", OPTS, async () => {
 });
 
 Deno.test("bcrypt path uses compare", OPTS, async () => {
-  const hash =
-    "$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUV";
+  const hash = "$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUV";
   let called = false;
   const r = await verifyStoredPassword(
     "secret",

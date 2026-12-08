@@ -1,4 +1,4 @@
-import { boards, posts, getNextPostNum } from "./db.ts";
+import { boards, getNextPostNum, posts } from "./db.ts";
 import type { IPost } from "./db.ts";
 import { getBoardPosts, renumberPosts } from "./query.ts";
 import { getConfig } from "./tracking.ts";
@@ -7,7 +7,10 @@ import { getConfig } from "./tracking.ts";
  * Move a post to an archive board instead of deleting it.
  * Assigns the next post number on the archive board.
  */
-async function archivePost(post: IPost, archiveBoardNum: number): Promise<void> {
+async function archivePost(
+  post: IPost,
+  archiveBoardNum: number,
+): Promise<void> {
   const newNum = await getNextPostNum(archiveBoardNum);
   await posts.create({
     ...post,
@@ -30,9 +33,9 @@ export async function cleanupExpiredPosts(): Promise<number> {
   const cfg = await getConfig();
   if (!cfg.autoTimeout) return 0;
 
-  const now        = Date.now();
-  const allBoards  = (await boards.query({})).filter((b) => b.id !== "bbconfig");
-  let processed    = 0;
+  const now = Date.now();
+  const allBoards = (await boards.query({})).filter((b) => b.id !== "bbconfig");
+  let processed = 0;
 
   for (const board of allBoards) {
     if (board.type === "archive") continue;

@@ -1,7 +1,7 @@
 /**
  * Deliver a channel line to listeners — telnet text + web chat UI.
  */
-import { rooms, sessions, send, sendPayload } from "@ursamu/core";
+import { rooms, send, sendPayload, sessions } from "@ursamu/core";
 
 export type ChanSpeechKind = "say" | "pose" | "semi";
 

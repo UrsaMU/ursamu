@@ -1,12 +1,9 @@
-import type { IDatabase, Query, DottedSetData } from "./types.ts";
+import type { DottedSetData, IDatabase, Query } from "./types.ts";
 import { z } from "zod";
-import { defineNode, defineGraph, createStore } from "@nicia-ai/typegraph";
+import { createStore, defineGraph, defineNode } from "@nicia-ai/typegraph";
 import { createLocalPgliteBackend } from "@nicia-ai/typegraph/postgres/pglite";
 import { matchesQuery } from "./operators.ts";
-import {
-  ensureTypegraphDataDir,
-  resolveTypegraphDbPath,
-} from "./path.ts";
+import { ensureTypegraphDataDir, resolveTypegraphDbPath } from "./path.ts";
 
 interface WithId {
   id: string;
@@ -125,9 +122,15 @@ export class TypeGraphAdapter<T extends WithId> implements IDatabase<T> {
     return this.query();
   }
 
-  async modify(query: Query<T>, operator: string, data: DottedSetData<T>): Promise<T[]> {
+  async modify(
+    query: Query<T>,
+    operator: string,
+    data: DottedSetData<T>,
+  ): Promise<T[]> {
     const store = await TypeGraphAdapter.getStore();
-    const { applyInc, applyPush, applySet, applyUnset } = await import("./operators.ts");
+    const { applyInc, applyPush, applySet, applyUnset } = await import(
+      "./operators.ts"
+    );
 
     // deno-lint-ignore no-explicit-any
     return await store.transaction(async (tx: any) => {
@@ -188,7 +191,9 @@ export class TypeGraphAdapter<T extends WithId> implements IDatabase<T> {
     await TypeGraphAdapter.getStore();
     const client = TypeGraphAdapter.client;
     for (const item of items) {
-      await client.query("DELETE FROM typegraph_nodes WHERE id = $1;", [this.docId(item.id)]);
+      await client.query("DELETE FROM typegraph_nodes WHERE id = $1;", [
+        this.docId(item.id),
+      ]);
     }
     return items;
   }
@@ -196,10 +201,17 @@ export class TypeGraphAdapter<T extends WithId> implements IDatabase<T> {
   async clear(): Promise<void> {
     await TypeGraphAdapter.getStore();
     const client = TypeGraphAdapter.client;
-    await client.query("DELETE FROM typegraph_nodes WHERE props->>'namespace' = $1;", [this.namespace]);
+    await client.query(
+      "DELETE FROM typegraph_nodes WHERE props->>'namespace' = $1;",
+      [this.namespace],
+    );
   }
 
-  async atomicModify(id: string, transform: (current: T) => T, _retries = 3): Promise<T> {
+  async atomicModify(
+    id: string,
+    transform: (current: T) => T,
+    _retries = 3,
+  ): Promise<T> {
     const store = await TypeGraphAdapter.getStore();
     const docId = this.docId(id);
     // deno-lint-ignore no-explicit-any

@@ -54,7 +54,9 @@ function normalize(slug: string): string {
 }
 
 /** Look up a gift by user-supplied slug, trying shell-friendly variants. */
-export function lookupGift(slug: string): { key: string; def: IGiftDef } | undefined {
+export function lookupGift(
+  slug: string,
+): { key: string; def: IGiftDef } | undefined {
   const raw = normalize(slug);
   if (!raw) return undefined;
   const variants = new Set<string>([
@@ -123,7 +125,9 @@ function resolveGiftPool(
   const substituted = expr.split(/\s*\+\s*/).map((part) => {
     const t = part.trim().toLowerCase();
     if (t === "gnosis") return String(char.gnosisCurrent ?? char.gnosis ?? 0);
-    if (t === "willpower") return String(char.willpowerCurrent ?? char.willpower ?? 0);
+    if (t === "willpower") {
+      return String(char.willpowerCurrent ?? char.willpower ?? 0);
+    }
     if (t === "rage") return String(char.rageCurrent ?? char.rage ?? 0);
     return part.trim();
   }).join("+");

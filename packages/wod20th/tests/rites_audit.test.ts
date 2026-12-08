@@ -12,12 +12,19 @@ import {
   knowsRite,
   learnRite,
 } from "../core/rites.ts";
-import { WTA_RITES, type RiteCategory } from "../splats/wta/data/rites.ts";
+import { type RiteCategory, WTA_RITES } from "../splats/wta/data/rites.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 const VALID_CATEGORIES: ReadonlySet<RiteCategory> = new Set([
-  "mystic", "minor", "seasonal", "accord", "caern",
-  "death", "renown", "punishment", "passage",
+  "mystic",
+  "minor",
+  "seasonal",
+  "accord",
+  "caern",
+  "death",
+  "renown",
+  "punishment",
+  "passage",
 ]);
 
 function mkChar(overrides: Partial<IWoDChar> = {}): IWoDChar {
@@ -100,11 +107,13 @@ describe("/tdd-audit +rite / core rites", () => {
     const teachBody = RITE_CMD_SRC.slice(teachIdx, teachIdx + 800);
     const forgetBody = RITE_CMD_SRC.slice(forgetIdx, forgetIdx + 800);
     assert(
-      /if \(!isStaff\(u\)\) \{ u\.send\("%crPermission denied\.%cn"\); return; \}/.test(teachBody),
+      /if \(!isStaff\(u\)\)[\s\S]*?u\.send\(\"%crPermission denied\.%cn\"\);[\s\S]*?return;/
+        .test(teachBody),
       "/teach must gate on isStaff before any persistence",
     );
     assert(
-      /if \(!isStaff\(u\)\) \{ u\.send\("%crPermission denied\.%cn"\); return; \}/.test(forgetBody),
+      /if \(!isStaff\(u\)\)[\s\S]*?u\.send\(\"%crPermission denied\.%cn\"\);[\s\S]*?return;/
+        .test(forgetBody),
       "/forget must gate on isStaff before any persistence",
     );
     // /teach must also confirm canEdit against the chosen target.
@@ -133,7 +142,8 @@ describe("/tdd-audit +rite / core rites", () => {
     const castBody = RITE_CMD_SRC.slice(castIdx, castIdx + 1600);
     // Either castRite(char, slug) OR castRite(char, slug, undefined, ...).
     assert(
-      /castRite\(char,\s*slug(?:\s*\)|\s*,\s*undefined(?:\s*,\s*[^)]+)?\s*\))/.test(castBody),
+      /castRite\(char,\s*slug(?:\s*\)|\s*,\s*undefined(?:\s*,\s*[^)]+)?\s*\))/
+        .test(castBody),
       "/cast must not pass a caller-supplied difficulty override",
     );
   });
@@ -148,7 +158,10 @@ describe("/tdd-audit +rite / core rites", () => {
       assert(/^[a-z0-9-]+$/.test(slug), `bad slug: ${slug}`);
       assertFalse(slugs.has(slug), `duplicate slug: ${slug}`);
       slugs.add(slug);
-      assert(VALID_CATEGORIES.has(def.category), `bad category: ${def.category}`);
+      assert(
+        VALID_CATEGORIES.has(def.category),
+        `bad category: ${def.category}`,
+      );
       assert(
         [1, 2, 3, 4, 5].includes(def.level),
         `bad level for ${def.name}: ${def.level}`,
@@ -170,7 +183,9 @@ describe("/tdd-audit +rite / core rites", () => {
     try {
       res = castRite(char, "rite-of-nope");
     } catch (e) {
-      throw new Error("castRite must not throw on unknown slug: " + (e as Error).message);
+      throw new Error(
+        "castRite must not throw on unknown slug: " + (e as Error).message,
+      );
     }
     assertFalse(res.ok);
     assert(res.roll && Array.isArray(res.roll.dice));

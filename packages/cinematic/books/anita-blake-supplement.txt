@@ -1,0 +1,337 @@
+Anita Blake Universe
+Cinematic Unisystem Rules Supplement • Working compilation
+A rules supplement for an Anita Blake universe MUSH. This compilation brings together the recovered character-generation specification, supernatural templates and powers, bonds, Drama Points, advancement, and the complete Power Sensing and Masking framework.
+The character-generation specification takes precedence over earlier template prices. The later sensing chapter takes precedence for Mask, Psychic Shield, and the fixed 3-point Iron Mind Quality. Rules adapted for this MUSH are distinguished from the underlying Cinematic Unisystem reference. Details that could not be recovered, and contradictions in earlier examples, are recorded in Compilation Notes rather than silently filled in.
+Contents
+1. Character Creation
+2. Task Resolution and Combat
+3. Vampires and Master Vampires
+4. Lycanthropes and Alphas
+5. Animators and Necromancers
+6. Sorcery and Psychic Powers
+7. Supernatural Bonds
+8. Power Sensing and Masking
+9. Drama Points and Advancement
+10. Character Review and Example Builds
+11. Further Reading and Wiki Structure
+12. Compilation Notes
+1. Character Creation
+Character tiers
+Hero is the default starting tier. Veteran characters require approval. Point pools are separate; the listed Drawback allowance is a maximum.
+* Mortal / White Hat: 15 Attribute points, 10 Quality points, 15 Skill points, up to 10 Drawback points, and 20 Drama Points.
+* Hero: 20 Attribute points, 20 Quality points, 20 Skill points, up to 10 Drawback points, and 10 Drama Points.
+* Veteran / Experienced Hero: 25 Attribute points, 25 Quality points, 40 Skill points, up to 10 Drawback points, and 20 Drama Points.
+Character-generation sequence
+Concept → Archetype → Attributes → Supernatural Type → Qualities → Drawbacks → Skills → Powers → Status and Contacts → Background → Review.
+Choose one primary supernatural Template Quality. Buy additional powers separately. Template weaknesses are already part of the package; do not claim extra Drawback points for the same weakness.
+Attributes
+The six Attributes are Strength, Dexterity, Constitution, Intelligence, Perception, and Willpower. Every Attribute must be at least 1.
+Purchased levels 1–5 cost one point per level. Purchased level 6 costs 8 points total. Starting purchased Attributes above 5 require approval. Apply supernatural template bonuses after purchasing base Attributes; distinguish purchased values from modified totals.
+Life Points = (Strength + Constitution) × 4 + 10
+Skills
+Skills cost one point per level through level 5. Level 6 costs 8 points total, level 7 costs 11, and level 8 costs 14.
+Skills used throughout this supplement include Notice, Occultism, Influence, Gun Fu, Kung Fu, Getting Medieval, Acrobatics, and Crime. Use the base rules for the complete Skill catalog.
+Qualities, Drawbacks, and background
+Spend Quality points on the chosen template, powers, personal advantages, Status, Contacts, and other approved Qualities. Up to 10 points of Drawbacks may be taken. Background should explain restricted traits, social position, supernatural relationships, and unusually high ratings.
+2. Task Resolution and Combat
+Core rolls
+Attribute + Skill + 1d10 + applicable modifiers
+Use the traits relevant to the action. Supernatural powers may substitute their own rated Quality for a Skill. Success Levels come from the core Cinematic Unisystem rules; do not treat every point of victory in an opposed roll as a Success Level.
+In an opposed task, both sides roll the appropriate traits. The sensing and combat rules below explicitly give ties to the defender. Use the base rules for other opposed tasks.
+Combat
+Resolve the action mechanically, then pose its meaning in the scene. Attack rolls use Dexterity + Kung Fu for unarmed combat, Dexterity + Getting Medieval for melee weapons, or Dexterity + Gun Fu for firearms, plus 1d10 and modifiers. The defender makes the applicable defense roll; the defender wins ties.
++attack <target>=<weapon>
+Use the core rules for initiative, maneuvers, armor, damage types, wound penalties, and weapon damage. The recovered supplement does not provide a complete replacement combat chapter.
+Supernatural resistance
+Use the resistance specified by the power. An earlier general proposal used doubled Willpower for supernatural resistance, with applicable defensive modifiers. That proposal also used ranked Master Vampire and Iron Mind modifiers; those portions conflict with the later fixed-cost Qualities and need reconciliation before implementation.
+Psychic Shield adds +2 per level against appropriate mental intrusion. Iron Mind is handled by its later immunity-style rule in Chapter 8, rather than an additional +2 bonus.
+Social conflict and domination
+Successful social rolls create leverage or Pressure; they do not determine another player character’s emotions or decisions. Ordinary persuasion and supernatural domination are separate mechanics.
+Domination requires a resistance opportunity and defined duration, scope, and limits. The prior supplement excludes forced sexual or romantic actions. Sensing grants information available to a character, without granting control over another player’s portrayal.
+3. Vampires and Master Vampires
+Vampire — 12 points
+The Vampire template grants +3 Strength, +2 Dexterity, +2 Constitution, Hard to Kill 2, supernatural senses, immortality, regeneration, reduced bullet damage, and a vampiric aura. It also includes the blood, daylight, and undead traits and weaknesses of the template.
+The recovered specification names regeneration and bullet reduction but does not state their exact rates. Confirm those details against the approved template before automating them.
+Vampire powers
+* Blood Sense — 1 point.
+* Gaze — 2 points.
+* Voice — 2 points.
+* Deep Mesmerism — 3 points; requires Gaze or Voice.
+* Animal to Call — 3 points.
+* Dream Walker — 3 points.
+* Psychic Feeding — 3 points; requires staff approval.
+These entries preserve the recovered purchase catalog. Complete durations, ranges, resistance rolls, and limits for each power must come from its approved individual rules entry.
+Master Vampire — 5 points
+Prerequisites: Vampire, Willpower 5+, age 100+, at least two Vampire Powers, and staff approval. Master Vampire grants +1 Willpower, Master’s Aura, and access to Master powers and advanced bloodline powers.
+* Master’s Aura — included.
+* Blood Bond — 2 points.
+* Mass Mesmerism — 3 points; requires Master Vampire and Gaze or Voice.
+* Advanced Animal Call — 3 points; requires Master Vampire and Animal to Call.
+* Territorial Presence — 2 points; requires established in-character territorial control.
+* Human Servant Bond — 2 points per Mark; see Chapter 7.
+Master Vampire is a supernatural capability, not automatic political office or territorial authority. Hiding Master status is covered by Veil the Master in Chapter 8.
+Age and power ceilings
+The earlier specification lists Fledgling 7/2, Established 8/3, Elder 9/4, and Ancient 10+/5 as age-based ceilings. The original column labels were not recovered. These values are preserved here for review, without assigning them to Attributes or powers by guesswork.
+4. Lycanthropes and Alphas
+Lycanthrope — 10 points
+The template grants +2 Strength, +2 Constitution, Regeneration 2 equivalent, Acute Smell and Hearing, human/animal/hybrid forms, natural weapons, and disease resistance. Included weaknesses are Silver Vulnerability, Beast Instinct, and Full-Moon Compulsion.
+Alpha progression
+* Alpha I — 4 points. Requires Lycanthrope and Willpower 4+. Grants +1 Willpower, Dominance, Alpha Resistance, and Enhanced Transformation Control.
+* Alpha II — 6 points total. Includes Alpha I and adds +1 transformed Strength and Pack Presence.
+* Alpha III — 8 points total. Includes earlier Alpha benefits and adds +1 transformed Constitution and Powerful Beast Control.
+The listed Alpha costs are total package prices, not additional purchases of 4 + 6 + 8 points.
+* Pack Bond — 2 points; requires Alpha.
+* Quiet Beast — 2 points; conceals Alpha presence; see Chapter 8.
+Species traits
+The chargen specification provides these species traits without an additional Quality cost:
+* Werewolf: +1 to scent tracking.
+* Wereleopard: +1 to Acrobatics while shifted.
+* Wererat: +1 to urban Crime or Notice.
+* Werehyena: +2 bite damage.
+* Werelion: +1 to threatening Influence.
+Masking metaphysical presence does not automatically conceal physical scent, transformation, or witnessed natural weapons. Alpha presence and ordinary species recognition are separate information.
+5. Animators and Necromancers
+Animator — 5 points
+Animator establishes the supernatural gift. Animation is purchased separately.
+Animation — 2 points per level
+Requires Animator. The recovered starting maximum is Animation 5.
+Raising roll: Willpower + Animation + 1d10
+Target difficulty: 9 + Death Rating
+* Death Rating 1: recently dead.
+* Death Rating 2: dead for weeks or months.
+* Death Rating 3: dead for years.
+* Death Rating 4: dead for decades.
+* Death Rating 5: century-old or otherwise difficult remains.
+* Death Rating 6+: supernatural or plot-level cases.
+Control begins after successful raising. The recovered control rating is Animation + net Success Levels. Contested control uses Willpower + Animation + 1d10 against Willpower + Animation + 1d10. The precise definition of net Success Levels needs confirmation from the original full rule before coding.
+Necromancer — 5 points
+Requires Animator, Animation 3+, Willpower 4+, and Occultism 3+. Necromancer unlocks Command Undead, Break Animation, Mass Animation, Death Channeling, Sense Vampires, and advanced undead control.
+Unlocking a power does not establish an additional purchase cost or a complete effect description unless the individual entry says so. Those detailed entries were not fully recovered.
+Mass Animation
+Safe capacity equals the Animation rating. Each doubling band beyond safe capacity imposes a further −1 penalty: −1 for the first doubling, −2 for the next, and −3 for the next.
+Death awareness
+Animators may sense their own raised zombies, strong concentrations of death energy, active animation, and significant nearby undead presence. Necromancers may search for vampires, zombies, spirits, active necromancy, disturbed graves, and death magic. A specific masked undead target may oppose identification with Mask.
+6. Sorcery and Psychic Powers
+Sorcery — 5 points per level
+The practical Hero starting maximum is Sorcery 3. Sorcery 4–5 requires Veteran status or substantial Drawback expenditure, together with approval.
+Spellcasting: Willpower or Intelligence + Occultism + Sorcery + 1d10
+Use the Attribute specified for the spell or ritual. Individual spells determine Power Level, required Success Levels, duration, range, ritual requirements, and whether quickcasting is permitted. Veil Aura is reproduced in Chapter 8.
+Psychic catalog
+* Telekinesis — 3 points per level.
+* Telepathy — 3 points per level.
+* Empathy — 2 points per level.
+* Psychometry — 2 points per level.
+* Clairvoyance — 3 points per level.
+* Precognition — 4 points per level.
+* Spirit Medium — 2 points.
+* Psychic Shield — 2 points per level; see Chapter 8.
+Psychics perceive through the gifts they actually possess. A telepath does not automatically gain aura sight; an empath does not automatically detect vampires; a medium does not automatically recognize sorcery.
+The rated Empathy entry above is a MUSH adaptation. The base source also contains a fixed 2-point Empathy option under Supernatural Senses. Do not combine those two purchase models without an explicit rules decision.
+7. Supernatural Bonds
+Human Servant Bond
+Requires a Master Vampire with Blood Bond and a consenting Human Servant. Each Mark costs 2 points, with cumulative totals below. Starting characters are capped at Mark II; Marks III–IV require play and approval.
+* Mark I — 2 points total: sense the Master and +1 resistance to supernatural fear.
+* Mark II — 4 points total: emotional impressions and directional sense.
+* Mark III — 6 points total: +1 Constitution, enhanced recovery, and strong two-way awareness.
+* Mark IV — 8 points total: agelessness while the bond survives, mental communication, and shared metaphysical energy.
+The recovered text does not specify which character’s sheet pays each Mark. Resolve that accounting detail before character approval.
+Animal Servants and Triumvirates
+A Triumvirate usually consists of a Master Vampire, Human Servant, and Animal Servant. The recovered chargen catalog does not assign a separate Animal Servant cost or a Triumvirate purchase price.
+Shared Power Reserve = floor(combined Willpower ÷ 2)
+The earlier Triumvirate proposal allows reserve spending for +1–+3 on supernatural rolls, emergency healing, resistance to domination, and rituals. Spent points remain unavailable until recovery. Exact spending conversions and the recovery schedule were not recovered.
+Recognition through bonds
+Human Servants, Animal Servants, Triumvirate members, deeply bonded packmates, creators and their zombies, and Masters and marked servants may recognize one another despite ordinary Mask. An extraordinary ability must specifically override that relationship to conceal it.
+8. Power Sensing and Masking
+Sensing reveals impressions, not character sheets. Masking hides or distorts those impressions, not observable reality.
+Supernatural presence and Power Signatures
+A Power Signature describes what a character metaphysically is. It is generally hidden information used to determine what others can perceive, rather than a public list of purchased traits.
+Common signatures include Vampire, Master Vampire, Lycanthrope, Werewolf, Wereleopard, Alpha, Animator, Necromancer, Sorcery, Psychic, Spirit, Zombie, Human Servant, Animal Servant, Triumvirate, Possession, and active magic. One character may have several signatures.
+Example: Vampire; Master Vampire; Animal to Call: Wolf; Human Servant Bond
+There is no universal Power Attribute. Use Willpower, Sorcery, Animation, Alpha, Master Vampire, Telepathy, Animal to Call, or the actual power involved. A formidable witch, Alpha, and Master Vampire do not all derive their strength from the same statistic.
+* Vampire domination: Willpower + Influence, plus the applicable die and modifiers.
+* Alpha dominance: Willpower + Alpha, plus the applicable die and modifiers.
+* Telepathy: Willpower + Telepathy, plus the applicable die and modifiers.
+* Animation: Willpower + Animation, plus the applicable die and modifiers.
+* Spellcasting: Willpower or Intelligence + Occultism + Sorcery, plus the applicable die and modifiers.
+What sensing reveals
+Results describe supernatural impressions: a vampire presence; an old, tightly controlled aura; intense fear; active concealment; or a strong connection. They normally do not report exact Attributes, Skill ratings, Quality costs, or a hidden character sheet.
+Insight in the base source can reveal detailed truths, including Qualities and Drawbacks. This MUSH translates such information into narrative impressions and applies Mask contests rather than printing sheet entries.
+Supernatural Sense — 1 point
+Recognizes broad supernatural nature. At close range an unmasked being may usually be recognized without a roll. Results may include mortal, vampire, lycanthrope, magic user, psychic, undead, spirit, or unknown supernatural presence.
+It does not automatically reveal Master status, Alpha status, age, individual powers, or social standing.
+The Sight — 3 points
+Perceives supernatural energy, active magic, enchanted objects, magical residue, disturbances, some possession, and abnormal signatures. An active use normally rolls Perception + Notice + 1d10.
+The following graduated results are suggestions for the MUSH, rather than a replacement for the source’s specific thresholds:
+* 1 Success Level: supernatural influence is present.
+* 2 Success Levels: broad supernatural nature.
+* 3 Success Levels: a more specific supernatural family or unusual trait.
+* 4 Success Levels: approximate strength or a major metaphysical condition.
+* 5+ Success Levels: deep signatures, bonds, possession, or other unusual information.
+In the base reference, The Sight can identify a normal human with two Success Levels after close examination, and psychic/vampire/demon or undefined supernatural nature with three or more. It also notices magical residue and a faint presence from invisible supernatural beings; this is not full ghost perception.
+Insight — 5 points
+Insight provides deeper aura examination: nature, emotions, fears, desires, powerful bonds, possession, curses, abnormalities, and hidden power. It requires concentration and normally rolls Perception + Notice + 1d10. It is intrusive.
+It might reveal anger and grief beneath a controlled aura. Detecting fear does not automatically reveal its cause, a childhood history, or the target’s future decisions.
+Passive and active sensing
+Passive sensing covers nearby, powerful, obvious, unmasked phenomena relevant to the observer’s nature. Where a check is needed, the draft specifies doubled Perception or Perception + Notice. The original text omits the die from these passive formulas; whether this means a static score or a rolled check remains an implementation decision.
+Active sensing is deliberate examination of a person, object, or place:
+Perception + Notice + 1d10
+When unmasked, Success Levels determine the available information, within the sense’s capabilities. A masked target makes the opposed roll below.
+Mask — 2 points per level
+Mask suppresses, conceals, or disguises supernatural presence through vampire aura control, Beast suppression, psychic discipline, death-energy suppression, or other supernatural training. Normal starting maximum: Mask 3.
+* Mask 1 — 2 points: practiced suppression. Casual observers may sense something unusual without recognizing its nature.
+* Mask 2 — 4 points: strong concealment. Passive observers may perceive a mortal, weakly supernatural, or hard-to-classify impression.
+* Mask 3 — 6 points: deep concealment of major aspects of nature or strength, including Master or Alpha presence.
+Sensor: Perception + Notice + 1d10
+Masked target: Willpower + Mask + 1d10
+The masked target wins ties. On a defensive win, the sensor receives only the permitted surface impression. On a sensing win, the degree of victory governs how much concealed information is revealed. A narrow victory may expose inconsistency; a stronger victory may identify what is hidden.
+Do not reveal concealed traits in failure messages. A result such as “Nothing beyond the apparent mortal aura” preserves secrecy; an output listing the Master Vampire and Animal to Call traits the sensor failed to detect does not.
+Relative power and partial masking
+Describe strength as faint, weak, ordinary, strong, formidable, overwhelming, ancient-feeling, tightly controlled, or difficult to read. An ancient-feeling aura is an impression, not an exact age measurement.
+A character may remain recognizably vampiric while hiding Master status, age impressions, or full strength. Players specify the aspect being concealed.
+Suppress Presence — 1 point
+Imposes +2 difficulty on passive attempts to notice supernatural power. It does not oppose deliberate active sensing; use Mask for that purpose.
+False Mask — 3 points
+Requires Mask 2. Projects misleading supernatural information, such as a mortal or weak vampire impression, non-Alpha lycanthrope, ordinary psychic, or mundane occult practitioner. It uses the same sensing-versus-Mask contest.
+Ordinary Mask already permits suppression and an apparently weak or mortal impression in the draft. The exact boundary between that suppression and a fabricated False Mask signature needs a final rules decision.
+Veil the Master — 2 points
+Requires Master Vampire and Mask 1. Grants +2 to Mask against attempts to identify Master status. It may leave vampiric nature visible and does not conceal unrelated signatures.
+Quiet Beast — 2 points
+Requires Alpha. Suppresses Alpha presence, dominance pressure, and Beast intensity. Grants +2 to Mask against attempts to identify Alpha status. It does not remove scent or conceal species automatically.
+The earlier entry does not require Mask despite granting a Mask bonus. Whether Quiet Beast works with Mask 0 or should require Mask 1 needs clarification.
+Psychic Shield — 2 points per level
+Each level adds +2 resistance against appropriate mental powers: Telepathy, emotional probing, mental intrusion, some Vampire Domination, and aura abilities that actually examine thoughts. It protects the mind rather than concealing supernatural nature.
+Iron Mind — 3 points
+The fixed-cost base Quality protects against Telepathy and powers or spells that read or control thoughts or emotions, with some supernatural-sense interactions left to the Director. It does not grant immunity to physical magical harm or Telekinesis and does not automatically hide supernatural species.
+Use this later fixed-cost rule in this compilation. An earlier vampire catalog called Iron Mind a 2-points-per-level power; that is a superseded, conflicting entry.
+Veil Aura
+MUSH spell adaptation: Power Level 3; no quickcast; duration one hour per Success Level; target is the caster or another touched subject.
+Willpower + Occultism + Sorcery + 1d10
+Provides temporary Mask equal to casting Success Levels, normally capped at Mask 3. More powerful ritual versions may exist, but are not specified here. The spell leaves magical residue. The Sight may detect concealment without penetrating what it hides.
+Natural supernatural awareness
+* Vampires: blood, nearby injury, other vampires at close range, and their own bonds. They do not automatically identify every witch, psychic, animator, or lycanthrope.
+* Lycanthropes: same-species scent, nearby shapeshifters, strong Beast presence, and obvious Alpha dominance. Mask hides metaphysical information, not physical scent.
+* Animators: their own zombies, death-energy concentrations, active animation, and significant undead presence.
+* Necromancers: expanded searching for undead and death-magic signatures. A masked individual may still resist identification.
+* Witches with Sorcery: active magic. Identification generally uses Perception + Occultism; The Sight improves magical perception. The draft does not explicitly state the die for this identification check.
+* Psychics: only the perception granted by their actual gifts. Spirit Medium perceives ghosts; Psychometry reads impressions through objects.
+Range, barriers, and crowds
+Default maximum is scene range unless the power says otherwise. Touch requires physical contact, as with Psychometry. Close means the same room or immediate vicinity and is the usual range for basic recognition. Scene means a reasonably contained current roleplaying scene. Extended range requires a specific power, bond, ritual, or sympathetic connection.
+The Sight does not provide a city-wide supernatural radar. Ordinary walls may complicate identification rather than completely block it.
+* Same room: +0.
+* Adjacent room: −1.
+* Different floor: −2.
+* Major physical barrier: −2 or worse.
+* Magical ward: use the ward’s specific rule.
+Crowds make individual signatures harder to isolate. A supernatural nightclub may feel saturated with vampire and lycanthrope presence and traces of magic. It does not automatically produce a separate detailed report on everyone present.
+Active power use and Mask
+* Passive supernatural trait: +0 Mask modifier.
+* Minor active power: −1.
+* Obvious supernatural power: −2.
+* Major manifestation: −3.
+* Extreme manifestation: Mask may automatically fail.
+Examples include transformation, domination, Telekinesis, raising the dead, spellcasting, Animal to Call, and unleashed Master presence. Observable evidence remains observable even if some aura information stays concealed.
+Detecting a scan and intrusive sensing
+Focused examination may be noticed. The target may make Perception + Notice against the sensor’s relevant total or a staff-set difficulty. The draft leaves the exact detection procedure open.
+A success may reveal supernatural attention; a strong success may identify its source. Certain intrusive abilities automatically alert a target when resisted.
+Insight, deep Telepathy, deliberate emotional probing, searching for hidden bonds, deep Mask penetration, and psychic memory examination normally count as intrusive. Their use may have social consequences at a court, pack gathering, or other venue.
+Physical evidence and political deception
+Mask does not hide fangs, visible transformation, lack of heartbeat, body temperature, scent, witnessed feeding, photographs, or ordinary detective work. It is not retroactive reality alteration.
+Successful concealment also does not guarantee belief in an accompanying lie. Another vampire may suspect an apparent fledgling who behaves with an elder’s authority.
+Staff-set signatures and narrow powers
+Approval may attach descriptive aura metadata such as death-touched, strangely empty, mixed vampire/necromantic, ancient magic, corrupted psychic, or unusually warm for undead. These descriptions do not automatically require new Qualities.
+Animal to Call, servant bonds, Pack Bond, Necromancy, Mediumship, and Telepathy reveal only information supported by their specific function. Apply Mask only where the ability and the concealment overlap.
+Proposed MUSH commands
+Command syntax is a development proposal, not confirmation that the commands exist.
++sense
+Broad awareness of the current scene, without automatic individual aura reports.
++sense <character>
+Focused supernatural examination. For example: +sense Michelle.
++sense undead
+Proposed necromancer search for undead phenomena.
++mask
+Shows current masking state.
++mask/on
+Activates the default Mask.
++mask/off
+Voluntarily reveals concealed presence to observers capable of sensing it.
++mask nature
+Conceals supernatural type.
++mask power
+Leaves nature apparent while concealing strength.
++mask master
+Conceals Master status; associated with Veil the Master.
++mask alpha
+Suppresses Alpha presence; associated with Quiet Beast.
++mask/set=<description>
+Sets an intended surface impression, for example an ordinary young vampire with little supernatural presence. The description must stay within the purchased ability’s permitted effects.
+Worked sensing examples
+Basic recognition: Marcus has Supernatural Sense. Elena is an unmasked vampire at close range. Marcus recognizes a vampire, without learning her age, powers, or Master status.
+Masked vampire: Michelle has Willpower 6 and Mask 2 and rolls 8, for a total of 16. Gabriel has Perception 4 and Notice 4 and rolls 6, for a total of 14. Michelle wins. Gabriel receives only the permitted surface impression.
+Partial penetration: Gabriel instead reaches 18 against Michelle’s 16. A narrow victory may reveal that her harmless aura is inconsistent and conceals much greater power. A stronger victory may identify Master presence, within the sensing ability’s scope.
+Insight does not automatically bypass Mask. It improves the potential information if the contest succeeds. The Sight may reveal active magical concealment even when the hidden signature remains unidentified.
+9. Drama Points and Advancement
+Drama Point awards
+Award one Drama Point for each qualifying event: meaningful staff-plot participation, a serious complication, excellent Drawback use, creating RP for another player, or a major personal sacrifice. There are no login rewards.
+Normal weekly cap: 3 Drama Points. Staff plot awards may exceed that cap.
+Drama Point spending
+* Heroic Feat — 1 Drama Point: +10 to one roll.
+* I Think I’m Okay — 1 Drama Point: recover half the current scene’s damage.
+* Plot Twist — 1 Drama Point: invokes the plot-twist option; scope requires adjudication.
+* Righteous Fury — 2 Drama Points: +5 to attacks for the remainder of the conflict.
+* Back From the Dead — requires a staff request; it is not automatic resurrection.
+Experience
+Award 2 XP per active month, +1 for meaningful plot participation, and +1 for a major story conclusion. Typical maximum: 4 XP per month. Major purchases require in-character rationale and story development.
+The recovered MUSH text does not include a complete XP purchase-cost table. Consult the base advancement rules until the MUSH’s approved table is restored; do not use character-generation point prices as XP prices.
+10. Character Review and Example Builds
+Validation
+* Reject overspent Attribute, Quality, or Skill pools.
+* Reject more than 10 Drawback points or duplicate credit for template weaknesses.
+* Reject missing prerequisites, incompatible powers, duplicate packages, and human-limit violations.
+* Reject exceeded approved age or power ceilings and unapproved restricted traits.
+* Warn about weak combat or Notice, inconsistent concept and Status, or an Animator with Occultism below 2.
+Approval should distinguish a valid point total from a complete, playable concept. Attributes, Skills, prerequisites, background, and relationships still need review.
+Recovered example Quality allocations
+These are recovered Quality allocations, not complete character sheets. Where earlier examples have unclear entries or arithmetic problems, that is stated explicitly.
+* Young vampire: Vampire 12, Gaze 2, Blood Sense 1, Contacts: Night 2, Status: Vampire 1, and an additional listed Hard to Kill purchase 2. Total 20. The template already includes Hard to Kill 2; verify whether this additional purchase represents extra levels.
+* Social vampire: Vampire 12, Gaze 2, Voice 2, Deep Mesmerism 3, Status: Vampire 1. Total 20.
+* Wereleopard: Lycanthrope 10, Alpha I 4, Hard to Kill 2, Contacts: Pard 2, Status: Pard 2. Total 20. Species trait gives +1 Acrobatics while shifted.
+* Strong Alpha werewolf: Lycanthrope 10, Alpha II 6, Pack Bond 2, Status: Pack 2. Total 20.
+* Practicing witch: Sorcery 2 for 10 points, Spirit Medium 2, Good Luck 2, Contacts: Occult 2, Resources +1 for 2, Hard to Kill 2. Total 20.
+* Powerful young witch: Sorcery 3 for 15 points, Spirit Medium 2, Hard to Kill 2, Good Luck 1. Total 20.
+* Psychic investigator: Psychometry 2 for 4 points, Telepathy 1 for 3, Spirit Medium 2, Good Luck 2, Contacts: Police 2, Hard to Kill 2, Acute Vision 2, Resources +1 for 2, and a listed “Hero” entry for 1. Total 20; the separate Hero entry was not defined.
+* Human monster hunter: Monster Hunter 5, Fast Reaction Time 2, Hard to Kill 5, Contacts: Police 2, Good Luck 3, Resources +1 for 2, and a listed “Hero” entry for 1. Total 20; Monster Hunter benefits and the separate Hero entry need their original definitions.
+* RPIT detective: RPIT Officer 4, Fast Reaction Time 2, Contacts: Police 2, Contacts: Medical 1, Hard to Kill 3, Resources +1 for 2, Good Luck 2, Acute Vision 2, and a listed “Hero” entry for 1. Total 19, with 1 unspent; RPIT Officer benefits and the separate Hero entry need confirmation.
+* Professional animator: Animator 5, Animation 3 for 6 points, Spirit Medium 2, Contacts: Funeral 2, Status: Animator 2, Hard to Kill 2, Resources +1 for 2, and Good Luck 1. These listed costs total 22, although the prior example called it 20. It needs correction or two additional funded points.
+The earlier necromancer example was not fully recovered. The confirmed core purchases are Animator 5 + Animation 3 for 6 + Necromancer 5, totaling 16 Quality points before optional traits, with the Necromancer prerequisites still required.
+11. Further Reading and Wiki Structure
+Use the chapter links in Contents to move through this document. The page names below preserve the proposed MediaWiki architecture. No wiki hostname was supplied, so they are page titles rather than fabricated external URLs.
+Core rules
+* Task Resolution; Success Levels; Attributes; Perception; Willpower; Notice; Qualities; Supernatural Resistance; Combat; Social Conflict.
+Supernatural hub pages
+* Supernatural Rules — index for templates, powers, sensing, resistance, and bonds.
+* Supernatural Qualities — purchasable catalog.
+* Vampire; Vampire Powers; Master Vampire; Vampire Society; Blood.
+* Lycanthrope; Alpha; Dominance; Transformation; Pack and Pard Rules.
+* Animator; Animation; Necromancer; Zombie; Undead.
+* Psychic Powers; Telepathy; Empathy; Psychometry; Clairvoyance; Precognition; Spirit Medium; Mental Powers.
+* Magic; Sorcery; Spellcasting; Occultism; Magic Items; Wards.
+* Supernatural Bonds; Human Servant; Animal Servant; Animal to Call; Pack Bond; Triumvirate.
+Sensing and masking hub
+* Power Sensing and Masking; Power Signatures; Passive Sensing; Active Sensing; Intrusive Sensing.
+* Supernatural Sense; The Sight; Insight; Mask; False Mask; Suppress Presence; Psychic Shield; Iron Mind; Veil the Master; Quiet Beast.
+* Consent; Supernatural Etiquette; Possession; Supernatural Creatures.
+Keep Power Sensing and Masking as the initial hub. Individual Qualities can be split into pages as the wiki grows. Magic should contain Detecting Magic and Magical Residue sections, matching the intended wiki section links.
+Source reference
+Underlying reference: kupdf.net_cinimaticunisystemcompiled.pdf, supplied by the user. PDF page 30 contains Iron Mind; PDF pages 34–35 contain Supernatural Senses, including Basic, Insight, and The Sight. Page numbers here refer to PDF page order, which may differ from printed cross-references.
+Basic Supernatural Senses 1, The Sight 3, Insight 5, and Iron Mind 3 are grounded in that reference. Graded Mask, False Mask, Suppress Presence, Psychic Shield, Veil the Master, Quiet Beast, and Veil Aura are adaptations for this Anita Blake MUSH. Rated psychic gifts and Anita-specific templates likewise follow the recovered supplement rather than automatically matching every base-system entry.
+12. Compilation Notes
+This is a working compilation of the available chapter and recovered earlier rules, not a verbatim export of the complete original conversation. The following details remain open because the available source did not fully establish them:
+* Exact Vampire regeneration and bullet-reduction rates, full vampire power effects, and the original age-ceiling column labels.
+* The original complete Skill and Quality catalogs, individual necromancy-power effects and costs, and a full XP purchase table.
+* Whether passive sensing uses a static score or a die roll; the exact scan-detection contest and opposed-result information thresholds.
+* The distinction between ordinary Mask’s permitted impressions and False Mask’s fabricated signature.
+* Quiet Beast’s operation without a purchased Mask rating and any stacking limits among multiple masking effects.
+* Human Servant point accounting, Animal Servant and Triumvirate purchase costs, reserve spending conversions, and reserve recovery.
+* Reconciliation of early ranked resistance bonuses with the later fixed-cost Master Vampire and Iron Mind entries.
+* The undefined Hero entry in several example allocations; RPIT Officer and Monster Hunter benefits; the animator example’s 22-point total.
+These notes preserve uncertainty in the source material. They should be resolved from the original rules discussion or a deliberate rules revision before staff approval or automated enforcement.

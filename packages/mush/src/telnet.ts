@@ -12,13 +12,20 @@ import { dirname, fromFileUrl, join } from "@std/path";
 import { getConfig, initConfig } from "@ursamu/core";
 import parser from "./render/parser.ts";
 import {
-  IAC, WILL, DO, DONT, WONT, NAWS_OPTION,
-  parseNawsBytes, stripIacBytes, accumulateNaws,
+  accumulateNaws,
+  DO,
+  DONT,
+  IAC,
+  NAWS_OPTION,
+  parseNawsBytes,
+  stripIacBytes,
+  WILL,
+  WONT,
 } from "@ursamu/core";
 import {
-  REAUTH_TIMEOUT_MS,
-  decideReconnectOpen,
   decideEngineAuthFrame,
+  decideReconnectOpen,
+  REAUTH_TIMEOUT_MS,
 } from "./session/reauth.ts";
 
 const MXP_OPTION = 91; // MUD eXtension Protocol (option 91)
@@ -30,7 +37,7 @@ const _WONT = WONT;
 
 // parseNawsBytes, stripIacBytes, accumulateNaws are imported from @ursamu/core above.
 // Re-export them so callers of this file get them without a separate import.
-export { parseNawsBytes, stripIacBytes, accumulateNaws } from "@ursamu/core";
+export { accumulateNaws, parseNawsBytes, stripIacBytes } from "@ursamu/core";
 
 interface ITelnetSocket {
   cid?: string;
@@ -64,12 +71,13 @@ export const startTelnetServer = async (options?: {
   const port = options?.port ?? getConfig<number>("server.telnet") ?? 4201;
   // Hub WebSocket port — NOT server.http/apiPort (those are REST).
   // Prefer wsPort/ws; fall back to http only for single-port layouts.
-  const wsPort = options?.wsPort
-    ?? getConfig<number>("server.wsPort")
-    ?? getConfig<number>("server.ws")
-    ?? getConfig<number>("server.http")
-    ?? 4202;
-  const welcomeFile = options?.welcomeFile || getConfig<string>("game.text.connect") || "text/default_connect.txt";
+  const wsPort = options?.wsPort ??
+    getConfig<number>("server.wsPort") ??
+    getConfig<number>("server.ws") ??
+    getConfig<number>("server.http") ??
+    4202;
+  const welcomeFile = options?.welcomeFile ||
+    getConfig<string>("game.text.connect") || "text/default_connect.txt";
 
   let __dirname;
   try {
@@ -81,29 +89,30 @@ export const startTelnetServer = async (options?: {
   } catch {
     __dirname = Deno.cwd();
   }
-  
-  const projectRoot = import.meta.url.startsWith("file://") ? 
-    dirname(dirname(dirname(__dirname))) : Deno.cwd();
+
+  const projectRoot = import.meta.url.startsWith("file://")
+    ? dirname(dirname(dirname(__dirname)))
+    : Deno.cwd();
 
   try {
     // Try multiple possible locations for the welcome file
     const possiblePaths = [
       // Absolute path
-      welcomeFile.startsWith('/') ? welcomeFile : null,
+      welcomeFile.startsWith("/") ? welcomeFile : null,
       // Relative to CWD (where the game process is launched from — highest priority)
       join(Deno.cwd(), welcomeFile),
       // Relative to project root (engine monorepo root)
       join(projectRoot, welcomeFile),
       // Relative to text directory in project root
-      join(projectRoot, 'text', welcomeFile.split('/').pop() || ''),
+      join(projectRoot, "text", welcomeFile.split("/").pop() || ""),
       // Default fallback
-      join(projectRoot, 'text/default_connect.txt'),
+      join(projectRoot, "text/default_connect.txt"),
       // Another fallback
-      join(__dirname, '../../../text/default_connect.txt')
+      join(__dirname, "../../../text/default_connect.txt"),
     ].filter(Boolean) as string[];
 
     let welcomePath: string | null = null;
-    let welcome = '';
+    let welcome = "";
 
     // Try each path until we find one that exists
     for (const path of possiblePaths) {
@@ -137,7 +146,9 @@ A modern MUSH-like engine written in TypeScript.
 `;
     }
 
-    const listener = Deno.listen({ port, reusePort: true } as Deno.ListenOptions);
+    const listener = Deno.listen(
+      { port, reusePort: true } as Deno.ListenOptions,
+    );
     console.log(`Telnet server listening on port ${port}`);
 
     // Handle connections
@@ -157,7 +168,11 @@ A modern MUSH-like engine written in TypeScript.
 /** Maximum number of commands buffered during a WS reconnect (prevents heap exhaustion). */
 export const MAX_MSG_BUFFER_SIZE = 200;
 
-async function handleTelnetConnection(conn: Deno.Conn, wsPort: number, _welcome: string) {
+async function handleTelnetConnection(
+  conn: Deno.Conn,
+  wsPort: number,
+  _welcome: string,
+) {
   let sock: WebSocket | null = null;
   let cid: string | undefined;
   // Session token issued by the engine on successful login. Persisted across
@@ -218,173 +233,174 @@ async function handleTelnetConnection(conn: Deno.Conn, wsPort: number, _welcome:
   };
 
   const connect = () => {
-      clearReconnectTimer();
-      // Drop a half-open socket before opening another.
-      if (sock && sock.readyState < 2) {
-        try {
-          sock.onclose = null;
-          sock.close();
-        } catch { /* ignore */ }
+    clearReconnectTimer();
+    // Drop a half-open socket before opening another.
+    if (sock && sock.readyState < 2) {
+      try {
+        sock.onclose = null;
+        sock.close();
+      } catch { /* ignore */ }
+    }
+    // Only skip welcome when we can JWT-reauth. Pre-login WS blips must
+    // open a normal session so the engine still sends the connect screen.
+    const recon = (isReconnecting && sessionToken) ? "&reconnect=true" : "";
+    const wsUrl = `ws://localhost:${wsPort}?clientType=telnet${recon}`;
+    sock = new WebSocket(wsUrl);
+
+    const flushBuffer = () => {
+      while (msgBuffer.length > 0) {
+        const msg = msgBuffer.shift();
+        if (msg) sock?.send(msg);
       }
-      // Only skip welcome when we can JWT-reauth. Pre-login WS blips must
-      // open a normal session so the engine still sends the connect screen.
-      const recon = (isReconnecting && sessionToken)
-        ? "&reconnect=true"
-        : "";
-      const wsUrl =
-        `ws://localhost:${wsPort}?clientType=telnet${recon}`;
-      sock = new WebSocket(wsUrl);
+    };
 
-      const flushBuffer = () => {
-        while (msgBuffer.length > 0) {
-          const msg = msgBuffer.shift();
-          if (msg) sock?.send(msg);
-        }
-      };
+    const dropTelnet = (notice?: string) => {
+      clearReauthTimer();
+      if (notice) {
+        write(parser.substitute("telnet", notice + "\r\n"));
+      }
+      sessionToken = undefined;
+      cid = undefined;
+      pendingReauth = false;
+      msgBuffer.length = 0;
+      manuallyClosed = true;
+      try {
+        conn.close();
+      } catch { /* ignore */ }
+      try {
+        sock?.close();
+      } catch { /* ignore */ }
+    };
 
-      const dropTelnet = (notice?: string) => {
+    sock.onopen = () => {
+      const decision = decideReconnectOpen({
+        isReconnecting,
+        sessionToken,
+        wasAuthenticated: Boolean(sessionToken || cid),
+      });
+      isReconnecting = false;
+
+      if (decision.action === "disconnect") {
+        dropTelnet(decision.notice);
+        return;
+      }
+
+      if (decision.action === "auth") {
+        // Hold buffer until auth:true; time out so a silent failure
+        // cannot leave the player half-connected forever.
+        pendingReauth = true;
+        sock?.send(JSON.stringify({
+          type: "auth",
+          token: decision.token,
+        }));
         clearReauthTimer();
-        if (notice) {
-          write(parser.substitute("telnet", notice + "\r\n"));
-        }
-        sessionToken = undefined;
-        cid = undefined;
-        pendingReauth = false;
-        msgBuffer.length = 0;
-        manuallyClosed = true;
-        try { conn.close(); } catch { /* ignore */ }
-        try { sock?.close(); } catch { /* ignore */ }
-      };
-
-      sock.onopen = () => {
-        const decision = decideReconnectOpen({
-          isReconnecting,
-          sessionToken,
-          wasAuthenticated: Boolean(sessionToken || cid),
-        });
-        isReconnecting = false;
-
-        if (decision.action === "disconnect") {
-          dropTelnet(decision.notice);
-          return;
-        }
-
-        if (decision.action === "auth") {
-          // Hold buffer until auth:true; time out so a silent failure
-          // cannot leave the player half-connected forever.
-          pendingReauth = true;
-          sock?.send(JSON.stringify({
-            type: "auth",
-            token: decision.token,
-          }));
-          clearReauthTimer();
-          reauthTimer = setTimeout(() => {
-            if (pendingReauth) {
-              dropTelnet(
-                "%chGame>%cn Reconnect timed out. " +
-                  "Please connect again.",
-              );
-            }
-          }, REAUTH_TIMEOUT_MS);
-          return;
-        }
-
-        flushBuffer();
-      };
-
-      sock.onmessage = (event) => {
-        try {
-          const payload = JSON.parse(event.data);
-          if (payload.data?.cid) cid = payload.data.cid;
-          if (typeof payload.data?.token === "string") {
-            sessionToken = payload.data.token;
+        reauthTimer = setTimeout(() => {
+          if (pendingReauth) {
+            dropTelnet(
+              "%chGame>%cn Reconnect timed out. " +
+                "Please connect again.",
+            );
           }
+        }, REAUTH_TIMEOUT_MS);
+        return;
+      }
 
-          const authAct = decideEngineAuthFrame(
-            payload.data as { auth?: boolean; quit?: boolean; cid?: string },
-          );
+      flushBuffer();
+    };
 
-          if (authAct.action === "restored") {
+    sock.onmessage = (event) => {
+      try {
+        const payload = JSON.parse(event.data);
+        if (payload.data?.cid) cid = payload.data.cid;
+        if (typeof payload.data?.token === "string") {
+          sessionToken = payload.data.token;
+        }
+
+        const authAct = decideEngineAuthFrame(
+          payload.data as { auth?: boolean; quit?: boolean; cid?: string },
+        );
+
+        if (authAct.action === "restored") {
+          clearReauthTimer();
+          pendingReauth = false;
+          isReconnecting = false;
+          if (authAct.cid) cid = authAct.cid;
+          // "Reconnected." already sent on session:open
+          // (reconnect=true). Do not force look: softcode may
+          // still be loading after @restart.
+          reauthOkSent = true;
+          flushBuffer();
+        }
+
+        // If message is meant for Telnet, it should be in 'msg' (formatted ANSI)
+        if (payload.msg) {
+          let out: string = payload.msg;
+          // Expand or strip MXP markers produced by the %mxp[] parser substitution
+          // deno-lint-ignore no-control-regex
+          const mxpPattern = /\x03MXP\[([^\|]+)\|([^\]]+)\]\x03/g;
+          if (mxpEnabled) {
+            // ESC [ 4 z activates MXP open mode; wrap text in <send> tag
+            out = out.replace(mxpPattern, '\x1b[4z<send href="$1">$2</send>');
+          } else {
+            // Non-MXP clients get the plain-text portion only
+            out = out.replace(mxpPattern, "$2");
+          }
+          write(out.replace(/[\r\n]+$/, "") + "\r\n");
+        }
+
+        if (authAct.action === "disconnect" || payload.data?.quit) {
+          // During soft-reboot, a too-early WS open can reject JWT once
+          // while the engine is still booting. Keep the TCP session and
+          // retry WS instead of kicking the player to the login screen.
+          if (pendingReauth && sessionToken && !payload.data?.quit) {
             clearReauthTimer();
             pendingReauth = false;
-            isReconnecting = false;
-            if (authAct.cid) cid = authAct.cid;
-            // "Reconnected." already sent on session:open
-            // (reconnect=true). Do not force look: softcode may
-            // still be loading after @restart.
-            reauthOkSent = true;
-            flushBuffer();
-          }
-
-          // If message is meant for Telnet, it should be in 'msg' (formatted ANSI)
-          if (payload.msg) {
-            let out: string = payload.msg;
-            // Expand or strip MXP markers produced by the %mxp[] parser substitution
-            // deno-lint-ignore no-control-regex
-            const mxpPattern = /\x03MXP\[([^\|]+)\|([^\]]+)\]\x03/g;
-            if (mxpEnabled) {
-              // ESC [ 4 z activates MXP open mode; wrap text in <send> tag
-              out = out.replace(mxpPattern, '\x1b[4z<send href="$1">$2</send>');
-            } else {
-              // Non-MXP clients get the plain-text portion only
-              out = out.replace(mxpPattern, "$2");
-            }
-            write(out.replace(/[\r\n]+$/, "") + "\r\n");
-          }
-
-          if (authAct.action === "disconnect" || payload.data?.quit) {
-            // During soft-reboot, a too-early WS open can reject JWT once
-            // while the engine is still booting. Keep the TCP session and
-            // retry WS instead of kicking the player to the login screen.
-            if (pendingReauth && sessionToken && !payload.data?.quit) {
-              clearReauthTimer();
-              pendingReauth = false;
-              isReconnecting = true;
-              reauthOkSent = false;
-              try {
-                if (sock) {
-                  sock.onclose = null;
-                  sock.close();
-                }
-              } catch { /* ignore */ }
-              scheduleReconnect();
-              return;
-            }
-            // Session cannot be restored (expired JWT, missing player).
-            // Drop the telnet link so the player must dial in fresh.
-            // Engine already sent REAUTH_FAIL_MSG when applicable.
-            dropTelnet();
-            return;
-          }
-
-          if (payload.data?.shutdown) {
-              manuallyClosed = true;
-              conn.close();
-              sock?.close();
-              Deno.exit(0);
-          }
-        } catch (e) {
-          console.error("Telnet WS Parse Error", e);
-        }
-      };
-
-      sock.onclose = () => {
-        if (!manuallyClosed) {
-          if (!isReconnecting) {
-            write(parser.substitute(
-              "telnet",
-              "%chGame>%cn Server is restarting...\r\n",
-            ));
             isReconnecting = true;
             reauthOkSent = false;
+            try {
+              if (sock) {
+                sock.onclose = null;
+                sock.close();
+              }
+            } catch { /* ignore */ }
+            scheduleReconnect();
+            return;
           }
-          scheduleReconnect();
+          // Session cannot be restored (expired JWT, missing player).
+          // Drop the telnet link so the player must dial in fresh.
+          // Engine already sent REAUTH_FAIL_MSG when applicable.
+          dropTelnet();
+          return;
         }
-      };
 
-      sock.onerror = (_e) => {
-          // Error often precedes close, so we handle logic in onclose or just let it close
-      };
+        if (payload.data?.shutdown) {
+          manuallyClosed = true;
+          conn.close();
+          sock?.close();
+          Deno.exit(0);
+        }
+      } catch (e) {
+        console.error("Telnet WS Parse Error", e);
+      }
+    };
+
+    sock.onclose = () => {
+      if (!manuallyClosed) {
+        if (!isReconnecting) {
+          write(parser.substitute(
+            "telnet",
+            "%chGame>%cn Server is restarting...\r\n",
+          ));
+          isReconnecting = true;
+          reauthOkSent = false;
+        }
+        scheduleReconnect();
+      }
+    };
+
+    sock.onerror = (_e) => {
+      // Error often precedes close, so we handle logic in onclose or just let it close
+    };
   };
 
   // Initial connection
@@ -401,7 +417,10 @@ async function handleTelnetConnection(conn: Deno.Conn, wsPort: number, _welcome:
       const chunk = buffer.subarray(0, n);
 
       // --- NAWS subnegotiation detection (handles split TCP frames) ---
-      const { naws: nawsSeq, carry } = accumulateNaws(nawsCarry, chunk as Uint8Array<ArrayBuffer>);
+      const { naws: nawsSeq, carry } = accumulateNaws(
+        nawsCarry,
+        chunk as Uint8Array<ArrayBuffer>,
+      );
       nawsCarry = carry as Uint8Array<ArrayBuffer>;
       if (nawsSeq !== null) {
         const parsed = parseNawsBytes(nawsSeq);
@@ -422,12 +441,17 @@ async function handleTelnetConnection(conn: Deno.Conn, wsPort: number, _welcome:
 
       // --- MXP negotiation detection ---
       for (let i = 0; i < chunk.length - 2; i++) {
-        if (chunk[i] === IAC && chunk[i + 1] === DO   && chunk[i + 2] === MXP_OPTION) {
+        if (
+          chunk[i] === IAC && chunk[i + 1] === DO && chunk[i + 2] === MXP_OPTION
+        ) {
           mxpEnabled = true;
           // ESC [ 7 z — activate MXP open/secure mode
           await write(new Uint8Array([0x1b, 0x5b, 0x37, 0x7a]));
         }
-        if (chunk[i] === IAC && chunk[i + 1] === DONT && chunk[i + 2] === MXP_OPTION) {
+        if (
+          chunk[i] === IAC && chunk[i + 1] === DONT &&
+          chunk[i + 2] === MXP_OPTION
+        ) {
           mxpEnabled = false;
         }
       }
@@ -466,7 +490,11 @@ async function handleTelnetConnection(conn: Deno.Conn, wsPort: number, _welcome:
     // console.log("Connection Error:", err);
   } finally {
     manuallyClosed = true;
-    try { conn.close(); } catch { /* ignore */ }
-    if (sock && (sock as WebSocket).readyState === WebSocket.OPEN) (sock as WebSocket).close();
+    try {
+      conn.close();
+    } catch { /* ignore */ }
+    if (sock && (sock as WebSocket).readyState === WebSocket.OPEN) {
+      (sock as WebSocket).close();
+    }
   }
-} 
+}

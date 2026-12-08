@@ -6,8 +6,8 @@ import {
   CYBERWARE_CATALOG,
   displayCyberName,
   getCyberware,
-  slugCyberName,
   type ICyberwareDef,
+  slugCyberName,
 } from "../data/cyberware.ts";
 
 export type InstallCheck =

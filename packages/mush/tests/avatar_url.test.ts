@@ -1,9 +1,7 @@
 /**
  * avatar URL resolution for /api/v1/me and web chrome.
  */
-import {
-  assertEquals,
-} from "jsr:@std/assert@1";
+import { assertEquals } from "jsr:@std/assert@1";
 import {
   avatarUrlFromData,
   barePlayerId,

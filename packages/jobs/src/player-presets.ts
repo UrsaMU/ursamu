@@ -3,14 +3,10 @@
  */
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { jobs, getNextJobNumber, isValidBucket } from "./db.ts";
+import { getNextJobNumber, isValidBucket, jobs } from "./db.ts";
 import { jobHooks } from "./hooks.ts";
 import type { IJob } from "./types.ts";
-import {
-  getJobsPrefs,
-  setJobsPrefs,
-  toggleNum,
-} from "./prefs.ts";
+import { getJobsPrefs, setJobsPrefs, toggleNum } from "./prefs.ts";
 
 function callerName(u: IUrsamuSDK): string {
   return (u.me.state?.moniker as string) ||
@@ -111,4 +107,3 @@ Examples:
     );
   },
 });
-

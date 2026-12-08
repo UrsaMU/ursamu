@@ -13,16 +13,16 @@ import {
 } from "../core/kindred.ts";
 import { applyDamage, initTrack } from "../core/health.ts";
 import {
+  listDisciplines,
   useDiscipline,
   useDisciplinePower,
-  listDisciplines,
 } from "../core/disciplineUse.ts";
 import {
   activateCelerity,
   consumeCelerityAction,
-  potenceAutoSuccesses,
   fortitudeSoakBonus,
   kindredSoakDice,
+  potenceAutoSuccesses,
 } from "../core/disciplineCombat.ts";
 import { applyHazard } from "../core/hazard.ts";
 import { xpCost } from "../core/xp.ts";

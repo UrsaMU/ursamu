@@ -1,15 +1,15 @@
 import {
   assertEquals,
-  assertStringIncludes,
   assertLessOrEqual,
+  assertStringIncludes,
 } from "@std/assert";
 import {
-  markdownToDiscord,
-  truncateDiscord,
   embedForEntry,
   embedForIndex,
   embedForSection,
   embedNotFound,
+  markdownToDiscord,
+  truncateDiscord,
 } from "../src/help-embed.ts";
 import type { HelpEntry } from "@ursamu/help";
 

@@ -4,8 +4,14 @@
  */
 import { assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { getCyberwareSkillBonus, buildNewCharacter, recalcDerived, calcMaxHP, calcSWThreshold } from "../engine/character.ts";
-import { effectiveSP, ablateArmorSource } from "../engine/combat.ts";
+import {
+  buildNewCharacter,
+  calcMaxHP,
+  calcSWThreshold,
+  getCyberwareSkillBonus,
+  recalcDerived,
+} from "../engine/character.ts";
+import { ablateArmorSource, effectiveSP } from "../engine/combat.ts";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -64,7 +70,10 @@ describe("Grafted Muscle BODY recalc", () => {
     const char = buildNewCharacter("solo");
     // Simulate install: bump BODY by 2
     const newBody = char.stats.body + 2;
-    const updated = recalcDerived({ ...char, stats: { ...char.stats, body: newBody } });
+    const updated = recalcDerived({
+      ...char,
+      stats: { ...char.stats, body: newBody },
+    });
     assertEquals(updated.stats.body, 7); // 5 + 2
     const expectedHp = calcMaxHP(7, char.stats.will);
     assertEquals(updated.hp.max, expectedHp);
@@ -77,13 +86,19 @@ describe("Grafted Muscle BODY recalc", () => {
     // Set BODY to 9 — grafted muscle would push to 11, cap at 10
     const baseBody = 9;
     const newBody = Math.min(10, baseBody + 2);
-    const updated = recalcDerived({ ...char, stats: { ...char.stats, body: newBody } });
+    const updated = recalcDerived({
+      ...char,
+      stats: { ...char.stats, body: newBody },
+    });
     assertEquals(updated.stats.body, 10);
   });
 
   it("BODY at max 10 produces correct derived stats", () => {
     const char = buildNewCharacter("solo");
-    const updated = recalcDerived({ ...char, stats: { ...char.stats, body: 10 } });
+    const updated = recalcDerived({
+      ...char,
+      stats: { ...char.stats, body: 10 },
+    });
     const expectedHp = calcMaxHP(10, char.stats.will);
     assertEquals(updated.hp.max, expectedHp);
     assertEquals(updated.deathSave, 10);
@@ -96,7 +111,11 @@ describe("Grafted Muscle BODY recalc", () => {
 describe("effectiveSP() — Subdermal Armor", () => {
   it("uses subdermal SP (11) when no worn armor", () => {
     const char = buildNewCharacter("solo");
-    const charWithSubdermal = { ...char, armorBody: null, subdermalArmorSp: 11 };
+    const charWithSubdermal = {
+      ...char,
+      armorBody: null,
+      subdermalArmorSp: 11,
+    };
     assertEquals(effectiveSP(charWithSubdermal, "body"), 11);
   });
 
@@ -104,7 +123,12 @@ describe("effectiveSP() — Subdermal Armor", () => {
     const char = buildNewCharacter("solo");
     const charWithBoth = {
       ...char,
-      armorBody: { name: "heavy_armorjack", sp: 13, currentSp: 13, penalty: -2 },
+      armorBody: {
+        name: "heavy_armorjack",
+        sp: 13,
+        currentSp: 13,
+        penalty: -2,
+      },
       subdermalArmorSp: 11,
     };
     assertEquals(effectiveSP(charWithBoth, "body"), 13);
@@ -114,7 +138,12 @@ describe("effectiveSP() — Subdermal Armor", () => {
     const char = buildNewCharacter("solo");
     const charWithBoth = {
       ...char,
-      armorBody: { name: "light_armorjack", sp: 11, currentSp: 11, penalty: -1 },
+      armorBody: {
+        name: "light_armorjack",
+        sp: 11,
+        currentSp: 11,
+        penalty: -1,
+      },
       subdermalArmorSp: 11,
     };
     // Both are 11 — result must be 11, not 22
@@ -151,7 +180,12 @@ describe("ablateArmorSource()", () => {
     const char = buildNewCharacter("solo");
     const c = {
       ...char,
-      armorBody: { name: "heavy_armorjack", sp: 13, currentSp: 13, penalty: -2 },
+      armorBody: {
+        name: "heavy_armorjack",
+        sp: 13,
+        currentSp: 13,
+        penalty: -2,
+      },
       subdermalArmorSp: 11,
     };
     const result = ablateArmorSource(c, "body");

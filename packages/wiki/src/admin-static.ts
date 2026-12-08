@@ -6,13 +6,7 @@
  * only delivers static assets.
  */
 
-import {
-  join,
-  normalize,
-  fromFileUrl,
-  relative,
-  isAbsolute,
-} from "@std/path";
+import { fromFileUrl, isAbsolute, join, normalize, relative } from "@std/path";
 
 const ADMIN_ROOT = fromFileUrl(
   new URL("../admin/", import.meta.url),

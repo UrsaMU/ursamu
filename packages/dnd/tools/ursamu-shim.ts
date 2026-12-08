@@ -1,6 +1,6 @@
 // deno-lint-ignore-file no-explicit-any
 
-import { cmds as coreCmds, addCmd as coreAddCmd } from "../../mush/mod.ts";
+import { addCmd as coreAddCmd, cmds as coreCmds } from "../../mush/mod.ts";
 
 export const cmds = coreCmds;
 export const addCmd = coreAddCmd;

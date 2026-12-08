@@ -11,9 +11,18 @@
  * PASS once the patch is applied (Green).
  */
 
-import { assertEquals, assertStringIncludes, assertNotEquals, assertMatch } from "@std/assert";
-import { describe, it, afterEach } from "@std/testing/bdd";
-import { FileProvider, registerHelpDir, bustCache } from "../src/providers/file.ts";
+import {
+  assertEquals,
+  assertMatch,
+  assertNotEquals,
+  assertStringIncludes,
+} from "@std/assert";
+import { afterEach, describe, it } from "@std/testing/bdd";
+import {
+  bustCache,
+  FileProvider,
+  registerHelpDir,
+} from "../src/providers/file.ts";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -37,7 +46,9 @@ describe("C1 — Symlink traversal", () => {
   it("EXPLOIT: scanDir must NOT expose a file outside the help root via symlink", async () => {
     await withTempDir(async (helpRoot) => {
       // Create a "secrets" file OUTSIDE the help root
-      const secretsDir = await Deno.makeTempDir({ prefix: "help_sec_secrets_" });
+      const secretsDir = await Deno.makeTempDir({
+        prefix: "help_sec_secrets_",
+      });
       try {
         const secretContent = "SECRET_API_KEY=hunter2_very_sensitive";
         await Deno.writeTextFile(`${secretsDir}/database.txt`, secretContent);
@@ -54,7 +65,9 @@ describe("C1 — Symlink traversal", () => {
         const entries = await provider.all();
 
         // The exploit succeeds if the secret content appears in any entry
-        const leaked = entries.find((e) => e.content.includes("SECRET_API_KEY"));
+        const leaked = entries.find((e) =>
+          e.content.includes("SECRET_API_KEY")
+        );
         assertEquals(
           leaked,
           undefined,
@@ -68,9 +81,14 @@ describe("C1 — Symlink traversal", () => {
 
   it("EXPLOIT: scanDir must NOT follow a symlinked subdirectory pointing outside the root", async () => {
     await withTempDir(async (helpRoot) => {
-      const outsideDir = await Deno.makeTempDir({ prefix: "help_sec_outside_" });
+      const outsideDir = await Deno.makeTempDir({
+        prefix: "help_sec_outside_",
+      });
       try {
-        await Deno.writeTextFile(`${outsideDir}/shadow.md`, "SHADOW_CONTENT: do_not_expose");
+        await Deno.writeTextFile(
+          `${outsideDir}/shadow.md`,
+          "SHADOW_CONTENT: do_not_expose",
+        );
 
         // Symlink a whole directory into the help root
         await Deno.symlink(`${outsideDir}`, `${helpRoot}/subdir`);
@@ -79,8 +97,14 @@ describe("C1 — Symlink traversal", () => {
         const provider = new FileProvider();
         const entries = await provider.all();
 
-        const leaked = entries.find((e) => e.content.includes("SHADOW_CONTENT"));
-        assertEquals(leaked, undefined, "C1: symlinked subdirectory exposed content outside root");
+        const leaked = entries.find((e) =>
+          e.content.includes("SHADOW_CONTENT")
+        );
+        assertEquals(
+          leaked,
+          undefined,
+          "C1: symlinked subdirectory exposed content outside root",
+        );
       } finally {
         await Deno.remove(outsideDir, { recursive: true }).catch(() => {});
       }
@@ -96,7 +120,11 @@ describe("C1 — Symlink traversal", () => {
       const entries = await provider.all();
 
       const found = entries.find((e) => e.content.includes("Hello, world!"));
-      assertNotEquals(found, undefined, "C1: legitimate help file was incorrectly suppressed");
+      assertNotEquals(
+        found,
+        undefined,
+        "C1: legitimate help file was incorrectly suppressed",
+      );
     });
   });
 });
@@ -142,7 +170,11 @@ describe("H1 — registerHelpDir path resolution", () => {
       const passwdLeaked = entries2.find(
         (e) => e.content.includes("root:") || e.content.includes("/bin/bash"),
       );
-      assertEquals(passwdLeaked, undefined, "H1: path traversal via registerHelpDir exposed /etc content");
+      assertEquals(
+        passwdLeaked,
+        undefined,
+        "H1: path traversal via registerHelpDir exposed /etc content",
+      );
     } finally {
       bustCache();
       await Deno.remove(outsideDir, { recursive: true }).catch(() => {});
@@ -151,11 +183,20 @@ describe("H1 — registerHelpDir path resolution", () => {
 
   it("SAFE: valid plugin help dir still loads after path resolution", async () => {
     await withTempDir(async (dir) => {
-      await Deno.writeTextFile(`${dir}/install.md`, "Install instructions here.");
+      await Deno.writeTextFile(
+        `${dir}/install.md`,
+        "Install instructions here.",
+      );
       registerHelpDir(dir, "plugin");
       const entries = await new FileProvider().all();
-      const found = entries.find((e) => e.content.includes("Install instructions"));
-      assertNotEquals(found, undefined, "H1: valid plugin help dir was blocked after path fix");
+      const found = entries.find((e) =>
+        e.content.includes("Install instructions")
+      );
+      assertNotEquals(
+        found,
+        undefined,
+        "H1: valid plugin help dir was blocked after path fix",
+      );
     });
   });
 });
@@ -215,7 +256,11 @@ describe("M1 — +help/set content must be stripped of MUSH codes", () => {
     // Simulate what stripSubs does: strip %ch, %cn, %cr, %cg, %r, %t, etc.
     const rawContent = "%chBold title%cn%r%crRed text%cn";
     const stripped = rawContent.replace(/%(ch|cn|c[rgbcmyw]|[rntb])/gi, "");
-    assertEquals(stripped.includes("%"), false, "M1: MUSH codes must be stripped from stored content");
+    assertEquals(
+      stripped.includes("%"),
+      false,
+      "M1: MUSH codes must be stripped from stored content",
+    );
     assertStringIncludes(stripped, "Bold title");
     assertStringIncludes(stripped, "Red text");
   });
@@ -236,7 +281,8 @@ describe("L1 — scanDir must warn on read errors instead of silently swallowing
     const _catchesWithoutWarn = catchBlocks.slice(1).filter(
       (block) => {
         const body = block.split("}")[0];
-        return !body.includes("console.warn") && !body.includes("return entries") === false;
+        return !body.includes("console.warn") &&
+          !body.includes("return entries") === false;
       },
     );
 
@@ -271,7 +317,11 @@ describe("L1 — scanDir must warn on read errors instead of silently swallowing
       const good = (entries as Array<{ content: string }>).find(
         (e) => e.content.includes("Good content"),
       );
-      assertNotEquals(good, undefined, "L1: valid file not loaded when another file in dir is unreadable");
+      assertNotEquals(
+        good,
+        undefined,
+        "L1: valid file not loaded when another file in dir is unreadable",
+      );
     });
   });
 });

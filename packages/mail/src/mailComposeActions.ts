@@ -1,12 +1,7 @@
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { gameHooks } from "@ursamu/mush";
-import { mailDb, type IMail, MAIL_QUOTA } from "./mailDbo.ts";
-import {
-  getMyMail,
-  countPlayerMail,
-  resolveNames,
-  HR,
-} from "./mailHelpers.ts";
+import { type IMail, MAIL_QUOTA, mailDb } from "./mailDbo.ts";
+import { countPlayerMail, getMyMail, HR, resolveNames } from "./mailHelpers.ts";
 import { getDraft, setDraft } from "./draft.ts";
 
 /** Start a new draft: @mail <target>=<subject> */
@@ -63,9 +58,7 @@ export async function mailAppend(
     );
     return;
   }
-  draft.message = draft.message
-    ? `${draft.message}\n${text}`
-    : text;
+  draft.message = draft.message ? `${draft.message}\n${text}` : text;
   await setDraft(u, draft);
   u.send(`%chMAIL:%cn Line added.`);
 }
@@ -307,9 +300,11 @@ export async function mailReply(
 
   const orig = mails[num - 1];
   const toList = replyAll
-    ? [...new Set(
-      [orig.from, ...orig.to].filter((r) => r !== `#${u.me.id}`),
-    )]
+    ? [
+      ...new Set(
+        [orig.from, ...orig.to].filter((r) => r !== `#${u.me.id}`),
+      ),
+    ]
     : [orig.from];
   const subject = orig.subject.startsWith("Re: ")
     ? orig.subject
@@ -378,8 +373,7 @@ export async function mailForward(
     subject: orig.subject.startsWith("Fwd: ")
       ? orig.subject
       : `Fwd: ${orig.subject}`,
-    message:
-      `---------- Forwarded Message ----------\n${orig.message}`,
+    message: `---------- Forwarded Message ----------\n${orig.message}`,
     date: Date.now(),
     read: false,
     folder: "inbox",

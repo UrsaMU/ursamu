@@ -155,9 +155,7 @@ addCmd({
       `${H}--- AI GM Status ---${N}`,
       `  Provider:  ${provider}`,
       `  Model:     ${cfg.model}`,
-      `  API Key:   ${
-        keyOk ? "set" : `MISSING — set ${keyEnv} in .env`
-      }`,
+      `  API Key:   ${keyOk ? "set" : `MISSING — set ${keyEnv} in .env`}`,
       `  System:    ${cfg.systemId}`,
       `  Mode:      ${cfg.mode}`,
       `  Chaos:     ${cfg.chaosLevel}`,
@@ -215,8 +213,7 @@ addCmd({
 addCmd({
   name: "+gm/config/provider",
   category: "GM",
-  help:
-    "+gm/config/provider <anthropic|google>  --  Set the LLM provider.",
+  help: "+gm/config/provider <anthropic|google>  --  Set the LLM provider.",
   pattern: /^\+gm\/config\/provider\s+(\w+)$/i,
   exec: async (u: UC) => {
     if (!isStaff(u)) {
@@ -248,8 +245,7 @@ addCmd({
 addCmd({
   name: "+gm/config/model",
   category: "GM",
-  help:
-    "+gm/config/model <model>  --  Set the LLM model " +
+  help: "+gm/config/model <model>  --  Set the LLM model " +
     "(e.g. claude-haiku-4-5-20251001).",
   pattern: /^\+gm\/config\/model\s+(.+)$/i,
   exec: async (u: UC) => {

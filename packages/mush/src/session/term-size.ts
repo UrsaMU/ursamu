@@ -1,7 +1,12 @@
 /**
  * Persist NAWS / client terminal size onto the player object.
  */
-import { gameHooks, sessions, clampTermWidth, clampTermHeight } from "@ursamu/core";
+import {
+  clampTermHeight,
+  clampTermWidth,
+  gameHooks,
+  sessions,
+} from "@ursamu/core";
 import { dbojs } from "../world/dbobjs.ts";
 
 type TermSizeEvent = {
@@ -18,8 +23,7 @@ async function onTermSize(e: TermSizeEvent): Promise<void> {
 
   const session = sessions.get(e.socketId);
   // Prefer explicit cid (telnet sidecar), else session actor.
-  const actorId =
-    (typeof e.cid === "string" && e.cid) ||
+  const actorId = (typeof e.cid === "string" && e.cid) ||
     (session as { actorId?: string } | undefined)?.actorId ||
     session?.sessionId ||
     null;

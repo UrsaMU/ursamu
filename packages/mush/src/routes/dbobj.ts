@@ -10,11 +10,7 @@
 import type { IDBOBJ } from "../world/types.ts";
 import { dbojs, Obj } from "../world/dbobjs.ts";
 import { flags } from "../world/flags.ts";
-import {
-  canEditObject,
-  isWizardPlus,
-  privRank,
-} from "../world/permissions.ts";
+import { canEditObject, isWizardPlus, privRank } from "../world/permissions.ts";
 import { gameHooks } from "@ursamu/core";
 import {
   clearImageDataFields,
@@ -253,7 +249,10 @@ function applyStaffPatch(
 
 // ── handler ───────────────────────────────────────────────────────────────────
 
-export async function dbObjHandler(req: Request, userId: string): Promise<Response> {
+export async function dbObjHandler(
+  req: Request,
+  userId: string,
+): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
 
@@ -418,7 +417,7 @@ export async function dbObjHandler(req: Request, userId: string): Promise<Respon
   const match = path.match(/\/api\/v1\/dbobj\/([^/]+)\/?$/);
   if (match) {
     const dbref = decodeURIComponent(match[1]).replace(/^#/, "");
-    const en    = await Obj.get(userId);
+    const en = await Obj.get(userId);
     if (!en) {
       return new Response(
         JSON.stringify({ error: "Unauthorized" }),
@@ -496,8 +495,7 @@ export async function dbObjHandler(req: Request, userId: string): Promise<Respon
           !img.startsWith("/site/")
         ) {
           return json({
-            error:
-              "Image must be a URL, /images/ path, or upload.",
+            error: "Image must be a URL, /images/ path, or upload.",
           }, 400);
         }
       }
@@ -539,9 +537,7 @@ export async function dbObjHandler(req: Request, userId: string): Promise<Respon
             (en.data as { name?: string } | undefined)?.name ??
             actorId,
         ),
-        locationId: targetObj.location
-          ? String(targetObj.location)
-          : undefined,
+        locationId: targetObj.location ? String(targetObj.location) : undefined,
       });
 
       return json(scrub(targetObj));

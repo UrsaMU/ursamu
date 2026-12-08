@@ -19,6 +19,14 @@ export const cinematicSystem = {
     "Life Points = (Str+Con)x4+10. Drama Points buy +10 rolls, heal half,",
     "or plot twists. NPCs use fixed Ability Scores: Muscle=2xStr+6,",
     "Combat=Dex+avg combat skill+6, Brains=avg mental+avg skill+6.",
+    "Fear Test: d10+2xWill vs 9 (Nerves of Steel immune, Fast Reaction +1);",
+    "failures use the Panic Table. Wounds: -2 combat rolls at <=10 LP,",
+    "-4 below 5 LP (Resistance/Pain eases). Consciousness Test at 0 LP,",
+    "Survival Test at -10 LP (Hard to Kill +1/level); Int+Doctor stabilizes;",
+    "healing 1 LP/day, 1/Con-level/day under care.",
+    "Magic: d10+Will+Occultism+Sorcery(cap 5) vs 9, SL vs Power Level;",
+    "repeat castings fatigue at cumulative -2; side-effect tables on",
+    "shortfalls; dispel at PL-1; power boosts crash afterwards.",
     "Types: White Hat 15/10/15 + 20 drama; Hero 20/20/20 + 10 drama;",
     "Experienced Hero 25/25/40 + 20 drama.",
   ].join(" "),
@@ -64,9 +72,7 @@ export const cinematicSystem = {
   validate(stat: string, value: unknown): boolean | string {
     if (typeof value !== "number") return "number required";
     if (SKILLS.some((s) => s.slug === stat)) {
-      return value >= 0 && value <= 10
-        ? true
-        : "skill range 0-10";
+      return value >= 0 && value <= 10 ? true : "skill range 0-10";
     }
     return value >= 1 && value <= 6 ? true : "attribute range 1-6";
   },

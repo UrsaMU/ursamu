@@ -83,8 +83,7 @@ export async function execLangPose(u: IUrsamuSDK): Promise<void> {
     return;
   }
 
-  const isSemi =
-    u.cmd.name === ";" ||
+  const isSemi = u.cmd.name === ";" ||
     (u.cmd.original ?? "").trimStart().startsWith(";");
   const join = isSemi ? "" : " ";
   const name = speakerName(u);

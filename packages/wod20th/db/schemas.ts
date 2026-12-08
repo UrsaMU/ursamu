@@ -1,9 +1,9 @@
 // Types only -- DBO instances live in the command/db files that own them.
 export type {
-  IWoDChar,
-  SplatId,
   CharStatus,
-  IXpEntry,
   INoteEntry,
   IStatLogEntry,
+  IWoDChar,
+  IXpEntry,
+  SplatId,
 } from "../core/types.ts";

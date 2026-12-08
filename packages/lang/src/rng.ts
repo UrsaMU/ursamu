@@ -18,7 +18,11 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-export function seedFor(word: string, langName: string, skillBucket: number): number {
+export function seedFor(
+  word: string,
+  langName: string,
+  skillBucket: number,
+): number {
   return fnv1a(`${word.toLowerCase()}|${langName}|${skillBucket}`);
 }
 
@@ -26,7 +30,10 @@ export function pick<T>(arr: readonly T[], rng: () => number): T {
   return arr[Math.floor(rng() * arr.length)];
 }
 
-export function weightedPick(weights: readonly number[], rng: () => number): number {
+export function weightedPick(
+  weights: readonly number[],
+  rng: () => number,
+): number {
   const total = weights.reduce((a, b) => a + b, 0);
   let r = rng() * total;
   for (let i = 0; i < weights.length; i++) {

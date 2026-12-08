@@ -1,22 +1,27 @@
-import { addCmd, type IUrsamuSDK, header, divider, footer } from "@ursamu/mush";
+import { addCmd, divider, footer, header, type IUrsamuSDK } from "@ursamu/mush";
 import {
   defaultSheet,
+  DND_ABILITIES,
+  DND_SKILLS,
   type DndAbility,
   type DndSheet,
   type DndSkill,
-  DND_ABILITIES,
-  DND_SKILLS,
   getAbilityMod,
   getProficiencyBonus,
   migrateSheet,
-  SKILL_ABILITY_MAP
+  SKILL_ABILITY_MAP,
 } from "../stats/dnd_sheet.ts";
 import { buildSheetWebLayoutHtml } from "../sheet/sheet-html.ts";
 
-export async function formatSheet(u: IUrsamuSDK, name: string, sheet: DndSheet, playerId: string): Promise<string> {
+export async function formatSheet(
+  u: IUrsamuSDK,
+  name: string,
+  sheet: DndSheet,
+  playerId: string,
+): Promise<string> {
   const s = migrateSheet(sheet);
   const prof = getProficiencyBonus(s.level);
-  
+
   const getAbStr = (ab: DndAbility) => {
     const val = s.abilities[ab];
     const mod = getAbilityMod(val);
@@ -48,7 +53,7 @@ export async function formatSheet(u: IUrsamuSDK, name: string, sheet: DndSheet, 
     s.class.includes("/")
       ? ` %cyClass:%cn ${s.class}`
       : ` %cyClass:%cn ${s.class} ${s.level}`,
-    26
+    26,
   );
   const specL = u.util.ljust(` %cySpecies:%cn ${s.species}`, 24);
   const row1 = `  ${nameL}${classL}${specL}`;
@@ -66,9 +71,18 @@ export async function formatSheet(u: IUrsamuSDK, name: string, sheet: DndSheet, 
   const conStr = u.util.ljust(` %cyCON:%cn ${getAbStr("constitution")}`, 22);
   const chaStr = u.util.ljust(` %cyCHA:%cn ${getAbStr("charisma")}`, 22);
 
-  const saveStr = u.util.ljust(`   ${getSaveStr("strength")}   ${getSaveStr("intelligence")}`, 30);
-  const saveDex = u.util.ljust(`   ${getSaveStr("dexterity")}   ${getSaveStr("wisdom")}`, 30);
-  const saveCon = u.util.ljust(`   ${getSaveStr("constitution")}   ${getSaveStr("charisma")}`, 30);
+  const saveStr = u.util.ljust(
+    `   ${getSaveStr("strength")}   ${getSaveStr("intelligence")}`,
+    30,
+  );
+  const saveDex = u.util.ljust(
+    `   ${getSaveStr("dexterity")}   ${getSaveStr("wisdom")}`,
+    30,
+  );
+  const saveCon = u.util.ljust(
+    `   ${getSaveStr("constitution")}   ${getSaveStr("charisma")}`,
+    30,
+  );
 
   const abRow1 = `  ${strStr}${intStr}${saveStr}`;
   const abRow2 = `  ${dexStr}${wisStr}${saveDex}`;
@@ -77,13 +91,20 @@ export async function formatSheet(u: IUrsamuSDK, name: string, sheet: DndSheet, 
   // Dynamic AC calculation based on equipped items
   const dexMod = getAbilityMod(s.abilities.dexterity);
   const items = await u.db.search({ location: playerId });
-  const equippedArmor = items.find(item => item.flags.has("thing") && (item.state as any).dnd?.type === "armor" && (item.state as any).dnd?.equipped);
-  const equippedShield = items.find(item => item.flags.has("thing") && (item.state as any).dnd?.type === "shield" && (item.state as any).dnd?.equipped);
+  const equippedArmor = items.find((item) =>
+    item.flags.has("thing") && (item.state as any).dnd?.type === "armor" &&
+    (item.state as any).dnd?.equipped
+  );
+  const equippedShield = items.find((item) =>
+    item.flags.has("thing") && (item.state as any).dnd?.type === "shield" &&
+    (item.state as any).dnd?.equipped
+  );
 
   let activeAc = 10;
   if (equippedArmor) {
     const armorAc = ((equippedArmor.state as any).dnd.ac as number) || 10;
-    const armorType = ((equippedArmor.state as any).dnd.armorType as string) || "light";
+    const armorType = ((equippedArmor.state as any).dnd.armorType as string) ||
+      "light";
     if (armorType === "light") {
       activeAc = armorAc + dexMod;
     } else if (armorType === "medium") {
@@ -105,9 +126,20 @@ export async function formatSheet(u: IUrsamuSDK, name: string, sheet: DndSheet, 
   const speedStr = u.util.ljust(` %cySpeed:%cn ${s.speed} ft.`, 22);
   const tempHpStr = u.util.ljust(` %cyTemp HP:%cn ${s.hp.temp}`, 22);
   const profStr = u.util.ljust(` %cyProficiency:%cn +${prof}`, 22);
-  const passiveStr = u.util.ljust(` %cyPassive Perc:%cn ${passivePerception}`, 22);
-  const initStr = u.util.ljust(` %cyInitiative:%cn ${getAbilityMod(s.abilities.dexterity) >= 0 ? "+" : ""}${getAbilityMod(s.abilities.dexterity)}`, 30);
-  const hdStr = u.util.ljust(` %cyHit Dice:%cn ${s.hitDice.current}/${s.hitDice.max}`, 30);
+  const passiveStr = u.util.ljust(
+    ` %cyPassive Perc:%cn ${passivePerception}`,
+    22,
+  );
+  const initStr = u.util.ljust(
+    ` %cyInitiative:%cn ${
+      getAbilityMod(s.abilities.dexterity) >= 0 ? "+" : ""
+    }${getAbilityMod(s.abilities.dexterity)}`,
+    30,
+  );
+  const hdStr = u.util.ljust(
+    ` %cyHit Dice:%cn ${s.hitDice.current}/${s.hitDice.max}`,
+    30,
+  );
   const goldStr = u.util.ljust(` %cyGold:%cn ${s.gold} gp`, 22);
   const xpStr = u.util.ljust(` %cyXP:%cn ${s.xp || 0}`, 22);
 
@@ -133,7 +165,9 @@ export async function formatSheet(u: IUrsamuSDK, name: string, sheet: DndSheet, 
     }
     const total = mod + pBonus;
     const sign = total >= 0 ? "+" : "";
-    const label = sk.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    const label = sk.split("_").map((w) =>
+      w.charAt(0).toUpperCase() + w.slice(1)
+    ).join(" ");
     const abLabel = ab.slice(0, 3).toUpperCase();
     return `${box} ${label.padEnd(20)} (${abLabel}) : ${sign}${total}`;
   };
@@ -151,11 +185,15 @@ export async function formatSheet(u: IUrsamuSDK, name: string, sheet: DndSheet, 
   const featStr = s.feats && s.feats.length > 0 ? s.feats.join(", ") : "None";
 
   if (s.spells && s.spells.length > 0) {
-    const spellNames = s.spells.map(sp => sp.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "));
+    const spellNames = s.spells.map((sp) =>
+      sp.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
+    );
     const formattedSpells: string[] = [];
     for (let i = 0; i < spellNames.length; i += 4) {
       const slice = spellNames.slice(i, i + 4);
-      const rowStr = slice.map((item) => u.util.ljust(`  * ${item}`, 18)).join("");
+      const rowStr = slice.map((item) => u.util.ljust(`  * ${item}`, 18)).join(
+        "",
+      );
       formattedSpells.push(`    ${rowStr}`);
     }
     const spellsListStr = formattedSpells.join("\n");
@@ -164,8 +202,12 @@ export async function formatSheet(u: IUrsamuSDK, name: string, sheet: DndSheet, 
     if (s.spellSlotsMax && s.spellSlotsMax[1] > 0) {
       const maxSlots = s.spellSlotsMax[1];
       const curSlots = s.spellSlotsCurrent[1];
-      const slotBoxes = Array.from({ length: maxSlots }, (_, idx) => idx < curSlots ? "[O]" : "[X]").join(" ");
-      slotsStr = `\n  %cySpell Slots (1st):%cn  ${slotBoxes} (${curSlots}/${maxSlots})`;
+      const slotBoxes = Array.from(
+        { length: maxSlots },
+        (_, idx) => idx < curSlots ? "[O]" : "[X]",
+      ).join(" ");
+      slotsStr =
+        `\n  %cySpell Slots (1st):%cn  ${slotBoxes} (${curSlots}/${maxSlots})`;
     }
     casterSection = `${divider("F E A T S   &   S P E L L S")}
   %cyFeats:%cn  ${featStr}
@@ -266,7 +308,9 @@ export async function dndSheetSetExec(u: IUrsamuSDK) {
 
   // Authorization check
   if (!(await u.canEdit(u.me, target))) {
-    u.send("Permission denied. You cannot modify that player's character sheet.");
+    u.send(
+      "Permission denied. You cannot modify that player's character sheet.",
+    );
     return;
   }
 
@@ -274,7 +318,9 @@ export async function dndSheetSetExec(u: IUrsamuSDK) {
   const traitKey = trait.toLowerCase();
 
   // 1. Ability Score setter
-  const ab = DND_ABILITIES.find(a => a === traitKey || a.slice(0, 3) === traitKey);
+  const ab = DND_ABILITIES.find((a) =>
+    a === traitKey || a.slice(0, 3) === traitKey
+  );
   if (ab) {
     const val = parseInt(rhs, 10);
     if (isNaN(val) || val < 1 || val > 30) {
@@ -290,43 +336,57 @@ export async function dndSheetSetExec(u: IUrsamuSDK) {
   // 2. Skill Proficiency setter
   if (traitKey.startsWith("skill/")) {
     const skName = traitKey.slice(6).replace(/\s+/g, "_");
-    const sk = DND_SKILLS.find(s => s === skName || s.replace(/_/g, "") === skName.replace(/_/g, ""));
+    const sk = DND_SKILLS.find((s) =>
+      s === skName || s.replace(/_/g, "") === skName.replace(/_/g, "")
+    );
     if (!sk) {
       u.send(`Error: Unknown skill: "${skName}"`);
       return;
     }
     const val = rhs.toLowerCase();
     if (val !== "none" && val !== "proficient" && val !== "expert") {
-      u.send("Error: Skill proficiency must be 'none', 'proficient', or 'expert'.");
+      u.send(
+        "Error: Skill proficiency must be 'none', 'proficient', or 'expert'.",
+      );
       return;
     }
     sheet.skillProficiency[sk] = val;
     await u.db.modify(target.id, "$set", { "data.dnd": sheet });
-    u.send(`Set skill '${sk}' proficiency to '${val}' on ${target.name}'s sheet.`);
+    u.send(
+      `Set skill '${sk}' proficiency to '${val}' on ${target.name}'s sheet.`,
+    );
     return;
   }
 
   // 3. Saving Throw Proficiency setter
   if (traitKey.startsWith("save/")) {
     const abName = traitKey.slice(5);
-    const saveAb = DND_ABILITIES.find(a => a === abName || a.slice(0, 3) === abName);
+    const saveAb = DND_ABILITIES.find((a) =>
+      a === abName || a.slice(0, 3) === abName
+    );
     if (!saveAb) {
       u.send(`Error: Unknown ability for saving throw: "${abName}"`);
       return;
     }
     const val = rhs.toLowerCase();
     const isProf = val === "yes" || val === "true" || val === "proficient";
-    
+
     if (isProf) {
       if (!sheet.savingThrowProficiency.includes(saveAb)) {
         sheet.savingThrowProficiency.push(saveAb);
       }
     } else {
-      sheet.savingThrowProficiency = sheet.savingThrowProficiency.filter(a => a !== saveAb);
+      sheet.savingThrowProficiency = sheet.savingThrowProficiency.filter((a) =>
+        a !== saveAb
+      );
     }
-    
+
     await u.db.modify(target.id, "$set", { "data.dnd": sheet });
-    u.send(`Set ${saveAb} saving throw proficiency to ${isProf ? "proficient" : "none"} on ${target.name}'s sheet.`);
+    u.send(
+      `Set ${saveAb} saving throw proficiency to ${
+        isProf ? "proficient" : "none"
+      } on ${target.name}'s sheet.`,
+    );
     return;
   }
 
@@ -360,7 +420,9 @@ export async function dndSheetSetExec(u: IUrsamuSDK) {
       return;
     }
     sheet.speed = val;
-  } else if (traitKey === "hp" || traitKey === "hp_max" || traitKey === "max_hp") {
+  } else if (
+    traitKey === "hp" || traitKey === "hp_max" || traitKey === "max_hp"
+  ) {
     const val = parseInt(rhs, 10);
     if (isNaN(val) || val < 1) {
       u.send("Error: Max HP must be at least 1.");
@@ -376,7 +438,9 @@ export async function dndSheetSetExec(u: IUrsamuSDK) {
     }
     sheet.gold = val;
   } else {
-    u.send(`Error: Unknown sheet trait: "${trait}". Valid traits: class, subclass, species, background, level, ac, speed, hp, gold, ability (e.g. Strength), skill/<name>, save/<ability>.`);
+    u.send(
+      `Error: Unknown sheet trait: "${trait}". Valid traits: class, subclass, species, background, level, ac, speed, hp, gold, ability (e.g. Strength), skill/<name>, save/<ability>.`,
+    );
     return;
   }
 
@@ -414,13 +478,13 @@ Examples:
       if (!handled) {
         u.send(
           header("LIST ERROR") + "\n" +
-          `  Error: Unknown list topic: "${rawArg}".\n` +
-          `  Valid topics: %cyclasses%cn, %cyspecies%cn, %cybackgrounds%cn, %cyskills%cn.\n` +
-          footer()
+            `  Error: Unknown list topic: "${rawArg}".\n` +
+            `  Valid topics: %cyclasses%cn, %cyspecies%cn, %cybackgrounds%cn, %cyskills%cn.\n` +
+            footer(),
         );
       }
     } else {
       await dndSheetExec(u);
     }
-  }
+  },
 });

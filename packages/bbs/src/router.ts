@@ -1,5 +1,5 @@
 import { dbojs } from "@ursamu/mush";
-import { boards, posts, getNextPostNum } from "./db.ts";
+import { boards, getNextPostNum, posts } from "./db.ts";
 import type { IBoard, IPost, IReply } from "./db.ts";
 import {
   getAllBoards,
@@ -18,11 +18,7 @@ import {
   isStaffFlagSet,
   parseModeratorsField,
 } from "./rest-auth.ts";
-import {
-  emitBbsBoard,
-  emitBbsBoardDelete,
-  emitBbsPost,
-} from "./events.ts";
+import { emitBbsBoard, emitBbsBoardDelete, emitBbsPost } from "./events.ts";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
@@ -48,8 +44,7 @@ async function isFactionMember(
   try {
     const faction = await dbojs.queryOne({ id: factionId });
     if (!faction) return false;
-    const contents =
-      (faction.contents as string[] | undefined) ?? [];
+    const contents = (faction.contents as string[] | undefined) ?? [];
     return contents.includes(userId) ||
       contents.includes(`#${userId}`);
   } catch (_e: unknown) {
@@ -109,11 +104,14 @@ async function userCanWrite(
   return canWriteBoard(board, opts);
 }
 
-export async function bboardsRouteHandler(req: Request, userId: string | null): Promise<Response> {
+export async function bboardsRouteHandler(
+  req: Request,
+  userId: string | null,
+): Promise<Response> {
   if (!userId) return json({ error: "Unauthorized" }, 401);
 
-  const url    = new URL(req.url);
-  const path   = url.pathname;
+  const url = new URL(req.url);
+  const path = url.pathname;
   const method = req.method;
 
   // ── GET /api/v1/boards/categories ─────────────────────────────────────────
@@ -171,10 +169,17 @@ export async function bboardsRouteHandler(req: Request, userId: string | null): 
     const { getNextBoardNum } = await import("./db.ts");
     const num = await getNextBoardNum();
     const board: IBoard = {
-      id: `board-${num}`, num, title,
-      timeout: 0, anonymous: false, readLock: "all()", writeLock: "all()",
-      pendingDelete: false, category: typeof body.category === "string" ? body.category : "General",
-      type: "normal", moderators: [],
+      id: `board-${num}`,
+      num,
+      title,
+      timeout: 0,
+      anonymous: false,
+      readLock: "all()",
+      writeLock: "all()",
+      pendingDelete: false,
+      category: typeof body.category === "string" ? body.category : "General",
+      type: "normal",
+      moderators: [],
     };
     await boards.create(board);
     emitBbsBoard(board);
@@ -199,7 +204,9 @@ export async function bboardsRouteHandler(req: Request, userId: string | null): 
   if (boardMatch && method === "PATCH") {
     if (!(await isStaffUser(userId))) return json({ error: "Forbidden" }, 403);
     const board = await boards.queryOne({ id: boardMatch[1] });
-    if (!board || board.id === "bbconfig") return json({ error: "Not found" }, 404);
+    if (!board || board.id === "bbconfig") {
+      return json({ error: "Not found" }, 404);
+    }
     let body: Record<string, unknown>;
     try {
       body = await req.json();
@@ -246,7 +253,9 @@ export async function bboardsRouteHandler(req: Request, userId: string | null): 
   if (boardMatch && method === "DELETE") {
     if (!(await isStaffUser(userId))) return json({ error: "Forbidden" }, 403);
     const board = await boards.queryOne({ id: boardMatch[1] });
-    if (!board || board.id === "bbconfig") return json({ error: "Not found" }, 404);
+    if (!board || board.id === "bbconfig") {
+      return json({ error: "Not found" }, 404);
+    }
     const bPosts = await getBoardPosts(board.num);
     for (const p of bPosts) await posts.delete({ id: p.id });
     await boards.delete({ id: board.id });
@@ -303,15 +312,28 @@ export async function bboardsRouteHandler(req: Request, userId: string | null): 
       return json({ error: "Invalid JSON" }, 400);
     }
     const subject = typeof body.subject === "string" ? body.subject.trim() : "";
-    const text    = typeof body.body    === "string" ? body.body.trim()    : "";
-    if (!subject || !text) return json({ error: "subject and body are required" }, 400);
-    const player  = await dbojs.queryOne({ id: userId });
-    const num     = await getNextPostNum(board.num);
+    const text = typeof body.body === "string" ? body.body.trim() : "";
+    if (!subject || !text) {
+      return json({ error: "subject and body are required" }, 400);
+    }
+    const player = await dbojs.queryOne({ id: userId });
+    const num = await getNextPostNum(board.num);
     const post: IPost = {
-      id: crypto.randomUUID(), boardId: board.num, num, subject, body: text,
-      authorId: userId, authorName: (player?.data?.name as string | undefined) ?? "Unknown",
-      createdAt: Date.now(), timeout: 0, editCount: 0,
-      replies: [], sticky: false, tags: [], flags: [], watchers: [],
+      id: crypto.randomUUID(),
+      boardId: board.num,
+      num,
+      subject,
+      body: text,
+      authorId: userId,
+      authorName: (player?.data?.name as string | undefined) ?? "Unknown",
+      createdAt: Date.now(),
+      timeout: 0,
+      editCount: 0,
+      replies: [],
+      sticky: false,
+      tags: [],
+      flags: [],
+      watchers: [],
     };
     await posts.create(post);
     emitBbsPost(board, post);
@@ -349,9 +371,7 @@ export async function bboardsRouteHandler(req: Request, userId: string | null): 
     } catch (_e: unknown) {
       return json({ error: "Invalid JSON" }, 400);
     }
-    const text = typeof body.body === "string"
-      ? body.body.trim()
-      : "";
+    const text = typeof body.body === "string" ? body.body.trim() : "";
     if (!text) {
       return json({ error: "body is required" }, 400);
     }
@@ -384,12 +404,16 @@ export async function bboardsRouteHandler(req: Request, userId: string | null): 
   }
 
   // ── Single-post routes: /api/v1/boards/:id/posts/:num ─────────────────────
-  const singlePostMatch = path.match(/^\/api\/v1\/boards\/([^/]+)\/posts\/(\d+)$/);
+  const singlePostMatch = path.match(
+    /^\/api\/v1\/boards\/([^/]+)\/posts\/(\d+)$/,
+  );
   if (singlePostMatch) {
     const board = await boards.queryOne({ id: singlePostMatch[1] });
-    if (!board || board.id === "bbconfig") return json({ error: "Not found" }, 404);
+    if (!board || board.id === "bbconfig") {
+      return json({ error: "Not found" }, 404);
+    }
     const postNum = parseInt(singlePostMatch[2], 10);
-    const post    = await getPost(board.num, postNum);
+    const post = await getPost(board.num, postNum);
     if (!post) return json({ error: "Not found" }, 404);
 
     if (method === "GET") {
@@ -474,16 +498,20 @@ export async function bboardsRouteHandler(req: Request, userId: string | null): 
   }
 
   // ── Watch toggle ──────────────────────────────────────────────────────────
-  const watchMatch = path.match(/^\/api\/v1\/boards\/([^/]+)\/posts\/(\d+)\/watch$/);
+  const watchMatch = path.match(
+    /^\/api\/v1\/boards\/([^/]+)\/posts\/(\d+)\/watch$/,
+  );
   if (watchMatch && method === "POST") {
     const board = await boards.queryOne({ id: watchMatch[1] });
     if (!board) return json({ error: "Not found" }, 404);
-    const post  = await getPost(board.num, parseInt(watchMatch[2], 10));
-    if (!post)  return json({ error: "Not found" }, 404);
+    const post = await getPost(board.num, parseInt(watchMatch[2], 10));
+    if (!post) return json({ error: "Not found" }, 404);
     const watchers = post.watchers ?? [];
     const watching = watchers.includes(userId);
     await posts.modify({ id: post.id }, "$set", {
-      watchers: watching ? watchers.filter((w) => w !== userId) : [...watchers, userId].slice(0, 50),
+      watchers: watching
+        ? watchers.filter((w) => w !== userId)
+        : [...watchers, userId].slice(0, 50),
     });
     return json({ watching: !watching });
   }
@@ -491,16 +519,16 @@ export async function bboardsRouteHandler(req: Request, userId: string | null): 
   // ── Mark board read ───────────────────────────────────────────────────────
   const readMatch = path.match(/^\/api\/v1\/boards\/([^/]+)\/read$/);
   if (readMatch && method === "POST") {
-    const board  = await boards.queryOne({ id: readMatch[1] });
-    if (!board)  return json({ error: "Not found" }, 404);
+    const board = await boards.queryOne({ id: readMatch[1] });
+    if (!board) return json({ error: "Not found" }, 404);
     const player = await dbojs.queryOne({ id: userId });
     if (!player) return json({ error: "Not found" }, 404);
     const bPosts = await getBoardPosts(board.num);
-    const keys   = bPosts.map((p) => String(p.num));
+    const keys = bPosts.map((p) => String(p.num));
     const st = (player.state ?? {}) as Record<string, unknown>;
     const dt = (player.data ?? {}) as Record<string, unknown>;
     const fromState = st.bb_read as Record<string, string[]> | undefined;
-    const fromData  = dt.bb_read as Record<string, string[]> | undefined;
+    const fromData = dt.bb_read as Record<string, string[]> | undefined;
     const bbRead = { ...(fromState ?? fromData ?? {}) };
     bbRead[String(board.num)] = keys;
     await dbojs.modify(

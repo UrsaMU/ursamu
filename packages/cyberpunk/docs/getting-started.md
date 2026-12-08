@@ -2,11 +2,11 @@
 
 ## Prerequisites
 
-| Requirement | Version | Notes |
-|-------------|---------|-------|
-| Deno | ≥ 1.40 | Runtime |
-| UrsaMU | ≥ 2.6 | `@ursamu/mush` / monorepo mush |
-| Peers | help, combat ≥0.8, vendor ≥1.1, jobs ≥1.0 | |
+| Requirement | Version                                   | Notes                          |
+| ----------- | ----------------------------------------- | ------------------------------ |
+| Deno        | ≥ 1.40                                    | Runtime                        |
+| UrsaMU      | ≥ 2.6                                     | `@ursamu/mush` / monorepo mush |
+| Peers       | help, combat ≥0.8, vendor ≥1.1, jobs ≥1.0 |                                |
 
 ## Install (monorepo)
 
@@ -30,8 +30,8 @@ Connect as wizard:
 +cpr/info me
 ```
 
-No sheet yet is normal before chargen. Server log should show the
-plugin init path without errors.
+No sheet yet is normal before chargen. Server log should show the plugin init
+path without errors.
 
 Players:
 
@@ -43,12 +43,12 @@ Players:
 
 ## Docs map
 
-| Need | Where |
-|------|--------|
-| Player first hour | `../FIRST-HOUR.md` |
-| In-game topics | `../help/` via `+help` |
-| Hooks / storage | `./dev/` |
-| Full command list | `./commands.md` |
+| Need              | Where                  |
+| ----------------- | ---------------------- |
+| Player first hour | `../FIRST-HOUR.md`     |
+| In-game topics    | `../help/` via `+help` |
+| Hooks / storage   | `./dev/`               |
+| Full command list | `./commands.md`        |
 
 ## Develop
 

@@ -2,8 +2,12 @@
 import { assert, assertEquals } from "@std/assert";
 import { describe, it } from "jsr:@std/testing@^1.0.0/bdd";
 
-import { resolveAttack, type IAttackResult } from "../core/combat.ts";
-import { evaluateRoll, type IDiceRoll, DEFAULT_DIFFICULTY } from "../core/dice.ts";
+import { type IAttackResult, resolveAttack } from "../core/combat.ts";
+import {
+  DEFAULT_DIFFICULTY,
+  evaluateRoll,
+  type IDiceRoll,
+} from "../core/dice.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 function makeChar(over: Partial<IWoDChar> = {}): IWoDChar {
@@ -39,7 +43,9 @@ function makeChar(over: Partial<IWoDChar> = {}): IWoDChar {
  * Build a roller that returns successive scripted IDiceRoll values.
  * Each entry is the dice array to evaluate; difficulty defaults to 6.
  */
-function scriptedRoller(scripts: number[][]): (pool: number, diff?: number) => IDiceRoll {
+function scriptedRoller(
+  scripts: number[][],
+): (pool: number, diff?: number) => IDiceRoll {
   let i = 0;
   return (_pool: number, diff = DEFAULT_DIFFICULTY) => {
     const dice = scripts[i++] ?? [];
@@ -124,7 +130,10 @@ describe("resolveAttack", () => {
       // attack: 2 successes
       (_p) => evaluateRoll([8, 9, 4], DEFAULT_DIFFICULTY),
       // damage: capture pool size and return zero hits
-      (p) => { lastPool = p; return evaluateRoll(new Array(p).fill(2), DEFAULT_DIFFICULTY); },
+      (p) => {
+        lastPool = p;
+        return evaluateRoll(new Array(p).fill(2), DEFAULT_DIFFICULTY);
+      },
       // soak: zero
       (_p) => evaluateRoll([2, 3], DEFAULT_DIFFICULTY),
     ];
@@ -146,5 +155,89 @@ describe("resolveAttack", () => {
     });
     assert(res.netSuccesses >= 0);
     assertEquals(res.finalDamage, 0);
+  });
+
+  it("worn armor increases the soak pool (B damage)", () => {
+    const a = makeChar();
+    const d = makeChar({
+      attributes: { Strength: 2, Dexterity: 2, Stamina: 2 },
+    });
+    // deno-lint-ignore no-explicit-any
+    const holder: any = {
+      contents: [{
+        name: "jacket",
+        contents: [],
+        state: { kind: "armor", worn: true, armorRating: 2 },
+      }],
+    };
+
+    let soakPool = -1;
+    const dieFns: ((pool: number) => IDiceRoll)[] = [
+      // attack: 2 successes
+      (_p) => evaluateRoll([8, 9, 4], DEFAULT_DIFFICULTY),
+      // damage: any
+      (p) => evaluateRoll(new Array(p).fill(8), DEFAULT_DIFFICULTY),
+      // soak: capture pool
+      (p) => {
+        soakPool = p;
+        return evaluateRoll(new Array(p).fill(2), DEFAULT_DIFFICULTY);
+      },
+    ];
+    let i = 0;
+    const roller: (p: number, d?: number) => IDiceRoll = (p) => dieFns[i++](p);
+
+    resolveAttack(a, d, { noDefense: true, defenderHolder: holder, roller });
+    // Stamina(1+2=3) - wp(0) + armor(2) = 5
+    assertEquals(soakPool, 5);
+
+    // Control: no defenderHolder => soak pool = Stamina only (3)
+    soakPool = -1;
+    i = 0;
+    resolveAttack(a, d, { noDefense: true, roller });
+    assertEquals(soakPool, 3);
+  });
+
+  it("armor soak is skipped for aggravated damage", () => {
+    const a = makeChar();
+    const d = makeChar();
+    // deno-lint-ignore no-explicit-any
+    const holder: any = {
+      contents: [{
+        name: "jacket",
+        contents: [],
+        state: { kind: "armor", worn: true, armorRating: 2 },
+      }],
+    };
+    const res = resolveAttack(a, d, {
+      damageType: "A",
+      noDefense: true,
+      defenderHolder: holder,
+      // attack + damage only; no soak dice
+      roller: scriptedRoller([[8, 9], [8, 9, 10]]),
+    });
+    assertEquals(res.soakRoll, undefined);
+    assertEquals(res.soakedSuccesses, 0);
+  });
+
+  it("miss still produces no soak roll even with armor present", () => {
+    const a = makeChar();
+    const d = makeChar();
+    // deno-lint-ignore no-explicit-any
+    const holder: any = {
+      contents: [{
+        name: "jacket",
+        contents: [],
+        state: { kind: "armor", worn: true, armorRating: 2 },
+      }],
+    };
+    const res = resolveAttack(a, d, {
+      noDefense: true,
+      defenderHolder: holder,
+      // attack: zero successes
+      roller: scriptedRoller([[2, 3, 4, 5]]),
+    });
+    assertEquals(res.netSuccesses, 0);
+    assertEquals(res.soakRoll, undefined);
+    assertEquals(res.damageRoll, undefined);
   });
 });

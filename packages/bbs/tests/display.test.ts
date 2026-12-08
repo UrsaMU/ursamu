@@ -4,20 +4,17 @@
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import {
-  clearLayoutTemplates,
-  setLayoutTemplates,
-} from "@ursamu/mush";
+import { clearLayoutTemplates, setLayoutTemplates } from "@ursamu/mush";
 import {
   bbDate,
-  formatTimeFull,
-  formatPost,
-  header,
-  divider,
-  footer,
-  WIDTH,
-  EQ_LINE,
   DASH_LINE,
+  divider,
+  EQ_LINE,
+  footer,
+  formatPost,
+  formatTimeFull,
+  header,
+  WIDTH,
 } from "../src/display.ts";
 import type { IBoard, IPost } from "../src/db.ts";
 
@@ -27,9 +24,16 @@ import type { IBoard, IPost } from "../src/db.ts";
 
 function makeBoard(overrides: Partial<IBoard> = {}): IBoard {
   return {
-    id: "board-1", num: 1, title: "General", timeout: 0,
-    anonymous: false, readLock: "all()", writeLock: "all()",
-    pendingDelete: false, category: "General", type: "normal",
+    id: "board-1",
+    num: 1,
+    title: "General",
+    timeout: 0,
+    anonymous: false,
+    readLock: "all()",
+    writeLock: "all()",
+    pendingDelete: false,
+    category: "General",
+    type: "normal",
     moderators: [],
     ...overrides,
   };
@@ -37,13 +41,21 @@ function makeBoard(overrides: Partial<IBoard> = {}): IBoard {
 
 function makePost(overrides: Partial<IPost> = {}): IPost {
   return {
-    id: "post-1", boardId: 1, num: 3,
+    id: "post-1",
+    boardId: 1,
+    num: 3,
     subject: "Hello World",
     body: "This is the body.",
-    authorId: "p1", authorName: "Alice",
+    authorId: "p1",
+    authorName: "Alice",
     createdAt: new Date("2026-01-15T12:00:00Z").getTime(),
-    timeout: 0, editCount: 0, replies: [],
-    sticky: false, tags: [], flags: [], watchers: [],
+    timeout: 0,
+    editCount: 0,
+    replies: [],
+    sticky: false,
+    tags: [],
+    flags: [],
+    watchers: [],
     ...overrides,
   };
 }

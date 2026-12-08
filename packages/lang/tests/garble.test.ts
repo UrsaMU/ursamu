@@ -1,4 +1,4 @@
-import { assertEquals, assertNotEquals, assert } from "@std/assert";
+import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { garble, tierFor } from "../src/garble.ts";
 import type { LangDef } from "../src/schema.ts";
 
@@ -47,7 +47,7 @@ Deno.test("garble — punctuation and whitespace preserved", () => {
   const msg = "Hello, world! How... are you?";
   const out = garble(msg, wookie, 0);
   const origPunct = msg.match(/[^A-Za-z']+/g)!.join("");
-  const outPunct  = out.match(/[^A-Za-z']+/g)!.join("");
+  const outPunct = out.match(/[^A-Za-z']+/g)!.join("");
   assertEquals(outPunct, origPunct);
 });
 
@@ -55,7 +55,7 @@ Deno.test("garble — word count preserved", () => {
   const msg = "one two three four five six seven";
   const out = garble(msg, wookie, 10);
   const origWords = msg.match(/[A-Za-z']+/g)!.length;
-  const outWords  = out.match(/[A-Za-z']+/g)!.length;
+  const outWords = out.match(/[A-Za-z']+/g)!.length;
   assertEquals(outWords, origWords);
 });
 
@@ -63,7 +63,10 @@ Deno.test("garble — skill 0 yields no original words", () => {
   const msg = "the quick brown fox jumps";
   const out = garble(msg, wookie, 0).toLowerCase();
   for (const word of msg.split(/\s+/)) {
-    assert(!out.includes(word), `unexpected original word "${word}" in "${out}"`);
+    assert(
+      !out.includes(word),
+      `unexpected original word "${word}" in "${out}"`,
+    );
   }
 });
 
@@ -78,5 +81,9 @@ Deno.test("garble — same word garbles identically across calls (cross-message 
   const b = garble("hello friend", wookie, 30);
   const aFirst = a.split(/\s+/)[0];
   const bFirst = b.split(/\s+/)[0];
-  assertEquals(aFirst, bFirst, "same word should produce same fake at same tier");
+  assertEquals(
+    aFirst,
+    bFirst,
+    "same word should produce same fake at same tier",
+  );
 });

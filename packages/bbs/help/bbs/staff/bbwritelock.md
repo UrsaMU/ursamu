@@ -1,18 +1,16 @@
 ---
 tags: [bbwritelock]
 ---
+
 +BBWRITELOCK
 
-Set the write lock on a board. Staff only.
-Controls who may post; not who may read.
+Set the write lock on a board. Staff only. Controls who may post; not who may
+read.
 
-SYNTAX
-  +bbwritelock <#>=<lock>
+SYNTAX +bbwritelock <#>=<lock>
 
-  Same lock values as +bblock.
+Same lock values as +bblock.
 
-EXAMPLES
-  +bbwritelock 2=all()
-  +bbwritelock 2=faction
+EXAMPLES +bbwritelock 2=all() +bbwritelock 2=faction
 
 SEE ALSO: +help bbs/staff, +help bblock

@@ -67,7 +67,10 @@ function loadLocalConfig(): MapPluginConfig {
   return readJson<MapPluginConfig>(LOCAL_CONFIG_PATH) ?? {};
 }
 
-function mergeConfigs(local: MapPluginConfig, engine: MapPluginConfig): MapPluginConfig {
+function mergeConfigs(
+  local: MapPluginConfig,
+  engine: MapPluginConfig,
+): MapPluginConfig {
   return {
     defaultCommands: {
       ...(local.defaultCommands ?? {}),

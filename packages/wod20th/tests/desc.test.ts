@@ -7,13 +7,32 @@ const PLANE_RX = /^[a-z][a-z0-9-]*$/;
 
 describe("@desc plane slug validation", () => {
   it("accepts canonical plane slugs", () => {
-    for (const p of ["penumbra", "deep-umbra", "near-umbra", "high-umbra", "astral", "shadowlands"]) {
+    for (
+      const p of [
+        "penumbra",
+        "deep-umbra",
+        "near-umbra",
+        "high-umbra",
+        "astral",
+        "shadowlands",
+      ]
+    ) {
       assert(PLANE_RX.test(p), `${p} should be valid`);
     }
   });
 
   it("rejects non-slugs", () => {
-    for (const p of ["", "Penumbra", "1material", "deep umbra", "deep_umbra", "../etc/passwd", "<script>"]) {
+    for (
+      const p of [
+        "",
+        "Penumbra",
+        "1material",
+        "deep umbra",
+        "deep_umbra",
+        "../etc/passwd",
+        "<script>",
+      ]
+    ) {
       assert(!PLANE_RX.test(p), `${p} should be invalid`);
     }
   });

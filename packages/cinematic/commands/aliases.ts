@@ -16,34 +16,51 @@ export function buildCatalogAliases() {
       },
     });
 
-  alias("+skills", /^\+skills$/i, "skills", `+skills  — Browse available Skills.
+  alias(
+    "+skills",
+    /^\+skills$/i,
+    "skills",
+    `+skills  — Browse available Skills.
 
 Alias for: +cg/catalog skills
 
 Examples:
-  +skills`);
+  +skills`,
+  );
 
-  alias("+qualities", /^\+qualities$/i, "qualities",
+  alias(
+    "+qualities",
+    /^\+qualities$/i,
+    "qualities",
     `+qualities  — Browse Qualities and powers.
 
 Alias for: +cg/catalog qualities
 
 Examples:
-  +qualities`);
+  +qualities`,
+  );
 
-  alias("+drawbacks", /^\+drawbacks$/i, "drawbacks",
+  alias(
+    "+drawbacks",
+    /^\+drawbacks$/i,
+    "drawbacks",
     `+drawbacks  — Browse available Drawbacks.
 
 Alias for: +cg/catalog drawbacks
 
 Examples:
-  +drawbacks`);
+  +drawbacks`,
+  );
 
-  alias("+powers", /^\+powers$/i, "powers",
+  alias(
+    "+powers",
+    /^\+powers$/i,
+    "powers",
     `+powers  — Browse powers catalog (rules supplement).
 
 Alias for: +cg/catalog powers
 
 Examples:
-  +powers`);
+  +powers`,
+  );
 }

@@ -7,12 +7,12 @@ import type { ICyberware, PriceCategory } from "../db/schemas.ts";
 export interface ICyberwareDef {
   name: string;
   category: ICyberware["category"] | "borgware";
-  hl: number;               // humanity loss on install (0 = fashionware/medical)
-  hlRoll?: string;          // dice expression if HL is variable (e.g. "2d6")
+  hl: number; // humanity loss on install (0 = fashionware/medical)
+  hlRoll?: string; // dice expression if HL is variable (e.g. "2d6")
   installType: ICyberware["installType"];
   priceCategory: PriceCategory;
   description: string;
-  optionSlots?: number;     // how many upgrade slots this item has
+  optionSlots?: number; // how many upgrade slots this item has
   /** Slots consumed in foundation (default 1 if requiresFoundation). */
   slotCost?: number;
   requiresFoundation?: string; // e.g. "neural_link", "cybereye"
@@ -73,7 +73,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hl: 7,
     installType: "clinic",
     priceCategory: "costly",
-    description: "Foundation for all neuralware. Required for interface plugs and chipware.",
+    description:
+      "Foundation for all neuralware. Required for interface plugs and chipware.",
     optionSlots: 5,
   },
   {
@@ -82,7 +83,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hl: 3,
     installType: "clinic",
     priceCategory: "costly",
-    description: "Plugs in wrists/temples for jacking into vehicles, weapons, and cyberdecks.",
+    description:
+      "Plugs in wrists/temples for jacking into vehicles, weapons, and cyberdecks.",
     requiresFoundation: "neural_link",
   },
   {
@@ -92,8 +94,7 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hlRoll: "2d6",
     installType: "clinic",
     priceCategory: "expensive",
-    description:
-      "Socket in the neck for Chipware. Holds 1 chip. " +
+    description: "Socket in the neck for Chipware. Holds 1 chip. " +
       "Requires Neural Link (uses 1 Neural option slot).",
     requiresFoundation: "neural_link",
     slotCost: 1,
@@ -108,8 +109,7 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hlRoll: "4d6",
     installType: "mall",
     priceCategory: "very_expensive",
-    description:
-      "Chipware: ignore Seriously Wounded penalties. " +
+    description: "Chipware: ignore Seriously Wounded penalties. " +
       "Requires Chipware Socket.",
     requiresFoundation: "chipware_socket",
     slotCost: 1,
@@ -131,7 +131,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hlRoll: "4d6",
     installType: "hospital",
     priceCategory: "expensive",
-    description: "Interruption processor. Take an action when surprised instead of being flat-footed.",
+    description:
+      "Interruption processor. Take an action when surprised instead of being flat-footed.",
     requiresFoundation: "neural_link",
   },
   {
@@ -141,8 +142,7 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hlRoll: "2d6",
     installType: "mall",
     priceCategory: "expensive",
-    description:
-      "Hardwired skill chip (Skill at 3 while installed). " +
+    description: "Hardwired skill chip (Skill at 3 while installed). " +
       "Requires an empty Chipware Socket.",
     requiresFoundation: "chipware_socket",
     slotCost: 1,
@@ -290,7 +290,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hlRoll: "2d6",
     installType: "hospital",
     priceCategory: "expensive",
-    description: "SP 11 under-skin plating. Does not stack with worn armor — use highest SP.",
+    description:
+      "SP 11 under-skin plating. Does not stack with worn armor — use highest SP.",
   },
   {
     name: "skin_weave",
@@ -299,7 +300,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hlRoll: "2d6",
     installType: "hospital",
     priceCategory: "costly",
-    description: "SP 7 woven subdermal mesh. Does not stack with worn armor — use highest SP.",
+    description:
+      "SP 7 woven subdermal mesh. Does not stack with worn armor — use highest SP.",
   },
   {
     name: "subdermal_pocket",
@@ -398,7 +400,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hl: 7,
     installType: "clinic",
     priceCategory: "very_expensive",
-    description: "Filament whip from finger. Melee: 3d6 damage, can attack from 3m.",
+    description:
+      "Filament whip from finger. Melee: 3d6 damage, can attack from 3m.",
   },
   {
     name: "mantis_blades",
@@ -423,7 +426,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hl: 7,
     installType: "hospital",
     priceCategory: "very_expensive",
-    description: "Microwave emitter in palm. Ranged: 2d6 to 3 targets in 1m of each other.",
+    description:
+      "Microwave emitter in palm. Ranged: 2d6 to 3 targets in 1m of each other.",
   },
   {
     name: "popup_grenade_launcher",
@@ -474,7 +478,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hlRoll: "2d6",
     installType: "hospital",
     priceCategory: "very_expensive",
-    description: "Massive reinforced arm. Brawling damage: 2d6. STR-equivalent +4.",
+    description:
+      "Massive reinforced arm. Brawling damage: 2d6. STR-equivalent +4.",
     optionSlots: 2,
   },
   {
@@ -493,7 +498,8 @@ const CYBERWARE_BASE: ICyberwareDef[] = [
     hl: 0,
     installType: "clinic",
     priceCategory: "costly",
-    description: "Allows rapid swapping of cyberlimb. No HL. Requires existing cyberlimb.",
+    description:
+      "Allows rapid swapping of cyberlimb. No HL. Requires existing cyberlimb.",
     requiresFoundation: "cyberarm",
     slotCost: 0,
   },
@@ -547,9 +553,8 @@ export const getCyberware = (name: string): ICyberwareDef | undefined => {
 };
 
 export const cyberwareByCategory = (
-  category: ICyberware["category"]
-): ICyberwareDef[] =>
-  CYBERWARE_CATALOG.filter((c) => c.category === category);
+  category: ICyberware["category"],
+): ICyberwareDef[] => CYBERWARE_CATALOG.filter((c) => c.category === category);
 
 /**
  * Install DV for surgery based on install type.
@@ -563,7 +568,7 @@ export const installDV = (type: ICyberware["installType"]): number => {
 
 /** Hospital cost for installation (not the cyberware itself). */
 export const installCost = (type: ICyberware["installType"]): number => {
-  if (type === "mall") return 100;   // Premium
+  if (type === "mall") return 100; // Premium
   if (type === "clinic") return 500; // Expensive
-  return 1000;                        // Very Expensive
+  return 1000; // Very Expensive
 };

@@ -10,22 +10,16 @@
 import { join, resolve } from "@std/path";
 import { ensureDir } from "@std/fs";
 import {
-  WIKI_DIR,
-  MAX_UPLOAD_BYTES,
   ALLOWED_MEDIA_TYPES,
-  safePath,
+  findPageFile,
+  MAX_UPLOAD_BYTES,
   mimeForPath,
   normalisePath,
-  findPageFile,
+  safePath,
+  WIKI_DIR,
 } from "./fs.ts";
-import {
-  isPrivateIp,
-  chooseFetchTarget,
-} from "./url-safety.ts";
-import {
-  downsampleIfNeeded,
-  TARGET_SAVE_BYTES,
-} from "./downsample.ts";
+import { chooseFetchTarget, isPrivateIp } from "./url-safety.ts";
+import { downsampleIfNeeded, TARGET_SAVE_BYTES } from "./downsample.ts";
 
 export const ASSETS_DIR = "_assets";
 export { TARGET_SAVE_BYTES };
@@ -227,8 +221,7 @@ export async function savePageMedia(
   let safe = safeAssetName(name);
   if (!safe) {
     return {
-      error:
-        "Invalid name. Use a-z, 0-9, ._- and an image " +
+      error: "Invalid name. Use a-z, 0-9, ._- and an image " +
         "extension (.png .jpg .gif .webp .svg).",
       status: 400,
     };
@@ -238,8 +231,7 @@ export async function savePageMedia(
   }
   if (data.length > MAX_UPLOAD_BYTES) {
     return {
-      error:
-        "File too large (max 8 MB; over 2 MB is " +
+      error: "File too large (max 8 MB; over 2 MB is " +
         "downsampled on save)",
       status: 413,
     };
@@ -389,16 +381,13 @@ export async function importRemoteMedia(
   const data = new Uint8Array(await resp.arrayBuffer());
   if (data.length > MAX_UPLOAD_BYTES) {
     return {
-      error:
-        "File too large (max 8 MB; over 2 MB is " +
+      error: "File too large (max 8 MB; over 2 MB is " +
         "downsampled on save)",
       status: 413,
     };
   }
 
-  let name = preferredName
-    ? safeAssetName(preferredName)
-    : null;
+  let name = preferredName ? safeAssetName(preferredName) : null;
   if (!name) name = nameFromUrl(fetchUrl, contentType);
   if (!name) {
     return { error: "Could not derive a safe filename", status: 400 };
@@ -412,4 +401,4 @@ export function assetsAbsDir(pagePath: string): string | null {
   return safePath(assetsRelDir(pagePath));
 }
 
-export { WIKI_DIR, MAX_UPLOAD_BYTES };
+export { MAX_UPLOAD_BYTES, WIKI_DIR };

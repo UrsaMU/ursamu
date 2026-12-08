@@ -1,7 +1,7 @@
 /** CG step screens 6-9 (skills, powers, status, background). */
 import { POWERS, SKILLS } from "./data.ts";
 import { grid2, traitLabel, traitName } from "./display.ts";
-import { DIV, cmdLine, pointsLine } from "./cg-steps.ts";
+import { cmdLine, DIV, pointsLine } from "./cg-steps.ts";
 import type { ICinChar } from "./types.ts";
 
 export function step6(c: ICinChar): string[] {
@@ -14,9 +14,11 @@ export function step6(c: ICinChar): string[] {
   if (bought.length === 0) lines.push(` (none purchased)`);
   else {
     lines.push(
-      ...grid2(bought.map((s) =>
-        [s.name, String(c.skills[s.slug])] as [string, string]
-      )),
+      ...grid2(
+        bought.map((s) =>
+          [s.name, String(c.skills[s.slug])] as [string, string]
+        ),
+      ),
     );
   }
   lines.push("");
@@ -38,7 +40,6 @@ export function step6(c: ICinChar): string[] {
   return lines;
 }
 
-
 export function step7(c: ICinChar): string[] {
   const lines: string[] = [];
   lines.push(pointsLine(c, "quality"));
@@ -51,9 +52,9 @@ export function step7(c: ICinChar): string[] {
   if (bought.length === 0) lines.push(` (none purchased)`);
   else {
     lines.push(
-      ...grid2(bought.map((e) =>
-        [traitName(e), traitLabel(e)] as [string, string]
-      )),
+      ...grid2(
+        bought.map((e) => [traitName(e), traitLabel(e)] as [string, string]),
+      ),
     );
   }
   const pending = c.qualities
@@ -85,24 +86,27 @@ export function step7(c: ICinChar): string[] {
 
 export function step8(c: ICinChar): string[] {
   const lines: string[] = [];
-  const entries = (slug: string) =>
-    c.qualities.filter((e) => e.slug === slug);
+  const entries = (slug: string) => c.qualities.filter((e) => e.slug === slug);
   const status = entries("status");
   const contacts = entries("contacts");
   lines.push(`%chSTATUS%cn`);
   lines.push(DIV);
   if (!status.length) lines.push(` (not set)`);
   for (const e of status) {
-    lines.push(` Status(${e.note || "?"})${" ".repeat(40)}` +
-      `${String(e.level)}`);
+    lines.push(
+      ` Status(${e.note || "?"})${" ".repeat(40)}` +
+        `${String(e.level)}`,
+    );
   }
   lines.push("");
   lines.push(`%chCONTACTS%cn`);
   lines.push(DIV);
   if (!contacts.length) lines.push(` (not set)`);
   for (const e of contacts) {
-    lines.push(` Contacts(${e.note || "?"})${" ".repeat(38)}` +
-      `${String(e.level)}`);
+    lines.push(
+      ` Contacts(${e.note || "?"})${" ".repeat(38)}` +
+        `${String(e.level)}`,
+    );
   }
   lines.push("");
   lines.push(
@@ -146,4 +150,3 @@ export function step6bg(c: ICinChar): string[] {
   lines.push(cmdLine("+cg/next", "Continue to Review"));
   return lines;
 }
-

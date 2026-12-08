@@ -1,9 +1,8 @@
 /**
  * Shared load/save helpers for rules commands.
  */
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
-import { migrateSheet, type DndSheet } from
-  "../stats/dnd_sheet.ts";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
+import { type DndSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import { syncGoldField } from "../stats/currency.ts";
 
 export function sheetOf(t: IDBObj): DndSheet | null {

@@ -70,7 +70,9 @@ export function matchesQuery<T>(value: T, query?: Query<T>): boolean {
     return (query.$or as QueryCondition[]).some((c) => matchesQuery(value, c));
   }
   if ("$and" in query && Array.isArray(query.$and)) {
-    return (query.$and as QueryCondition[]).every((c) => matchesQuery(value, c));
+    return (query.$and as QueryCondition[]).every((c) =>
+      matchesQuery(value, c)
+    );
   }
   // $where intentionally removed — it executes arbitrary JS and is a
   // code-execution vector if queries can be influenced by user input.
@@ -80,7 +82,8 @@ export function matchesQuery<T>(value: T, query?: Query<T>): boolean {
     if (condition instanceof RegExp) {
       if (!condition.test(val as string)) return false;
     } else if (
-      typeof condition === "object" && condition !== null && !Array.isArray(condition)
+      typeof condition === "object" && condition !== null &&
+      !Array.isArray(condition)
     ) {
       const condObj = condition as Record<string, unknown>;
       if ("$in" in condObj) {

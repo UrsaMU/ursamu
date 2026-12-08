@@ -1,11 +1,7 @@
 /**
  * Production-path tests for NPC AI modes (JSON strategies).
  */
-import {
-  assertEquals,
-  assertExists,
-  assertMatch,
-} from "@std/assert";
+import { assertEquals, assertExists, assertMatch } from "@std/assert";
 import {
   AI_STRATEGY_ERRORS,
   aiStrategyKeys,
@@ -16,10 +12,7 @@ import {
 } from "../src/ai/index.ts";
 import type { AiStrategy } from "../src/ai/index.ts";
 import type { CombatActorView } from "../src/ports.ts";
-import type {
-  Encounter,
-  Participant,
-} from "../src/types.ts";
+import type { Encounter, Participant } from "../src/types.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 const RNG0 = () => 0;
@@ -100,12 +93,14 @@ function decide(
 Deno.test("AI catalog: loads three modes", OPTS, () => {
   assertEquals(AI_STRATEGY_ERRORS, []);
   const keys = aiStrategyKeys();
-  for (const k of [
-    "aggressive",
-    "beshilu-swarmer",
-    "azlu-stalker",
-    "spirit-ridden-feral",
-  ]) {
+  for (
+    const k of [
+      "aggressive",
+      "beshilu-swarmer",
+      "azlu-stalker",
+      "spirit-ridden-feral",
+    ]
+  ) {
     assertEquals(keys.includes(k), true, k);
     assertExists(getArchetype(k));
   }

@@ -10,16 +10,32 @@ import { describe, it } from "@std/testing/bdd";
 // ---------------------------------------------------------------------------
 
 interface IBoard {
-  id: string; num: number; title: string; category: string;
-  type: "normal" | "archive"; moderators: string[]; readLock: string;
-  writeLock: string; timeout: number; anonymous: boolean; pendingDelete: boolean;
+  id: string;
+  num: number;
+  title: string;
+  category: string;
+  type: "normal" | "archive";
+  moderators: string[];
+  readLock: string;
+  writeLock: string;
+  timeout: number;
+  anonymous: boolean;
+  pendingDelete: boolean;
 }
 
 function makeBoard(num: number, title: string): IBoard {
   return {
-    id: `board-${num}`, num, title, category: "General",
-    type: "normal", moderators: [], readLock: "all()", writeLock: "all()",
-    timeout: 0, anonymous: false, pendingDelete: false,
+    id: `board-${num}`,
+    num,
+    title,
+    category: "General",
+    type: "normal",
+    moderators: [],
+    readLock: "all()",
+    writeLock: "all()",
+    timeout: 0,
+    anonymous: false,
+    pendingDelete: false,
   };
 }
 
@@ -28,7 +44,11 @@ function getNextBoardNumStub(existing: IBoard[]): number {
   return nums.length === 0 ? 1 : Math.max(...nums) + 1;
 }
 
-interface IPost { id: string; boardId: number; num: number; }
+interface IPost {
+  id: string;
+  boardId: number;
+  num: number;
+}
 
 function getNextPostNumStub(existing: IPost[], boardNum: number): number {
   const boardPosts = existing.filter((p) => p.boardId === boardNum);
@@ -51,7 +71,10 @@ describe("getNextBoardNum", () => {
   });
 
   it("skips the bbconfig doc", () => {
-    const boards = [makeBoard(2, "X"), { ...makeBoard(99, "__config__"), id: "bbconfig" }];
+    const boards = [makeBoard(2, "X"), {
+      ...makeBoard(99, "__config__"),
+      id: "bbconfig",
+    }];
     assertEquals(getNextBoardNumStub(boards), 3);
   });
 });

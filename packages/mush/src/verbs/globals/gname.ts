@@ -4,11 +4,7 @@
  */
 import { addCmd } from "../../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../../commands/types.ts";
-import {
-  parseColor,
-  gradientText,
-  type Rgb,
-} from "../gradient-colors.ts";
+import { gradientText, parseColor, type Rgb } from "../gradient-colors.ts";
 
 function actorName(u: IUrsamuSDK): string {
   const raw = String(u.me.state?.name || u.me.name || "Unknown");

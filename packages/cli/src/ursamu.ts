@@ -9,7 +9,7 @@
  *   plugin.ts  — plugin install / update / remove / list / info
  */
 import { parse } from "@std/flags";
-import { join, dirname, fromFileUrl } from "@std/path";
+import { dirname, fromFileUrl, join } from "@std/path";
 
 // Lazy-import parser only when the interactive menu is actually needed.
 // Top-level import would pull in @ursamu/mush (KV + QuickJS) before --version/--help can exit.
@@ -18,7 +18,8 @@ async function getParser() {
   return parser;
 }
 
-const fmt = async (str: string) => (await getParser()).substitute("telnet", str);
+const fmt = async (str: string) =>
+  (await getParser()).substitute("telnet", str);
 
 const getRes = (text: string, defaultValue?: string) => {
   const promptText = defaultValue ? `${text} [${defaultValue}]: ` : `${text}: `;
@@ -45,13 +46,15 @@ if (args.help) {
 // ─── interactive menu ─────────────────────────────────────────────────────────
 
 if (args._.length === 0) {
-  console.log(await fmt(`
+  console.log(
+    await fmt(`
 %ch%cc==================================================%cn
 %ch%cw        Welcome to the %cyUrsaMU%cw CLI%cn
 %ch%cc==================================================%cn
 %cw
 Select an action:
-%cn`));
+%cn`),
+  );
 
   console.log("1. Create a new UrsaMU Game Project");
   console.log("2. Scaffold a new in-tree Plugin");
@@ -67,12 +70,12 @@ Select an action:
   switch (choice) {
     case "1": {
       const projectName = getRes("Project Name", "my-ursamu-game");
-      const telnetPort  = getRes("Telnet Port",  "4201");
-      const httpPort    = getRes("HTTP/WS Port", "4203");
-      const gameName    = getRes("Game Name",    projectName);
-      const gameDesc    = getRes("Description",  "A modern MU* game.");
-      const localMode   = getRes("Link to local engine source? (y/N)", "N");
-      const extraFlags  = localMode.toLowerCase() === "y" ? ["--local"] : [];
+      const telnetPort = getRes("Telnet Port", "4201");
+      const httpPort = getRes("HTTP/WS Port", "4203");
+      const gameName = getRes("Game Name", projectName);
+      const gameDesc = getRes("Description", "A modern MU* game.");
+      const localMode = getRes("Link to local engine source? (y/N)", "N");
+      const extraFlags = localMode.toLowerCase() === "y" ? ["--local"] : [];
       await runCommand("create.ts", [
         projectName,
         `--name=${projectName}`,
@@ -87,21 +90,30 @@ Select an action:
     }
     case "2": {
       const name = getRes("Plugin Name");
-      if (!name) { console.log("Aborted."); break; }
+      if (!name) {
+        console.log("Aborted.");
+        break;
+      }
       await runCommand("create.ts", ["plugin", name, "--non-interactive"]);
       break;
     }
     case "3": {
-      const name    = getRes("Plugin Name");
-      const desc    = getRes("Description",  "A UrsaMU plugin");
-      const version = getRes("Version",      "1.0.0");
-      const author  = getRes("Author",       "");
-      if (!name) { console.log("Aborted."); break; }
+      const name = getRes("Plugin Name");
+      const desc = getRes("Description", "A UrsaMU plugin");
+      const version = getRes("Version", "1.0.0");
+      const author = getRes("Author", "");
+      if (!name) {
+        console.log("Aborted.");
+        break;
+      }
       await runCommand("create.ts", [
-        "plugin", name, "--standalone", "--non-interactive",
+        "plugin",
+        name,
+        "--standalone",
+        "--non-interactive",
         `--game-desc=${desc}`,
-        `--telnet-port=${version}`,   // re-uses flag slot for version
-        `--game-name=${author}`,      // re-uses flag slot for author
+        `--telnet-port=${version}`, // re-uses flag slot for version
+        `--game-name=${author}`, // re-uses flag slot for author
       ]);
       break;
     }
@@ -115,7 +127,9 @@ Select an action:
 
       const pChoice = getRes("Selection", "1");
       switch (pChoice) {
-        case "1": await runCommand("plugin.ts", ["list"]); break;
+        case "1":
+          await runCommand("plugin.ts", ["list"]);
+          break;
         case "2": {
           const url = getRes("GitHub URL");
           if (url) await runCommand("plugin.ts", ["install", url]);
@@ -136,7 +150,8 @@ Select an action:
           if (name) await runCommand("plugin.ts", ["info", name]);
           break;
         }
-        default: console.log("Invalid selection.");
+        default:
+          console.log("Invalid selection.");
       }
       break;
     }
@@ -172,7 +187,7 @@ Select an action:
 
 // ─── command dispatch ─────────────────────────────────────────────────────────
 
-const command  = args._[0];
+const command = args._[0];
 const restArgs = args._.slice(1).map(String);
 
 switch (command) {
@@ -262,12 +277,12 @@ async function runCommand(scriptName: string, scriptArgs: string[]) {
 
   const cmd = new Deno.Command(Deno.execPath(), {
     args: ["run", "-A", scriptPath, ...scriptArgs],
-    stdin:  "inherit",
+    stdin: "inherit",
     stdout: "inherit",
     stderr: "inherit",
   });
 
-  const proc   = cmd.spawn();
+  const proc = cmd.spawn();
   const status = await proc.status;
   if (!status.success) Deno.exit(status.code);
 }

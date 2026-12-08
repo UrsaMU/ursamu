@@ -48,8 +48,24 @@ export function fallbackDef(name: string): LangDef {
     mode: "phoneme",
     description: `Default generated language for ${name}`,
     onsets: [
-      "b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p",
-      "r", "s", "t", "v", "w", "y",
+      "b",
+      "c",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "m",
+      "n",
+      "p",
+      "r",
+      "s",
+      "t",
+      "v",
+      "w",
+      "y",
     ],
     nuclei: ["a", "e", "i", "o", "u"],
     codas: ["t", "s", "n", "r", "m", ""],
@@ -65,8 +81,7 @@ export function langDefFor(active: string): LangDef {
 
 export function connectedListeners(u: IUrsamuSDK): IDBObj[] {
   return (u.here.contents ?? []).filter(
-    (o: IDBObj) =>
-      o.flags.has("connected") && o.id !== u.me.id,
+    (o: IDBObj) => o.flags.has("connected") && o.id !== u.me.id,
   );
 }
 

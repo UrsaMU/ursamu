@@ -7,8 +7,12 @@ import { checkSmartgunLink, hasSmartgunLink } from "../engine/smartgun.ts";
 import type { ICyberware } from "../db/schemas.ts";
 
 const cw = (name: string): ICyberware => ({
-  id: name, name, category: "neuralware", hl: 0,
-  installType: "clinic", installedAt: 0,
+  id: name,
+  name,
+  category: "neuralware",
+  hl: 0,
+  installType: "clinic",
+  installedAt: 0,
 });
 
 describe("checkSmartgunLink()", () => {
@@ -20,7 +24,8 @@ describe("checkSmartgunLink()", () => {
 
   it("allows smart ammo cleanly when Smartgun Link is installed", () => {
     const r = checkSmartgunLink(
-      { cyberware: [cw("smartgun_link")] }, "smart",
+      { cyberware: [cw("smartgun_link")] },
+      "smart",
     );
     assertEquals(r.allowed, true);
     assertEquals(r.penalty, 0);

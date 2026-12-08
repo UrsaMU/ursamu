@@ -16,9 +16,15 @@ function makeServer(): ICoreServer {
           log("info", "server:transport-started", { name: t.name });
         } catch (e: unknown) {
           if (t.optional) {
-            log("warn", "server:transport-start-skipped", { name: t.name, error: String(e) });
+            log("warn", "server:transport-start-skipped", {
+              name: t.name,
+              error: String(e),
+            });
           } else {
-            log("error", "server:transport-start-failed", { name: t.name, error: String(e) });
+            log("error", "server:transport-start-failed", {
+              name: t.name,
+              error: String(e),
+            });
             throw e;
           }
         }
@@ -29,9 +35,14 @@ function makeServer(): ICoreServer {
       for (let i = _transports.length - 1; i >= 0; i--) {
         try {
           await _transports[i].stop();
-          log("info", "server:transport-stopped", { name: _transports[i].name });
+          log("info", "server:transport-stopped", {
+            name: _transports[i].name,
+          });
         } catch (e: unknown) {
-          log("error", "server:transport-stop-failed", { name: _transports[i].name, error: String(e) });
+          log("error", "server:transport-stop-failed", {
+            name: _transports[i].name,
+            error: String(e),
+          });
         }
       }
     },
@@ -44,16 +55,21 @@ export function createServer(): ICoreServer {
 
 export type { ICoreServer, ITransport } from "./types.ts";
 export {
-  websocketTransport,
-  handleWebSocketConnection,
-  clampTermWidth,
-  clampTermHeight,
   applySessionTermSize,
+  clampTermHeight,
+  clampTermWidth,
+  handleWebSocketConnection,
+  websocketTransport,
 } from "./websocket.ts";
-export { telnetTransport, parseNawsBytes, stripIacBytes, accumulateNaws } from "./telnet.ts";
 export {
-  httpTransport,
-  registerRoute,
-  registerFallback,
+  accumulateNaws,
+  parseNawsBytes,
+  stripIacBytes,
+  telnetTransport,
+} from "./telnet.ts";
+export {
   formatRemoteAddr,
+  httpTransport,
+  registerFallback,
+  registerRoute,
 } from "./http.ts";

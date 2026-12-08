@@ -3,10 +3,7 @@
  */
 import { assertEquals } from "@std/assert";
 import { dbojs } from "../src/world/dbobjs.ts";
-import {
-  getAttribute,
-  getAttributeValue,
-} from "../src/world/get-attribute.ts";
+import { getAttribute, getAttributeValue } from "../src/world/get-attribute.ts";
 import type { IDBOBJ } from "../src/world/types.ts";
 import { runSoftcodeSimple } from "../src/softcode/engine.ts";
 import "../src/softcode/stdlib/index.ts";

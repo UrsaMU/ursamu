@@ -59,6 +59,18 @@ export function setTemplate(c: ICinChar, input: string): string | null {
   if (!t || t.slug === "mortal") return `Unknown template: ${input}`;
   const newQ = templateQualitySlug(t.slug);
   if (!newQ) return `Template ${t.name} has no Quality mapping.`;
+  // Drop the previous package: its granted traits and its weakness text
+  // belong to the old template, not to the character.
+  const prev = c.template ? templateDef(c.template) : undefined;
+  if (prev && prev.slug !== t.slug) {
+    for (const inc of prev.includes ?? []) {
+      const e = c.qualities.find((x) => x.slug === inc.slug);
+      if (e?.granted) removeEntry(c, inc.slug);
+    }
+    if (prev.weaknesses && c.weaknesses === prev.weaknesses) {
+      c.weaknesses = "";
+    }
+  }
   for (const oldQ of Object.values(TEMPLATE_QUALITY)) {
     if (oldQ !== newQ) removeEntry(c, oldQ);
   }

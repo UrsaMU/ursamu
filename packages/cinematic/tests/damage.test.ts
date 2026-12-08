@@ -1,11 +1,7 @@
 /** Damage resolution order + equipment data tests. */
 import { assertEquals } from "@std/assert";
-import {
-  TYPE_MULT,
-  baseDamage,
-  resolveDamage,
-} from "../src/damage.ts";
-import { ARMOR, WEAPONS, armorDef, weaponDef } from "../src/data.ts";
+import { baseDamage, resolveDamage, TYPE_MULT } from "../src/damage.ts";
+import { ARMOR, armorDef, weaponDef, WEAPONS } from "../src/data.ts";
 import { armorAttrs, weaponAttrs } from "../commands/gear.ts";
 
 Deno.test("baseDamage — formulas vs fixed", () => {

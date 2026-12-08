@@ -4,8 +4,8 @@
 import { assertEquals, assertExists } from "@std/assert";
 import {
   actorToView,
-  createCprEncounter,
   cprEncounterStore,
+  createCprEncounter,
   initCprCombat,
   makeCprPorts,
   removeCprCombat,

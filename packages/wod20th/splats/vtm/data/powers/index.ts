@@ -124,7 +124,10 @@ export function powersForPath(path: string): IPowerDef[] {
  * bought in the path itself, capped at school-1 until the school hits 5.
  */
 export function pathDots(
-  char: { disciplines?: Record<string, number>; primaryPaths?: Record<string, string> },
+  char: {
+    disciplines?: Record<string, number>;
+    primaryPaths?: Record<string, string>;
+  },
   power: IPowerDef,
 ): number {
   if (!power.path) return discDots(char.disciplines, power.discipline);

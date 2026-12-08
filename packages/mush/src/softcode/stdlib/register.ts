@@ -23,7 +23,10 @@ register("setr", (a, ctx) => {
 /**
  * r(register) — read a local register value.
  */
-register("r", (a, ctx) => Promise.resolve(ctx.registers.get(a[0] ?? "0") ?? ""));
+register(
+  "r",
+  (a, ctx) => Promise.resolve(ctx.registers.get(a[0] ?? "0") ?? ""),
+);
 
 // Note: localize() is registered as a lazy FunctionImpl in ursamu-engine.ts
 // so it has access to un-evaluated thunks and can properly isolate registers.

@@ -6,22 +6,15 @@
  */
 import { shouldResolveEncounter } from "./encounter.ts";
 import type { Encounter, Participant } from "./types.ts";
+import { type BrainCtx, decideAction, isManualAiKey } from "./brains.ts";
 import {
-  decideAction,
-  isManualAiKey,
-  type BrainCtx,
-} from "./brains.ts";
-import {
-  requireCombatPorts,
   type CombatAction,
   type CombatActionResult,
   type CombatActorView,
   type CombatPorts,
+  requireCombatPorts,
 } from "./ports.ts";
-import {
-  getEncounterStore,
-  type EncounterStore,
-} from "./store.ts";
+import { type EncounterStore, getEncounterStore } from "./store.ts";
 import { getCombatConfig } from "./config.ts";
 import { applyActionResult } from "./action-result.ts";
 
@@ -140,8 +133,7 @@ export async function runCombatAction(
     : typeof view.meta?.weapon === "string"
     ? String(view.meta.weapon)
     : "";
-  const banner =
-    `%cw${"=".repeat(60)}%cn\r\n` +
+  const banner = `%cw${"=".repeat(60)}%cn\r\n` +
     `  %ch%cy${slot.name}%cn%cw's turn%cn` +
     (wpn ? `  %cw[%cn%cc${wpn}%cn%cw]%cn` : "") +
     `  %cw(R${enc.round})%cn\r\n` +
@@ -258,9 +250,7 @@ export async function advanceTurnSmart(
       : undefined;
     const tags = [
       ...(view.tags ?? []),
-      ...(wpnTag && !(view.tags ?? []).some((t) =>
-          t.startsWith("weapon:")
-        )
+      ...(wpnTag && !(view.tags ?? []).some((t) => t.startsWith("weapon:"))
         ? [wpnTag]
         : []),
     ];

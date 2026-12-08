@@ -59,8 +59,7 @@ export const THAUMATURGY_RITUALS: readonly IRitualDef[] = [
     effect: "flag",
     flagKey: "bloodRush",
     flagValue: true,
-    blurb:
-      "Resist hunger-based frenzy for up to one hour without feeding.",
+    blurb: "Resist hunger-based frenzy for up to one hour without feeding.",
     components: "Fang of a predatory animal carried on your person.",
     book: "V20 p.230",
   }),
@@ -278,8 +277,7 @@ export const THAUMATURGY_RITUALS: readonly IRitualDef[] = [
     level: 2,
     bloodCost: 1,
     effect: "roll_pose",
-    blurb:
-      "Imbue a small object with 1 BP, released on mental command.",
+    blurb: "Imbue a small object with 1 BP, released on mental command.",
     components: "An object small enough to carry in both hands.",
     book: "V20 p.234",
   }),
@@ -472,7 +470,8 @@ export const THAUMATURGY_RITUALS: readonly IRitualDef[] = [
     flagValue: true,
     blurb:
       "Heart turns to stone: stake-immune, but Conscience/Empathy drop to 1 and Social pools halve.",
-    components: "Lie naked on stone; a candle burns down over your heart (1 agg).",
+    components:
+      "Lie naked on stone; a candle burns down over your heart (1 agg).",
     book: "V20 p.238",
   }),
   r({
@@ -485,7 +484,8 @@ export const THAUMATURGY_RITUALS: readonly IRitualDef[] = [
     effect: "roll_pose",
     blurb:
       "Enchant a stake that animates and attacks on command (5 combat turns/success).",
-    components: "Stake from a tree nourished on the dead; wax-sealed nightshade twine.",
+    components:
+      "Stake from a tree nourished on the dead; wax-sealed nightshade twine.",
     book: "V20 p.238",
   }),
   r({
@@ -526,7 +526,8 @@ export const THAUMATURGY_RITUALS: readonly IRitualDef[] = [
     effect: "roll_pose",
     blurb:
       "Create a talisman: +2 dice primary path, +1 ritual rolls, +1 to hit.",
-    components: "A rigid yard-long object; 1 BP/night; Int+Occult extended (20 successes).",
+    components:
+      "A rigid yard-long object; 1 BP/night; Int+Occult extended (20 successes).",
     book: "V20 p.239",
   }),
   r({
@@ -551,7 +552,8 @@ export const THAUMATURGY_RITUALS: readonly IRitualDef[] = [
     effect: "opposed",
     blurb:
       "Curse: subject's Stamina and Fortitude drop to 1 for one night (elders keep some).",
-    components: "Subject's true name inscribed on paper, used to cut yourself, burned.",
+    components:
+      "Subject's true name inscribed on paper, used to cut yourself, burned.",
     book: "V20 p.240",
   }),
   r({
@@ -716,7 +718,8 @@ export const NECROMANCY_RITUALS: readonly IRitualDef[] = [
     flagValue: true,
     blurb:
       "Replace your eye with a corpse's: permanent Shroudsight; -1 Appearance.",
-    components: "An eye from a corpse whose soul became a ghost; incense; new moon.",
+    components:
+      "An eye from a corpse whose soul became a ghost; incense; new moon.",
     book: "V20 p.179",
   }),
   r({
@@ -766,8 +769,7 @@ export const NECROMANCY_RITUALS: readonly IRitualDef[] = [
     bloodCost: 0,
     castTime: "2 hours",
     effect: "roll_pose",
-    blurb:
-      "Let a ghost communicate with a living relative for one hour.",
+    blurb: "Let a ghost communicate with a living relative for one hour.",
     components: "Colored sands and ocean salt poured in a precise pattern.",
     book: "V20 p.180",
   }),
@@ -806,7 +808,8 @@ export const NECROMANCY_RITUALS: readonly IRitualDef[] = [
     effect: "roll_pose",
     blurb:
       "Send the dead to haunt an enemy's dreams, driving them slowly insane.",
-    components: "A personal possession of the target's, coated in blood and burned; drums of human skin.",
+    components:
+      "A personal possession of the target's, coated in blood and burned; drums of human skin.",
     book: "V20 p.180",
   }),
   r({
@@ -817,8 +820,7 @@ export const NECROMANCY_RITUALS: readonly IRitualDef[] = [
     bloodCost: 0,
     castTime: "3 hours",
     effect: "roll_pose",
-    blurb:
-      "Attune a ghost's finger bone to locate one of its fetters.",
+    blurb: "Attune a ghost's finger bone to locate one of its fetters.",
     components: "A finger bone of the ghost; a chip of gravestone.",
     book: "V20 p.181",
   }),
@@ -832,8 +834,7 @@ export const NECROMANCY_RITUALS: readonly IRitualDef[] = [
     effect: "flag",
     flagKey: "tempestaScudo",
     flagValue: true,
-    blurb:
-      "Fast ward: ghosts within your blood circle act at +2 difficulty.",
+    blurb: "Fast ward: ghosts within your blood circle act at +2 difficulty.",
     components: "Bite your own lip (1 bashing) and spit blood in a circle.",
     book: "V20 p.181",
   }),
@@ -849,7 +850,8 @@ export const NECROMANCY_RITUALS: readonly IRitualDef[] = [
     effect: "roll_pose",
     blurb:
       "Craft a spirit-linked doll: injuring it deals 6 dice bashing; destroying it, 6 dice lethal.",
-    components: "Handcrafted doll painted with your blood, dressed in the victim's unwashed clothing.",
+    components:
+      "Handcrafted doll painted with your blood, dressed in the victim's unwashed clothing.",
     book: "V20 p.181",
   }),
   r({
@@ -861,7 +863,8 @@ export const NECROMANCY_RITUALS: readonly IRitualDef[] = [
     effect: "roll_pose",
     blurb:
       "Create a 'devil stick' that drains a ghost's Passion and deals agg to the walking dead.",
-    components: "A leg bone removed from a living donor, dipped in rune-inscribed lead.",
+    components:
+      "A leg bone removed from a living donor, dipped in rune-inscribed lead.",
     book: "V20 p.181",
   }),
   r({
@@ -928,7 +931,8 @@ export const NECROMANCY_RITUALS: readonly IRitualDef[] = [
     effect: "roll_pose",
     blurb:
       "A blood-stained rag in a severed hand rots the victim alive, health level by health level.",
-    components: "Rag stained with the victim's blood, sweat, or tears; a freshly severed hand.",
+    components:
+      "Rag stained with the victim's blood, sweat, or tears; a freshly severed hand.",
     book: "V20 p.183",
   }),
   r({

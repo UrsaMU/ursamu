@@ -15,7 +15,10 @@ export function boonSlug(boon: string): string {
 }
 
 /** Match a user-supplied slug against a list of totem-boon strings. */
-export function findBoonInList(boons: string[] | undefined, slug: string): string | null {
+export function findBoonInList(
+  boons: string[] | undefined,
+  slug: string,
+): string | null {
   if (!boons || boons.length === 0) return null;
   const want = boonSlug(slug);
   for (const b of boons) {

@@ -2,10 +2,8 @@
 
 Show server boot time, current time, and runtime.
 
-SYNTAX
-  +uptime
+SYNTAX +uptime
 
-EXAMPLES
-  +uptime
+EXAMPLES +uptime
 
 SEE ALSO: @stats, +motd

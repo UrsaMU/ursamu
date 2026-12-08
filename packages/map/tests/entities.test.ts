@@ -1,7 +1,7 @@
 import { assertEquals } from "@std/assert";
 
 import { validateEntity } from "../entities.ts";
-import { MAX_VISION, type MapEntity } from "../schemas.ts";
+import { type MapEntity, MAX_VISION } from "../schemas.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -23,17 +23,21 @@ Deno.test("validateEntity: accepts all optional fields omitted", OPTS, () => {
   assertEquals(validateEntity(base()), true);
 });
 
-Deno.test("validateEntity: accepts all optional fields present and valid", OPTS, () => {
-  const e = base({
-    factionId: "republic",
-    containerId: "#42",
-    controllerId: "#99",
-    status: "advancing through brush",
-    hidden: true,
-    lastDock: "#100",
-  });
-  assertEquals(validateEntity(e), true);
-});
+Deno.test(
+  "validateEntity: accepts all optional fields present and valid",
+  OPTS,
+  () => {
+    const e = base({
+      factionId: "republic",
+      containerId: "#42",
+      controllerId: "#99",
+      status: "advancing through brush",
+      hidden: true,
+      lastDock: "#100",
+    });
+    assertEquals(validateEntity(e), true);
+  },
+);
 
 Deno.test("validateEntity: rejects empty id", OPTS, () => {
   assertEquals(validateEntity(base({ id: "" })), false);

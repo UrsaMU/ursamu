@@ -6,7 +6,8 @@
     "qualityPoints": 10,
     "drawbackPoints": 10,
     "skillPoints": 15,
-    "dramaPoints": 20
+    "dramaPoints": 20,
+    "source": "supplement Ch.1"
   },
   {
     "slug": "hero",
@@ -15,7 +16,8 @@
     "qualityPoints": 20,
     "drawbackPoints": 10,
     "skillPoints": 20,
-    "dramaPoints": 10
+    "dramaPoints": 10,
+    "source": "supplement Ch.1"
   },
   {
     "slug": "experienced",
@@ -24,6 +26,7 @@
     "qualityPoints": 25,
     "drawbackPoints": 10,
     "skillPoints": 40,
-    "dramaPoints": 20
+    "dramaPoints": 20,
+    "source": "supplement Ch.1"
   }
 ]

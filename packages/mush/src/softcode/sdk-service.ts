@@ -22,7 +22,12 @@ export interface SDKContext {
   target?: SDKObject;
   location?: string;
   state: Record<string, unknown>;
-  cmd?: { name: string; original?: string; args: string[]; switches?: string[] };
+  cmd?: {
+    name: string;
+    original?: string;
+    args: string[];
+    switches?: string[];
+  };
   socketId?: string;
   [key: string]: unknown;
 }
@@ -48,10 +53,10 @@ export class SDKService {
     return {
       ...context,
       state: context.state,
-      me:    context.me || { id: context.id },
-      here:  context.here || { id: context.location || "limbo" },
+      me: context.me || { id: context.id },
+      here: context.here || { id: context.location || "limbo" },
       target: context.target,
-      cmd:   context.cmd || { name: "", args: [] },
+      cmd: context.cmd || { name: "", args: [] },
     };
   }
 
@@ -60,9 +65,9 @@ export class SDKService {
 
     if (fetchContents) {
       const { dbojs } = await import("../world/dbobjs.ts");
-      const contents  = await dbojs.query({ location: obj.id });
+      const contents = await dbojs.query({ location: obj.id });
       sdkObj.contents = await Promise.all(
-        contents.map(c => this.hydrate(c as IDBOBJ)),
+        contents.map((c) => this.hydrate(c as IDBOBJ)),
       );
     }
 

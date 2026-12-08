@@ -4,9 +4,13 @@
 import { assertEquals, assertMatch } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { isPrivateIp, chooseFetchTarget } from "../src/url-safety.ts";
+import { chooseFetchTarget, isPrivateIp } from "../src/url-safety.ts";
 
-function mockU(sw: string, arg: string, flags: string[] = ["player", "admin"]): { u: IUrsamuSDK; sent: string[] } {
+function mockU(
+  sw: string,
+  arg: string,
+  flags: string[] = ["player", "admin"],
+): { u: IUrsamuSDK; sent: string[] } {
   const sent: string[] = [];
   const u = {
     me: {
@@ -17,8 +21,15 @@ function mockU(sw: string, arg: string, flags: string[] = ["player", "admin"]): 
       location: "1",
       contents: [],
     },
-    cmd: { name: "@wiki", original: `@wiki/${sw} ${arg}`, args: [sw, arg], switches: [sw] },
-    send: (msg: string) => { sent.push(msg); },
+    cmd: {
+      name: "@wiki",
+      original: `@wiki/${sw} ${arg}`,
+      args: [sw, arg],
+      switches: [sw],
+    },
+    send: (msg: string) => {
+      sent.push(msg);
+    },
     util: {
       stripSubs: (s: string) => s,
       displayName: (o: { name?: string }) => o.name ?? "",
@@ -29,7 +40,8 @@ function mockU(sw: string, arg: string, flags: string[] = ["player", "admin"]): 
 
 describe("remote wiki asset fetching — smoke tests", () => {
   it("chooseFetchTarget preserves https URL for remote wiki assets", () => {
-    const remoteUrl = "https://raw.githubusercontent.com/UrsaMU/wiki-plugin/main/README.md";
+    const remoteUrl =
+      "https://raw.githubusercontent.com/UrsaMU/wiki-plugin/main/README.md";
     const target = chooseFetchTarget(new URL(remoteUrl), ["185.199.108.133"]);
     assertEquals(target.fetchUrl, remoteUrl);
     assertEquals(target.hostHeader, undefined);
@@ -43,7 +55,8 @@ describe("remote wiki asset fetching — smoke tests", () => {
   });
 
   it("live fetch smoke test for public HTTPS asset succeeds", async () => {
-    const remoteUrl = "https://raw.githubusercontent.com/UrsaMU/wiki-plugin/main/README.md";
+    const remoteUrl =
+      "https://raw.githubusercontent.com/UrsaMU/wiki-plugin/main/README.md";
     const parsed = new URL(remoteUrl);
     const addrs = await Deno.resolveDns(parsed.hostname, "A").catch(() => []);
     assertEquals(addrs.length > 0, true);

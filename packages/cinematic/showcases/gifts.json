@@ -1,0 +1,34 @@
+{
+  "key": "gifts",
+  "label": "Supernatural gifts: purchase, conferral, grants",
+  "steps": [
+    { "cmd": "+chargen/start" },
+    { "cmd": "+chargen/type hero" },
+    { "cmd": "+stat strength=2" },
+    { "cmd": "+stat dexterity=2" },
+    { "cmd": "+stat constitution=2" },
+    { "cmd": "+stat intelligence=2" },
+    { "cmd": "+stat perception=2" },
+    { "cmd": "+stat willpower=2" },
+    {
+      "cmd": "+quality vampire",
+      "note": "level 1 — 12 points, package staged"
+    },
+    {
+      "cmd": "+quality master-vampire",
+      "note": "restricted — staff grant only (5 points)"
+    },
+    { "cmd": "+skill kung-fu=2" },
+    { "cmd": "+chargen/submit" },
+    { "cmd": "+chargen/approve Riley", "note": "approval confers the gift" },
+    { "cmd": "+gift", "note": "ledger shows conferral" },
+    {
+      "cmd": "+gift/grant Riley=psychic-feeding",
+      "note": "mid-game gift — 3 points charged"
+    },
+    { "cmd": "+gift", "note": "both gifts listed" },
+    { "cmd": "+gift/revoke Riley=psychic-feeding", "note": "revocation" },
+    { "cmd": "+gift", "note": "ledger clean again" },
+    { "cmd": "+sheet", "note": "template bonuses live" }
+  ]
+}

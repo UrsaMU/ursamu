@@ -1,23 +1,32 @@
 import { addCmd } from "../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../commands/types.ts";
-import { log, send, DBO } from "@ursamu/core";
-import { dbojs, chans, counters } from "../world/dbobjs.ts";
+import { DBO, log, send } from "@ursamu/core";
+import { chans, counters, dbojs } from "../world/dbobjs.ts";
 
 // mail-plugin owns "mail.messages" — access directly to avoid plugin coupling
 const mailDb = new DBO<{ id: string }>("mail.messages");
 
 // Track loaded plugins for reload
-type IPlugin = { name: string; version?: string; init?(): unknown; remove?(): Promise<void> | void };
+type IPlugin = {
+  name: string;
+  version?: string;
+  init?(): unknown;
+  remove?(): Promise<void> | void;
+};
 let _loadedPlugins: IPlugin[] = [];
 export function setLoadedPlugins(plugins: IPlugin[]): void {
   _loadedPlugins = plugins;
 }
 
 export async function execReload(u: IUrsamuSDK): Promise<void> {
-  const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-  if (!isAdmin) { u.send("Permission denied."); return; }
+  const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard") ||
+    u.me.flags.has("superuser");
+  if (!isAdmin) {
+    u.send("Permission denied.");
+    return;
+  }
 
-  const sw   = (u.cmd.args[0] || "").trim().toLowerCase();
+  const sw = (u.cmd.args[0] || "").trim().toLowerCase();
   const name = (u.cmd.args[1] || "").trim().toLowerCase();
   const results: string[] = [];
 
@@ -34,41 +43,59 @@ export async function execReload(u: IUrsamuSDK): Promise<void> {
       break;
 
     case "config":
-      results.push("Config reload requires engine access — use @shutdown/@reboot to apply changes.");
+      results.push(
+        "Config reload requires engine access — use @shutdown/@reboot to apply changes.",
+      );
       break;
 
     case "text":
-      results.push("Text file reload requires engine access — use @shutdown/@reboot to apply changes.");
+      results.push(
+        "Text file reload requires engine access — use @shutdown/@reboot to apply changes.",
+      );
       break;
 
     case "cmds":
-      results.push("Command reload requires engine access — use @shutdown/@reboot to apply changes.");
+      results.push(
+        "Command reload requires engine access — use @shutdown/@reboot to apply changes.",
+      );
       break;
 
     case "plugins":
       if (_loadedPlugins.length === 0) {
-        results.push("No plugins tracked. Use @reload/all to trigger a full restart.");
+        results.push(
+          "No plugins tracked. Use @reload/all to trigger a full restart.",
+        );
         break;
       }
-      results.push(`%chPlugins:%cn ${_loadedPlugins.map(p => p.name).join(", ")} — use @reload/all to restart.`);
+      results.push(
+        `%chPlugins:%cn ${
+          _loadedPlugins.map((p) => p.name).join(", ")
+        } — use @reload/all to restart.`,
+      );
       break;
 
     case "plugin":
       if (!name) {
         results.push("Usage: @reload/plugin <name>");
-        results.push(`Loaded: ${_loadedPlugins.map(p => p.name).join(", ") || "none"}`);
+        results.push(
+          `Loaded: ${_loadedPlugins.map((p) => p.name).join(", ") || "none"}`,
+        );
         break;
       }
       {
-        const plugin = _loadedPlugins.find(p => p.name.toLowerCase() === name);
+        const plugin = _loadedPlugins.find((p) =>
+          p.name.toLowerCase() === name
+        );
         if (!plugin) {
-          const names = _loadedPlugins.map(p => p.name).join(", ") || "none";
+          const names = _loadedPlugins.map((p) => p.name).join(", ") || "none";
           results.push(`Plugin "%ch${name}%cn" not found. Loaded: ${names}`);
           break;
         }
         try {
           if (plugin.remove) await plugin.remove();
-          results.push(`%chPlugin "%cn${plugin.name}%ch":%cn unloaded. Use @reload/all for full restart.`);
+          results.push(
+            `%chPlugin "%cn${plugin.name}%ch":%cn unloaded. Use @reload/all for full restart.`,
+          );
         } catch (e: unknown) {
           results.push(`%crPlugin "${name}" unload failed:%cn ${e}`);
         }
@@ -78,8 +105,8 @@ export async function execReload(u: IUrsamuSDK): Promise<void> {
     default:
       results.push(
         `Unknown switch "/${sw}". ` +
-        `Valid: @reload, @reload/all, @reload/config, @reload/text, ` +
-        `@reload/cmds, @reload/plugins, @reload/plugin <name>`
+          `Valid: @reload, @reload/all, @reload/config, @reload/text, ` +
+          `@reload/cmds, @reload/plugins, @reload/plugin <name>`,
       );
   }
 
@@ -88,14 +115,20 @@ export async function execReload(u: IUrsamuSDK): Promise<void> {
 
 export async function execNuke(u: IUrsamuSDK): Promise<void> {
   const isSuperuser = u.me.flags.has("superuser");
-  if (!isSuperuser) { u.send("Permission denied."); return; }
+  if (!isSuperuser) {
+    u.send("Permission denied.");
+    return;
+  }
 
   const confirm = (u.cmd.args[0] || "").trim().toLowerCase();
   const socketId = u.socketId || "";
 
   if (confirm !== "confirm") {
     send([socketId], "%ch%cr--- WARNING ---%cn");
-    send([socketId], "This will %ch%crPERMANENTLY DELETE%cn the entire database:");
+    send(
+      [socketId],
+      "This will %ch%crPERMANENTLY DELETE%cn the entire database:",
+    );
     send([socketId], "  - All players (except you — you'll be recreated)");
     send([socketId], "  - All rooms, things, and exits");
     send([socketId], "  - All channels");
@@ -108,7 +141,9 @@ export async function execNuke(u: IUrsamuSDK): Promise<void> {
 
   await log("warn", "NUKE_INITIATED", { actor: u.me.id });
 
-  u.here.broadcast("%ch%cr[SYSTEM]%cn Database nuke initiated. Server will restart momentarily.");
+  u.here.broadcast(
+    "%ch%cr[SYSTEM]%cn Database nuke initiated. Server will restart momentarily.",
+  );
 
   try {
     const objects = await dbojs.find({});
@@ -135,7 +170,10 @@ export async function execNuke(u: IUrsamuSDK): Promise<void> {
     return;
   }
 
-  send([socketId], "%ch%cgDatabase wiped.%cn Server will restart to reinitialize.");
+  send(
+    [socketId],
+    "%ch%cgDatabase wiped.%cn Server will restart to reinitialize.",
+  );
   send([socketId], "You will need to create a new superuser on restart.");
 
   const { markSoftReboot } = await import("../sys/reboot-flag.ts");

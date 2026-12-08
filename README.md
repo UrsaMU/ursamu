@@ -79,8 +79,11 @@ as `@ursamu/*`. Catalog:
 
 ## Work on the engine
 
-This repo is the monorepo, not a playable game. Scaffold a **local**
-game that points at the checkout:
+This repo is the monorepo, not a playable game. There is no root
+`src/` — engine code lives under `packages/mush/` and
+`packages/core/`. Tour: [MAP.md](MAP.md).
+
+Scaffold a **local** game that points at the checkout:
 
 ```bash
 git clone https://github.com/UrsaMU/ursamu.git
@@ -94,7 +97,7 @@ deno task test
 deno lint
 ```
 
-Contributing:
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) ·
 [docs/development/contributing.md](docs/development/contributing.md).
 
 ---
@@ -103,16 +106,17 @@ Contributing:
 
 | I want to… | Read |
 |------------|------|
+| Find my way around this repo | [MAP.md](MAP.md) |
 | Install / first hour | [installation](docs/guides/installation.md) |
 | Project layout / where plugins go | [project-layout](docs/guides/project-layout.md) |
 | Command reference | [commands](docs/guides/commands.md) |
 | Run or deploy | [deployment](docs/guides/deployment.md) |
 | Write a plugin | [plugins](docs/plugins/index.md) |
 | Use the REST API | [REST](docs/api/rest.md) |
+| Contribute / PR checks | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Theme the public site | [site design](packages/site/design.md) |
 | Theme staff `/admin` | [web design](packages/web/design.md) |
 | All guides | [docs/](docs/) |
-
 ---
 
 ## License

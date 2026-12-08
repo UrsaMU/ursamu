@@ -14,15 +14,14 @@
 import { assert, assertEquals, assertFalse } from "@std/assert";
 import { describe, it } from "jsr:@std/testing@^1.0.0/bdd";
 
-import {
-  getEqMeta,
-  isArmor,
-  isWeapon,
-  wieldedWeapons,
-} from "../core/eq.ts";
+import { getEqMeta, isArmor, isWeapon, wieldedWeapons } from "../core/eq.ts";
 
-const WEAR_SRC  = await Deno.readTextFile(new URL("../commands/wear.ts",  import.meta.url));
-const WIELD_SRC = await Deno.readTextFile(new URL("../commands/wield.ts", import.meta.url));
+const WEAR_SRC = await Deno.readTextFile(
+  new URL("../commands/wear.ts", import.meta.url),
+);
+const WIELD_SRC = await Deno.readTextFile(
+  new URL("../commands/wield.ts", import.meta.url),
+);
 
 // deno-lint-ignore no-explicit-any
 function item(name: string, state: Record<string, unknown>): any {
@@ -78,7 +77,9 @@ describe("/tdd-audit +wear / +remove / +wield / +sheathe", () => {
     // Source: both must have an explicit contents.some(c.id === item.id) gate
     // AFTER resolveCarriedItem and BEFORE the kind check, so an ambient
     // resolution to e.g. a floor item still fails the gate.
-    for (const [label, src] of [["wear", WEAR_SRC], ["wield", WIELD_SRC]] as const) {
+    for (
+      const [label, src] of [["wear", WEAR_SRC], ["wield", WIELD_SRC]] as const
+    ) {
       assert(
         /u\.me\.contents[\s\S]*?\.some\(/.test(src),
         `+${label} must verify item is in u.me.contents`,
@@ -91,8 +92,10 @@ describe("/tdd-audit +wear / +remove / +wield / +sheathe", () => {
       const armorIdx = src.indexOf("isArmor(item)");
       const weaponIdx = src.indexOf("isWeapon(item)");
       const kindIdx = label === "wear" ? armorIdx : weaponIdx;
-      assert(carryIdx > 0 && kindIdx > 0 && carryIdx < kindIdx,
-        `+${label}: carry gate must precede kind gate`);
+      assert(
+        carryIdx > 0 && kindIdx > 0 && carryIdx < kindIdx,
+        `+${label}: carry gate must precede kind gate`,
+      );
     }
   });
 
@@ -115,24 +118,30 @@ describe("/tdd-audit +wear / +remove / +wield / +sheathe", () => {
   it("W-5: +remove / +sheathe respond gracefully when already cleared", () => {
     // Source: both check the current flag and short-circuit with a message
     // BEFORE any $unset call (so they don't error or write redundantly).
-    assert(/!getEqMeta\(item\)\.worn/.test(WEAR_SRC),
-      "+remove must short-circuit if not currently worn");
+    assert(
+      /!getEqMeta\(item\)\.worn/.test(WEAR_SRC),
+      "+remove must short-circuit if not currently worn",
+    );
     assert(/You aren't wearing that/.test(WEAR_SRC));
 
-    assert(/!getEqMeta\(item\)\.wielded/.test(WIELD_SRC),
-      "+sheathe must short-circuit if not currently wielded");
+    assert(
+      /!getEqMeta\(item\)\.wielded/.test(WIELD_SRC),
+      "+sheathe must short-circuit if not currently wielded",
+    );
     assert(/You aren't wielding that/.test(WIELD_SRC));
 
     // And the inverse for +wear/+wield: don't re-write if already set.
     assert(/getEqMeta\(item\)\.worn[\s\S]{0,60}already wearing/.test(WEAR_SRC));
-    assert(/getEqMeta\(item\)\.wielded[\s\S]{0,60}already wielding/.test(WIELD_SRC));
+    assert(
+      /getEqMeta\(item\)\.wielded[\s\S]{0,60}already wielding/.test(WIELD_SRC),
+    );
   });
 
   // -- W-6 name resolution: exact first, then substring ----------------------
   it("W-6: findInContents prefers exact (case-insensitive) match before substring", () => {
-    const sword       = item("Sword",       { name: "Sword" });
-    const swordBroken = item("Sword;broken",{ name: "Sword;broken" });
-    const longsword   = item("Longsword",   { name: "Longsword" });
+    const sword = item("Sword", { name: "Sword" });
+    const swordBroken = item("Sword;broken", { name: "Sword;broken" });
+    const longsword = item("Longsword", { name: "Longsword" });
     const holder = { contents: [longsword, swordBroken, sword] };
 
     // 'sword' is an exact match for `sword` (and the first-alias of
@@ -142,8 +151,10 @@ describe("/tdd-audit +wear / +remove / +wield / +sheathe", () => {
     assert(hit, "must find something");
     // Whichever exact-name item comes first in contents wins -- but it MUST
     // be one of the exact matches, never 'Longsword' (substring-only).
-    assert(hit.id === swordBroken.id || hit.id === sword.id,
-      "exact-name match must beat the substring 'Longsword' hit");
+    assert(
+      hit.id === swordBroken.id || hit.id === sword.id,
+      "exact-name match must beat the substring 'Longsword' hit",
+    );
 
     // Substring fallback when no exact match present.
     const onlyLong = { contents: [longsword] };

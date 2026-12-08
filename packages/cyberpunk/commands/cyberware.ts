@@ -5,11 +5,11 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter, ICyberware } from "../db/schemas.ts";
 import {
-  getCyberware,
   cyberwareByCategory,
   displayCyberName,
-  installDV,
+  getCyberware,
   installCost,
+  installDV,
   slugCyberName,
 } from "../data/cyberware.ts";
 import { DBO } from "@ursamu/mush";
@@ -17,15 +17,15 @@ import type { IExtractedChrome } from "../db/schemas.ts";
 
 const chromeDB = new DBO<IExtractedChrome>("cpr.extracted_chrome");
 import {
-  rollVariableHL,
   applyHumanityLoss,
   cyberpsychosisSeverity,
+  rollVariableHL,
 } from "../engine/cyberpsychosis.ts";
 import { recalcDerived } from "../engine/character.ts";
 import {
-  emitCyberwareInstalled,
-  emitCyberpsychosisThreshold,
   emitCyberpsychosisReduced,
+  emitCyberpsychosisThreshold,
+  emitCyberwareInstalled,
 } from "../engine/emitters.ts";
 import {
   canInstallCyberware,
@@ -36,7 +36,20 @@ import {
   syncSubdermalSp,
 } from "../engine/cyberware-install.ts";
 import {
-  bar, div, hdr, lbl, val, acc, dim, ylw, ARR, ERR, OK, row, wrap, grid,
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  grid,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+  wrap,
+  ylw,
 } from "./chargen.ts";
 
 addCmd({
@@ -82,7 +95,10 @@ Examples:
       await sendCyberViewMaybeTarget(u, cpr, arg);
       return;
     }
-    if (sw === "list") { sendCyberList(u, arg); return; }
+    if (sw === "list") {
+      sendCyberList(u, arg);
+      return;
+    }
     if (sw === "install") {
       await installCyberware(u, cpr, arg);
       return;
@@ -184,7 +200,15 @@ function sendCyberView(
 }
 
 function sendCyberList(u: IUrsamuSDK, category: string): void {
-  const CATEGORIES = ["fashionware", "neuralware", "cyberoptics", "cyberaudio", "internal", "external", "cyberlimb"];
+  const CATEGORIES = [
+    "fashionware",
+    "neuralware",
+    "cyberoptics",
+    "cyberaudio",
+    "internal",
+    "external",
+    "cyberlimb",
+  ];
   if (!category) {
     u.send([
       bar(),
@@ -194,13 +218,18 @@ function sendCyberList(u: IUrsamuSDK, category: string): void {
       "",
       ...grid(CATEGORIES.map(acc), 4, "    "),
       div(),
-      `  ${dim("Type")} ${val("+cyber/list <category>")} ${dim("to browse items.")}`,
+      `  ${dim("Type")} ${val("+cyber/list <category>")} ${
+        dim("to browse items.")
+      }`,
       bar(),
     ].join("\r\n"));
     return;
   }
   const items = cyberwareByCategory(category);
-  if (items.length === 0) { u.send(`${ERR}No chrome found in category ${val(category)}.`); return; }
+  if (items.length === 0) {
+    u.send(`${ERR}No chrome found in category ${val(category)}.`);
+    return;
+  }
   const lines: string[] = [
     bar(),
     hdr(`CHROME -- ${category.toUpperCase()}`),
@@ -220,12 +249,22 @@ function sendCyberList(u: IUrsamuSDK, category: string): void {
   u.send(lines.join("\r\n"));
 }
 
-async function installCyberware(u: IUrsamuSDK, cpr: ICPRCharacter, cwName: string): Promise<void> {
+async function installCyberware(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  cwName: string,
+): Promise<void> {
   const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard");
   const isMedtech = cpr.role === "medtech";
-  if (!isAdmin && !isMedtech) { u.send(`${ERR}Only a ripperdoc (Medtech) or admin can install chrome.`); return; }
+  if (!isAdmin && !isMedtech) {
+    u.send(`${ERR}Only a ripperdoc (Medtech) or admin can install chrome.`);
+    return;
+  }
 
-  if (!cwName) { u.send(`${ARR}Specify chrome: ${val("+cyber/install <name>")}`); return; }
+  if (!cwName) {
+    u.send(`${ARR}Specify chrome: ${val("+cyber/install <name>")}`);
+    return;
+  }
 
   const cwNameClean = slugCyberName(cwName);
   const def = getCyberware(cwNameClean);
@@ -252,7 +291,8 @@ async function installCyberware(u: IUrsamuSDK, cpr: ICPRCharacter, cwName: strin
 
   const fee = installCost(def.installType);
   if (cpr.eurodollars < fee) {
-    u.send(`${ERR}Insufficient funds. Installation fee: ${val(fee)} eb.`); return;
+    u.send(`${ERR}Insufficient funds. Installation fee: ${val(fee)} eb.`);
+    return;
   }
 
   if (def.installType === "clinic" || def.installType === "hospital") {
@@ -265,14 +305,22 @@ async function installCyberware(u: IUrsamuSDK, cpr: ICPRCharacter, cwName: strin
 
     u.send([
       div(),
-      `  ${lbl("SURGERY ROLL:")} TECH(${val(tech)}) + Cybertech(${val(cybertech)}) + d10(${val(d10)}) = ${val(total)} vs DV ${val(dv)} ${acc(ARR)} ${success ? OK + "SUCCESS" : ERR + "FAILURE"}`,
+      `  ${lbl("SURGERY ROLL:")} TECH(${val(tech)}) + Cybertech(${
+        val(cybertech)
+      }) + d10(${val(d10)}) = ${val(total)} vs DV ${val(dv)} ${acc(ARR)} ${
+        success ? OK + "SUCCESS" : ERR + "FAILURE"
+      }`,
     ].join("\r\n"));
 
     // Fee is always spent (no refund on failure)
     await u.db.modify(u.me.id, "$inc", { "state.cpr.eurodollars": -fee });
 
     if (!success) {
-      u.send(`${ERR}Surgery failed. ${val(def.name.replace(/_/g, " "))} not installed. Fee of ${val(fee)} eb is non-refundable.`);
+      u.send(
+        `${ERR}Surgery failed. ${
+          val(def.name.replace(/_/g, " "))
+        } not installed. Fee of ${val(fee)} eb is non-refundable.`,
+      );
       return;
     }
   } else {
@@ -417,7 +465,11 @@ async function activateCyberware(
     const elapsed = Date.now() - lastUsed;
     if (elapsed < COOLDOWN_MS) {
       const remaining = Math.ceil((COOLDOWN_MS - elapsed) / 60_000);
-      u.send(`${ERR}Sandevistan is on cooldown. ${val(String(remaining))} minute(s) remaining.`);
+      u.send(
+        `${ERR}Sandevistan is on cooldown. ${
+          val(String(remaining))
+        } minute(s) remaining.`,
+      );
       return;
     }
     await u.db.modify(u.me.id, "$set", {
@@ -426,7 +478,9 @@ async function activateCyberware(
     });
     u.send([
       div(),
-      `  ${OK}${ylw("SANDEVISTAN ACTIVE")} -- ${lbl("+3 INITIATIVE")} on next roll.`,
+      `  ${OK}${ylw("SANDEVISTAN ACTIVE")} -- ${
+        lbl("+3 INITIATIVE")
+      } on next roll.`,
       `  ${dim("Cooldown: 1 hour.")}`,
       div(),
     ].join("\r\n"));
@@ -550,8 +604,8 @@ async function removeCyberware(
       u.send([
         div(),
         `  ${OK}Cleared orphan subdermal SP on ` +
-          `${val(subjectName)} ` +
-          `${dim("(no chrome row — SP pool only)")}`,
+        `${val(subjectName)} ` +
+        `${dim("(no chrome row — SP pool only)")}`,
         row("SUBDERMAL SP", dim("0")),
         div(),
       ].join("\r\n"));
@@ -624,15 +678,13 @@ async function removeCyberware(
   const removeLines: string[] = [
     div(),
     `  ${OK}Chrome removed from ${val(subjectName)}: ` +
-      `${val(displayCyberName(removed.name))}`,
+    `${val(displayCyberName(removed.name))}`,
     row("HL REFUNDED", val(recovered)),
     row("HL NOW", val(newHL)),
     row(
       "EMP",
       `${val(empAfter)} / ${dim(String(recalced.stats.empBase))}` +
-        (empBefore !== empAfter
-          ? `  ${dim(`(was ${empBefore})`)}`
-          : ""),
+        (empBefore !== empAfter ? `  ${dim(`(was ${empBefore})`)}` : ""),
     ),
   ];
   if (bodyDecrease > 0) {
@@ -662,8 +714,12 @@ async function removeCyberware(
       row(
         "PSYCHOSIS",
         `${ERR}${sev.toUpperCase()}  ` +
-          `${dim("still EMP 0 — strip more chrome or " +
-            "+cpr/hl <name>=0")}`,
+          `${
+            dim(
+              "still EMP 0 — strip more chrome or " +
+                "+cpr/hl <name>=0",
+            )
+          }`,
       ),
     );
   } else if (empBefore <= 0 && empAfter > 0) {
@@ -722,21 +778,19 @@ async function stripAllCyberware(
     );
   }
 
-  u.send([
-    div(),
-    `  ${OK}Stripped all chrome from ${val(subjectName)}`,
-    row("PIECES REMOVED", val(String(list.length))),
-    row("HL", `${val(oldHL)} → ${val(0)}`),
-    row(
-      "EMP",
-      `${val(empAfter)} / ${dim(String(empBase))}` +
-        (empBefore !== empAfter
-          ? `  ${dim(`(was ${empBefore})`)}`
-          : ""),
-    ),
-    empBefore <= 0 && empAfter > 0
-      ? row("PSYCHOSIS", `${OK}CLEARED`)
-      : "",
-    div(),
-  ].filter(Boolean).join("\r\n"));
+  u.send(
+    [
+      div(),
+      `  ${OK}Stripped all chrome from ${val(subjectName)}`,
+      row("PIECES REMOVED", val(String(list.length))),
+      row("HL", `${val(oldHL)} → ${val(0)}`),
+      row(
+        "EMP",
+        `${val(empAfter)} / ${dim(String(empBase))}` +
+          (empBefore !== empAfter ? `  ${dim(`(was ${empBefore})`)}` : ""),
+      ),
+      empBefore <= 0 && empAfter > 0 ? row("PSYCHOSIS", `${OK}CLEARED`) : "",
+      div(),
+    ].filter(Boolean).join("\r\n"),
+  );
 }

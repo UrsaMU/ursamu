@@ -2,12 +2,8 @@
  * +i / +inv <player> — inspect another player's carried items.
  */
 import { addCmd } from "../../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../../commands/types.ts";
-import {
-  lookAction,
-  renderListText,
-  sendListLayout,
-} from "../cmd-ui.ts";
+import type { IDBObj, IUrsamuSDK } from "../../commands/types.ts";
+import { lookAction, renderListText, sendListLayout } from "../cmd-ui.ts";
 
 function visibleItems(
   raw: IDBObj[],
@@ -71,8 +67,7 @@ export async function execPlusInv(u: IUrsamuSDK): Promise<void> {
   }
 
   const canEdit = await u.canEdit(u.me, target);
-  const sameRoom =
-    !!target.location &&
+  const sameRoom = !!target.location &&
     !!u.here?.id &&
     target.location === u.here.id;
   if (!sameRoom && !canEdit) {

@@ -4,24 +4,19 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
 import {
-  FRENZY_BEAST,
-  ROTSCHRECK,
   applyBeastOutcome,
   clearFrenzy,
+  FRENZY_BEAST,
   isFrenzied,
   isKindred,
   resistBeast,
+  ROTSCHRECK,
 } from "../core/kindred.ts";
 import { frenzyRemaining } from "../core/frenzy.ts";
 import { emitFrenzyCleared, emitFrenzyEntered } from "../hooks.ts";
-import { header, footer, frame } from "../core/format.ts";
+import { footer, frame, header } from "../core/format.ts";
 import { poseRoom } from "../core/poseRoom.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function listTable(
   title: string,
@@ -30,7 +25,9 @@ function listTable(
   const lines = [`  %ch${title}%cn`];
   for (const [key, t] of Object.entries(table)) {
     lines.push(
-      `  ${key.padEnd(14)}  diff ${String(t.difficulty).padStart(2)}  ${t.label}`,
+      `  ${key.padEnd(14)}  diff ${
+        String(t.difficulty).padStart(2)
+      }  ${t.label}`,
     );
   }
   return lines;

@@ -2,13 +2,11 @@ See also: +help player (overview)
 
 +COMLIST
 
-  List your channel aliases, mapped channel, title, and whether
-  each alias is on or off.
+List your channel aliases, mapped channel, title, and whether each alias is on
+or off.
 
-SYNTAX
-  comlist
+SYNTAX comlist
 
-EXAMPLES
-  comlist
+EXAMPLES comlist
 
 SEE ALSO: +help player/addcom, +help player/allcom

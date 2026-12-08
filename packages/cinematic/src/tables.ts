@@ -21,9 +21,7 @@ export function formatRoll(
   skill: string,
   r: IRollResult,
 ): string {
-  const verdict = r.sl > 0
-    ? y(`${r.sl} SL — ${r.label}`)
-    : `%crFailure%cn`;
+  const verdict = r.sl > 0 ? y(`${r.sl} SL — ${r.label}`) : `%crFailure%cn`;
   const mod = r.modifiers
     ? ` ${r.modifiers >= 0 ? "+" : ""}${r.modifiers}`
     : "";

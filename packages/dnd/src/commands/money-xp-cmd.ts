@@ -2,22 +2,19 @@
  * +money, +xp — purse and experience.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  getXpRequired,
-  addXp,
-} from "../stats/rules.ts";
+import { addXp, getXpRequired } from "../stats/rules.ts";
 import {
   addCoins,
-  spendCoins,
-  formatPurse,
   type Coin,
+  formatPurse,
+  spendCoins,
 } from "../stats/currency.ts";
 import {
-  sheetOf,
-  saveSheet,
   isStaff,
-  resolveTarget,
   purseNeedsSeed,
+  resolveTarget,
+  saveSheet,
+  sheetOf,
 } from "./rules-helpers.ts";
 
 const COINS: Coin[] = ["cp", "sp", "ep", "gp", "pp"];
@@ -40,8 +37,7 @@ addCmd({
   pattern: /^\+(?:money|coins|purse)(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+money [<player>] — Show purse.\n` +
+  help: `+money [<player>] — Show purse.\n` +
     `+money/add <n>[cp|sp|ep|gp|pp] [=player]\n` +
     `+money/spend <n>[coin] [=player]`,
   exec: async (u: IUrsamuSDK) => {
@@ -131,8 +127,7 @@ addCmd({
   pattern: /^\+xp(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+xp [<player>] — Show XP and next level threshold.\n` +
+  help: `+xp [<player>] — Show XP and next level threshold.\n` +
     `+xp/award <n> [=player] — Grant XP (staff).\n` +
     `+xp/set <n> [=player] — Set XP total (staff).`,
   exec: async (u: IUrsamuSDK) => {
@@ -156,9 +151,7 @@ addCmd({
     }
     const name = u.util.displayName(target, u.me);
     const next = getXpRequired((s.level || 1) + 1);
-    const nextStr = Number.isFinite(next)
-      ? String(next)
-      : "max";
+    const nextStr = Number.isFinite(next) ? String(next) : "max";
 
     if (!sw || sw === "view") {
       u.send(

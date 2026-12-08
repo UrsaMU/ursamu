@@ -1,7 +1,7 @@
 /**
  * Tests: Aimed shot, Called shot, and Autofire DV table (errata p.173)
  */
-import { assertEquals, assert } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1";
 import { resolveAttack } from "../engine/combat.ts";
 import {
   AUTOFIRE_DV,
@@ -15,38 +15,38 @@ import {
 // ---------------------------------------------------------------------------
 
 Deno.test("autofire DV: SMG values match errata", () => {
-  assertEquals(AUTOFIRE_DV.smg.close,   20);
-  assertEquals(AUTOFIRE_DV.smg.medium,  17);
-  assertEquals(AUTOFIRE_DV.smg.long,    20);
-  assertEquals(AUTOFIRE_DV.smg.vlong,   25);
+  assertEquals(AUTOFIRE_DV.smg.close, 20);
+  assertEquals(AUTOFIRE_DV.smg.medium, 17);
+  assertEquals(AUTOFIRE_DV.smg.long, 20);
+  assertEquals(AUTOFIRE_DV.smg.vlong, 25);
   assertEquals(AUTOFIRE_DV.smg.extreme, 30);
 });
 
 Deno.test("autofire DV: Assault Rifle values match errata", () => {
-  assertEquals(AUTOFIRE_DV.assault_rifle.close,   22);
-  assertEquals(AUTOFIRE_DV.assault_rifle.medium,  20);
-  assertEquals(AUTOFIRE_DV.assault_rifle.long,    17);
-  assertEquals(AUTOFIRE_DV.assault_rifle.vlong,   20);
+  assertEquals(AUTOFIRE_DV.assault_rifle.close, 22);
+  assertEquals(AUTOFIRE_DV.assault_rifle.medium, 20);
+  assertEquals(AUTOFIRE_DV.assault_rifle.long, 17);
+  assertEquals(AUTOFIRE_DV.assault_rifle.vlong, 20);
   assertEquals(AUTOFIRE_DV.assault_rifle.extreme, 25);
 });
 
 Deno.test("autofireClass: maps weapon types", () => {
-  assertEquals(autofireClass("smg"),    "smg");
-  assertEquals(autofireClass("rifle"),  "assault_rifle");
+  assertEquals(autofireClass("smg"), "smg");
+  assertEquals(autofireClass("rifle"), "assault_rifle");
   assertEquals(autofireClass("pistol"), null);
 });
 
 Deno.test("autofireDV: lookup helper returns table value", () => {
-  assertEquals(autofireDV("smg", "medium"),           17);
-  assertEquals(autofireDV("assault_rifle", "long"),   17);
+  assertEquals(autofireDV("smg", "medium"), 17);
+  assertEquals(autofireDV("assault_rifle", "long"), 17);
 });
 
 Deno.test("parseRangeBand: accepts aliases", () => {
-  assertEquals(parseRangeBand("close"),   "close");
-  assertEquals(parseRangeBand("M"),       "medium");
-  assertEquals(parseRangeBand("vlong"),   "vlong");
+  assertEquals(parseRangeBand("close"), "close");
+  assertEquals(parseRangeBand("M"), "medium");
+  assertEquals(parseRangeBand("vlong"), "vlong");
   assertEquals(parseRangeBand("extreme"), "extreme");
-  assertEquals(parseRangeBand("bogus"),   null);
+  assertEquals(parseRangeBand("bogus"), null);
 });
 
 // ---------------------------------------------------------------------------

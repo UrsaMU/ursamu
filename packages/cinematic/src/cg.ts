@@ -1,31 +1,33 @@
 /** +cg screens 1 & 7 + dispatch. Steps 2-6 live in cg-steps.ts. */
 import { divider, footer, header } from "@ursamu/mush";
 import { CHAR_TYPES, TEMPLATES } from "./data.ts";
-import { checkPrereqs } from "./validation.ts";
+import {
+  chargenWarnings,
+  checkPrereqs,
+  duplicateWeaknesses,
+  qualityBudget,
+  staffReviewItems,
+} from "./validation.ts";
+import { pendingGifts, weaknessNote } from "./gifts.ts";
 import { templateOf } from "./display.ts";
 import { TIERS, val } from "./display.ts";
-import {
-  attrSpent,
-  drawbackSpent,
-  qualitySpent,
-  skillSpent,
-} from "./rules.ts";
+import { attrSpent, drawbackSpent, qualitySpent, skillSpent } from "./rules.ts";
 import type { ICinChar } from "./types.ts";
 import {
-  DIV,
-  W,
   cap,
   cmdLine,
+  DIV,
   step2,
   step4,
   step5,
   stepType,
+  W,
 } from "./cg-steps.ts";
 import {
   step6 as stepSkills,
+  step6bg as stepBackground,
   step7 as stepPowers,
   step8 as stepStatus,
-  step6bg as stepBackground,
 } from "./cg-steps2.ts";
 
 const TIERS_ORDER = ["whitehat", "hero", "experienced"];
@@ -51,14 +53,15 @@ export function cgProblems(c: ICinChar): string[] {
   }
   if (!c.background) out.push("Background not set (+cg/background=).");
   for (const e of checkPrereqs(c, "").errors) out.push(e);
+  for (const e of duplicateWeaknesses(c)) out.push(e);
   return out;
 }
 
 function tierTable(): string[] {
   const lines = [
     `%ch${"TIERS".padEnd(13)}${"Attributes".padStart(6)}` +
-      `${"Qualities".padStart(13)}${"Skills".padStart(12)}` +
-      `${"Drama".padStart(9)}%cn`,
+    `${"Qualities".padStart(13)}${"Skills".padStart(12)}` +
+    `${"Drama".padStart(9)}%cn`,
   ];
   lines.push(DIV);
   for (const slug of TIERS_ORDER) {
@@ -89,11 +92,8 @@ function step1(c: ICinChar): string[] {
   lines.push(` TEMPLATES: ${TEMPLATES.map((t) => t.name).join(", ")}`);
   lines.push(
     ` Take Vampire or Lycanthrope as a Quality; the template follows.` +
-     
       ` Witches and` +
-      
       ` psychics` +
-      
       ` buy powers later.`,
   );
   lines.push("");
@@ -121,16 +121,27 @@ function review(c: ICinChar): string[] {
     );
   row("Attributes", attrSpent(c), t ? String(t.attrPoints) : "--");
   row("Skills", skillSpent(c), t ? String(t.skillPoints) : "--");
-  row("Qualities", qualitySpent(c), t ? String(t.qualityPoints) : "--");
+  row("Qualities", qualitySpent(c), t ? String(qualityBudget(c)) : "--");
   row("Drawbacks", drawbackSpent(c), "10");
   lines.push("");
+  const conferred = (c.gifts ?? []).map((g) => g.quality);
+  if (conferred.length) lines.push(` Gifts conferred: ${conferred.join(", ")}`);
+  const staged = pendingGifts(c);
+  if (staged.length) {
+    lines.push(` Gifts conferred at approval: ${staged.join(", ")}`);
+  }
+  const weak = weaknessNote(c);
+  if (weak) lines.push(` Staff check: ${weak}`);
   lines.push(`%chREVIEW%cn`);
   lines.push(DIV);
   const problems = cgProblems(c);
   if (problems.length === 0) lines.push(` Ready to submit.`);
   else for (const p of problems) lines.push(` - %cr${p}%cn`);
-  for (const w of checkPrereqs(c, "").warnings) {
+  for (const w of staffReviewItems(c)) {
     lines.push(` Staff review: ${w}`);
+  }
+  for (const w of chargenWarnings(c)) {
+    lines.push(` %cyAdvisory:%cn ${w}`);
   }
   lines.push(
     ` Resolve errors before submitting. Staff will review flagged` +

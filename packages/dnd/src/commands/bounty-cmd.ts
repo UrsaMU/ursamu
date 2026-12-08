@@ -2,11 +2,7 @@
  * +bounty — notice-board jobs (kills / delve clear).
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  bountyBySlug,
-  listBounties,
-  progressLine,
-} from "../world/bounties.ts";
+import { bountyBySlug, listBounties, progressLine } from "../world/bounties.ts";
 import {
   emptyProgress,
   readProgress,
@@ -19,8 +15,7 @@ addCmd({
   pattern: /^\+bounty(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+bounty — List open bounties.\n` +
+  help: `+bounty — List open bounties.\n` +
     `+bounty/take <slug> — Accept one (replaces active).\n` +
     `+bounty/status — Active progress.\n` +
     `+bounty/turnin — Claim XP/gp/rep when done.\n` +

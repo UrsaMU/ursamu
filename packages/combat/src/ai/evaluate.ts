@@ -1,11 +1,7 @@
 // Evaluate a declarative AiStrategy against combat context.
 // Matching rules: highest priority wins; same priority → weighted random.
 
-import type {
-  Encounter,
-  Participant,
-  ReactionPosture,
-} from "../types.ts";
+import type { Encounter, Participant, ReactionPosture } from "../types.ts";
 import type { CombatActorView } from "../ports.ts";
 import type { AiDecision } from "./index.ts";
 import type {

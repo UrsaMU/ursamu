@@ -1,14 +1,15 @@
 {
   "name": "@ursamu/wod20th",
   "version": "1.1.1",
-  "description": "World of Darkness 20th multi-template plugin for UrsaMU (VtM, WtA, Mortal, Kinfolk).",
+  "description": "World of Darkness 20th plugin for UrsaMU (VtM, WtA, Mortal, Kinfolk, Ghoul).",
   "license": "MIT",
   "exports": "./index.ts",
   "tasks": {
     "test": "deno test tests/ -A --unstable-kv --no-check --import-map=import_map.local.json",
+    "test:security": "deno test tests/*_audit.test.ts -A --unstable-kv --no-check --import-map=import_map.local.json",
     "check": "deno check --unstable-kv --import-map=import_map.local.json index.ts",
     "lint": "deno lint",
-    "showcase": "deno run -A --unstable-kv --import-map=import_map.local.json tools/showcase.ts",
+    "showcase": "deno run -A --unstable-kv --import-map=showcase.importmap.json tools/showcase.ts",
     "preflight": "deno publish --dry-run --allow-dirty --allow-slow-types --no-check",
     "publish": "deno publish --allow-slow-types --no-check"
   },
@@ -17,9 +18,8 @@
     "@ursamu/mush": "jsr:@ursamu/mush@^1.0.39",
     "@ursamu/ursamu": "jsr:@ursamu/mush@^1.0.39",
     "@ursamu/core": "jsr:@ursamu/core@^1.0.6",
-    "@ursamu/help": "jsr:@ursamu/help@^1.3.1",
-    "@ursamu/help/register": "jsr:@ursamu/help@^1.3.1/register",
-    "@ursamu/help-plugin": "jsr:@ursamu/help@^1.3.1",
+    "@ursamu/mail": "jsr:@ursamu/mail@^2.7.0",
+    "@ursamu/channels": "jsr:@ursamu/channels@^1.3.0",
     "@ursamu/mushcode": "jsr:@ursamu/mushcode@^0.7.0",
     "@ursamu/mushcode/eval": "jsr:@ursamu/mushcode@^0.7.0/eval",
     "@ursamu/mushcode/parse": "jsr:@ursamu/mushcode@^0.7.0/parse",
@@ -27,8 +27,7 @@
     "@std/flags": "jsr:@std/flags@^0.224.0",
     "@std/fs": "jsr:@std/fs@^0.224.0",
     "@std/path": "jsr:@std/path@^0.224.0",
-    "@std/testing/bdd": "jsr:@std/testing@^1.0.0/bdd",
-    "djwt": "jsr:@zaubrik/djwt@^3.0.2"
+    "@std/testing/bdd": "jsr:@std/testing@^1.0.0/bdd"
   },
   "lint": {
     "rules": {

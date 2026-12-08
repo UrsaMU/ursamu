@@ -15,9 +15,10 @@ admin operations, plugin development, and softcoding.
   first-run setup, and connecting.
 - [**Project Layout**](./project-layout.md) — Monorepo vs game project,
   where plugins go, where commands live, how to find any command.
+- [**Repo map**](../development/repo-map.md) — Directory tour of the
+  monorepo (also root `MAP.md`).
 - [**User Guide**](./user-guide.md) — Connecting and playing as a player.
 - [**CLI Reference**](./cli.md) — `ursamu create`, `plugin`, `update`, `scripts`.
-
 ## Operating a Server
 
 - [**Admin Guide**](./admin-guide.md) — Permissions, user management,

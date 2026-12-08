@@ -14,23 +14,23 @@ Deno.test(
   "execLangSay: no active language broadcasts clear",
   OPTS,
   async () => {
-  const broadcast: string[] = [];
-  const u = mockU({
-    args: ["Hello there"],
-    me: { state: {} },
-  });
-  (u.here as { broadcast: (m: string) => void }).broadcast = (m) => {
-    broadcast.push(m);
-  };
+    const broadcast: string[] = [];
+    const u = mockU({
+      args: ["Hello there"],
+      me: { state: {} },
+    });
+    (u.here as { broadcast: (m: string) => void }).broadcast = (m) => {
+      broadcast.push(m);
+    };
 
-  await execLangSay(u);
+    await execLangSay(u);
 
-  assertEquals(
-    (u as unknown as { _sent: string[] })._sent.length,
-    0,
-  );
-  assertEquals(broadcast.length, 1);
-  assertStringIncludes(broadcast[0], 'says, "Hello there"');
+    assertEquals(
+      (u as unknown as { _sent: string[] })._sent.length,
+      0,
+    );
+    assertEquals(broadcast.length, 1);
+    assertStringIncludes(broadcast[0], 'says, "Hello there"');
   },
 );
 

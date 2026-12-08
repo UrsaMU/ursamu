@@ -1,8 +1,8 @@
 /**
  * REST handlers — pure dispatch without full engine boot.
  */
-import { assertEquals, assert } from "@std/assert";
-import { meta, chargenOptions } from "../src/chargen/http.ts";
+import { assert, assertEquals } from "@std/assert";
+import { chargenOptions, meta } from "../src/chargen/http.ts";
 import { routeHandler } from "../routes.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
@@ -29,17 +29,13 @@ Deno.test("chargen options lists classes", OPTS, async () => {
   const j = await chargenOptions("classes").json();
   assertEquals(j.ok, true);
   assert(j.items.length >= 12);
-  assert(j.items.some((i: { slug: string }) =>
-    i.slug === "fighter"
-  ));
+  assert(j.items.some((i: { slug: string }) => i.slug === "fighter"));
 });
 
 Deno.test("chargen options lists backgrounds", OPTS, async () => {
   const j = await chargenOptions("backgrounds").json();
   assertEquals(j.ok, true);
-  assert(j.items.some((i: { slug: string }) =>
-    i.slug === "soldier"
-  ));
+  assert(j.items.some((i: { slug: string }) => i.slug === "soldier"));
 });
 
 Deno.test("chargen routes require auth", OPTS, async () => {
@@ -88,9 +84,7 @@ Deno.test("options skills filtered by class", OPTS, async () => {
   assert(j.skillCount >= 2);
   assert(j.items.length >= 2);
   assert(
-    j.items.some((i: { slug: string }) =>
-      i.slug === "athletics"
-    ),
+    j.items.some((i: { slug: string }) => i.slug === "athletics"),
   );
 });
 
@@ -101,9 +95,7 @@ Deno.test("options spells for wizard", OPTS, async () => {
   assertEquals(j.ok, true);
   assert(j.items.length >= 3);
   assert(
-    j.items.some((i: { slug: string }) =>
-      i.slug === "magic_missile"
-    ),
+    j.items.some((i: { slug: string }) => i.slug === "magic_missile"),
   );
 });
 

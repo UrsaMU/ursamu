@@ -1,0 +1,27 @@
+{
+  "key": "combat",
+  "label": "Initiative, multi-actions, gangs, range, breaking, autofire",
+  "steps": [
+    { "cmd": "+chargen/start" },
+    { "cmd": "+chargen/type hero" },
+    { "cmd": "+cg/template=Vampire", "note": "supernatural: Dex may exceed 6" },
+    { "cmd": "+stat dexterity=7" },
+    { "cmd": "+stat strength=3" },
+    { "cmd": "+skill kung-fu=3" },
+    { "cmd": "+skill gun-fu=2" },
+    { "cmd": "+quality fast-reaction-time", "note": "+5 initiative" },
+    { "cmd": "+init", "note": "d10 + Dex + Fast Reaction" },
+    { "cmd": "+multi 3", "note": "one roll, cumulative -2" },
+    { "cmd": "+volley 3", "note": "gunfire at cumulative -1" },
+    { "cmd": "+gang 3", "note": "+3 each" },
+    { "cmd": "+range medium", "note": "-1 to the shot" },
+    { "cmd": "+maneuvers", "note": "6 new entries (aim, fast-draw…)" },
+    { "cmd": "+autofire 10=12", "note": "SL hits, armor each, x2" },
+    { "cmd": "+break metal", "note": "Str doubled vs 6 (ignore 2)" },
+    { "cmd": "+break brick", "note": "AV 6, 40 to breach" },
+    { "cmd": "+stance fulldef", "note": "track the stance" },
+    { "cmd": "+stance down", "note": "knocked down" },
+    { "cmd": "+sheet", "note": "stance on the sheet" },
+    { "cmd": "+stance up", "note": "back on your feet" }
+  ]
+}

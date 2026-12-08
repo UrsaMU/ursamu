@@ -1,0 +1,36 @@
+{
+  "key": "traits",
+  "label": "Older Set, trait re-levels, supernatural attributes",
+  "steps": [
+    { "cmd": "+chargen/start" },
+    { "cmd": "+chargen/type hero" },
+    { "cmd": "+skill kung-fu=6" },
+    { "cmd": "+skill acrobatics=6" },
+    { "cmd": "+skill occultism=6", "note": "24/20 — over budget, fails" },
+    { "cmd": "+chargen/older", "note": "Older Set: skill budget 30" },
+    { "cmd": "+skill occultism=6", "note": "24/30 — passes now" },
+    { "cmd": "+quality athlete", "note": "a package: 4 points, bought once" },
+    {
+      "cmd": "+quality athlete=3",
+      "note": "a package has no levels — refused"
+    },
+    { "cmd": "+quality resources=2", "note": "a rating: level 2 — 4 points" },
+    { "cmd": "+quality resources=3", "note": "re-level, no Already taken" },
+    { "cmd": "+quality/remove resources", "note": "recall a draft trait" },
+    { "cmd": "+quality/remove resources", "note": "already gone — Not found" },
+    { "cmd": "+quality hero=2" },
+    { "cmd": "+quality hero=9", "note": "max level is 3" },
+    { "cmd": "+stat strength=8", "note": "mortal — Human maximum" },
+    { "cmd": "+cg/template=Vampire", "note": "supernatural template" },
+    { "cmd": "+stat strength=8", "note": "vampire — passes" },
+    {
+      "cmd": "+quality/remove hard-to-kill",
+      "note": "template-granted — refused"
+    },
+    {
+      "cmd": "+quality hard-to-kill=3",
+      "note": "extra levels are bought, not refused"
+    },
+    { "cmd": "+sheet", "note": "Tier shows Older Set; LP includes HTK" }
+  ]
+}

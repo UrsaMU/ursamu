@@ -5,14 +5,20 @@ const _handlers = new Map<string, AnyHandler[]>();
 
 function getList(event: string): AnyHandler[] {
   let list = _handlers.get(event);
-  if (!list) { list = []; _handlers.set(event, list); }
+  if (!list) {
+    list = [];
+    _handlers.set(event, list);
+  }
   return list;
 }
 
 export interface ICoreHooks {
   on<K extends keyof CoreHookMap>(event: K, handler: CoreHookMap[K]): void;
   off<K extends keyof CoreHookMap>(event: K, handler: CoreHookMap[K]): void;
-  emit<K extends keyof CoreHookMap>(event: K, ...args: Parameters<CoreHookMap[K]>): Promise<void>;
+  emit<K extends keyof CoreHookMap>(
+    event: K,
+    ...args: Parameters<CoreHookMap[K]>
+  ): Promise<void>;
 }
 
 export const gameHooks: ICoreHooks = {
@@ -23,7 +29,7 @@ export const gameHooks: ICoreHooks = {
 
   off<K extends keyof CoreHookMap>(event: K, handler: CoreHookMap[K]): void {
     const list = getList(event as string);
-    const idx  = list.indexOf(handler as AnyHandler);
+    const idx = list.indexOf(handler as AnyHandler);
     if (idx !== -1) list.splice(idx, 1);
   },
 

@@ -9,25 +9,20 @@ import {
   tableForWorldKey,
 } from "../src/adventure/travel.ts";
 import {
-  MAGIC_ITEMS,
   applyAttune,
   applyUnattune,
   attunedSlugs,
   canAttune,
   listMagic,
+  MAGIC_ITEMS,
   magicBySlug,
   magicSpawnSpec,
 } from "../src/adventure/magic.ts";
-import { listSkins, skinBySlug } from
-  "../src/adventure/skins.ts";
-import { rollTreasureSlug } from
-  "../src/adventure/treasure.ts";
-import { generateFromSkin } from
-  "../src/adventure/generate.ts";
-import { defaultSheet, migrateSheet } from
-  "../src/stats/dnd_sheet.ts";
-import { NPC_TEMPLATES } from
-  "../src/combat/npc-templates.ts";
+import { listSkins, skinBySlug } from "../src/adventure/skins.ts";
+import { rollTreasureSlug } from "../src/adventure/treasure.ts";
+import { generateFromSkin } from "../src/adventure/generate.ts";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
+import { NPC_TEMPLATES } from "../src/combat/npc-templates.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -65,8 +60,26 @@ Deno.test("rollTravel: fight scales with party", OPTS, () => {
   // chance pass (0.0 < 0.45), then weighted pick, then counts
   const mk = () =>
     rngSeq([
-      0.0, 0.01, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
-      0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+      0.0,
+      0.01,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
     ]);
   const solo = rollTravel(t, 1, mk());
   const big = rollTravel(t, 4, mk());
@@ -98,8 +111,10 @@ Deno.test("rollTravel: flavor band with no mobs", OPTS, () => {
       r.kind === "nothing",
   );
   if (r.kind === "flavor") {
-    assert(r.text.toLowerCase().includes("travel") ||
-      r.text.length > 5);
+    assert(
+      r.text.toLowerCase().includes("travel") ||
+        r.text.length > 5,
+    );
   }
 });
 

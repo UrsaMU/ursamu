@@ -12,15 +12,11 @@ import "./commands.ts";
 import "./engine/hooks-augment.ts";
 
 import type { IPlugin, SessionEvent } from "@ursamu/mush";
-import { gameHooks, registerPluginRoute } from
-  "@ursamu/mush";
+import { gameHooks, registerPluginRoute } from "@ursamu/mush";
 import { registerHelpDir } from "@ursamu/help/register";
 import { registerJobBuckets } from "@ursamu/jobs";
 import { routeHandler } from "./routes.ts";
-import {
-  initCprCombat,
-  removeCprCombat,
-} from "./src/combat/ports.ts";
+import { initCprCombat, removeCprCombat } from "./src/combat/ports.ts";
 import {
   initVendorHooks,
   removeVendorHooks,
@@ -39,8 +35,7 @@ const onLogin = ({ actorName }: SessionEvent) => {
 export const plugin: IPlugin = {
   name: "cpr",
   version: "1.0.0",
-  description:
-    "Cyberpunk RED plugin for UrsaMU — sheets, chargen, " +
+  description: "Cyberpunk RED plugin for UrsaMU — sheets, chargen, " +
     "FNFF combat ports, cyberware, netrunning, markets, gigs.",
   dependencies: [
     { name: "help", version: ">=1.0.0" },
@@ -82,7 +77,7 @@ export const plugin: IPlugin = {
         order: 36,
         require: "connected",
       });
-    }).catch(() => { /* site optional */ });
+    }).catch(() => {/* site optional */});
 
     return true;
   },
@@ -98,7 +93,7 @@ export const plugin: IPlugin = {
       const site = mod as any;
       site.unregisterSiteNav?.("chargen");
       site.unregisterSiteNav?.("play");
-    }).catch(() => { /* ignore */ });
+    }).catch(() => {/* ignore */});
   },
 };
 

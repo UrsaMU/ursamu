@@ -55,13 +55,15 @@ export async function getEncounterForRoom(
 
 export async function addParticipant(
   encounterId: string,
-  p: Omit<
-    Participant,
-    | "initiative"
-    | "appliedDefense"
-    | "isDodging"
-    | "isOut"
-  > & Partial<Participant>,
+  p:
+    & Omit<
+      Participant,
+      | "initiative"
+      | "appliedDefense"
+      | "isDodging"
+      | "isOut"
+    >
+    & Partial<Participant>,
 ): Promise<Encounter | null> {
   const enc = await encounterDb.findOne({ id: encounterId } as Q);
   if (!enc) return null;

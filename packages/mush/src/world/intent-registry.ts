@@ -2,17 +2,17 @@ import { getConfig } from "@ursamu/core";
 
 export interface IntentDefinition {
   priority: number;
-  enabled:  boolean;
+  enabled: boolean;
   metadata?: Record<string, unknown>;
 }
 
 const DEFAULT_INTENTS: Record<string, IntentDefinition> = {
-  say:  { priority: 10, enabled: true },
-  look: { priority:  1, enabled: true },
-  get:  { priority:  5, enabled: true },
-  drop: { priority:  5, enabled: true },
-  give: { priority:  5, enabled: true },
-  use:  { priority:  5, enabled: true },
+  say: { priority: 10, enabled: true },
+  look: { priority: 1, enabled: true },
+  get: { priority: 5, enabled: true },
+  drop: { priority: 5, enabled: true },
+  give: { priority: 5, enabled: true },
+  use: { priority: 5, enabled: true },
 };
 
 class IntentRegistry {
@@ -20,12 +20,16 @@ class IntentRegistry {
   private _intents: Record<string, IntentDefinition> = { ...DEFAULT_INTENTS };
 
   private constructor() {
-    const fromConfig = getConfig<Record<string, IntentDefinition>>("intents.registry");
+    const fromConfig = getConfig<Record<string, IntentDefinition>>(
+      "intents.registry",
+    );
     if (fromConfig) this._intents = { ...DEFAULT_INTENTS, ...fromConfig };
   }
 
   static getInstance(): IntentRegistry {
-    if (!IntentRegistry._instance) IntentRegistry._instance = new IntentRegistry();
+    if (!IntentRegistry._instance) {
+      IntentRegistry._instance = new IntentRegistry();
+    }
     return IntentRegistry._instance;
   }
 

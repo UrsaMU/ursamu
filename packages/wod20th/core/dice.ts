@@ -3,27 +3,27 @@
 //        net 0 successes with at least one 1 = botch.
 //        Specialty: 10s count as 2 successes.
 import type { IWoDChar } from "./types.ts";
-import { ALL_ATTRIBUTES, ALL_ABILITIES } from "./attributes.ts";
+import { ALL_ABILITIES, ALL_ATTRIBUTES } from "./attributes.ts";
 
 export const DEFAULT_DIFFICULTY = 6;
 export const MAX_POOL = 30;
 
 export interface IDiceRoll {
-  pool:         number;
-  difficulty:   number;
-  dice:         number[];
-  rawSuccesses: number;   // dice >= difficulty (10s count 2 with specialty)
-  ones:         number;   // dice showing 1
-  netSuccesses: number;   // rawSuccesses - ones, clamped >= 0
-  botch:        boolean;  // ones > rawSuccesses
-  exceptional:  boolean;  // net >= 5
-  specialty:    boolean;
+  pool: number;
+  difficulty: number;
+  dice: number[];
+  rawSuccesses: number; // dice >= difficulty (10s count 2 with specialty)
+  ones: number; // dice showing 1
+  netSuccesses: number; // rawSuccesses - ones, clamped >= 0
+  botch: boolean; // ones > rawSuccesses
+  exceptional: boolean; // net >= 5
+  specialty: boolean;
 }
 
 export interface IPoolResolution {
-  pool:      number;
-  pubLabel:  string;  // "Strength + Brawl"       -- shown to room
-  privLabel: string;  // "Strength(3) + Brawl(3)" -- shown to roller
+  pool: number;
+  pubLabel: string; // "Strength + Brawl"       -- shown to room
+  privLabel: string; // "Strength(3) + Brawl(3)" -- shown to roller
 }
 
 function d10(): number {
@@ -76,11 +76,14 @@ export function rollDice(
 }
 
 /** Case-insensitive prefix match against a list. Returns first match. */
-function prefixMatch<T extends string>(input: string, list: readonly T[]): T | undefined {
+function prefixMatch<T extends string>(
+  input: string,
+  list: readonly T[],
+): T | undefined {
   const lower = input.trim().toLowerCase();
   // Exact match first, then prefix
-  return list.find((t) => t.toLowerCase() === lower)
-    ?? list.find((t) => t.toLowerCase().startsWith(lower));
+  return list.find((t) => t.toLowerCase() === lower) ??
+    list.find((t) => t.toLowerCase().startsWith(lower));
 }
 
 /**
@@ -88,10 +91,13 @@ function prefixMatch<T extends string>(input: string, list: readonly T[]): T | u
  * Accepts exact names, case-insensitive names, and unambiguous prefixes.
  * Returns null if any part is unrecognised.
  */
-export function resolvePoolExpr(char: IWoDChar, expr: string): IPoolResolution | null {
+export function resolvePoolExpr(
+  char: IWoDChar,
+  expr: string,
+): IPoolResolution | null {
   const parts = expr.trim().split(/\s*\+\s*/);
   let total = 0;
-  const pubParts:  string[] = [];
+  const pubParts: string[] = [];
   const privParts: string[] = [];
 
   for (const part of parts) {
@@ -129,8 +135,8 @@ export function resolvePoolExpr(char: IWoDChar, expr: string): IPoolResolution |
   }
 
   return {
-    pool:      total,
-    pubLabel:  pubParts.join(" + "),
+    pool: total,
+    pubLabel: pubParts.join(" + "),
     privLabel: privParts.join(" + "),
   };
 }

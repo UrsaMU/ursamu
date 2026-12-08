@@ -41,8 +41,7 @@ export async function downsampleIfNeeded(
   } catch {
     return {
       ok: false,
-      error:
-        "Image is over 2 MB and could not be decoded " +
+      error: "Image is over 2 MB and could not be decoded " +
         "for downsampling.",
     };
   }
@@ -56,8 +55,7 @@ export async function downsampleIfNeeded(
       ? img
       : img.clone().resize(Math.max(1, w), Math.max(1, h));
 
-    const candidates: Array<{ bytes: Uint8Array; ext: string }> =
-      [];
+    const candidates: Array<{ bytes: Uint8Array; ext: string }> = [];
 
     try {
       const webp = await frame.encodeWEBP(quality);

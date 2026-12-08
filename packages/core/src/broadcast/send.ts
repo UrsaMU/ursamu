@@ -57,7 +57,12 @@ function prepareOutbound(socketId: string, msg: string): string {
 }
 
 // deno-lint-ignore no-explicit-any
-export function send(targets: string[], msg: string, dataOrExclude?: string[] | Record<string, any>, legacyExclude?: string[]): void {
+export function send(
+  targets: string[],
+  msg: string,
+  dataOrExclude?: string[] | Record<string, any>,
+  legacyExclude?: string[],
+): void {
   // Backwards compat: old engine called send(targets, msg, data, exclude)
   // where data was an optional metadata object.  Strip it and use legacyExclude.
   const exclude: string[] = Array.isArray(dataOrExclude)

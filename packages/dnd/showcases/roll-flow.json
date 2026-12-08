@@ -49,7 +49,9 @@
     { "expect": "ROLL>>" },
 
     { "sub": "Skill Check with Expertise" },
-    { "note": "Rolls d20 + Wis modifier (+1) + Double Proficiency bonus (+4) = +5." },
+    {
+      "note": "Rolls d20 + Wis modifier (+1) + Double Proficiency bonus (+4) = +5."
+    },
     { "cmd": "+roll Perception", "label": "Perception with Expertise (+5)" },
     { "expect": "Expert" },
 

@@ -20,11 +20,21 @@ import { isFrenzied } from "./frenzy.ts";
 export type Form = "homid" | "glabro" | "crinos" | "hispo" | "lupus";
 
 /** Canonical ordered list of all five forms. */
-export const FORM_LIST: readonly Form[] = ["homid", "glabro", "crinos", "hispo", "lupus"];
+export const FORM_LIST: readonly Form[] = [
+  "homid",
+  "glabro",
+  "crinos",
+  "hispo",
+  "lupus",
+];
 
 /** Attribute keys affected by form shifts. */
 export const FORM_ATTRS: readonly string[] = [
-  "Strength", "Dexterity", "Stamina", "Manipulation", "Appearance",
+  "Strength",
+  "Dexterity",
+  "Stamina",
+  "Manipulation",
+  "Appearance",
 ];
 
 /**
@@ -33,15 +43,49 @@ export const FORM_ATTRS: readonly string[] = [
  * this as a "set to zero" rule rather than a delta. See applyFormModifiers().
  */
 export const FORM_MODIFIERS: Record<Form, Record<string, number>> = {
-  homid:  { Strength:  0, Dexterity: 0, Stamina: 0, Manipulation:  0, Appearance:  0 },
-  glabro: { Strength:  2, Dexterity: 0, Stamina: 2, Manipulation: -1, Appearance: -1 },
-  crinos: { Strength:  4, Dexterity: 1, Stamina: 3, Manipulation: -3, Appearance:  0 },
-  hispo:  { Strength:  3, Dexterity: 2, Stamina: 3, Manipulation: -3, Appearance:  0 },
-  lupus:  { Strength:  1, Dexterity: 2, Stamina: 2, Manipulation: -3, Appearance:  0 },
+  homid: {
+    Strength: 0,
+    Dexterity: 0,
+    Stamina: 0,
+    Manipulation: 0,
+    Appearance: 0,
+  },
+  glabro: {
+    Strength: 2,
+    Dexterity: 0,
+    Stamina: 2,
+    Manipulation: -1,
+    Appearance: -1,
+  },
+  crinos: {
+    Strength: 4,
+    Dexterity: 1,
+    Stamina: 3,
+    Manipulation: -3,
+    Appearance: 0,
+  },
+  hispo: {
+    Strength: 3,
+    Dexterity: 2,
+    Stamina: 3,
+    Manipulation: -3,
+    Appearance: 0,
+  },
+  lupus: {
+    Strength: 1,
+    Dexterity: 2,
+    Stamina: 2,
+    Manipulation: -3,
+    Appearance: 0,
+  },
 };
 
 /** Forms where Appearance is forced to 0 regardless of permanent rating. */
-const APPEARANCE_ZERO: ReadonlySet<Form> = new Set(["crinos", "hispo", "lupus"]);
+const APPEARANCE_ZERO: ReadonlySet<Form> = new Set([
+  "crinos",
+  "hispo",
+  "lupus",
+]);
 
 /**
  * Return the default natural form for a given breed.
@@ -52,10 +96,14 @@ const APPEARANCE_ZERO: ReadonlySet<Form> = new Set(["crinos", "hispo", "lupus"])
  */
 export function defaultFormForBreed(breed: string | undefined): Form {
   switch ((breed ?? "").toLowerCase()) {
-    case "homid": return "homid";
-    case "lupus": return "lupus";
-    case "metis": return "crinos";
-    default:      return "homid";
+    case "homid":
+      return "homid";
+    case "lupus":
+      return "lupus";
+    case "metis":
+      return "crinos";
+    default:
+      return "homid";
   }
 }
 
@@ -67,7 +115,8 @@ export function defaultFormForBreed(breed: string | undefined): Form {
  */
 export function applyFormModifiers(char: IWoDChar): Record<string, number> {
   const out: Record<string, number> = { ...char.attributes };
-  const form: Form = (char.currentForm ?? defaultFormForBreed(char.breed)) as Form;
+  const form: Form =
+    (char.currentForm ?? defaultFormForBreed(char.breed)) as Form;
   const mods = FORM_MODIFIERS[form];
   if (!mods) return out;
 
@@ -79,7 +128,7 @@ export function applyFormModifiers(char: IWoDChar): Record<string, number> {
       val = 0;
     } else {
       val = perm + (mods[attr] ?? 0);
-      if (val < 1)  val = 1;
+      if (val < 1) val = 1;
       if (val > 10) val = 10;
     }
     out[attr] = val;
@@ -101,7 +150,10 @@ export function shiftTo(
   now: number = Date.now(),
 ): { ok: boolean; message: string } {
   if (char.splat !== "wta") {
-    return { ok: false, message: "Only Garou (WtA) characters can shift forms." };
+    return {
+      ok: false,
+      message: "Only Garou (WtA) characters can shift forms.",
+    };
   }
   const t = (target ?? "").toLowerCase().trim() as Form;
   if (!FORM_LIST.includes(t)) {
@@ -110,7 +162,8 @@ export function shiftTo(
       message: `Unknown form '${target}'. Valid: ${FORM_LIST.join(", ")}.`,
     };
   }
-  const current: Form = (char.currentForm ?? defaultFormForBreed(char.breed)) as Form;
+  const current: Form =
+    (char.currentForm ?? defaultFormForBreed(char.breed)) as Form;
   if (current === t) {
     return { ok: false, message: `You are already in ${t} form.` };
   }
@@ -119,7 +172,8 @@ export function shiftTo(
   if (isFrenzied(char, now) && current === "crinos" && t !== "crinos") {
     return {
       ok: false,
-      message: "Frenzy locks you in Crinos -- you cannot shift out until it ends.",
+      message:
+        "Frenzy locks you in Crinos -- you cannot shift out until it ends.",
     };
   }
   return { ok: true, message: `You shift from ${current} to ${t}.` };

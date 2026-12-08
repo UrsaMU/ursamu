@@ -2,21 +2,16 @@
  * +glance — one-line-per-occupant room scan.
  */
 import { addCmd } from "../../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../../commands/types.ts";
-import {
-  divider,
-  footer,
-  header,
-} from "../../format/handlers.ts";
+import type { IDBObj, IUrsamuSDK } from "../../commands/types.ts";
+import { divider, footer, header } from "../../format/handlers.ts";
 import { lookAction, sendListLayout } from "../cmd-ui.ts";
 import { fmtIdle } from "./time-fmt.ts";
 import { gameHooks } from "@ursamu/core";
 
 function shortDesc(obj: IDBObj): string {
-  const attrs =
-    (obj.state?.attributes as
-      | Array<{ name?: string; value?: string }>
-      | undefined) ?? [];
+  const attrs = (obj.state?.attributes as
+    | Array<{ name?: string; value?: string }>
+    | undefined) ?? [];
   return (
     attrs.find((a) => {
       const n = (a.name ?? "").toLowerCase();
@@ -31,8 +26,7 @@ function plainName(p: IDBObj): string {
 
 function roomPlayers(here: IDBObj, u?: IUrsamuSDK): IDBObj[] {
   let players = (here.contents ?? []).filter(
-    (o: IDBObj) =>
-      o.flags.has("player") && o.flags.has("connected"),
+    (o: IDBObj) => o.flags.has("player") && o.flags.has("connected"),
   );
   // Plugins may hide seated/vehicle crew, etc.
   const bag = { u, here, players };
@@ -108,9 +102,7 @@ export async function execGlance(u: IUrsamuSDK): Promise<void> {
     sendListLayout(u, {
       metaType: "glance",
       title: `At a glance — ${roomName}`,
-      listTitle: n === 0
-        ? "Empty"
-        : (n === 1 ? "1 player" : `${n} players`),
+      listTitle: n === 0 ? "Empty" : (n === 1 ? "1 player" : `${n} players`),
       items: players.map((p) => {
         const name = plainName(p);
         return {

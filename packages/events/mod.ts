@@ -15,7 +15,7 @@
  */
 
 // Domain types
-export type { IGameEvent, IEventRSVP } from "./src/types.ts";
+export type { IEventRSVP, IGameEvent } from "./src/types.ts";
 
 // Database layer
 export {
@@ -99,10 +99,10 @@ export {
   unregisterEventsStaffNav,
 } from "./src/staff-nav-bridge.ts";
 export {
-  UPCOMING_KEY,
   publishEventsUpcomingBadge,
   registerEventsBadgeHooks,
   removeEventsBadgeHooks,
+  UPCOMING_KEY,
 } from "./src/staff-badge-bridge.ts";
 export {
   offEventSceneHint,

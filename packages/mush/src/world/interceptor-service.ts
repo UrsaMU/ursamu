@@ -2,16 +2,16 @@ import { intentRegistry } from "./intent-registry.ts";
 import { sandboxService } from "../softcode/sandbox.ts";
 
 export interface Intent {
-  name:      string;
-  actorId:   string;
+  name: string;
+  actorId: string;
   targetId?: string;
-  args:      string[];
+  args: string[];
 }
 
 export interface InterceptorCandidate {
-  id:     string;
+  id: string;
   script: string;
-  state:  Record<string, unknown>;
+  state: Record<string, unknown>;
 }
 
 export class InterceptorService {
@@ -25,10 +25,10 @@ export class InterceptorService {
    * @returns `true` if the intent should proceed; `false` if cancelled.
    */
   static async intercept(
-    intent:     Intent,
+    intent: Intent,
     candidates: InterceptorCandidate[],
   ): Promise<boolean> {
-    const order  = intentRegistry.getInterceptorOrder();
+    const order = intentRegistry.getInterceptorOrder();
     const sorted = order === "FIFO" ? candidates : [...candidates].reverse();
 
     for (const candidate of sorted) {
@@ -41,8 +41,8 @@ export class InterceptorService {
 
       try {
         const result = await sandboxService.runScript(code, {
-          id:     candidate.id,
-          state:  candidate.state,
+          id: candidate.id,
+          state: candidate.state,
           target: intent.targetId ? { id: intent.targetId } : undefined,
         });
 

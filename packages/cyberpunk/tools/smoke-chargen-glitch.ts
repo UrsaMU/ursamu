@@ -14,7 +14,7 @@
  *     ../../packages/cyberpunk/tools/smoke-chargen-glitch.ts smoke
  */
 import { z } from "zod";
-import { defineNode, defineGraph, createStore } from "@nicia-ai/typegraph";
+import { createStore, defineGraph, defineNode } from "@nicia-ai/typegraph";
 import { createLocalPgliteBackend } from "@nicia-ai/typegraph/postgres/pglite";
 
 const BASE = (Deno.env.get("BASE_URL") || "http://127.0.0.1:4303")
@@ -23,8 +23,7 @@ const GLITCH = "gLitch.exe"; // live name casing
 const STAFF = "smokestaff";
 const PASS = Deno.env.get("SMOKE_PASS") || "SmokePass123!";
 /** bcrypt hash of SmokePass123! (cost 10) — avoid slow wasm bcrypt at reset */
-const PASS_HASH =
-  Deno.env.get("SMOKE_PASS_HASH") ||
+const PASS_HASH = Deno.env.get("SMOKE_PASS_HASH") ||
   "$2a$10$n0.Llkg7se3kqOqkF.iQqeZBtoCHRm9EEEBlaZpTbMsch2AIfyFUi";
 const NOTES_MIN = 80;
 const STATE_FILE = "/tmp/cpr-smoke-glitch.json";
@@ -187,12 +186,16 @@ async function resetDb(): Promise<void> {
 
   await Deno.writeTextFile(
     STATE_FILE,
-    JSON.stringify({
-      glitchId,
-      staffId,
-      pass: PASS,
-      glitchName: glitch.data?.name ?? GLITCH,
-    }, null, 2),
+    JSON.stringify(
+      {
+        glitchId,
+        staffId,
+        pass: PASS,
+        glitchName: glitch.data?.name ?? GLITCH,
+      },
+      null,
+      2,
+    ),
   );
   console.log("[reset] ok — start server, then run: smoke");
   console.log("[reset] glitch login:", glitch.data?.name ?? GLITCH, PASS);
@@ -302,12 +305,14 @@ async function smoke(): Promise<void> {
   assert(d.chargenStage === "cyberware", "cyberware");
 
   console.log("[smoke] chrome stack");
-  for (const name of [
-    "neural link",
-    "chipware socket",
-    "skill chip",
-    "subdermal armor",
-  ]) {
+  for (
+    const name of [
+      "neural link",
+      "chipware socket",
+      "skill chip",
+      "subdermal armor",
+    ]
+  ) {
     try {
       await api(token, "POST", "/api/v1/cpr/chargen/set", {
         field: "chrome",
@@ -352,11 +357,10 @@ async function smoke(): Promise<void> {
   }
   assert(failed, "short notes must fail");
 
-  const notes = (
+  const notes =
     "Glitch.exe is a streetrat solo who burned a corpo convoy for " +
     "chrome and never looked back. Wants a crew, a roof, and one " +
-    "clean shot at the fixer who sold her out in Heywood."
-  );
+    "clean shot at the fixer who sold her out in Heywood.";
   assert(notes.length >= NOTES_MIN, "notes len");
 
   console.log("[smoke] submit → pending");

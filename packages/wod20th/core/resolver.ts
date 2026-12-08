@@ -1,14 +1,19 @@
 // core/resolver.ts -- Maps any trait name to its category, type, step, and field path.
 // This is the core of the +chargen/set facade: one command, smart dispatch.
-import type { IWoDChar, ITraitResolution, IWtaSplatExt, IVtmSplatExt } from "./types.ts";
+import type {
+  ITraitResolution,
+  IVtmSplatExt,
+  IWoDChar,
+  IWtaSplatExt,
+} from "./types.ts";
 import { SplatRegistry } from "./registry.ts";
 import {
-  canonicalAttr,
-  canonicalAbil,
-  SPECIALTY_OVERRIDE_LIST,
-  closestTraits,
-  ALL_ATTRIBUTES,
   ALL_ABILITIES,
+  ALL_ATTRIBUTES,
+  canonicalAbil,
+  canonicalAttr,
+  closestTraits,
+  SPECIALTY_OVERRIDE_LIST,
 } from "./attributes.ts";
 import { getMagicPath } from "../splats/vtm/data/magicPaths.ts";
 
@@ -19,12 +24,12 @@ const STRING_FREE_STEP1 = new Set(["deformity"]);
 
 /** Identity fields -- Step 2 (Concept), string-free. */
 const IDENTITY_FIELDS: Record<string, string> = {
-  fullname:    "fullName",
+  fullname: "fullName",
   "full name": "fullName",
-  age:         "age",
-  nature:      "nature",
-  demeanor:    "demeanor",
-  concept:     "concept",
+  age: "age",
+  nature: "nature",
+  demeanor: "demeanor",
+  concept: "concept",
 };
 
 /** Pool traits -- freebie-spendable only (Step 6). Direct set blocked in chargen. */
@@ -44,18 +49,29 @@ const MAX_TRAIT_NAME_LEN = 64;
 
 /** JS reserved property names that must never be used as background keys (all lowercase). */
 const RESERVED_PROPERTY_NAMES = new Set([
-  "constructor", "prototype", "__proto__", "__definegetter__",
-  "__definesetter__", "__lookupgetter__", "__lookupsetter__",
-  "hasownproperty", "isprototypeof", "propertyisenumerable",
-  "tostring", "tolocalestring", "valueof",
+  "constructor",
+  "prototype",
+  "__proto__",
+  "__definegetter__",
+  "__definesetter__",
+  "__lookupgetter__",
+  "__lookupsetter__",
+  "hasownproperty",
+  "isprototypeof",
+  "propertyisenumerable",
+  "tostring",
+  "tolocalestring",
+  "valueof",
 ]);
 /** Legacy composite keys -- now handled by +chargen/priority. Resolver
  *  recognizes them only to return a deprecation hint. */
 const LEGACY_PRIORITY_KEYS = new Set([
-  "attrs.priority", "attributes.priority", "abilities.priority",
+  "attrs.priority",
+  "attributes.priority",
+  "abilities.priority",
 ]);
-const RENOWN_KEYS       = new Set(["renown.glory", "renown.honor", "renown.wisdom"]);
-const GIFT_KEYS         = new Set(["gifts.breed", "gifts.auspice", "gifts.tribe"]);
+const RENOWN_KEYS = new Set(["renown.glory", "renown.honor", "renown.wisdom"]);
+const GIFT_KEYS = new Set(["gifts.breed", "gifts.auspice", "gifts.tribe"]);
 
 /**
  * Resolves a raw trait name (as typed by the player) to its full resolution.
@@ -72,7 +88,9 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
     const attr = canonicalAttr(parent);
     if (attr) {
       return {
-        found: true, step: 3, category: "specialty",
+        found: true,
+        step: 3,
+        category: "specialty",
         field: `attributeSpecialties.${attr}`,
         parentTrait: attr,
       };
@@ -80,7 +98,9 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
     const abil = canonicalAbil(parent);
     if (abil) {
       return {
-        found: true, step: 4, category: "specialty",
+        found: true,
+        step: 4,
+        category: "specialty",
         field: `abilitySpecialties.${abil}`,
         parentTrait: abil,
       };
@@ -90,7 +110,12 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
 
   // -- Identity fields (Step 2 -- Concept) -----------------------------------
   if (Object.hasOwn(IDENTITY_FIELDS, lower)) {
-    return { found: true, step: 2, category: "string-free", field: IDENTITY_FIELDS[lower] };
+    return {
+      found: true,
+      step: 2,
+      category: "string-free",
+      field: IDENTITY_FIELDS[lower],
+    };
   }
 
   // -- Merit / Flaw (Step 5 -- Advantages) -----------------------------------
@@ -103,30 +128,85 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
 
   // -- Pool traits (freebie-spendable, direct set blocked) ------------------
   if (POOL_FIELDS.has(lower)) {
-    if (lower === "rage")      return { found: true, step: 6, category: "number", field: "rage",      min: 1, max: 10 };
-    if (lower === "gnosis")    return { found: true, step: 6, category: "number", field: "gnosis",    min: 1, max: 10 };
-    if (lower === "willpower") return { found: true, step: 6, category: "number", field: "willpower", min: 1, max: 10 };
+    if (lower === "rage") {
+      return {
+        found: true,
+        step: 6,
+        category: "number",
+        field: "rage",
+        min: 1,
+        max: 10,
+      };
+    }
+    if (lower === "gnosis") {
+      return {
+        found: true,
+        step: 6,
+        category: "number",
+        field: "gnosis",
+        min: 1,
+        max: 10,
+      };
+    }
+    if (lower === "willpower") {
+      return {
+        found: true,
+        step: 6,
+        category: "number",
+        field: "willpower",
+        min: 1,
+        max: 10,
+      };
+    }
   }
 
   // -- Step 1: string-enum fields ---------------------------------------------
   if (STRING_ENUM_STEP1.has(lower)) {
-    const ext = splat?.ext as { breeds?: Array<{id:string}>; auspices?: Array<{id:string}>; tribes?: Array<{displayName:string;id:string}> } | undefined;
+    const ext = splat?.ext as {
+      breeds?: Array<{ id: string }>;
+      auspices?: Array<{ id: string }>;
+      tribes?: Array<{ displayName: string; id: string }>;
+    } | undefined;
     if (lower === "breed") {
       const vals = ext?.breeds?.map((b) => b.id) ?? [];
-      return { found: true, step: 1, category: "string-enum", field: "breed", enumValues: vals };
+      return {
+        found: true,
+        step: 1,
+        category: "string-enum",
+        field: "breed",
+        enumValues: vals,
+      };
     }
     if (lower === "auspice") {
       const vals = ext?.auspices?.map((a) => a.id) ?? [];
-      return { found: true, step: 1, category: "string-enum", field: "auspice", enumValues: vals };
+      return {
+        found: true,
+        step: 1,
+        category: "string-enum",
+        field: "auspice",
+        enumValues: vals,
+      };
     }
     if (lower === "tribe") {
       const vals = ext?.tribes?.map((t) => t.id) ?? [];
-      return { found: true, step: 1, category: "string-enum", field: "tribe", enumValues: vals };
+      return {
+        found: true,
+        step: 1,
+        category: "string-enum",
+        field: "tribe",
+        enumValues: vals,
+      };
     }
     if (lower === "clan") {
       const vtm = splat?.ext as IVtmSplatExt | undefined;
       const vals = vtm?.clans?.map((c) => c.id) ?? [];
-      return { found: true, step: 1, category: "string-enum", field: "clan", enumValues: vals };
+      return {
+        found: true,
+        step: 1,
+        category: "string-enum",
+        field: "clan",
+        enumValues: vals,
+      };
     }
   }
 
@@ -148,20 +228,28 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
   const attr = canonicalAttr(raw);
   if (attr) {
     return {
-      found: true, step: 3, category: "number",
+      found: true,
+      step: 3,
+      category: "number",
       field: `attributes.${attr}`,
-      min: 1, max: 5,
+      min: 1,
+      max: 5,
     };
   }
 
   // -- Step 4: ability names --------------------------------------------------
   const abil = canonicalAbil(raw);
   if (abil) {
-    const isOverride = (SPECIALTY_OVERRIDE_LIST as readonly string[]).includes(abil);
+    const isOverride = (SPECIALTY_OVERRIDE_LIST as readonly string[]).includes(
+      abil,
+    );
     return {
-      found: true, step: 4, category: "number",
+      found: true,
+      step: 4,
+      category: "number",
       field: `abilities.${abil}`,
-      min: 0, max: 5,
+      min: 0,
+      max: 5,
       stepMax: isOverride ? 5 : 3, // soft cap at chargen
     };
   }
@@ -169,7 +257,14 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
   // -- Step 5: renown components ----------------------------------------------
   if (RENOWN_KEYS.has(lower)) {
     const key = lower.split(".")[1]; // "glory" | "honor" | "wisdom"
-    return { found: true, step: 5, category: "number", field: `renown.${key}`, min: 0, max: 10 };
+    return {
+      found: true,
+      step: 5,
+      category: "number",
+      field: `renown.${key}`,
+      min: 0,
+      max: 10,
+    };
   }
 
   // -- Step 5: gift pick (preferred: +chargen/set gift=<Name>) --------------
@@ -218,9 +313,12 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
     const mp = getMagicPath(name);
     if (mp) {
       return {
-        found: true, step: 5, category: "number",
+        found: true,
+        step: 5,
+        category: "number",
         field: `disciplines.${mp.name}`,
-        min: 0, max: 5,
+        min: 0,
+        max: 5,
       };
     }
   }
@@ -231,9 +329,12 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
     const virtue = VIRTUE_CANON[q];
     if (virtue) {
       return {
-        found: true, step: 5, category: "number",
+        found: true,
+        step: 5,
+        category: "number",
         field: `virtues.${virtue}`,
-        min: 1, max: 5,
+        min: 1,
+        max: 5,
       };
     }
   }
@@ -247,9 +348,12 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
       );
       if (disc) {
         return {
-          found: true, step: 5, category: "number",
+          found: true,
+          step: 5,
+          category: "number",
           field: `disciplines.${disc.name}`,
-          min: 0, max: 5,
+          min: 0,
+          max: 5,
         };
       }
     }
@@ -257,9 +361,12 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
     const mp = getMagicPath(lower);
     if (mp) {
       return {
-        found: true, step: 5, category: "number",
+        found: true,
+        step: 5,
+        category: "number",
         field: `disciplines.${mp.name}`,
-        min: 0, max: 5,
+        min: 0,
+        max: 5,
       };
     }
   }
@@ -269,9 +376,12 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
   // Detect by pattern: known backgrounds OR anything that doesn't match attr/abil.
   if (isLikelyBackground(raw)) {
     return {
-      found: true, step: 5, category: "number",
+      found: true,
+      step: 5,
+      category: "number",
       field: `backgrounds.${toBackgroundKey(raw)}`,
-      min: 0, max: 5,
+      min: 0,
+      max: 5,
     };
   }
 
@@ -282,12 +392,23 @@ export function resolveTrait(char: IWoDChar, raw: string): ITraitResolution {
 /** All valid trait names for +chargen/traits listing. */
 export function allTraitNames(char: IWoDChar): string[] {
   const splat = SplatRegistry.get(char.splat);
-  const ext = splat?.ext as { breeds?: Array<{id:string}>; auspices?: Array<{id:string}>; tribes?: Array<{displayName:string}> } | undefined;
+  const ext = splat?.ext as {
+    breeds?: Array<{ id: string }>;
+    auspices?: Array<{ id: string }>;
+    tribes?: Array<{ displayName: string }>;
+  } | undefined;
   return [
     // Step 1 -- sub-template
-    "breed", "auspice", "tribe", "deformity",
+    "breed",
+    "auspice",
+    "tribe",
+    "deformity",
     // Step 2 -- concept
-    "fullname", "age", "nature", "demeanor", "concept",
+    "fullname",
+    "age",
+    "nature",
+    "demeanor",
+    "concept",
     // Step 3 -- attributes (priority via +chargen/priority attrs=...)
     ...(ALL_ATTRIBUTES as readonly string[]),
     ...(ALL_ATTRIBUTES as readonly string[]).map((a) => `${a}.specialty`),
@@ -295,16 +416,25 @@ export function allTraitNames(char: IWoDChar): string[] {
     ...(ALL_ABILITIES as readonly string[]),
     ...(ALL_ABILITIES as readonly string[]).map((a) => `${a}.specialty`),
     // Step 5 -- advantages
-    "renown.glory", "renown.honor", "renown.wisdom",
-    "gifts.breed", "gifts.auspice", "gifts.tribe",
-    "merit", "flaw",
+    "renown.glory",
+    "renown.honor",
+    "renown.wisdom",
+    "gifts.breed",
+    "gifts.auspice",
+    "gifts.tribe",
+    "merit",
+    "flaw",
     // Step 6 -- pools
-    "rage", "gnosis", "willpower",
+    "rage",
+    "gnosis",
+    "willpower",
     // Common backgrounds
     ...KNOWN_BACKGROUNDS,
   ].filter((t) => {
     // hide breed/auspice/tribe/deformity for splats that don't use them
-    if (!ext?.breeds && ["breed", "auspice", "tribe", "deformity"].includes(t)) return false;
+    if (
+      !ext?.breeds && ["breed", "auspice", "tribe", "deformity"].includes(t)
+    ) return false;
     return true;
   });
 }
@@ -326,8 +456,17 @@ function notFound(_raw: string): ITraitResolution {
 /** Known background display names (lower) -- never steal via gift prefix. */
 const BACKGROUND_NAMES = new Set(
   [
-    "allies", "ancestors", "contacts", "fetish", "kinfolk", "mentor",
-    "past life", "pure breed", "resources", "rites", "spirit heritage",
+    "allies",
+    "ancestors",
+    "contacts",
+    "fetish",
+    "kinfolk",
+    "mentor",
+    "past life",
+    "pure breed",
+    "resources",
+    "rites",
+    "spirit heritage",
     "totem",
   ],
 );
@@ -376,15 +515,12 @@ export function detectGiftSlot(
   const auspiceDef = ext.auspices?.find((a) => a.id === char.auspice);
   const tribeDef = ext.tribes?.find((t) => t.id === char.tribe);
 
-  const inBreed = breedDef?.beginningGifts.some((g) =>
-    g.toLowerCase() === lower
-  ) ?? false;
-  const inAuspice = auspiceDef?.beginningGifts.some((g) =>
-    g.toLowerCase() === lower
-  ) ?? false;
-  const inTribe = tribeDef?.beginningGifts.some((g) =>
-    g.toLowerCase() === lower
-  ) ?? false;
+  const inBreed =
+    breedDef?.beginningGifts.some((g) => g.toLowerCase() === lower) ?? false;
+  const inAuspice =
+    auspiceDef?.beginningGifts.some((g) => g.toLowerCase() === lower) ?? false;
+  const inTribe =
+    tribeDef?.beginningGifts.some((g) => g.toLowerCase() === lower) ?? false;
 
   const candidates = (
     [inBreed && "breed", inAuspice && "auspice", inTribe && "tribe"] as const
@@ -419,8 +555,19 @@ function isLikelyBackground(raw: string): boolean {
 }
 
 export const KNOWN_BACKGROUNDS = [
-  "Allies", "Ancestors", "Contacts", "Fetish", "Kinfolk",
-  "Mentor", "Pure Breed", "Resources", "Rites", "Spirit Heritage", "Totem",
+  "Allies",
+  "Ancestors",
+  "Contacts",
+  "Fetish",
+  "Kinfolk",
+  "Mentor",
+  "Pure Breed",
+  "Resources",
+  "Rites",
+  "Spirit Heritage",
+  "Totem",
 ];
 
-const KNOWN_BACKGROUNDS_SET = new Set(KNOWN_BACKGROUNDS.map((b) => b.toLowerCase()));
+const KNOWN_BACKGROUNDS_SET = new Set(
+  KNOWN_BACKGROUNDS.map((b) => b.toLowerCase()),
+);

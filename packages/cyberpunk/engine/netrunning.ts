@@ -4,8 +4,17 @@
  */
 import { rollD10Critical, skillCheck } from "./dice.ts";
 import { rollDamage } from "./dice.ts";
-import type { INetFloor, INetrun, ICPRCharacter, WoundState } from "../db/schemas.ts";
-import { INTERFACE_ABILITIES, PROGRAMS, type InterfaceAbilityName } from "../data/programs.ts";
+import type {
+  ICPRCharacter,
+  INetFloor,
+  INetrun,
+  WoundState,
+} from "../db/schemas.ts";
+import {
+  INTERFACE_ABILITIES,
+  type InterfaceAbilityName,
+  PROGRAMS,
+} from "../data/programs.ts";
 import { netActionsPerTurn } from "../data/roles.ts";
 import { applyDamageToChar } from "./character.ts";
 
@@ -28,7 +37,7 @@ export const resolveInterfaceAbility = (
   char: ICPRCharacter,
   ability: InterfaceAbilityName,
   floorDV: number,
-  luckSpend = 0
+  luckSpend = 0,
 ): IInterfaceResult => {
   const interfaceSkill = char.skills["interface"] ?? 0;
   const { base, total: rollD10 } = rollD10Critical();
@@ -36,14 +45,30 @@ export const resolveInterfaceAbility = (
   const success = total >= floorDV;
 
   const effects: Record<InterfaceAbilityName, string> = {
-    backdoor: success ? "Bypassed the password/obstruction." : "Failed to bypass. ICE alerted.",
-    cloak: success ? "Actions hidden. Cloak active until next attack." : "Cloak failed. Presence detected.",
-    control: success ? "Took control of hardware attached to Architecture." : "Control failed.",
-    eye_dee: success ? "Identified data: type and Eurodollar value revealed." : "Could not identify data.",
-    pathfinder: success ? "Learned Architecture layout: floor count and types." : "Could not map Architecture.",
-    scanner: success ? "Located all connected systems in the area." : "Scanner blocked.",
-    slide: success ? "Slipped away from one pursuing Black ICE." : "Could not escape ICE pursuit.",
-    virus: success ? "Virus planted at Architecture core." : "Virus install failed.",
+    backdoor: success
+      ? "Bypassed the password/obstruction."
+      : "Failed to bypass. ICE alerted.",
+    cloak: success
+      ? "Actions hidden. Cloak active until next attack."
+      : "Cloak failed. Presence detected.",
+    control: success
+      ? "Took control of hardware attached to Architecture."
+      : "Control failed.",
+    eye_dee: success
+      ? "Identified data: type and Eurodollar value revealed."
+      : "Could not identify data.",
+    pathfinder: success
+      ? "Learned Architecture layout: floor count and types."
+      : "Could not map Architecture.",
+    scanner: success
+      ? "Located all connected systems in the area."
+      : "Scanner blocked.",
+    slide: success
+      ? "Slipped away from one pursuing Black ICE."
+      : "Could not escape ICE pursuit.",
+    virus: success
+      ? "Virus planted at Architecture core."
+      : "Virus install failed.",
     zap: success ? "Zap attack connected." : "Zap missed.",
   };
 
@@ -71,7 +96,7 @@ export interface IIceAttackResult {
   defenseTotal: number;
   hit: boolean;
   damage: number;
-  netDamage: number;  // after program defense
+  netDamage: number; // after program defense
 }
 
 /**
@@ -83,7 +108,7 @@ export const resolveIceAttack = (
   char: ICPRCharacter,
   iceName: string,
   iceAtk: number,
-  defenseProgramDef = 0
+  defenseProgramDef = 0,
 ): IIceAttackResult => {
   const interfaceSkill = char.skills["interface"] ?? 0;
   const { total: defRoll } = rollD10Critical();
@@ -160,7 +185,7 @@ export const getCurrentFloor = (netrun: INetrun, runnerId: string): number =>
  */
 export const advanceFloor = (
   netrun: INetrun,
-  runnerId: string
+  runnerId: string,
 ): INetrun => ({
   ...netrun,
   currentFloor: {
@@ -174,7 +199,7 @@ export const advanceFloor = (
  */
 export const getFloor = (
   floors: INetFloor[],
-  index: number
+  index: number,
 ): INetFloor | null => floors[index] ?? null;
 
 // -- Program ATK vs ICE REZ ----------------------------------------------------
@@ -197,7 +222,7 @@ export const resolveProgramAttack = (
   char: ICPRCharacter,
   programName: string,
   programAtk: number,
-  iceCurrentRez: number
+  iceCurrentRez: number,
 ): IProgramAttackResult => {
   const interfaceSkill = char.skills["interface"] ?? 0;
   const { base, total: rollD10 } = rollD10Critical();
@@ -265,7 +290,7 @@ export const buildSimpleArchitecture = (
   ownerId: string,
   roomId: string,
   floors: number,
-  floorDV: number
+  floorDV: number,
 ): INetArchitecture => ({
   id: crypto.randomUUID(),
   name,

@@ -2,11 +2,7 @@
  * +spells — browse SRD spell catalog.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import {
-  SPELLS,
-  spellBySlug,
-  spellsByLevel,
-} from "../data/catalog.ts";
+import { spellBySlug, SPELLS, spellsByLevel } from "../data/catalog.ts";
 import { migrateSheet } from "../stats/dnd_sheet.ts";
 
 addCmd({
@@ -14,8 +10,7 @@ addCmd({
   pattern: /^\+spells?(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+spells [<level|name>] — Browse SRD spells.\n` +
+  help: `+spells [<level|name>] — Browse SRD spells.\n` +
     `+spells/known — Your known list.\n` +
     `+spells/info <name> — One spell detail.`,
   exec: async (u: IUrsamuSDK) => {
@@ -30,9 +25,7 @@ addCmd({
         return;
       }
       const s = migrateSheet(raw);
-      const list = s.spells?.length
-        ? s.spells.join(", ")
-        : "(none)";
+      const list = s.spells?.length ? s.spells.join(", ") : "(none)";
       u.send(`%ch%cgSPELLS>>%cn Known: ${list}`);
       return;
     }
@@ -97,9 +90,7 @@ addCmd({
         const bits = [
           `L${sp.level}`,
           sp.school,
-          sp.damage
-            ? `${sp.damage} ${sp.damageType || ""}`
-            : "",
+          sp.damage ? `${sp.damage} ${sp.damageType || ""}` : "",
           sp.healing ? `heal ${sp.healing}` : "",
           sp.attack || "",
           sp.save ? `save ${sp.save}` : "",

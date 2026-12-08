@@ -1,10 +1,7 @@
 /**
  * Unit tests for ooc speech helpers and execOoc.
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@std/assert";
 import {
   buildOocBody,
   defaultOocLine,
@@ -107,16 +104,13 @@ function mockU(opts: {
     send: (m: string) => sent.push(m),
     evalString: (s: string) => Promise.resolve(s),
     util: {
-      displayName: (o: IDBObj) =>
-        String(o.state?.name || o.name || "Unknown"),
+      displayName: (o: IDBObj) => String(o.state?.name || o.name || "Unknown"),
       stripSubs: (s: string) => s,
     },
     attr: {
       get: () =>
         Promise.resolve(
-          opts.formatResult === undefined
-            ? null
-            : opts.formatResult,
+          opts.formatResult === undefined ? null : opts.formatResult,
         ),
     },
   } as unknown as IUrsamuSDK;

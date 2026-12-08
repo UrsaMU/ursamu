@@ -14,7 +14,11 @@
  * These tests verify the invariant: rollHumanityGain("memory") always
  * returns a value in the range [1, 3].
  */
-import { assertEquals, assertGreaterOrEqual, assertLessOrEqual } from "@std/assert";
+import {
+  assertEquals,
+  assertGreaterOrEqual,
+  assertLessOrEqual,
+} from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import { rollHumanityGain } from "../../engine/humanity.ts";
 
@@ -23,7 +27,11 @@ describe("rollHumanityGain('memory') — RNG bias guard", () => {
     // Run 500 times to surface the edge case
     for (let i = 0; i < 500; i++) {
       const result = rollHumanityGain("memory");
-      assertGreaterOrEqual(result, 1, `Expected >= 1, got ${result} on iteration ${i}`);
+      assertGreaterOrEqual(
+        result,
+        1,
+        `Expected >= 1, got ${result} on iteration ${i}`,
+      );
     }
   });
 

@@ -1,6 +1,10 @@
 import { addCmd } from "../commands/addCmd.ts";
 import { runSoftcodeSimple } from "../softcode/engine.ts";
-import { splitSoftcodeList, splitActionCommands, switchWildcard } from "./softcode-shared.ts";
+import {
+  splitActionCommands,
+  splitSoftcodeList,
+  switchWildcard,
+} from "./softcode-shared.ts";
 import type { IUrsamuSDK } from "../commands/types.ts";
 
 addCmd({
@@ -8,7 +12,8 @@ addCmd({
   pattern: /^@switch(?:\/([\w]+))?\s+(.*?)=(.*)/si,
   lock: "connected",
   category: "Softcode",
-  help: `@switch[/all] <value>=<case1>,<action1>[,<case2>,<action2>,...][,<default>]
+  help:
+    `@switch[/all] <value>=<case1>,<action1>[,<case2>,<action2>,...][,<default>]
 
 Evaluate <value> as softcode, then compare against each <case> in order.
 On the first match, evaluate <action> as softcode and execute the result
@@ -21,16 +26,18 @@ Examples:
   @switch [add(%0,0)]=%0,say Zero,1,say Positive,say Negative
   @switch/all [flags(me)]=WIZARD,say I am a wizard,ADMIN,say I am an admin`,
   exec: async (u: IUrsamuSDK) => {
-    const sw      = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const valExpr = (u.cmd.args[1] ?? "").trim();
-    const rest    = (u.cmd.args[2] ?? "").trim();
-    if (!valExpr || !rest) return u.send("Usage: @switch <value>=<case>,<action>[,...]");
+    const rest = (u.cmd.args[2] ?? "").trim();
+    if (!valExpr || !rest) {
+      return u.send("Usage: @switch <value>=<case>,<action>[,...]");
+    }
 
-    const all   = sw === "all";
-    const ctx   = { actorId: u.me.id, executorId: u.me.id, socketId: u.socketId };
+    const all = sw === "all";
+    const ctx = { actorId: u.me.id, executorId: u.me.id, socketId: u.socketId };
     const value = await runSoftcodeSimple(valExpr, ctx);
     const parts = splitSoftcodeList(rest);
-    const exec  = u.execute as unknown as (cmd: string) => Promise<void>;
+    const exec = u.execute as unknown as (cmd: string) => Promise<void>;
 
     const execAction = async (rawAction: string) => {
       const action = await runSoftcodeSimple(rawAction.trim(), ctx);

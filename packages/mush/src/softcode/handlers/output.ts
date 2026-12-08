@@ -5,9 +5,9 @@
  *   send, broadcast, room:broadcast, teleport, patch
  */
 import {
-  send as coreSend,
   broadcastAll,
   notify as coreNotify,
+  send as coreSend,
 } from "@ursamu/core";
 import { gameHooks } from "@ursamu/core";
 import type { SDKContext } from "../sdk-service.ts";
@@ -16,13 +16,15 @@ type Msg = Record<string, unknown>;
 
 /** Route a "send" message to the appropriate socket(s). */
 export function handleSend(msg: Msg, context: SDKContext | undefined): void {
-  const message   = msg.message as string | undefined;
-  const msgTarget = msg.target  as string | undefined;
+  const message = msg.message as string | undefined;
+  const msgTarget = msg.target as string | undefined;
   if (!message) return;
 
   const targets = msgTarget
     ? [msgTarget]
-    : context?.socketId ? [context.socketId as string] : [];
+    : context?.socketId
+    ? [context.socketId as string]
+    : [];
   coreSend(targets, message);
 }
 
@@ -30,7 +32,7 @@ export function handleSend(msg: Msg, context: SDKContext | undefined): void {
 export function handleNotify(msg: Msg, worker: globalThis.Worker): void {
   const actorId = msg.actorId as string | undefined;
   const message = msg.message as string | undefined;
-  const msgId   = msg.msgId;
+  const msgId = msg.msgId;
   const ok = actorId && message ? coreNotify(actorId, message) : false;
   worker.postMessage({ type: "response", msgId, data: ok });
 }
@@ -72,40 +74,40 @@ export function handlePatch(msg: Msg, context: SDKContext | undefined): void {
 
 /** Emit gameHooks events for communication actions on the "result" message. */
 export async function emitResultHooks(
-  data:    unknown,
+  data: unknown,
   context: SDKContext | undefined,
 ): Promise<void> {
   const meta = (data as { meta?: Record<string, unknown> } | null)?.meta;
   if (!meta || typeof meta.type !== "string") return;
 
-  const roomId = (context?.here as { id?: string } | undefined)?.id
-              || (context?.location as string | undefined)
-              || "";
+  const roomId = (context?.here as { id?: string } | undefined)?.id ||
+    (context?.location as string | undefined) ||
+    "";
 
   if (meta.type === "say") {
     await gameHooks.emit("player:say", {
-      actorId:   String(meta.actorId   ?? context?.id ?? ""),
+      actorId: String(meta.actorId ?? context?.id ?? ""),
       actorName: String(meta.actorName ?? ""),
       roomId,
-      message:   String(meta.message   ?? ""),
-      socketId:  context?.socketId as string | undefined,
+      message: String(meta.message ?? ""),
+      socketId: context?.socketId as string | undefined,
     });
   } else if (meta.type === "pose") {
     await gameHooks.emit("player:pose", {
-      actorId:    String(meta.actorId   ?? context?.id ?? ""),
-      actorName:  String(meta.actorName ?? ""),
+      actorId: String(meta.actorId ?? context?.id ?? ""),
+      actorName: String(meta.actorName ?? ""),
       roomId,
-      content:    String(meta.content    ?? ""),
+      content: String(meta.content ?? ""),
       isSemipose: Boolean(meta.isSemipose),
-      socketId:   context?.socketId as string | undefined,
+      socketId: context?.socketId as string | undefined,
     });
   } else if (meta.type === "page") {
     await gameHooks.emit("player:page", {
-      actorId:    String(meta.actorId    ?? context?.id ?? ""),
-      actorName:  String(meta.actorName  ?? ""),
-      targetId:   String(meta.targetId   ?? ""),
+      actorId: String(meta.actorId ?? context?.id ?? ""),
+      actorName: String(meta.actorName ?? ""),
+      targetId: String(meta.targetId ?? ""),
       targetName: String(meta.targetName ?? ""),
-      message:    String(meta.message    ?? ""),
+      message: String(meta.message ?? ""),
     });
   }
 }

@@ -1,20 +1,35 @@
 import { dbojs } from "@ursamu/mush";
-import { mailDb, MAIL_QUOTA, type IMail } from "./mailDbo.ts";
+import { type IMail, MAIL_QUOTA, mailDb } from "./mailDbo.ts";
 
 export { MAIL_QUOTA };
 
 export const HR = "-".repeat(77);
-export const PAD = (text: string, width: number) => text.padEnd(width).slice(0, width);
+export const PAD = (text: string, width: number) =>
+  text.padEnd(width).slice(0, width);
 
 export const formatDate = (ts: number): string => {
   const d = new Date(ts);
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   const hh = String(d.getHours()).padStart(2, "0");
   const mm = String(d.getMinutes()).padStart(2, "0");
   const ss = String(d.getSeconds()).padStart(2, "0");
-  return `${days[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()} ${hh}:${mm}:${ss} ${d.getFullYear()}`;
+  return `${days[d.getDay()]} ${
+    months[d.getMonth()]
+  } ${d.getDate()} ${hh}:${mm}:${ss} ${d.getFullYear()}`;
 };
 
 /**
@@ -31,9 +46,12 @@ export async function getMyMail(
   const seen = new Set<string>();
   const all: IMail[] = [];
   for (const m of [...toMails, ...ccMails]) {
-    if (!seen.has(m.id)) { seen.add(m.id); all.push(m); }
+    if (!seen.has(m.id)) {
+      seen.add(m.id);
+      all.push(m);
+    }
   }
-  return all.filter(m => (m.folder ?? "inbox") === folder);
+  return all.filter((m) => (m.folder ?? "inbox") === folder);
 }
 
 /** Count inbox messages for quota enforcement. */
@@ -48,7 +66,9 @@ export async function countPlayerMail(playerId: string): Promise<number> {
 export async function resolveNames(ids: string[]): Promise<string> {
   const names: string[] = [];
   for (const ref of ids) {
-    const obj = await dbojs.queryOne({ id: ref.replace("#", "") }).catch(() => null);
+    const obj = await dbojs.queryOne({ id: ref.replace("#", "") }).catch(() =>
+      null
+    );
     const data = obj?.data as
       | { name?: string; moniker?: string }
       | undefined;
@@ -94,7 +114,7 @@ export async function runExpirySweep(): Promise<void> {
   const all = await mailDb.find({});
   for (const m of all) {
     if (m.expiresAt && m.expiresAt < now) {
-      await mailDb.delete({ id: m.id }).catch(e =>
+      await mailDb.delete({ id: m.id }).catch((e) =>
         console.error("[mail] expiry sweep error:", e)
       );
     }

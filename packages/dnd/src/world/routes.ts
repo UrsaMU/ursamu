@@ -25,8 +25,10 @@ export interface RouteDef {
   book?: string;
 }
 
-export const ROUTES: Record<string, RouteDef> =
-  routesJson as Record<string, RouteDef>;
+export const ROUTES: Record<string, RouteDef> = routesJson as Record<
+  string,
+  RouteDef
+>;
 
 export function listRoutes(): RouteDef[] {
   return Object.values(ROUTES);

@@ -8,8 +8,11 @@ import "../splats/wta/index.ts";
 import "../commands/pronouns.ts";
 
 import {
-  DEFAULT_PRONOUNS, PRONOUN_PRESETS,
-  pronounsFor, substitute, subs,
+  DEFAULT_PRONOUNS,
+  PRONOUN_PRESETS,
+  pronounsFor,
+  subs,
+  substitute,
 } from "../core/pronouns.ts";
 import { createChar, findByPlayer, saveChar, setStatus } from "../db/charDb.ts";
 
@@ -24,22 +27,38 @@ function getExec(name: string): (u: IUrsamuSDK) => Promise<void> {
 function mockU(playerId: string, args: string[] = []) {
   const sent: string[] = [];
   const me: IDBObj = {
-    id: playerId, name: "Hero",
+    id: playerId,
+    name: "Hero",
     flags: new Set(["player", "connected"]),
-    state: {}, location: "room-1", contents: [],
+    state: {},
+    location: "room-1",
+    contents: [],
   };
   return Object.assign({
     me,
-    here: { id: "room-1", name: "Room", flags: new Set(["room"]), state: {}, location: "", contents: [] },
+    here: {
+      id: "room-1",
+      name: "Room",
+      flags: new Set(["room"]),
+      state: {},
+      location: "",
+      contents: [],
+    },
     cmd: { name: "+pronouns", original: "", args, switches: [] },
     send: (m: string) => sent.push(m),
     broadcast: () => {},
     canEdit: async () => true,
-    db: { modify: async () => {}, search: async () => [], create: async () => ({}), destroy: async () => {} },
+    db: {
+      modify: async () => {},
+      search: async () => [],
+      create: async () => ({}),
+      destroy: async () => {},
+    },
     util: {
       target: async () => null,
       displayName: (o: IDBObj) => o.name ?? "?",
-      stripSubs: (s: string) => s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),
       rjust: (s: string, w: number) => s.padStart(w),
@@ -51,7 +70,10 @@ function mockU(playerId: string, args: string[] = []) {
 
 Deno.test("DEFAULT_PRONOUNS is they/them/their/theirs", OPTS, () => {
   assertEquals(DEFAULT_PRONOUNS, {
-    subject: "they", object: "them", possessive: "their", absolute: "theirs",
+    subject: "they",
+    object: "them",
+    possessive: "their",
+    absolute: "theirs",
   });
 });
 
@@ -63,12 +85,16 @@ Deno.test("PRONOUN_PRESETS has he/she/they/it sets, all 4 fields", OPTS, () => {
   }
 });
 
-Deno.test("pronounsFor: char without pronouns -> default; with -> theirs", OPTS, () => {
-  assertEquals(pronounsFor(null), DEFAULT_PRONOUNS);
-  // deno-lint-ignore no-explicit-any
-  const c: any = { pronouns: PRONOUN_PRESETS.she };
-  assertEquals(pronounsFor(c).subject, "she");
-});
+Deno.test(
+  "pronounsFor: char without pronouns -> default; with -> theirs",
+  OPTS,
+  () => {
+    assertEquals(pronounsFor(null), DEFAULT_PRONOUNS);
+    // deno-lint-ignore no-explicit-any
+    const c: any = { pronouns: PRONOUN_PRESETS.she };
+    assertEquals(pronounsFor(c).subject, "she");
+  },
+);
 
 // -- substitute() core ----------------------------------------------------
 
@@ -84,12 +110,18 @@ Deno.test("substitute: swaps all 8 tokens (incl. capitalized)", OPTS, () => {
 });
 
 Deno.test("substitute: literal %% survives as %", OPTS, () => {
-  const out = substitute("She rolled %s for 100%% effort -- %p best.", PRONOUN_PRESETS.she);
+  const out = substitute(
+    "She rolled %s for 100%% effort -- %p best.",
+    PRONOUN_PRESETS.she,
+  );
   assertEquals(out, "She rolled she for 100% effort -- her best.");
 });
 
 Deno.test("substitute: color codes + %r + %n untouched", OPTS, () => {
-  const out = substitute("%ch%cyAlpha%cn%r%n grins. %s smiles.", PRONOUN_PRESETS.he);
+  const out = substitute(
+    "%ch%cyAlpha%cn%r%n grins. %s smiles.",
+    PRONOUN_PRESETS.he,
+  );
   assertEquals(out, "%ch%cyAlpha%cn%r%n grins. he smiles.");
 });
 
@@ -152,14 +184,18 @@ Deno.test("+pronouns/clear reverts to default", OPTS, async () => {
   assertEquals(fresh?.pronouns, DEFAULT_PRONOUNS);
 });
 
-Deno.test("+pronouns (no args) renders current set + token guide", OPTS, async () => {
-  const exec = getExec("+pronouns");
-  const c = await mkChar("pron-5");
-  c.pronouns = { ...PRONOUN_PRESETS.they };
-  await saveChar(c);
-  const u = mockU("pron-5", ["", ""]);
-  await exec(u);
-  const sent = (u as unknown as { _sent: string[] })._sent.join("\n");
-  assert(/their/.test(sent));
-  assert(/Subject/.test(sent));
-});
+Deno.test(
+  "+pronouns (no args) renders current set + token guide",
+  OPTS,
+  async () => {
+    const exec = getExec("+pronouns");
+    const c = await mkChar("pron-5");
+    c.pronouns = { ...PRONOUN_PRESETS.they };
+    await saveChar(c);
+    const u = mockU("pron-5", ["", ""]);
+    await exec(u);
+    const sent = (u as unknown as { _sent: string[] })._sent.join("\n");
+    assert(/their/.test(sent));
+    assert(/Subject/.test(sent));
+  },
+);

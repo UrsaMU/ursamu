@@ -122,8 +122,7 @@ addCmd({
   pattern: /^\+(?:loot|get)(?:\s+(.*))?$/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+loot | +get — Loot everything useful here.\n` +
+  help: `+loot | +get — Loot everything useful here.\n` +
     `+loot <corpse> — Loot one corpse.\n` +
     `Picks up gold piles; corpses drop gear to inventory.`,
   exec: async (u: IUrsamuSDK) => {

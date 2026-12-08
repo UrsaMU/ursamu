@@ -1,0 +1,71 @@
+{
+  "key": "vampire",
+  "label": "Building a vampire from nothing (supplement Ch.3, Ch.10 example)",
+  "steps": [
+    { "cmd": "+chargen/start", "note": "a new cast member" },
+    {
+      "cmd": "+chargen/type hero",
+      "note": "20 attr / 20 qual / 20 skill / 10 draw / 10 drama"
+    },
+
+    { "cmd": "+stat strength=3" },
+    { "cmd": "+stat dexterity=3" },
+    { "cmd": "+stat constitution=3" },
+    { "cmd": "+stat intelligence=1" },
+    { "cmd": "+stat perception=2" },
+    { "cmd": "+stat willpower=4", "note": "16 of 20 attribute points" },
+
+    { "cmd": "+skill notice=3" },
+    { "cmd": "+skill occultism=2" },
+    { "cmd": "+skill gun-fu=2" },
+    { "cmd": "+skill influence=2" },
+    { "cmd": "+skill crime=2" },
+    { "cmd": "+skill getting-medieval=2" },
+    { "cmd": "+skill acrobatics=1" },
+    { "cmd": "+skill doctor=1" },
+    { "cmd": "+skill art=1" },
+    { "cmd": "+skill knowledge=1", "note": "17 of 20 skill points" },
+
+    {
+      "cmd": "+quality vampire=1",
+      "note": "level 1 — the template costs 12 points"
+    },
+    { "cmd": "+quality gaze=1", "note": "level 1 — 2 points" },
+    { "cmd": "+quality blood-sense=1", "note": "level 1 — 1 point" },
+    {
+      "cmd": "+quality contacts=2:Night",
+      "note": "a rating: level 2 — 2 points"
+    },
+    { "cmd": "+quality status=1:Vampire", "note": "level 1 — 1 point" },
+    {
+      "cmd": "+quality hard-to-kill=4",
+      "note": "a rating: 4 levels — the template's 2 are free, 2 bought"
+    },
+    {
+      "cmd": "+cg/background=Turned a year ago; the blood calls.",
+      "note": "the review screen"
+    },
+    { "cmd": "+cg/sheet", "note": "the sheet so far" },
+    { "cmd": "+cg/submit", "note": "20 of 20 quality points spent" },
+    { "cmd": "+chargen/approve Riley=ok", "note": "staff approval" },
+    { "cmd": "+sheet", "note": "the approved sheet" },
+
+    { "cmd": "+vampire", "note": "no Age quality yet — newly turned" },
+    { "cmd": "+ages", "note": "the four tiers" },
+    {
+      "cmd": "+mask/on",
+      "note": "no Mask purchased — the example spends all 20 points"
+    },
+    {
+      "cmd": "+mask/set=an ordinary young vampire",
+      "note": "the surface impression"
+    },
+    { "cmd": "+mask/master", "note": "no Master Vampire yet" },
+    { "cmd": "+damage 12", "note": "wounded" },
+    { "cmd": "+regen", "note": "a Constitution-sized block of Life Points" },
+    { "cmd": "+call", "note": "no Animal to Call yet" },
+    { "cmd": "+feed", "note": "end the hunger" },
+    { "cmd": "+cg/info vampire", "note": "what the template costs and grants" },
+    { "cmd": "+cg/info master-vampire", "note": "and what comes next" }
+  ]
+}

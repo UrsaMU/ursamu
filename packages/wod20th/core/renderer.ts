@@ -254,7 +254,7 @@ export async function formatSheet(char: IWoDChar, isStaff: boolean, playerName?:
 }
 
 /** Step budget display -- appended to every +chargen/set response. */
-export async function formatBudget(budget: IStepBudget): Promise<string> {
+export async function formatBudget(budget: IStepBudget, showErrors = false): Promise<string> {
   const statusColor = budget.complete ? "%cg" : "%cy";
   const statusLabel = budget.complete
     ? `${statusColor}COMPLETE%cn`
@@ -266,23 +266,40 @@ export async function formatBudget(budget: IStepBudget): Promise<string> {
   ];
 
   if (Object.keys(budget.remaining).length > 0) {
-    const parts = Object.entries(budget.remaining).map(([k, v]) => {
-      const label = k
+    const entries = Object.entries(budget.remaining);
+    // Use abbreviations only when >4 categories to fit 78 cols
+    const useShort = entries.length > 4;
+    const shortMap: Record<string, string> = {
+      physical: "Phys",
+      social: "Soc",
+      mental: "Ment",
+      talents: "Tal",
+      skills: "Sk",
+      knowledges: "Kn",
+      glory: "Gl",
+      honor: "Ho",
+      wisdom: "Wi",
+      freebies: "FB",
+    };
+    const parts = entries.map(([k, v]) => {
+      const base = k
         .replace(/Dots$/, "")
-        .replace(/Needed$/, "")
-        .replace(/([a-z])([A-Z])/g, "$1 $2")
-        .replace(/^./, (c) => c.toUpperCase());
+        .replace(/Needed$/, "");
+      const label = useShort
+        ? (shortMap[base.toLowerCase()] ?? base
+            .replace(/([a-z])([A-Z])/g, "$1 $2")
+            .replace(/^./, (c) => c.toUpperCase()))
+        : base
+            .replace(/([a-z])([A-Z])/g, "$1 $2")
+            .replace(/^./, (c) => c.toUpperCase());
       return v >= 0
-        ? `${label}: %cy${v}%cn remaining`
-        : `${label}: %cr${-v}%cn over`;
+        ? `${label}: ${v}`
+        : `${label}: ${-v} over`;
     });
-    // Pack "a | b | c" into ≤78-col lines (step 4/5 can have 6 buckets).
-    for (const ln of packSep(parts, "  |  ", W)) {
-      lines.push(ln);
-    }
+    lines.push(parts.join("  |  "));
   }
 
-  if (budget.issues.length > 0) {
+  if (showErrors && budget.issues.length > 0) {
     const MAX = W - 4; // "  ! " prefix = 4 visual chars
     lines.push(divider("Errors"));
     budget.issues.forEach((issue) => {

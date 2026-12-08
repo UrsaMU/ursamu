@@ -2,7 +2,7 @@
  * Approve when a CGEN job is closed / resolved from jobs UI.
  * Submit leaves play locked (pending); this unlocks the sheet.
  */
-import { jobHooks, type IJob } from "@ursamu/jobs";
+import { type IJob, jobHooks } from "@ursamu/jobs";
 import { dbojs, rewriteStatePaths } from "@ursamu/mush";
 import type { ICPRCharacter } from "../../db/schemas.ts";
 import { approveDraft } from "../../engine/chargen-ops.ts";

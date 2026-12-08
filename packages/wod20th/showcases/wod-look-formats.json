@@ -28,12 +28,18 @@
     "exits": [
       { "name": "north;n", "type": "direction" },
       { "name": "south;s", "type": "direction" },
-      { "name": "east;e",  "type": "direction" },
-      { "name": "Secret Hatch;h", "type": "hidden",
-        "description": "A grated steel hatch flush with the floor, almost invisible under the dust." },
+      { "name": "east;e", "type": "direction" },
+      {
+        "name": "Secret Hatch;h",
+        "type": "hidden",
+        "description": "A grated steel hatch flush with the floor, almost invisible under the dust."
+      },
       { "name": "Another Room", "type": "location" },
-      { "name": "Market;m", "type": "location",
-        "description": "A bustling open-air market -- vendors hawking everything from fresh fruit to questionable chrome." },
+      {
+        "name": "Market;m",
+        "type": "location",
+        "description": "A bustling open-air market -- vendors hawking everything from fresh fruit to questionable chrome."
+      },
       { "name": "Inn;i", "type": "location" },
       { "name": "Garden;g", "type": "location" },
       { "name": "Astral Plane;ap", "type": "portal" }
@@ -41,15 +47,21 @@
   },
   "steps": [
     { "sub": "Look At The Room (Material Plane)" },
-    { "note": "Diablerie is material; Storms is in the Penumbra. Storms is invisible." },
-    { "cmd": "look", "label": "Storms (penumbra) not in Players section", "as": "player" },
+    {
+      "note": "Diablerie is material; Storms is in the Penumbra. Storms is invisible."
+    },
+    {
+      "cmd": "look",
+      "label": "Storms (penumbra) not in Players section",
+      "as": "player"
+    },
 
     { "sub": "Look At A Player" },
     { "cmd": "look Storms", "label": "player card", "as": "player" },
 
     { "sub": "Look At An Exit" },
     { "cmd": "look Market", "label": "exit by name", "as": "player" },
-    { "cmd": "look h",      "label": "exit by alias", "as": "player" },
+    { "cmd": "look h", "label": "exit by alias", "as": "player" },
 
     { "sub": "Look At A Thing" },
     { "cmd": "look Strongbox", "label": "thing card", "as": "player" },

@@ -30,7 +30,7 @@ export const rollVariableHL = (hlRoll: string): number => {
  */
 export const calculateInstallHL = (
   cyberwareName: string,
-  isMedicalReplacement = false
+  isMedicalReplacement = false,
 ): number => {
   if (isMedicalReplacement) return 0;
 
@@ -48,7 +48,7 @@ export const calculateInstallHL = (
  */
 export const applyHumanityLoss = (
   char: ICPRCharacter,
-  hlAdded: number
+  hlAdded: number,
 ): { newHL: number; newEMP: number; cyberpsychosisTriggered: boolean } => {
   const newHL = char.humanityLoss + hlAdded;
   const newEMP = calcCurrentEMP(char.stats.empBase, newHL);
@@ -76,15 +76,23 @@ export const therapyDV = (totalHL: number): number => {
 export const applyTherapy = (
   char: ICPRCharacter,
   roll: number,
-  dv: number
+  dv: number,
 ): { success: boolean; hlReduced: number; newHL: number; newEMP: number } => {
   if (roll < dv) {
-    return { success: false, hlReduced: 0, newHL: char.humanityLoss, newEMP: char.stats.emp };
+    return {
+      success: false,
+      hlReduced: 0,
+      newHL: char.humanityLoss,
+      newEMP: char.stats.emp,
+    };
   }
 
   const hlReduced = d6() + d6();
   const newHL = Math.max(0, char.humanityLoss - hlReduced);
-  const newEMP = Math.min(char.stats.empBase, calcCurrentEMP(char.stats.empBase, newHL));
+  const newEMP = Math.min(
+    char.stats.empBase,
+    calcCurrentEMP(char.stats.empBase, newHL),
+  );
 
   return { success: true, hlReduced, newHL, newEMP };
 };
@@ -174,11 +182,9 @@ export const cyberpsychosisDescription = (
     none: "Stable. No humanity damage on the clock.",
     mild:
       "Irritability, emotional detachment. Functions normally but seems 'off'.",
-    moderate:
-      "Frequent emotional outbursts. Perceives others as obstacles. " +
+    moderate: "Frequent emotional outbursts. Perceives others as obstacles. " +
       "-2 Social.",
-    severe:
-      "Sees humans as inferior machines. -4 Social / -2 other checks.",
+    severe: "Sees humans as inferior machines. -4 Social / -2 other checks.",
     full:
       "Full cyberpsychosis. Character is NPC-controlled. Extremely dangerous.",
   };

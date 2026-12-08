@@ -2,12 +2,7 @@
  * full-featured job list filters and due parsing.
  */
 import { assertEquals } from "@std/assert";
-import {
-  filterJobs,
-  isOverdue,
-  parseDue,
-  matchesMine,
-} from "../src/filter.ts";
+import { filterJobs, isOverdue, matchesMine, parseDue } from "../src/filter.ts";
 import type { IJob } from "../src/types.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

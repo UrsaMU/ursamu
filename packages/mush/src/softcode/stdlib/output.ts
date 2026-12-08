@@ -105,7 +105,7 @@ register("emit", async (a, ctx: EvalContext) => {
 
 register("cemit", async (a, ctx: EvalContext) => {
   const channel = (a[0] ?? "").trim();
-  const msg     = a[1] ?? "";
+  const msg = a[1] ?? "";
   if (!channel) return "#-1 NO MATCH";
   // Sentinel: "\x00cemit\x00<channel>\x00<msg>" — SoftcodeService strips it.
   ctx.output.broadcast(`\x00cemit\x00${channel}\x00${msg}`);
@@ -121,7 +121,7 @@ register("trigger", async (a, ctx: EvalContext) => {
   const objAttr = (a[0] ?? "").trim();
   if (!objAttr) return "#-1 NO MATCH";
   const args = a.slice(1).join(",");
-  const cmd  = args ? `@trigger ${objAttr}=${args}` : `@trigger ${objAttr}`;
+  const cmd = args ? `@trigger ${objAttr}=${args}` : `@trigger ${objAttr}`;
   ctx.output.send(`\x00atcmd\x00${cmd}`, ctx.actor.id);
   return "";
 });
@@ -131,4 +131,4 @@ register("trigger", async (a, ctx: EvalContext) => {
 // compatibility (TinyMUX returns "" on missing file, not an error).
 
 register("textfile", async () => "");
-register("text",     async () => "");
+register("text", async () => "");

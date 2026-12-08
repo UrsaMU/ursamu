@@ -25,8 +25,7 @@ export interface GearEntry {
   book?: string;
 }
 
-export const EQUIPMENT: readonly GearEntry[] =
-  equipmentJson as GearEntry[];
+export const EQUIPMENT: readonly GearEntry[] = equipmentJson as GearEntry[];
 
 const bySlug = new Map<string, GearEntry>();
 const byName = new Map<string, GearEntry>();
@@ -57,9 +56,11 @@ export function resolveGear(
   if (parts[0] === "slug" && parts[1]) {
     return gearBySlug(parts[1]);
   }
-  if (parts[0] && !["weapon", "armor", "shield", "general"].includes(
-    parts[0].toLowerCase(),
-  )) {
+  if (
+    parts[0] && !["weapon", "armor", "shield", "general"].includes(
+      parts[0].toLowerCase(),
+    )
+  ) {
     return gearBySlug(parts[0]);
   }
   return undefined;

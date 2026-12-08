@@ -125,8 +125,10 @@ describe("+rage / +gnosis audit (exploit vectors)", () => {
     // The very first thing inside /set must be the isStaff bail.
     const firstReturn = setBlock.indexOf("Permission denied");
     const canEditCheck = setBlock.indexOf("canEdit");
-    assert(firstReturn > 0 && firstReturn < canEditCheck,
-      "isStaff Permission denied must fire before canEdit (otherwise non-staff self-edit slips through)");
+    assert(
+      firstReturn > 0 && firstReturn < canEditCheck,
+      "isStaff Permission denied must fire before canEdit (otherwise non-staff self-edit slips through)",
+    );
   });
 
   it("E-7: every successful spend/regain branch emits its hook", () => {
@@ -143,7 +145,10 @@ describe("+rage / +gnosis audit (exploit vectors)", () => {
     assert(sSave > 0 && sEmit > sSave, "emitPoolSpent must follow saveChar");
 
     const regainBlock = POOL_SRC.slice(POOL_SRC.indexOf('sw === "regain"'));
-    assert(regainBlock.includes("emitPoolRegained("), "regain branch missing emit");
+    assert(
+      regainBlock.includes("emitPoolRegained("),
+      "regain branch missing emit",
+    );
     const rSave = regainBlock.indexOf("saveChar(char)");
     const rEmit = regainBlock.indexOf("emitPoolRegained(");
     assert(rSave > 0 && rEmit > rSave, "emitPoolRegained must follow saveChar");
@@ -151,7 +156,10 @@ describe("+rage / +gnosis audit (exploit vectors)", () => {
 
   it("E-7b: /set staff write emits emitStatChanged for downstream audit", () => {
     const setBlock = POOL_SRC.slice(POOL_SRC.indexOf('sw === "set"'));
-    assert(setBlock.includes("emitStatChanged("), "/set missing emitStatChanged");
+    assert(
+      setBlock.includes("emitStatChanged("),
+      "/set missing emitStatChanged",
+    );
   });
 
   it("E-8: pure spend/regain are non-mutating (no state-tear races)", () => {

@@ -5,25 +5,22 @@
  * channel chat, /help. Stable surface: docs/STABLE.md.
  */
 
-export { default as discordPlugin, default } from "./src/index.ts";
-export type {
-  IDiscordConfig,
-  IDiscordBotCredentials,
-} from "./src/config.ts";
+export { default, default as discordPlugin } from "./src/index.ts";
+export type { IDiscordBotCredentials, IDiscordConfig } from "./src/config.ts";
 export {
+  clearChannelLink,
+  clearWebhook,
+  gameChannelForDiscord,
+  getBotCredentials,
   getDiscordConfig,
   getWebhookUrl,
-  setWebhook,
-  clearWebhook,
   setChannelLink,
-  clearChannelLink,
-  gameChannelForDiscord,
   setPublicUrl,
-  getBotCredentials,
+  setWebhook,
 } from "./src/config.ts";
 export { postWebhook } from "./src/webhook.ts";
-export type { WebhookPayload, DiscordEmbed } from "./src/webhook.ts";
-export { clean, resolveAvatar, COLORS } from "./src/helpers.ts";
+export type { DiscordEmbed, WebhookPayload } from "./src/webhook.ts";
+export { clean, COLORS, resolveAvatar } from "./src/helpers.ts";
 export {
   formatDiscordChannelBody,
   injectChannelMessage,
@@ -31,9 +28,9 @@ export {
 } from "./src/channel-bridge.ts";
 export type { IChannelMessageEvent } from "./src/channel-bridge.ts";
 export {
-  markdownToDiscord,
-  truncateDiscord,
   embedForEntry,
   embedForIndex,
   embedForSection,
+  markdownToDiscord,
+  truncateDiscord,
 } from "./src/help-embed.ts";

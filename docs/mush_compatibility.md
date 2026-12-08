@@ -10,7 +10,7 @@ UrsaMU is **not a drop-in replacement** for PennMUSH, TinyMUSH, or MUX2. It is a
 
 If you are migrating from a traditional MUSH or hosting your first server, this page tells you exactly what works today and what is planned.
 
-> Updated for v2.6.0.
+> Updated for `@ursamu/mush@1.0.40`.
 ---
 
 ## What Works Today

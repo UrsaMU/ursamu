@@ -3,11 +3,11 @@
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
 import {
+  advanceLeg,
   caravanBySlug,
+  caravanComplete,
   listCaravans,
   progressLine,
-  advanceLeg,
-  caravanComplete,
 } from "../world/caravans.ts";
 import {
   deliverCaravan,
@@ -15,16 +15,11 @@ import {
   saveCaravan,
   takeCaravan,
 } from "../world/caravan-run.ts";
-import { ENCOUNTERS, rollTravel } from
-  "../adventure/travel.ts";
+import { ENCOUNTERS, rollTravel } from "../adventure/travel.ts";
 import { countParty } from "../adventure/party.ts";
 import { NPC_TEMPLATES } from "../combat/npc-templates.ts";
-import { defaultSheet, migrateSheet } from
-  "../stats/dnd_sheet.ts";
-import {
-  listHostiles,
-  startRoomFight,
-} from "../combat/start-fight.ts";
+import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
+import { listHostiles, startRoomFight } from "../combat/start-fight.ts";
 import { roomIdOf } from "../combat/session.ts";
 import { routeBySlug } from "../world/routes.ts";
 
@@ -73,8 +68,7 @@ addCmd({
   pattern: /^\+caravan(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+caravan — List escort jobs.\n` +
+  help: `+caravan — List escort jobs.\n` +
     `+caravan/take <slug> — Accept (one at a time).\n` +
     `+caravan/leg — Advance one road leg (may ambush).\n` +
     `+caravan/deliver — Collect pay when legs done.\n` +
@@ -185,16 +179,16 @@ addCmd({
       const next = advanceLeg(run);
       await saveCaravan(u, next);
       u.send(
-        `%ch%cgCARAVAN>>%cn ${result.kind === "nothing" ||
+        `%ch%cgCARAVAN>>%cn ${
+          result.kind === "nothing" ||
             result.kind === "flavor"
-          ? result.text
-          : "The wagons roll on."}`,
+            ? result.text
+            : "The wagons roll on."
+        }`,
       );
       u.send(
         `  Progress ${progressLine(def, next)}` +
-          (caravanComplete(def, next)
-            ? " — +caravan/deliver!"
-            : ""),
+          (caravanComplete(def, next) ? " — +caravan/deliver!" : ""),
       );
       return;
     }

@@ -29,7 +29,7 @@ export function isAdmin(u: IUrsamuSDK): boolean {
  */
 export async function canReadPage(
   u: IUrsamuSDK,
-  meta: WikiMeta
+  meta: WikiMeta,
 ): Promise<boolean> {
   // Draft pages are staff-only regardless of readLock
   if (meta.draft === true) return isAdmin(u);
@@ -41,9 +41,10 @@ export async function canReadPage(
 
   if (lock.startsWith("faction:")) {
     const objId = lock.slice("faction:".length);
-    const obj   = await dbojs.queryOne({ id: objId });
+    const obj = await dbojs.queryOne({ id: objId });
     if (!obj) return false;
-    const contents = ((obj as unknown as Record<string, unknown>).contents as string[]) ?? [];
+    const contents =
+      ((obj as unknown as Record<string, unknown>).contents as string[]) ?? [];
     return contents.includes(u.me.id);
   }
 
@@ -59,7 +60,7 @@ export async function canReadPage(
  */
 export async function canReadPageRest(
   userId: string | null,
-  meta: WikiMeta
+  meta: WikiMeta,
 ): Promise<boolean> {
   if (meta.draft === true) {
     if (!userId) return false;
@@ -102,7 +103,7 @@ export async function canReadPageRest(
   if (lock.startsWith("faction:")) {
     if (!userId) return false;
     const objId = lock.slice("faction:".length);
-    const obj   = await dbojs.queryOne({ id: objId });
+    const obj = await dbojs.queryOne({ id: objId });
     if (!obj) return false;
     const contents =
       ((obj as unknown as Record<string, unknown>).contents as string[]) ??

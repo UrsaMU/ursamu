@@ -22,6 +22,7 @@ export function mockU(opts: {
 } = {}) {
   const sent: string[] = [];
   const dbCalls: unknown[][] = [];
+  const attrStore = new Map<string, Map<string, string>>();
   const me = mockPlayer(opts.me ?? {});
   const u = {
     me,
@@ -62,14 +63,33 @@ export function mockU(opts: {
         return Promise.resolve();
       },
       search: () => Promise.resolve([]),
-      create: (d: unknown) =>
-        Promise.resolve({
+      create: (d: unknown) => {
+        dbCalls.push(["create", d]);
+        return Promise.resolve({
           ...(d as object),
           id: "99",
           flags: new Set(),
           contents: [],
-        }),
+          state: {},
+        });
+      },
       destroy: () => Promise.resolve(),
+    },
+    attr: {
+      get: (id: string, name: string) =>
+        Promise.resolve(
+          attrStore.get(id)?.get(name.toLowerCase()) ?? null,
+        ),
+      set: (id: string, name: string, value: string) => {
+        let m = attrStore.get(id);
+        if (!m) {
+          m = new Map();
+          attrStore.set(id, m);
+        }
+        m.set(name.toLowerCase(), value);
+        return Promise.resolve();
+      },
+      clear: () => Promise.resolve(true),
     },
     util: {
       target: () => Promise.resolve(opts.targetResult ?? null),
@@ -85,5 +105,6 @@ export function mockU(opts: {
     _sent: sent,
     _dbCalls: dbCalls,
     _me: me,
+    _attrs: attrStore,
   });
 }

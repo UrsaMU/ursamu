@@ -1,7 +1,11 @@
 /**
  * Tests: Autofire mechanics and suppressive fire (CPR Core p.195-196)
  */
-import { assertEquals, assertGreater, assertLessOrEqual } from "jsr:@std/assert@1";
+import {
+  assertEquals,
+  assertGreater,
+  assertLessOrEqual,
+} from "jsr:@std/assert@1";
 import { resolveAutofire } from "../engine/combat.ts";
 
 // ---------------------------------------------------------------------------
@@ -53,11 +57,11 @@ Deno.test("autofire: damage in valid range (2d6 × SV)", () => {
   for (let _i = 0; _i < 50; _i++) {
     // Force a hit by using a very high attacker stat, low DV
     const result = resolveAutofire(
-      20,  // atkStat (REF)
-      10,  // autofireSkill
-      5,   // defenderDV (very easy)
-      0,   // armorSp
-      3,   // autofireMax
+      20, // atkStat (REF)
+      10, // autofireSkill
+      5, // defenderDV (very easy)
+      0, // armorSp
+      3, // autofireMax
     );
     if (result.hit && result.sv > 0) {
       // 2d6 min is 2, max is 12; × sv (1..3)

@@ -6,14 +6,8 @@ import ashford from "../resources/towns/ashford.json" with {
   type: "json",
 };
 import { validateWorldGraph } from "../src/world/seed.ts";
-import {
-  EXTRA_TOWNS,
-  listCampaignTowns,
-} from "../src/world/campaign.ts";
-import {
-  listRoutes,
-  routeBySlug,
-} from "../src/world/routes.ts";
+import { EXTRA_TOWNS, listCampaignTowns } from "../src/world/campaign.ts";
+import { listRoutes, routeBySlug } from "../src/world/routes.ts";
 import {
   advanceLeg,
   caravanBySlug,
@@ -22,10 +16,7 @@ import {
   progressLine,
   startRun,
 } from "../src/world/caravans.ts";
-import {
-  EVENT_TABLES,
-  rollEvent,
-} from "../src/world/events.ts";
+import { EVENT_TABLES, rollEvent } from "../src/world/events.ts";
 import {
   applyHireDiscount,
   bestUnlock,
@@ -71,10 +62,12 @@ Deno.test("caravan legs progress to deliver", OPTS, () => {
   run = advanceLeg(run);
   run = advanceLeg(run);
   assert(caravanComplete(def, run));
-  assert(progressLine(def, run).includes("2/2") ||
-    progressLine(def, run).startsWith(
-      `${def.legsRequired}/${def.legsRequired}`,
-    ));
+  assert(
+    progressLine(def, run).includes("2/2") ||
+      progressLine(def, run).startsWith(
+        `${def.legsRequired}/${def.legsRequired}`,
+      ),
+  );
   assert(listCaravans().length >= 3);
 });
 

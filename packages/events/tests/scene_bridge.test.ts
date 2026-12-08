@@ -1,10 +1,10 @@
 import { assertEquals } from "@std/assert";
 import {
+  type EventSceneHint,
   offEventSceneHint,
   onEventSceneHint,
   registerSceneBridge,
   removeSceneBridge,
-  type EventSceneHint,
 } from "../src/scene-bridge.ts";
 import { eventHooks } from "../src/hooks.ts";
 import type { IGameEvent } from "../src/types.ts";

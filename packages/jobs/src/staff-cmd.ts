@@ -2,11 +2,29 @@
 
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { jobs, jobArchive, isValidBucket, getAllBuckets, jobAccess } from "./db.ts";
+import {
+  getAllBuckets,
+  isValidBucket,
+  jobAccess,
+  jobArchive,
+  jobs,
+} from "./db.ts";
 import { jobHooks } from "./hooks.ts";
-import type { IJob, IJobComment, IJobAccess } from "./types.ts";
-import { isStaffFlags, header, jobHeader, jobFooter, jobDivider, formatTimeFull, formatTimeShort, formatDate, getEscalation, isNew, formatJobList } from "./format.ts";
-import { getJobByNumber, canStaffSeeBucket } from "./job-utils.ts";
+import type { IJob, IJobAccess, IJobComment } from "./types.ts";
+import {
+  formatDate,
+  formatJobList,
+  formatTimeFull,
+  formatTimeShort,
+  getEscalation,
+  header,
+  isNew,
+  isStaffFlags,
+  jobDivider,
+  jobFooter,
+  jobHeader,
+} from "./format.ts";
+import { canStaffSeeBucket, getJobByNumber } from "./job-utils.ts";
 import { sendJobMail } from "./mail.ts";
 import { handleStaffAction } from "./staff-actions.ts";
 
@@ -15,7 +33,8 @@ import { handleStaffAction } from "./staff-actions.ts";
  * Preference order: moniker → state.name → db name → "Unknown".
  */
 function callerName(u: IUrsamuSDK): string {
-  return (u.me.state?.moniker as string) || (u.me.state?.name as string) || u.me.name || "Unknown";
+  return (u.me.state?.moniker as string) || (u.me.state?.name as string) ||
+    u.me.name || "Unknown";
 }
 
 /**
@@ -28,21 +47,38 @@ function callerName(u: IUrsamuSDK): string {
  * @param u UrsaMU SDK context.
  * @param filterBucket Optional bucket name (uppercase) to restrict the listing.
  */
-export async function listStaffJobs(u: IUrsamuSDK, filterBucket?: string): Promise<void> {
-  if (!isStaffFlags(u.me.flags)) { u.send(">JOBS: Staff only."); return; }
+export async function listStaffJobs(
+  u: IUrsamuSDK,
+  filterBucket?: string,
+): Promise<void> {
+  if (!isStaffFlags(u.me.flags)) {
+    u.send(">JOBS: Staff only.");
+    return;
+  }
   const allJobs = await jobs.find({});
   const isSU = u.me.flags.has("superuser");
   const visible: IJob[] = [];
   for (const j of allJobs) {
     if (filterBucket && j.bucket !== filterBucket) continue;
-    if (await canStaffSeeBucket(u.me.id, j.bucket ?? j.category ?? "", isSU)) visible.push(j);
+    if (await canStaffSeeBucket(u.me.id, j.bucket ?? j.category ?? "", isSU)) {
+      visible.push(j);
+    }
   }
   visible.sort((a, b) => a.number - b.number);
   if (visible.length === 0) {
-    u.send(filterBucket ? `>JOBS: No open jobs in ${filterBucket}.` : ">JOBS: No open jobs.");
+    u.send(
+      filterBucket
+        ? `>JOBS: No open jobs in ${filterBucket}.`
+        : ">JOBS: No open jobs.",
+    );
     return;
   }
-  u.send(formatJobList(visible, filterBucket ? `POP Jobs — ${filterBucket}` : "POP Jobs").join("\n"));
+  u.send(
+    formatJobList(
+      visible,
+      filterBucket ? `POP Jobs — ${filterBucket}` : "POP Jobs",
+    ).join("\n"),
+  );
 }
 
 addCmd({
@@ -63,31 +99,53 @@ Examples:
   +job/approve 5=Looks good.
   +job/due 5=3d`,
   exec: async (u: IUrsamuSDK) => {
-    if (!isStaffFlags(u.me.flags)) { u.send(">JOBS: Staff only."); return; }
+    if (!isStaffFlags(u.me.flags)) {
+      u.send(">JOBS: Staff only.");
+      return;
+    }
 
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = (u.cmd.args[1] ?? "").trim();
 
     if (!sw && arg && !arg.includes("=")) {
       const num = parseInt(arg, 10);
       if (!isNaN(num)) {
         const job = await getJobByNumber(num);
-        if (!job) { u.send(`>JOBS: No job #${num} found.`); return; }
-        if (!(await canStaffSeeBucket(u.me.id, job.bucket ?? job.category ?? "", u.me.flags.has("superuser")))) {
-          u.send(">JOBS: You don't have access to that bucket."); return;
+        if (!job) {
+          u.send(`>JOBS: No job #${num} found.`);
+          return;
+        }
+        if (
+          !(await canStaffSeeBucket(
+            u.me.id,
+            job.bucket ?? job.category ?? "",
+            u.me.flags.has("superuser"),
+          ))
+        ) {
+          u.send(">JOBS: You don't have access to that bucket.");
+          return;
         }
         const esc = getEscalation(job);
         const bucket = job.bucket || job.category || "???";
         const statusLabel = esc.label ? `${esc.color}${esc.label}%cn` : "";
         const newTag = isNew(job) ? " (NEW)" : "";
-        const LBL = 11; const VAL = 30;
+        const LBL = 11;
+        const VAL = 30;
         const pad = (s: string) => s.padEnd(LBL);
         const lines = [
           jobHeader(`Job ${job.number}`),
-          `%cc${pad("Job Title:")}%cn${job.title.padEnd(VAL)}%cc${pad("Requester:")}%cn${job.submitterName}`,
-          `%cc${pad("Category:")}%cn${bucket.padEnd(VAL)}%cc${pad("Status:")}%cn${statusLabel}${newTag}`,
-          `%cc${pad("Created:")}%cn${formatTimeFull(job.createdAt).padEnd(VAL)}%cc${pad("Handler:")}%cn${job.assigneeName || "-----"}`,
-          `%cc${"Additional Players:"}%cn ${job.additionalPlayers?.join(", ") || ""}`,
+          `%cc${pad("Job Title:")}%cn${job.title.padEnd(VAL)}%cc${
+            pad("Requester:")
+          }%cn${job.submitterName}`,
+          `%cc${pad("Category:")}%cn${bucket.padEnd(VAL)}%cc${
+            pad("Status:")
+          }%cn${statusLabel}${newTag}`,
+          `%cc${pad("Created:")}%cn${
+            formatTimeFull(job.createdAt).padEnd(VAL)
+          }%cc${pad("Handler:")}%cn${job.assigneeName || "-----"}`,
+          `%cc${"Additional Players:"}%cn ${
+            job.additionalPlayers?.join(", ") || ""
+          }`,
           jobDivider(),
           job.description,
         ];
@@ -96,9 +154,7 @@ Examples:
           let i = 0;
           for (const c of job.comments) {
             i++;
-            const pub = c.staffOnly || c.published === false
-              ? "-"
-              : "+";
+            const pub = c.staffOnly || c.published === false ? "-" : "+";
             const act = c.action ? ` ${c.action}` : "";
             lines.push(
               `%ch[${i}${pub}]%cn %ch%cy${c.authorName}%cn` +
@@ -115,47 +171,87 @@ Examples:
 
     if (sw === "bucket") {
       const bucket = arg.toUpperCase();
-      if (!isValidBucket(bucket)) { u.send(`>JOBS: Invalid bucket. Valid: ${getAllBuckets().join(", ")}`); return; }
+      if (!isValidBucket(bucket)) {
+        u.send(`>JOBS: Invalid bucket. Valid: ${getAllBuckets().join(", ")}`);
+        return;
+      }
       await listStaffJobs(u, bucket);
       return;
     }
 
     if (sw === "comment") {
       const eq = arg.indexOf("=");
-      if (eq === -1) { u.send("Usage: +job/comment <#>=<text>"); return; }
-      const num  = parseInt(arg.slice(0, eq).trim(), 10);
+      if (eq === -1) {
+        u.send("Usage: +job/comment <#>=<text>");
+        return;
+      }
+      const num = parseInt(arg.slice(0, eq).trim(), 10);
       const text = arg.slice(eq + 1).trim();
-      if (isNaN(num) || !text) { u.send("Usage: +job/comment <#>=<text>"); return; }
+      if (isNaN(num) || !text) {
+        u.send("Usage: +job/comment <#>=<text>");
+        return;
+      }
       const job = await getJobByNumber(num);
-      if (!job) { u.send(`>JOBS: No job #${num} found.`); return; }
+      if (!job) {
+        u.send(`>JOBS: No job #${num} found.`);
+        return;
+      }
       const authorName = callerName(u);
-      const comment: IJobComment = { authorId: u.me.id, authorName, text, timestamp: Date.now(), published: true };
-      job.comments.push(comment); job.updatedAt = Date.now();
+      const comment: IJobComment = {
+        authorId: u.me.id,
+        authorName,
+        text,
+        timestamp: Date.now(),
+        published: true,
+      };
+      job.comments.push(comment);
+      job.updatedAt = Date.now();
       await jobs.update({ id: job.id }, job);
       await jobHooks.emit("job:commented", job, comment);
       u.send(`>JOBS: Comment added to job #${num}.`);
       if (job.submittedBy !== u.me.id) {
-        await sendJobMail(u.me.id, job.submittedBy, `Job #${num}: ${job.title}`,
-          `${authorName} commented on your request #${num}:\n\n${text}`);
+        await sendJobMail(
+          u.me.id,
+          job.submittedBy,
+          `Job #${num}: ${job.title}`,
+          `${authorName} commented on your request #${num}:\n\n${text}`,
+        );
       }
       return;
     }
 
     if (sw === "assign") {
       const eq = arg.indexOf("=");
-      if (eq === -1) { u.send("Usage: +job/assign <#>=<staff>"); return; }
-      const num  = parseInt(arg.slice(0, eq).trim(), 10);
+      if (eq === -1) {
+        u.send("Usage: +job/assign <#>=<staff>");
+        return;
+      }
+      const num = parseInt(arg.slice(0, eq).trim(), 10);
       const name = arg.slice(eq + 1).trim();
-      if (isNaN(num) || !name) { u.send("Usage: +job/assign <#>=<staff>"); return; }
+      if (isNaN(num) || !name) {
+        u.send("Usage: +job/assign <#>=<staff>");
+        return;
+      }
       const job = await getJobByNumber(num);
-      if (!job) { u.send(`>JOBS: No job #${num} found.`); return; }
+      if (!job) {
+        u.send(`>JOBS: No job #${num} found.`);
+        return;
+      }
       const target = await u.util.target(u.me, name);
-      if (!target) { u.send(`>JOBS: Player "${name}" not found.`); return; }
-      if (!target.flags.has("superuser") && !target.flags.has("admin") && !target.flags.has("wizard")) {
-        u.send(`>JOBS: ${name} is not a staff member.`); return;
+      if (!target) {
+        u.send(`>JOBS: Player "${name}" not found.`);
+        return;
+      }
+      if (
+        !target.flags.has("superuser") && !target.flags.has("admin") &&
+        !target.flags.has("wizard")
+      ) {
+        u.send(`>JOBS: ${name} is not a staff member.`);
+        return;
       }
       job.assignedTo = target.id;
-      job.assigneeName = (target.state?.moniker as string) || (target.state?.name as string) || target.name || "Unknown";
+      job.assigneeName = (target.state?.moniker as string) ||
+        (target.state?.name as string) || target.name || "Unknown";
       job.updatedAt = Date.now();
       await jobs.update({ id: job.id }, job);
       await jobHooks.emit("job:assigned", job);
@@ -164,57 +260,111 @@ Examples:
     }
 
     if (sw === "close") {
-      const eq     = arg.indexOf("=");
+      const eq = arg.indexOf("=");
       const numStr = eq !== -1 ? arg.slice(0, eq).trim() : arg;
       const reason = eq !== -1 ? arg.slice(eq + 1).trim() : "";
       const num = parseInt(numStr, 10);
-      if (isNaN(num)) { u.send("Usage: +job/close <#>[=<comment>]"); return; }
+      if (isNaN(num)) {
+        u.send("Usage: +job/close <#>[=<comment>]");
+        return;
+      }
       const job = await getJobByNumber(num);
-      if (!job) { u.send(`>JOBS: No job #${num} found.`); return; }
+      if (!job) {
+        u.send(`>JOBS: No job #${num} found.`);
+        return;
+      }
       const closerName = callerName(u);
       if (reason) {
-        job.comments.push({ authorId: u.me.id, authorName: closerName, text: reason, timestamp: Date.now(), published: true });
+        job.comments.push({
+          authorId: u.me.id,
+          authorName: closerName,
+          text: reason,
+          timestamp: Date.now(),
+          published: true,
+        });
       }
-      job.status = "closed"; job.closedByName = closerName; job.updatedAt = Date.now();
+      job.status = "closed";
+      job.closedByName = closerName;
+      job.updatedAt = Date.now();
       await jobArchive.create({ ...job });
       await jobs.delete({ id: job.id });
       await jobHooks.emit("job:closed", job);
       u.send(`>JOBS: Job #${num} closed and archived.`);
       if (job.submittedBy !== u.me.id) {
-        let body = `${closerName} has completed your request.\n\n${job.description}`;
-        if (reason) body += `\n\nFinal Comment:\n${closerName} [${formatDate(Date.now())}]: ${reason}`;
-        await sendJobMail(u.me.id, job.submittedBy, `Request #${num} Completed: ${job.title}`, body);
+        let body =
+          `${closerName} has completed your request.\n\n${job.description}`;
+        if (reason) {
+          body += `\n\nFinal Comment:\n${closerName} [${
+            formatDate(Date.now())
+          }]: ${reason}`;
+        }
+        await sendJobMail(
+          u.me.id,
+          job.submittedBy,
+          `Request #${num} Completed: ${job.title}`,
+          body,
+        );
       }
       return;
     }
 
     if (sw === "addplayer") {
       const match = arg.match(/^(.+?)\s+to\s+(\d+)\s*$/i);
-      if (!match) { u.send("Usage: +job/addplayer <player> to <#>"); return; }
+      if (!match) {
+        u.send("Usage: +job/addplayer <player> to <#>");
+        return;
+      }
       const playerName = match[1].trim();
       const num = parseInt(match[2], 10);
       const job = await getJobByNumber(num);
-      if (!job) { u.send(`>JOBS: No job #${num} found.`); return; }
+      if (!job) {
+        u.send(`>JOBS: No job #${num} found.`);
+        return;
+      }
       const target = await u.util.target(u.me, playerName);
-      if (!target) { u.send(`>JOBS: Player "${playerName}" not found.`); return; }
+      if (!target) {
+        u.send(`>JOBS: Player "${playerName}" not found.`);
+        return;
+      }
       if (!job.additionalPlayers) job.additionalPlayers = [];
-      if (job.additionalPlayers.includes(target.id)) { u.send(`>JOBS: ${target.name} already added.`); return; }
-      job.additionalPlayers.push(target.id); job.updatedAt = Date.now();
+      if (job.additionalPlayers.includes(target.id)) {
+        u.send(`>JOBS: ${target.name} already added.`);
+        return;
+      }
+      job.additionalPlayers.push(target.id);
+      job.updatedAt = Date.now();
       await jobs.update({ id: job.id }, job);
       u.send(`>JOBS: ${target.name} added to job #${num}.`);
-      await sendJobMail(u.me.id, target.id, `Added to Job #${num}`, `You have been added as a viewer to Job #${num}: ${job.title}`);
+      await sendJobMail(
+        u.me.id,
+        target.id,
+        `Added to Job #${num}`,
+        `You have been added as a viewer to Job #${num}: ${job.title}`,
+      );
       return;
     }
 
     if (sw === "addaccess") {
-      if (!u.me.flags.has("superuser")) { u.send(">JOBS: Superuser only."); return; }
+      if (!u.me.flags.has("superuser")) {
+        u.send(">JOBS: Superuser only.");
+        return;
+      }
       const eq = arg.indexOf("=");
-      if (eq === -1) { u.send("Usage: +job/addaccess <bucket>=<staff>"); return; }
-      const bucket    = arg.slice(0, eq).trim().toUpperCase();
+      if (eq === -1) {
+        u.send("Usage: +job/addaccess <bucket>=<staff>");
+        return;
+      }
+      const bucket = arg.slice(0, eq).trim().toUpperCase();
       const staffName = arg.slice(eq + 1).trim();
-      if (!isValidBucket(bucket)) { u.send(`>JOBS: Invalid bucket. Valid: ${getAllBuckets().join(", ")}`); return; }
+      if (!isValidBucket(bucket)) {
+        u.send(`>JOBS: Invalid bucket. Valid: ${getAllBuckets().join(", ")}`);
+        return;
+      }
       const target = await u.util.target(u.me, staffName);
-      if (!target) { u.send(`>JOBS: Staff "${staffName}" not found.`); return; }
+      if (!target) {
+        u.send(`>JOBS: Staff "${staffName}" not found.`);
+        return;
+      }
       const access = await jobAccess.queryOne({ id: bucket });
       if (!access) {
         await jobAccess.create({ id: bucket, staffIds: [target.id] });
@@ -227,16 +377,27 @@ Examples:
     }
 
     if (sw === "removeaccess") {
-      if (!u.me.flags.has("superuser")) { u.send(">JOBS: Superuser only."); return; }
+      if (!u.me.flags.has("superuser")) {
+        u.send(">JOBS: Superuser only.");
+        return;
+      }
       const eq = arg.indexOf("=");
-      if (eq === -1) { u.send("Usage: +job/removeaccess <bucket>=<staff>"); return; }
-      const bucket    = arg.slice(0, eq).trim().toUpperCase();
+      if (eq === -1) {
+        u.send("Usage: +job/removeaccess <bucket>=<staff>");
+        return;
+      }
+      const bucket = arg.slice(0, eq).trim().toUpperCase();
       const staffName = arg.slice(eq + 1).trim();
       const target = await u.util.target(u.me, staffName);
-      if (!target) { u.send(`>JOBS: Staff "${staffName}" not found.`); return; }
+      if (!target) {
+        u.send(`>JOBS: Staff "${staffName}" not found.`);
+        return;
+      }
       const access = await jobAccess.queryOne({ id: bucket });
       if (access?.staffIds.includes(target.id)) {
-        access.staffIds = access.staffIds.filter((id: string) => id !== target.id);
+        access.staffIds = access.staffIds.filter((id: string) =>
+          id !== target.id
+        );
         await jobAccess.update({ id: access.id }, access);
       }
       u.send(`>JOBS: ${target.name} removed from ${bucket} bucket.`);
@@ -244,12 +405,19 @@ Examples:
     }
 
     if (sw === "listaccess") {
-      if (!u.me.flags.has("superuser")) { u.send(">JOBS: Superuser only."); return; }
+      if (!u.me.flags.has("superuser")) {
+        u.send(">JOBS: Superuser only.");
+        return;
+      }
       const allAccess = await jobAccess.find({});
       const lines = [header("Bucket Access")];
       for (const bucket of getAllBuckets()) {
         const entry = allAccess.find((a: IJobAccess) => a.id === bucket);
-        lines.push(` ${bucket.padEnd(14)} ${entry?.staffIds.length ? entry.staffIds.join(", ") : "(all staff)"}`);
+        lines.push(
+          ` ${bucket.padEnd(14)} ${
+            entry?.staffIds.length ? entry.staffIds.join(", ") : "(all staff)"
+          }`,
+        );
       }
       lines.push("=".repeat(77));
       u.send(lines.join("\n"));
@@ -257,11 +425,19 @@ Examples:
     }
 
     if (sw === "renumber") {
-      if (!u.me.flags.has("superuser")) { u.send(">JOBS: Superuser only."); return; }
+      if (!u.me.flags.has("superuser")) {
+        u.send(">JOBS: Superuser only.");
+        return;
+      }
       const allJobs = (await jobs.find({})).sort((a, b) => a.number - b.number);
       for (const j of allJobs) await jobs.delete({ id: j.id });
       let n = 1;
-      for (const j of allJobs) { j.number = n; j.id = `job-${n}`; n++; await jobs.create(j); }
+      for (const j of allJobs) {
+        j.number = n;
+        j.id = `job-${n}`;
+        n++;
+        await jobs.create(j);
+      }
       u.send(`>JOBS: ${allJobs.length} jobs renumbered.`);
       return;
     }

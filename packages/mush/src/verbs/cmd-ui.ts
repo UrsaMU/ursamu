@@ -9,11 +9,7 @@
  */
 import { getConfig } from "@ursamu/core";
 import type { IUrsamuSDK } from "../commands/types.ts";
-import {
-  divider,
-  footer,
-  header,
-} from "../format/handlers.ts";
+import { divider, footer, header } from "../format/handlers.ts";
 
 export type CmdAction = { cmd: string };
 

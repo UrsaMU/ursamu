@@ -1,13 +1,9 @@
 /**
  * Solo PC at 0 HP → death saves until dead or stable.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { defaultSheet } from "../src/stats/dnd_sheet.ts";
-import {
-  applyDamage,
-  isDead,
-  isDying,
-} from "../src/stats/vitality.ts";
+import { applyDamage, isDead, isDying } from "../src/stats/vitality.ts";
 import { resolveDyingPc } from "../src/stats/downed-resolve.ts";
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 

@@ -1,6 +1,6 @@
 // tests/security.test.ts -- Security exploit tests (Red-Green-Refactor)
 // Each test must FAIL before the patch and PASS after.
-import { assertEquals, assertStringIncludes, assert } from "jsr:@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 import { didYouMean } from "../core/resolver.ts";
 
@@ -72,7 +72,13 @@ describe("H1 -- MUSH code injection in string-free /set values", () => {
   });
 
   it("deformity must not store raw MUSH codes", () => {
-    const char = { ...baseChar(), breed: "metis", auspice: "theurge", tribe: "uktena", concept: "Test" };
+    const char = {
+      ...baseChar(),
+      breed: "metis",
+      auspice: "theurge",
+      tribe: "uktena",
+      concept: "Test",
+    };
     const r = applySet(char, "deformity", "Crooked%rspine%r%r");
     assertEquals(r.ok, true);
     assert(
@@ -86,7 +92,10 @@ describe("H1 -- MUSH code injection in string-free /set values", () => {
     applySet(char, "concept", "%chBold Name%cn");
     // The underlying text content "Bold Name" should be preserved; codes stripped
     assertStringIncludes(char.concept, "Bold Name");
-    assert(!char.concept.includes("%c"), "MUSH codes must be stripped from stored value");
+    assert(
+      !char.concept.includes("%c"),
+      "MUSH codes must be stripped from stored value",
+    );
   });
 });
 
@@ -101,12 +110,19 @@ describe("H2 -- MUSH code injection in /deny reason (data-level gate)", () => {
     // We test via the same stripSubs pathway used before saving.
     // The fix is in chargen.ts exec, so we verify the contract on the
     // string sanitization helper used there.
-    const raw = "%cr%chYour character is DENIED. Connect to evil.example.com%cn";
+    const raw =
+      "%cr%chYour character is DENIED. Connect to evil.example.com%cn";
     // After stripSubs, no %c or %r sequences should remain.
     // We call the helper the same way the patched command will call it.
     const stripped = raw.replace(/%c[a-zA-Z]/g, "").replace(/%[rntbR]/g, "");
-    assert(!stripped.includes("%c"), "stripSubs must remove color codes from deny reason");
-    assert(!stripped.includes("%r"), "stripSubs must remove newline codes from deny reason");
+    assert(
+      !stripped.includes("%c"),
+      "stripSubs must remove color codes from deny reason",
+    );
+    assert(
+      !stripped.includes("%r"),
+      "stripSubs must remove newline codes from deny reason",
+    );
     assertStringIncludes(stripped, "Your character is DENIED");
   });
 });
@@ -117,8 +133,14 @@ describe("H3 -- MUSH code injection in /note text (data-level gate)", () => {
   it("note text stored in staffNotes must not contain MUSH codes", () => {
     const raw = "Reviewed%r%ch[OK]%cn by staff";
     const stripped = raw.replace(/%c[a-zA-Z]/g, "").replace(/%[rntbR]/g, "");
-    assert(!stripped.includes("%c"), "stripSubs must remove color codes from note");
-    assert(!stripped.includes("%r"), "stripSubs must remove newline codes from note");
+    assert(
+      !stripped.includes("%c"),
+      "stripSubs must remove color codes from note",
+    );
+    assert(
+      !stripped.includes("%r"),
+      "stripSubs must remove newline codes from note",
+    );
     assertStringIncludes(stripped, "Reviewed");
     assertStringIncludes(stripped, "by staff");
   });
@@ -130,25 +152,80 @@ describe("M1 -- input length limits on free-text fields", () => {
   it("concept exceeding max length is rejected", () => {
     const char = step1Char();
     const r = applySet(char, "concept", "A".repeat(500));
-    assertEquals(r.ok, false, "EXPLOIT: applySet accepted a 500-char concept without rejection");
+    assertEquals(
+      r.ok,
+      false,
+      "EXPLOIT: applySet accepted a 500-char concept without rejection",
+    );
     assertStringIncludes(r.message.toLowerCase(), "too long");
   });
 
   it("deformity exceeding max length is rejected", () => {
-    const char = { ...baseChar(), breed: "metis", auspice: "theurge", tribe: "uktena", concept: "Test" };
+    const char = {
+      ...baseChar(),
+      breed: "metis",
+      auspice: "theurge",
+      tribe: "uktena",
+      concept: "Test",
+    };
     const r = applySet(char, "deformity", "X".repeat(500));
-    assertEquals(r.ok, false, "EXPLOIT: applySet accepted a 500-char deformity without rejection");
+    assertEquals(
+      r.ok,
+      false,
+      "EXPLOIT: applySet accepted a 500-char deformity without rejection",
+    );
   });
 
   it("background name exceeding max length is rejected via resolver", () => {
-    const char = { ...baseChar(), concept: "T", breed: "homid", auspice: "ahroun", tribe: "fianna", chargenStep: 4 as const,
-      attributePriority: ["physical","social","mental"] as [string,string,string],
-      attributes: { Strength:3,Dexterity:2,Stamina:2,Charisma:2,Manipulation:2,Appearance:1,Perception:1,Intelligence:1,Wits:1 },
-      abilityPriority: ["talents","skills","knowledges"] as [string,string,string],
-      abilities: { Brawl:3,Athletics:3,Alertness:3,Dodge:2,Empathy:2,Melee:3,Drive:2,Etiquette:2,Firearms:2,Academics:2,Computer:2,Enigmas:1 },
+    const char = {
+      ...baseChar(),
+      concept: "T",
+      breed: "homid",
+      auspice: "ahroun",
+      tribe: "fianna",
+      chargenStep: 4 as const,
+      attributePriority: ["physical", "social", "mental"] as [
+        string,
+        string,
+        string,
+      ],
+      attributes: {
+        Strength: 3,
+        Dexterity: 2,
+        Stamina: 2,
+        Charisma: 2,
+        Manipulation: 2,
+        Appearance: 1,
+        Perception: 1,
+        Intelligence: 1,
+        Wits: 1,
+      },
+      abilityPriority: ["talents", "skills", "knowledges"] as [
+        string,
+        string,
+        string,
+      ],
+      abilities: {
+        Brawl: 3,
+        Athletics: 3,
+        Alertness: 3,
+        Dodge: 2,
+        Empathy: 2,
+        Melee: 3,
+        Drive: 2,
+        Etiquette: 2,
+        Firearms: 2,
+        Academics: 2,
+        Computer: 2,
+        Enigmas: 1,
+      },
     };
     const r = applySet(char, "A".repeat(200), "3");
-    assertEquals(r.ok, false, "EXPLOIT: resolver accepted a 200-char background name");
+    assertEquals(
+      r.ok,
+      false,
+      "EXPLOIT: resolver accepted a 200-char background name",
+    );
   });
 });
 
@@ -158,15 +235,49 @@ describe("M2 -- freebiesLog trait canonicalization", () => {
   it("freebiesLog trait entry uses canonical field path, not raw input", () => {
     const char: IWoDChar = {
       ...baseChar(),
-      concept: "T", breed: "homid", auspice: "ahroun", tribe: "fianna",
+      concept: "T",
+      breed: "homid",
+      auspice: "ahroun",
+      tribe: "fianna",
       chargenStep: 6,
-      attributePriority: ["physical","social","mental"] as [string,string,string],
-      attributes: { Strength:3,Dexterity:2,Stamina:2,Charisma:2,Manipulation:2,Appearance:1,Perception:1,Intelligence:1,Wits:1 },
-      abilityPriority: ["talents","skills","knowledges"] as [string,string,string],
-      abilities: { Brawl:3,Athletics:3,Alertness:3,Subterfuge:2,Empathy:2,Melee:3,Drive:2,Etiquette:2,Firearms:2,Academics:2,Computer:2,Enigmas:1 },
-      backgrounds: { Allies:3, Kinfolk:2 },
-      gifts: ["Razor Claws","Falling Touch","Inspiration"],
-      renown: { glory:2, honor:1, wisdom:0 },
+      attributePriority: ["physical", "social", "mental"] as [
+        string,
+        string,
+        string,
+      ],
+      attributes: {
+        Strength: 3,
+        Dexterity: 2,
+        Stamina: 2,
+        Charisma: 2,
+        Manipulation: 2,
+        Appearance: 1,
+        Perception: 1,
+        Intelligence: 1,
+        Wits: 1,
+      },
+      abilityPriority: ["talents", "skills", "knowledges"] as [
+        string,
+        string,
+        string,
+      ],
+      abilities: {
+        Brawl: 3,
+        Athletics: 3,
+        Alertness: 3,
+        Subterfuge: 2,
+        Empathy: 2,
+        Melee: 3,
+        Drive: 2,
+        Etiquette: 2,
+        Firearms: 2,
+        Academics: 2,
+        Computer: 2,
+        Enigmas: 1,
+      },
+      backgrounds: { Allies: 3, Kinfolk: 2 },
+      gifts: ["Razor Claws", "Falling Touch", "Inspiration"],
+      renown: { glory: 2, honor: 1, wisdom: 0 },
       freebiesRemaining: 15,
     };
     // Spend with mixed-case input
@@ -194,29 +305,105 @@ describe("M3 -- reserved property names blocked as background names", () => {
   it("'constructor' is rejected as a background name", () => {
     const char: IWoDChar = {
       ...baseChar(),
-      concept: "T", breed: "homid", auspice: "ahroun", tribe: "fianna",
+      concept: "T",
+      breed: "homid",
+      auspice: "ahroun",
+      tribe: "fianna",
       chargenStep: 4,
-      attributePriority: ["physical","social","mental"] as [string,string,string],
-      attributes: { Strength:3,Dexterity:2,Stamina:2,Charisma:2,Manipulation:2,Appearance:1,Perception:1,Intelligence:1,Wits:1 },
-      abilityPriority: ["talents","skills","knowledges"] as [string,string,string],
-      abilities: { Brawl:3,Athletics:3,Alertness:3,Dodge:2,Empathy:2,Melee:3,Drive:2,Etiquette:2,Firearms:2,Academics:2,Computer:2,Enigmas:1 },
+      attributePriority: ["physical", "social", "mental"] as [
+        string,
+        string,
+        string,
+      ],
+      attributes: {
+        Strength: 3,
+        Dexterity: 2,
+        Stamina: 2,
+        Charisma: 2,
+        Manipulation: 2,
+        Appearance: 1,
+        Perception: 1,
+        Intelligence: 1,
+        Wits: 1,
+      },
+      abilityPriority: ["talents", "skills", "knowledges"] as [
+        string,
+        string,
+        string,
+      ],
+      abilities: {
+        Brawl: 3,
+        Athletics: 3,
+        Alertness: 3,
+        Dodge: 2,
+        Empathy: 2,
+        Melee: 3,
+        Drive: 2,
+        Etiquette: 2,
+        Firearms: 2,
+        Academics: 2,
+        Computer: 2,
+        Enigmas: 1,
+      },
     };
     const r = applySet(char, "constructor", "3");
-    assertEquals(r.ok, false, "EXPLOIT: 'constructor' accepted as a background name");
+    assertEquals(
+      r.ok,
+      false,
+      "EXPLOIT: 'constructor' accepted as a background name",
+    );
   });
 
   it("'toString' is rejected as a background name", () => {
     const char: IWoDChar = {
       ...baseChar(),
-      concept: "T", breed: "homid", auspice: "ahroun", tribe: "fianna",
+      concept: "T",
+      breed: "homid",
+      auspice: "ahroun",
+      tribe: "fianna",
       chargenStep: 4,
-      attributePriority: ["physical","social","mental"] as [string,string,string],
-      attributes: { Strength:3,Dexterity:2,Stamina:2,Charisma:2,Manipulation:2,Appearance:1,Perception:1,Intelligence:1,Wits:1 },
-      abilityPriority: ["talents","skills","knowledges"] as [string,string,string],
-      abilities: { Brawl:3,Athletics:3,Alertness:3,Dodge:2,Empathy:2,Melee:3,Drive:2,Etiquette:2,Firearms:2,Academics:2,Computer:2,Enigmas:1 },
+      attributePriority: ["physical", "social", "mental"] as [
+        string,
+        string,
+        string,
+      ],
+      attributes: {
+        Strength: 3,
+        Dexterity: 2,
+        Stamina: 2,
+        Charisma: 2,
+        Manipulation: 2,
+        Appearance: 1,
+        Perception: 1,
+        Intelligence: 1,
+        Wits: 1,
+      },
+      abilityPriority: ["talents", "skills", "knowledges"] as [
+        string,
+        string,
+        string,
+      ],
+      abilities: {
+        Brawl: 3,
+        Athletics: 3,
+        Alertness: 3,
+        Dodge: 2,
+        Empathy: 2,
+        Melee: 3,
+        Drive: 2,
+        Etiquette: 2,
+        Firearms: 2,
+        Academics: 2,
+        Computer: 2,
+        Enigmas: 1,
+      },
     };
     const r = applySet(char, "toString", "3");
-    assertEquals(r.ok, false, "EXPLOIT: 'toString' accepted as a background name");
+    assertEquals(
+      r.ok,
+      false,
+      "EXPLOIT: 'toString' accepted as a background name",
+    );
   });
 });
 
@@ -227,7 +414,14 @@ describe("L1 -- didYouMean length guard", () => {
     const start = Date.now();
     const result = didYouMean("A".repeat(1000));
     const elapsed = Date.now() - start;
-    assertEquals(result, "", "EXPLOIT: didYouMean should return '' for oversized input");
-    assert(elapsed < 50, `EXPLOIT: didYouMean took ${elapsed}ms on 1000-char input (too slow)`);
+    assertEquals(
+      result,
+      "",
+      "EXPLOIT: didYouMean should return '' for oversized input",
+    );
+    assert(
+      elapsed < 50,
+      `EXPLOIT: didYouMean took ${elapsed}ms on 1000-char input (too slow)`,
+    );
   });
 });

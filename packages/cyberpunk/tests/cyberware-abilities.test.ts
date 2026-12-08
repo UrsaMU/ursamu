@@ -36,8 +36,7 @@ function calcInit(opts: {
   const woundPen = opts.woundPen ?? 0;
   const hasKerenzikov = opts.cyberware.some((c) => c.name === "kerenzikov");
   const kereBonus = hasKerenzikov ? 2 : 0;
-  const hasSandevistanActive =
-    opts.sandevistanActive === true &&
+  const hasSandevistanActive = opts.sandevistanActive === true &&
     opts.cyberware.some((c) => c.name === "sandevistan_speedware");
   const sandyBonus = hasSandevistanActive ? 3 : 0;
   const total = opts.ref + opts.d10 + mod + woundPen + kereBonus + sandyBonus;
@@ -52,7 +51,9 @@ function calcAimedAttackSkillBonus(opts: {
   aimed: boolean;
   cyberware: Array<{ name: string }>;
 }): number {
-  const hasTargetingScope = opts.cyberware.some((c) => c.name === "targeting_scope");
+  const hasTargetingScope = opts.cyberware.some((c) =>
+    c.name === "targeting_scope"
+  );
   return opts.aimed && hasTargetingScope ? 1 : 0;
 }
 

@@ -53,13 +53,19 @@ export function mockU(opts: {
         await opts.dbModify?.(...a);
       },
       search: async () => [],
-      create: async (d: unknown) => ({ ...(d as object), id: "new-id", flags: new Set(), contents: [] }),
+      create: async (d: unknown) => ({
+        ...(d as object),
+        id: "new-id",
+        flags: new Set(),
+        contents: [],
+      }),
       destroy: async () => {},
     },
     util: {
       target: async () => opts.targetResult ?? null,
       displayName: (o: IDBObj) => o.name ?? "Unknown",
-      stripSubs: (s: string) => s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),
       rjust: (s: string, w: number) => s.padStart(w),

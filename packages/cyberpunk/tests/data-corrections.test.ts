@@ -2,7 +2,7 @@
  * Data accuracy regression tests — CPR core rulebook values.
  * Spot-checks all corrections made in the 2026-05-01 data audit.
  */
-import { assertEquals, assertExists, assert } from "@std/assert";
+import { assert, assertEquals, assertExists } from "@std/assert";
 import { ARMOR_CATALOG } from "../data/armor.ts";
 import { DRUGS } from "../data/drugs.ts";
 import { CYBERWARE_CATALOG } from "../data/cyberware.ts";
@@ -54,8 +54,14 @@ Deno.test("Armor: Bodyweight Suit SP is 11", () => {
 Deno.test("Armor: Bodyweight Suit covers both body and head", () => {
   const entry = ARMOR_CATALOG.find((a) => a.name === "body_weight_suit");
   assertExists(entry);
-  assert(entry.locations.includes("body"), "body_weight_suit should cover body");
-  assert(entry.locations.includes("head"), "body_weight_suit should cover head");
+  assert(
+    entry.locations.includes("body"),
+    "body_weight_suit should cover body",
+  );
+  assert(
+    entry.locations.includes("head"),
+    "body_weight_suit should cover head",
+  );
 });
 
 // ── Drugs ─────────────────────────────────────────────────────────────────
@@ -69,7 +75,10 @@ Deno.test("Drug: Synthcoke duration is 4 hours", () => {
 Deno.test("Drug: Synthcoke effect mentions REF", () => {
   const entry = DRUGS.find((d) => d.name === "synthcoke");
   assertExists(entry);
-  assert(entry.effects.includes("REF"), `Synthcoke effect should mention REF, got: ${entry.effects}`);
+  assert(
+    entry.effects.includes("REF"),
+    `Synthcoke effect should mention REF, got: ${entry.effects}`,
+  );
 });
 
 Deno.test("Drug: Boost duration is 24 hours", () => {
@@ -81,15 +90,19 @@ Deno.test("Drug: Boost duration is 24 hours", () => {
 Deno.test("Drug: Boost effect mentions INT", () => {
   const entry = DRUGS.find((d) => d.name === "boost");
   assertExists(entry);
-  assert(entry.effects.includes("INT"), `Boost effect should mention INT, got: ${entry.effects}`);
+  assert(
+    entry.effects.includes("INT"),
+    `Boost effect should mention INT, got: ${entry.effects}`,
+  );
 });
 
 Deno.test("Drug: Smash has social effect keywords (Persuasion, Conversation)", () => {
   const entry = DRUGS.find((d) => d.name === "smash");
   assertExists(entry);
   assert(
-    entry.effects.includes("Persuasion") && entry.effects.includes("Conversation"),
-    `Smash should be a social drug, got: ${entry.effects}`
+    entry.effects.includes("Persuasion") &&
+      entry.effects.includes("Conversation"),
+    `Smash should be a social drug, got: ${entry.effects}`,
   );
 });
 
@@ -97,8 +110,14 @@ Deno.test("Drug: Smash does NOT have combat keywords (attacks, damage, melee, BO
   const entry = DRUGS.find((d) => d.name === "smash");
   assertExists(entry);
   const lower = entry.effects.toLowerCase();
-  assert(!lower.includes("attack"), `Smash should not mention attacks, got: ${entry.effects}`);
-  assert(!lower.includes("melee"), `Smash should not mention melee, got: ${entry.effects}`);
+  assert(
+    !lower.includes("attack"),
+    `Smash should not mention attacks, got: ${entry.effects}`,
+  );
+  assert(
+    !lower.includes("melee"),
+    `Smash should not mention melee, got: ${entry.effects}`,
+  );
 });
 
 Deno.test("Drug: Blue Glass exists in drug catalog", () => {
@@ -132,7 +151,7 @@ Deno.test("Cyberware: subdermal_armor description says 'not stack' or 'highest S
   const desc = entry.description.toLowerCase();
   assert(
     desc.includes("not stack") || desc.includes("highest sp"),
-    `subdermal_armor description should clarify no-stack rule, got: ${entry.description}`
+    `subdermal_armor description should clarify no-stack rule, got: ${entry.description}`,
   );
 });
 

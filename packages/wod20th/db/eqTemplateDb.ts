@@ -21,7 +21,10 @@ export interface IEqTemplate {
 
 const db = new DBO<IEqTemplate>("wod20th.eqTemplates");
 
-export async function createEqTemplate(name: string, payload: IEqTemplatePayload): Promise<IEqTemplate> {
+export async function createEqTemplate(
+  name: string,
+  payload: IEqTemplatePayload,
+): Promise<IEqTemplate> {
   const now = Date.now();
   const rec: IEqTemplate = {
     id: crypto.randomUUID(),
@@ -34,12 +37,16 @@ export async function createEqTemplate(name: string, payload: IEqTemplatePayload
   return rec;
 }
 
-export async function findEqTemplateById(id: string): Promise<IEqTemplate | null> {
+export async function findEqTemplateById(
+  id: string,
+): Promise<IEqTemplate | null> {
   const r = await db.find({ id });
   return r[0] ?? null;
 }
 
-export async function findEqTemplateByName(name: string): Promise<IEqTemplate | null> {
+export async function findEqTemplateByName(
+  name: string,
+): Promise<IEqTemplate | null> {
   const all = await db.find({});
   const lower = name.toLowerCase().trim();
   return all.find((t) => t.name.toLowerCase() === lower) ?? null;

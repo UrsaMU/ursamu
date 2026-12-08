@@ -11,7 +11,7 @@ import { resolveObj } from "./object-shared.ts";
 
 // ── identity ──────────────────────────────────────────────────────────────────
 
-register("name",     async (a, ctx) => {
+register("name", async (a, ctx) => {
   const obj = await resolveObj(a[0] ?? "me", ctx);
   return obj?.name ?? "#-1 NOT FOUND";
 });
@@ -30,8 +30,8 @@ register("num", async (a, ctx) => {
 register("type", async (a, ctx) => {
   const obj = await resolveObj(a[0] ?? "me", ctx);
   if (!obj) return "#-1 NOT FOUND";
-  if (obj.flags.has("room"))   return "ROOM";
-  if (obj.flags.has("exit"))   return "EXIT";
+  if (obj.flags.has("room")) return "ROOM";
+  if (obj.flags.has("exit")) return "EXIT";
   if (obj.flags.has("player")) return "PLAYER";
   return "THING";
 });
@@ -39,10 +39,13 @@ register("hastype", async (a, ctx) => {
   const obj = await resolveObj(a[0] ?? "me", ctx);
   if (!obj) return "0";
   const t = (a[1] ?? "").toUpperCase();
-  if (t === "ROOM"   && obj.flags.has("room"))   return "1";
-  if (t === "EXIT"   && obj.flags.has("exit"))   return "1";
+  if (t === "ROOM" && obj.flags.has("room")) return "1";
+  if (t === "EXIT" && obj.flags.has("exit")) return "1";
   if (t === "PLAYER" && obj.flags.has("player")) return "1";
-  if (t === "THING"  && !obj.flags.has("room") && !obj.flags.has("exit") && !obj.flags.has("player")) return "1";
+  if (
+    t === "THING" && !obj.flags.has("room") && !obj.flags.has("exit") &&
+    !obj.flags.has("player")
+  ) return "1";
   return "0";
 });
 

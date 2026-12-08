@@ -11,12 +11,9 @@
  * DELETE /api/v1/mail/:id          — trash or purge
  */
 
-import { mailDb, type IMail, MAIL_QUOTA } from "./mailDbo.ts";
+import { type IMail, MAIL_QUOTA, mailDb } from "./mailDbo.ts";
 import { dbojs, gameHooks } from "@ursamu/mush";
-import {
-  countPlayerMail,
-  getMailStats,
-} from "./mailHelpers.ts";
+import { countPlayerMail, getMailStats } from "./mailHelpers.ts";
 import { isStaffFlags } from "./staff-auth.ts";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -129,8 +126,11 @@ async function listAllMail(url: URL): Promise<IMail[]> {
     url.searchParams.get("unread") === "true";
   const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
   const limit = Math.min(
-    Math.max(parseInt(url.searchParams.get("limit") ?? "200", 10) ||
-      200, 1),
+    Math.max(
+      parseInt(url.searchParams.get("limit") ?? "200", 10) ||
+        200,
+      1,
+    ),
     500,
   );
 
@@ -139,9 +139,7 @@ async function listAllMail(url: URL): Promise<IMail[]> {
     list = list.filter((m) => (m.folder ?? "inbox") === folder);
   }
   if (unreadOnly) {
-    list = list.filter((m) =>
-      !m.read && (m.folder ?? "inbox") !== "trash"
-    );
+    list = list.filter((m) => !m.read && (m.folder ?? "inbox") !== "trash");
   }
   if (q) {
     list = list.filter((m) => {

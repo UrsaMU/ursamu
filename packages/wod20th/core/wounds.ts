@@ -32,8 +32,10 @@ export function woundPenalty(char: IWoDChar): number {
   // Resist Pain (Philodox L2) and similar gifts set ignoreWoundsUntil
   // to an epoch ms while the bypass is active. Honored here so every
   // call site -- combat, defense, rolls, stepside, etc. -- benefits.
-  if (typeof char.ignoreWoundsUntil === "number"
-      && char.ignoreWoundsUntil > Date.now()) {
+  if (
+    typeof char.ignoreWoundsUntil === "number" &&
+    char.ignoreWoundsUntil > Date.now()
+  ) {
     return 0;
   }
   const track = char.healthTrack;
@@ -69,7 +71,7 @@ export function appliedPool(
   pool: number,
 ): { pool: number; penalty: number; incap: boolean } {
   const penalty = woundPenalty(char);
-  const incap   = isIncapacitated(char);
+  const incap = isIncapacitated(char);
   const reduced = Math.max(0, pool - penalty);
   return { pool: reduced, penalty, incap };
 }

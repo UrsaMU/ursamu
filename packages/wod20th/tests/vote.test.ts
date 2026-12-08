@@ -1,27 +1,44 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 import {
+  canVote,
   DAILY_VOTE_CAP,
   DAILY_WINDOW_MS,
+  lastVoteFor,
   MIN_REASON_LEN,
   PER_PAIR_WEEKLY_LIMIT,
-  VOTE_XP_AMOUNT,
-  WEEKLY_WINDOW_MS,
-  canVote,
-  lastVoteFor,
   recordVote,
+  VOTE_XP_AMOUNT,
   votesForTargetThisWeek,
   votesToday,
+  WEEKLY_WINDOW_MS,
 } from "../core/vote.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 const base: IWoDChar = {
-  id: "voter", playerId: "p-voter", splat: "wta", status: "approved", chargenStep: 6,
-  concept: "", attributePriority: ["", "", ""], attributes: {},
-  attributeSpecialties: {}, abilityPriority: ["", "", ""], abilities: {},
-  abilitySpecialties: {}, backgrounds: {}, willpower: 5,
-  freebiesRemaining: 0, freebiesLog: [], xpTotal: 0, xpSpent: 0,
-  notes: [], staffNotes: "", statLog: [], createdAt: 0, updatedAt: 0,
+  id: "voter",
+  playerId: "p-voter",
+  splat: "wta",
+  status: "approved",
+  chargenStep: 6,
+  concept: "",
+  attributePriority: ["", "", ""],
+  attributes: {},
+  attributeSpecialties: {},
+  abilityPriority: ["", "", ""],
+  abilities: {},
+  abilitySpecialties: {},
+  backgrounds: {},
+  willpower: 5,
+  freebiesRemaining: 0,
+  freebiesLog: [],
+  xpTotal: 0,
+  xpSpent: 0,
+  notes: [],
+  staffNotes: "",
+  statLog: [],
+  createdAt: 0,
+  updatedAt: 0,
 };
 
 const GOOD_REASON = "Phenomenal RP at the caern with the spirits all evening.";
@@ -76,7 +93,11 @@ describe("canVote", () => {
     const voter: IWoDChar = {
       ...base,
       voteHistory: [
-        { targetCharId: "old-target", reason: GOOD_REASON, ts: now - DAILY_WINDOW_MS - 1 },
+        {
+          targetCharId: "old-target",
+          reason: GOOD_REASON,
+          ts: now - DAILY_WINDOW_MS - 1,
+        },
       ],
     };
     const r = canVote(voter, "fresh-target", GOOD_REASON, now);
@@ -88,8 +109,16 @@ describe("canVote", () => {
     const voter: IWoDChar = {
       ...base,
       voteHistory: [
-        { targetCharId: "target-x", reason: GOOD_REASON, ts: now - 3 * 24 * 60 * 60 * 1000 },
-        { targetCharId: "target-x", reason: GOOD_REASON, ts: now - 2 * 24 * 60 * 60 * 1000 },
+        {
+          targetCharId: "target-x",
+          reason: GOOD_REASON,
+          ts: now - 3 * 24 * 60 * 60 * 1000,
+        },
+        {
+          targetCharId: "target-x",
+          reason: GOOD_REASON,
+          ts: now - 2 * 24 * 60 * 60 * 1000,
+        },
       ],
     };
     const r = canVote(voter, "target-x", GOOD_REASON, now);
@@ -101,7 +130,8 @@ describe("canVote", () => {
     const voter: IWoDChar = {
       ...base,
       voteHistory: Array.from({ length: PER_PAIR_WEEKLY_LIMIT }, (_, i) => ({
-        targetCharId: "target-x", reason: GOOD_REASON,
+        targetCharId: "target-x",
+        reason: GOOD_REASON,
         ts: now - (i + 1) * 24 * 60 * 60 * 1000,
       })),
     };
@@ -116,9 +146,21 @@ describe("canVote", () => {
       ...base,
       voteHistory: [
         // oldest vote falls outside the 7-day window
-        { targetCharId: "target-x", reason: GOOD_REASON, ts: now - WEEKLY_WINDOW_MS - 1 },
-        { targetCharId: "target-x", reason: GOOD_REASON, ts: now - 3 * 24 * 60 * 60 * 1000 },
-        { targetCharId: "target-x", reason: GOOD_REASON, ts: now - 2 * 24 * 60 * 60 * 1000 },
+        {
+          targetCharId: "target-x",
+          reason: GOOD_REASON,
+          ts: now - WEEKLY_WINDOW_MS - 1,
+        },
+        {
+          targetCharId: "target-x",
+          reason: GOOD_REASON,
+          ts: now - 3 * 24 * 60 * 60 * 1000,
+        },
+        {
+          targetCharId: "target-x",
+          reason: GOOD_REASON,
+          ts: now - 2 * 24 * 60 * 60 * 1000,
+        },
       ],
     };
     const r = canVote(voter, "target-x", GOOD_REASON, now);
@@ -132,10 +174,26 @@ describe("votesForTargetThisWeek", () => {
     const voter: IWoDChar = {
       ...base,
       voteHistory: [
-        { targetCharId: "x", reason: GOOD_REASON, ts: now - 1 * 24 * 60 * 60 * 1000 },
-        { targetCharId: "x", reason: GOOD_REASON, ts: now - 6 * 24 * 60 * 60 * 1000 },
-        { targetCharId: "x", reason: GOOD_REASON, ts: now - WEEKLY_WINDOW_MS - 1 },
-        { targetCharId: "y", reason: GOOD_REASON, ts: now - 1 * 24 * 60 * 60 * 1000 },
+        {
+          targetCharId: "x",
+          reason: GOOD_REASON,
+          ts: now - 1 * 24 * 60 * 60 * 1000,
+        },
+        {
+          targetCharId: "x",
+          reason: GOOD_REASON,
+          ts: now - 6 * 24 * 60 * 60 * 1000,
+        },
+        {
+          targetCharId: "x",
+          reason: GOOD_REASON,
+          ts: now - WEEKLY_WINDOW_MS - 1,
+        },
+        {
+          targetCharId: "y",
+          reason: GOOD_REASON,
+          ts: now - 1 * 24 * 60 * 60 * 1000,
+        },
       ],
     };
     assertEquals(votesForTargetThisWeek(voter, "x", now), 2);
@@ -163,9 +221,16 @@ describe("recordVote", () => {
 
   it("caps history at 100 rolling entries", () => {
     const huge = Array.from({ length: 105 }, (_, i) => ({
-      targetCharId: `t${i}`, reason: GOOD_REASON, ts: i,
+      targetCharId: `t${i}`,
+      reason: GOOD_REASON,
+      ts: i,
     }));
-    const after = recordVote({ ...base, voteHistory: huge }, "new", GOOD_REASON, 999);
+    const after = recordVote(
+      { ...base, voteHistory: huge },
+      "new",
+      GOOD_REASON,
+      999,
+    );
     assertEquals(after.voteHistory!.length, 100);
     assertEquals(after.voteHistory![99].targetCharId, "new");
   });
@@ -178,7 +243,11 @@ describe("votesToday + lastVoteFor", () => {
       ...base,
       voteHistory: [
         { targetCharId: "t1", reason: GOOD_REASON, ts: now - 1000 },
-        { targetCharId: "t2", reason: GOOD_REASON, ts: now - DAILY_WINDOW_MS - 1 },
+        {
+          targetCharId: "t2",
+          reason: GOOD_REASON,
+          ts: now - DAILY_WINDOW_MS - 1,
+        },
       ],
     };
     const today = votesToday(voter, now);

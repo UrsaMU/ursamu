@@ -8,6 +8,10 @@ description: How to contribute to UrsaMU — branching, PRs, commits, and the pr
 Thanks for your interest in contributing to UrsaMU. This page captures the
 ground rules.
 
+**Lost in the tree?** Start with the [Repo map](./repo-map.md). The monorepo
+has no root `src/` — engine code is under `packages/mush/` and
+`packages/core/`. Root clone entry points: `MAP.md`, `CONTRIBUTING.md`.
+
 ## Prerequisites
 
 - [Deno](https://deno.land/) 2.x (see `.github/workflows/ci.yml` for the pinned line)
@@ -25,6 +29,14 @@ deno task test   # confirm clean baseline
 If you plan to send PRs, fork on GitHub and add your fork as `origin`,
 keeping `upstream` pointed at `ursamu/ursamu`.
 
+To exercise the stack against this checkout, scaffold a local game:
+
+```bash
+deno run -A packages/cli/src/create.ts my-game --local
+cd my-game && deno task start
+```
+
+See [Project layout](../guides/project-layout.md) for monorepo vs game.
 ## Branching
 
 Always work on a topic branch off `main`:

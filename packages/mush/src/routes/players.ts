@@ -8,7 +8,7 @@
  *   GET /api/v1/channels/:id/history        — channel message history (auth required)
  */
 
-import { dbojs, chans, chanHistory, Obj } from "../world/dbobjs.ts";
+import { chanHistory, chans, dbojs, Obj } from "../world/dbobjs.ts";
 import { stripAnsi } from "../softcode/stdlib/helpers.ts";
 import { monikerToHtml } from "../render/moniker-html.ts";
 import { resolveAvatarUrl } from "./avatar-url.ts";
@@ -57,7 +57,10 @@ export function normalizeFlagList(raw: unknown): string[] {
   return [];
 }
 
-export async function meHandler(_req: Request, userId: string): Promise<Response> {
+export async function meHandler(
+  _req: Request,
+  userId: string,
+): Promise<Response> {
   const user = await Obj.get(userId);
   if (!user) {
     return new Response(JSON.stringify({ error: "User not found" }), {
@@ -111,12 +114,12 @@ export async function meHandler(_req: Request, userId: string): Promise<Response
 export async function onlinePlayersHandler(_req: Request): Promise<Response> {
   const connected = await dbojs.query({ flags: /connected/i });
   // Public listing — do not expose room location (privacy).
-  const players   = connected
+  const players = connected
     .filter((p) => hasFlag(p.flags, "player"))
     .map((p) => ({
-      id:       p.id,
-      name:     p.data?.name || "Unknown",
-      moniker:  plainMoniker(p.data?.moniker),
+      id: p.id,
+      name: p.data?.name || "Unknown",
+      moniker: plainMoniker(p.data?.moniker),
     }));
 
   return new Response(JSON.stringify(players), {
@@ -130,11 +133,11 @@ export async function onlinePlayersHandler(_req: Request): Promise<Response> {
 export async function channelsHandler(_req: Request): Promise<Response> {
   const channels = await chans.all();
   const list = channels.map((c) => ({
-    id:         c.id,
-    name:       c.name,
-    alias:      (c as Record<string, unknown>).alias || null,
-    header:     (c as Record<string, unknown>).header || null,
-    lock:       (c as Record<string, unknown>).lock || null,
+    id: c.id,
+    name: c.name,
+    alias: (c as Record<string, unknown>).alias || null,
+    header: (c as Record<string, unknown>).header || null,
+    lock: (c as Record<string, unknown>).lock || null,
     logHistory: (c as Record<string, unknown>).logHistory ?? false,
   }));
 
@@ -146,7 +149,10 @@ export async function channelsHandler(_req: Request): Promise<Response> {
 
 // ── GET /api/v1/channels/:id/history ─────────────────────────────────────────
 
-export async function channelHistoryHandler(req: Request, channelId: string): Promise<Response> {
+export async function channelHistoryHandler(
+  req: Request,
+  channelId: string,
+): Promise<Response> {
   const chan = await chans.queryOne({ id: channelId });
   if (!chan) {
     return new Response(JSON.stringify({ error: "Channel not found." }), {
@@ -155,15 +161,21 @@ export async function channelHistoryHandler(req: Request, channelId: string): Pr
     });
   }
   if (!(chan as Record<string, unknown>).logHistory) {
-    return new Response(JSON.stringify({ error: "History is not enabled for this channel." }), {
-      status: 403,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ error: "History is not enabled for this channel." }),
+      {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   }
 
-  const url   = new URL(req.url);
-  const limit = Math.max(Math.min(parseInt(url.searchParams.get("limit") || "20", 10) || 20, 500), 1);
-  const all   = await chanHistory.find({ chanId: channelId });
+  const url = new URL(req.url);
+  const limit = Math.max(
+    Math.min(parseInt(url.searchParams.get("limit") || "20", 10) || 20, 500),
+    1,
+  );
+  const all = await chanHistory.find({ chanId: channelId });
   all.sort((a: Record<string, unknown>, b: Record<string, unknown>) =>
     (a.timestamp as number) - (b.timestamp as number)
   );

@@ -4,11 +4,21 @@
 import { assertEquals, assertGreaterOrEqual } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
-  canOpenNightMarket, canOpenMidnightMarket, canAfford,
-  deductEB, addEB, isLifestyleOverdue, daysOverdue,
+  addEB,
+  canAfford,
+  canOpenMidnightMarket,
+  canOpenNightMarket,
   canReachPriceCategory,
+  daysOverdue,
+  deductEB,
+  isLifestyleOverdue,
 } from "../engine/market.ts";
-import { applyDrug, pruneExpiredEffects, isDrugActive, speedhealAmount } from "../engine/economy.ts";
+import {
+  applyDrug,
+  isDrugActive,
+  pruneExpiredEffects,
+  speedhealAmount,
+} from "../engine/economy.ts";
 import { buildNewCharacter } from "../engine/character.ts";
 import type { ICPRCharacter } from "../db/schemas.ts";
 
@@ -54,7 +64,11 @@ describe("deductEB()", () => {
 
   it("throws when insufficient", () => {
     let threw = false;
-    try { deductEB(100, 200); } catch { threw = true; }
+    try {
+      deductEB(100, 200);
+    } catch {
+      threw = true;
+    }
     assertEquals(threw, true);
   });
 });
@@ -111,7 +125,10 @@ describe("applyDrug()", () => {
     // Apply dorph (has duration)
     const first = applyDrug({ ...char, activeEffects: [] }, "dorph");
     if (!first.isInstant) {
-      const second = applyDrug({ ...char, activeEffects: first.newEffects }, "dorph");
+      const second = applyDrug(
+        { ...char, activeEffects: first.newEffects },
+        "dorph",
+      );
       // Should replace, not stack: still only 1 dorph effect
       const dorph = second.newEffects.filter((e) => e.drug === "dorph");
       assertEquals(dorph.length, 1);

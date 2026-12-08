@@ -76,8 +76,7 @@ export function followUpEphemeral(
       console.error("[discord] deferred follow-up failed:", e);
       try {
         await editOriginalInteraction(applicationId, interactionToken, {
-          content:
-            "Something went wrong. Try again, or use `+help` in-game.",
+          content: "Something went wrong. Try again, or use `+help` in-game.",
           flags: EPHEMERAL,
         });
       } catch {

@@ -12,37 +12,50 @@ import {
   knowsRite,
   learnRite,
 } from "../core/rites.ts";
-import { WTA_RITES, type IRiteDef, type RiteCategory } from "../splats/wta/data/rites.ts";
-import { header, divider, footer } from "../core/format.ts";
+import {
+  type IRiteDef,
+  type RiteCategory,
+  WTA_RITES,
+} from "../splats/wta/data/rites.ts";
+import { divider, footer, header } from "../core/format.ts";
 import { frenzyBlockMessage } from "../core/frenzyGate.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 import { shiftedDisplayName } from "../core/displayName.ts";
 import { caernBonus, caernIdForRoom } from "../core/caern.ts";
 import { findCaernById } from "../db/caernDb.ts";
+import { isStaff } from "../core/isStaff.ts";
 
 const CATEGORIES: readonly RiteCategory[] = [
-  "mystic", "minor", "seasonal", "accord", "caern",
-  "death", "renown", "punishment", "passage",
+  "mystic",
+  "minor",
+  "seasonal",
+  "accord",
+  "caern",
+  "death",
+  "renown",
+  "punishment",
+  "passage",
 ];
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-}
 
 function titleCase(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function fmtRiteRow(slug: string, def: IRiteDef): string {
-  return `  L${def.level} ${titleCase(def.category).padEnd(11)} %ch${def.name}%cn  %cw[${slug}]%cn`;
+  return `  L${def.level} ${
+    titleCase(def.category).padEnd(11)
+  } %ch${def.name}%cn  %cw[${slug}]%cn`;
 }
 
 async function renderList(filter?: string): Promise<string> {
-  const lines: string[] = [header(filter ? `Rites: ${titleCase(filter)}` : "Rites")];
+  const lines: string[] = [
+    header(filter ? `Rites: ${titleCase(filter)}` : "Rites"),
+  ];
   const entries = Object.entries(WTA_RITES)
     .filter(([, d]) => !filter || d.category === filter)
     .sort(([, a], [, b]) =>
-      a.level - b.level || a.category.localeCompare(b.category) || a.name.localeCompare(b.name)
+      a.level - b.level || a.category.localeCompare(b.category) ||
+      a.name.localeCompare(b.name)
     );
   if (entries.length === 0) {
     lines.push("  (No rites match.)");
@@ -61,7 +74,7 @@ async function renderKnown(rites: string[]): Promise<string> {
     for (const slug of rites.slice().sort()) {
       const def = getRite(slug);
       if (def) lines.push(fmtRiteRow(slug, def));
-      else     lines.push(`  %cr??%cn ${slug} (unknown rite)`);
+      else lines.push(`  %cr??%cn ${slug} (unknown rite)`);
     }
   }
   lines.push(footer());
@@ -106,7 +119,7 @@ EXAMPLES
 SEE ALSO: +help rite, +help wod20th`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // /list [category]
@@ -122,48 +135,91 @@ SEE ALSO: +help rite, +help wod20th`,
 
     // /info <slug>
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +rite/info <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +rite/info <slug>");
+        return;
+      }
       const def = getRite(arg);
-      if (!def) { u.send(`Unknown rite: ${arg}`); return; }
+      if (!def) {
+        u.send(`Unknown rite: ${arg}`);
+        return;
+      }
       u.send(await renderInfo(arg.toLowerCase().trim(), def));
       return;
     }
 
     // /teach <target>=<slug>
     if (sw === "teach") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const [lhs, rhs] = arg.split("=").map((s) => s.trim());
-      if (!lhs || !rhs) { u.send("Usage: +rite/teach <target>=<slug>"); return; }
+      if (!lhs || !rhs) {
+        u.send("Usage: +rite/teach <target>=<slug>");
+        return;
+      }
       const target = await u.util.target(u.me, lhs, true);
-      if (!target) { u.send("Target not found."); return; }
-      if (!(await u.canEdit(u.me, target))) { u.send("%crPermission denied.%cn"); return; }
+      if (!target) {
+        u.send("Target not found.");
+        return;
+      }
+      if (!(await u.canEdit(u.me, target))) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const char = await findByPlayer(target.id);
-      if (!char) { u.send(`${u.util.displayName(target, u.me)} has no character on file.`); return; }
+      if (!char) {
+        u.send(`${u.util.displayName(target, u.me)} has no character on file.`);
+        return;
+      }
       const res = learnRite(char, rhs);
-      if (!res.ok) { u.send(res.message); return; }
+      if (!res.ok) {
+        u.send(res.message);
+        return;
+      }
       char.rites = res.rites!;
       await saveChar(char);
       gameHooks.emit("wod20th:rite-learned", {
-        playerId: target.id, charId: char.id, slug: rhs.toLowerCase().trim(), taughtBy: u.me.id,
+        playerId: target.id,
+        charId: char.id,
+        slug: rhs.toLowerCase().trim(),
+        taughtBy: u.me.id,
       });
-      u.send(`%cgTaught ${u.util.displayName(target, u.me)}: ${res.message}%cn`);
+      u.send(
+        `%cgTaught ${u.util.displayName(target, u.me)}: ${res.message}%cn`,
+      );
       return;
     }
 
     // From here on the actor's own character is required.
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
-    if (char.splat !== "wta") { u.send("Only Garou (WtA) characters can use rites."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
+    if (char.splat !== "wta") {
+      u.send("Only Garou (WtA) characters can use rites.");
+      return;
+    }
 
     // /learn <slug>
     if (sw === "learn") {
-      if (!arg) { u.send("Usage: +rite/learn <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +rite/learn <slug>");
+        return;
+      }
       const res = learnRite(char, arg);
-      if (!res.ok) { u.send(res.message); return; }
+      if (!res.ok) {
+        u.send(res.message);
+        return;
+      }
       char.rites = res.rites!;
       await saveChar(char);
       gameHooks.emit("wod20th:rite-learned", {
-        playerId: u.me.id, charId: char.id, slug: arg.toLowerCase().trim(),
+        playerId: u.me.id,
+        charId: char.id,
+        slug: arg.toLowerCase().trim(),
       });
       u.send(`%cg${res.message}%cn`);
       return;
@@ -171,10 +227,19 @@ SEE ALSO: +help rite, +help wod20th`,
 
     // /forget <slug>  -- staff-only
     if (sw === "forget") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
-      if (!arg) { u.send("Usage: +rite/forget <slug>"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +rite/forget <slug>");
+        return;
+      }
       const res = forgetRite(char, arg);
-      if (!res.ok) { u.send(res.message); return; }
+      if (!res.ok) {
+        u.send(res.message);
+        return;
+      }
       char.rites = res.rites!;
       await saveChar(char);
       u.send(`%cy${res.message}%cn`);
@@ -183,15 +248,25 @@ SEE ALSO: +help rite, +help wod20th`,
 
     // /cast <slug>
     if (sw === "cast") {
-      if (!arg) { u.send("Usage: +rite/cast <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +rite/cast <slug>");
+        return;
+      }
       const def = getRite(arg);
-      if (!def) { u.send(`Unknown rite: ${arg}`); return; }
+      if (!def) {
+        u.send(`Unknown rite: ${arg}`);
+        return;
+      }
       const slug = arg.toLowerCase().trim();
       if (!knowsRite(char, slug)) {
-        u.send(`You have not learned ${def.name}.`); return;
+        u.send(`You have not learned ${def.name}.`);
+        return;
       }
       const block = frenzyBlockMessage(char, "cast a rite");
-      if (block) { u.send(block); return; }
+      if (block) {
+        u.send(block);
+        return;
+      }
       // Caern bonus: if cast in a caern-bound room, add ritualDieBonus to pool.
       let extraDice = 0;
       // deno-lint-ignore no-explicit-any
@@ -203,15 +278,31 @@ SEE ALSO: +help rite, +help wod20th`,
       }
       const res = castRite(char, slug, undefined, extraDice);
       gameHooks.emit("wod20th:rite-cast", {
-        playerId: u.me.id, charId: char.id, slug, roll: res.roll, outcome: res.ok ? "success" : "failure",
+        playerId: u.me.id,
+        charId: char.id,
+        slug,
+        roll: res.roll,
+        outcome: res.ok ? "success" : "failure",
       });
       const name = u.util.displayName(u.me, u.me);
-      u.send(`%ch${name}%cn casts %ch${def.name}%cn -- ${res.message}  %cw[${res.roll.dice.join(",")} vs ${res.roll.difficulty}]%cn`);
-      poseRoom(u, `%cy${shiftedDisplayName(char, name)}%cn begins to chant, performing the %ch${def.name}%cn.`);
+      u.send(
+        `%ch${name}%cn casts %ch${def.name}%cn -- ${res.message}  %cw[${
+          res.roll.dice.join(",")
+        } vs ${res.roll.difficulty}]%cn`,
+      );
+      poseRoom(
+        u,
+        `%cy${
+          shiftedDisplayName(char, name)
+        }%cn begins to chant, performing the %ch${def.name}%cn.`,
+      );
       return;
     }
 
-    if (sw) { u.send(`Unknown switch: /${sw}. See +help rite.`); return; }
+    if (sw) {
+      u.send(`Unknown switch: /${sw}. See +help rite.`);
+      return;
+    }
 
     // No switch -- list known rites.
     u.send(await renderKnown(char.rites ?? []));

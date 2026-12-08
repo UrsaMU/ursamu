@@ -1,6 +1,6 @@
 // Container access helpers for put / get-from / enter / leave.
 
-import type { IUrsamuSDK, IDBObj } from "../commands/types.ts";
+import type { IDBObj, IUrsamuSDK } from "../commands/types.ts";
 import { evaluateLock } from "../world/locks.ts";
 import { nameMatches as matchName } from "../world/name-match.ts";
 
@@ -28,8 +28,8 @@ export async function passesEnterLock(
   target: IDBObj,
 ): Promise<boolean> {
   if (target.id === actor.id) return false;
-  const enterLock =
-    (target.state?.locks as Record<string, string> | undefined)?.enter;
+  const enterLock = (target.state?.locks as Record<string, string> | undefined)
+    ?.enter;
   if (enterLock) {
     return evaluateLock(enterLock, actor, target);
   }

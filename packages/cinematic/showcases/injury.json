@@ -1,0 +1,34 @@
+{
+  "key": "injury",
+  "label": "Wound penalties, consciousness, survival, healing, falls",
+  "steps": [
+    { "cmd": "+chargen/start" },
+    { "cmd": "+chargen/type hero" },
+    { "cmd": "+stat strength=3" },
+    { "cmd": "+stat constitution=3" },
+    { "cmd": "+stat dexterity=3" },
+    { "cmd": "+stat intelligence=3" },
+    { "cmd": "+stat willpower=3" },
+    { "cmd": "+quality hard-to-kill=2", "note": "max 34 + 6 = 40 LP" },
+    {
+      "cmd": "+quality resistance=1:Pain",
+      "note": "eases wounds, aids consciousness"
+    },
+    { "cmd": "+damage 24", "note": "rem 16 — no penalty yet" },
+    {
+      "cmd": "+damage 10",
+      "note": "rem 6 — wound penalty (Resistance eases to -1)"
+    },
+    { "cmd": "+sheet", "note": "Injury line on the sheet" },
+    { "cmd": "+damage 6", "note": "rem 0 — prompted to roll +conscious" },
+    { "cmd": "+conscious", "note": "Will + Con - 0 + Resistance" },
+    { "cmd": "+damage 10", "note": "rem -10 — dying, prompted +survival" },
+    { "cmd": "+survival", "note": "Will + Con - 1 + Hard to Kill" },
+    { "cmd": "+skill doctor=5", "note": "field medicine for the rescue" },
+    { "cmd": "+stabilize Riley", "note": "Int + Doctor stops slow death" },
+    { "cmd": "+sheet", "note": "stabilized marker" },
+    { "cmd": "+heal/medical 2", "note": "Con 3 x 2 days under care" },
+    { "cmd": "+fall 6", "note": "Dex + Acrobatics break-fall, 3/yard" },
+    { "cmd": "+fall 1", "note": "short fall — shrugged off" }
+  ]
+}

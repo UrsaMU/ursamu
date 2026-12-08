@@ -7,8 +7,8 @@ System-agnostic combat engine for UrsaMU.
 - **JSON AI brains** — declarative strategies under `resources/ai/`
 - **Ports** — game systems supply attack/health/loot
 - **Multi-brain** — ordered brains + optional `combat:decide` hook (ai-gm)
-- **Zone helpers** — pathfind, timer loops, active-encounter room queries
-  (spawn tables and mob sheets stay in the game system)
+- **Zone helpers** — pathfind, timer loops, active-encounter room queries (spawn
+  tables and mob sheets stay in the game system)
 
 ## Install
 
@@ -36,11 +36,11 @@ System-agnostic combat engine for UrsaMU.
 }
 ```
 
-| Key | Meaning |
-|-----|---------|
-| `brains` | Brain ids in try-order (default registration order / `["json"]`) |
-| `defaultAiKey` | Fallback when NPC has no `aiKey` |
-| `enableDecideHook` | Emit `combat:decide` before brains (default true) |
+| Key                | Meaning                                                          |
+| ------------------ | ---------------------------------------------------------------- |
+| `brains`           | Brain ids in try-order (default registration order / `["json"]`) |
+| `defaultAiKey`     | Fallback when NPC has no `aiKey`                                 |
+| `enableDecideHook` | Emit `combat:decide` before brains (default true)                |
 
 Prefer LLM when available:
 
@@ -48,8 +48,8 @@ Prefer LLM when available:
 "brains": ["json"]
 ```
 
-and set NPC `aiKey` to `llm` — JSON skips it; a hook listener (ai-gm)
-can claim the turn. Or register an `ai-gm` brain and list it first:
+and set NPC `aiKey` to `llm` — JSON skips it; a hook listener (ai-gm) can claim
+the turn. Or register an `ai-gm` brain and list it first:
 
 ```json
 "brains": ["ai-gm", "json"]
@@ -59,15 +59,15 @@ can claim the turn. Or register an `ai-gm` brain and list it first:
 
 ```ts
 import {
+  type CombatPorts,
   registerCombatPorts,
   registerEncounterStore,
-  type CombatPorts,
 } from "@ursamu/combat";
 
 // init():
 registerEncounterStore(myStore); // optional; default combat.encounters
 registerCombatPorts({
-  async loadActor(id) { /* → CombatActorView */ },
+  async loadActor(id) {/* → CombatActorView */},
   async executeAction(id, action, ctx) {
     // Return CombatActionResult — walker applies threat/log/out
     return {
@@ -78,9 +78,9 @@ registerCombatPorts({
       endedTurn: true,
     };
   },
-  broadcast(roomId, msg) { /* ... */ },
-  async onResolved(enc) { /* loot / beats */ },
-  async afterAction(id, enc) { /* sync isOut */ },
+  broadcast(roomId, msg) {/* ... */},
+  async onResolved(enc) {/* loot / beats */},
+  async afterAction(id, enc) {/* sync isOut */},
 });
 ```
 
@@ -122,7 +122,7 @@ const store = myEncounterStore; // or default combat.encounters
 await startEncounter(roomId, { store, startedBy: playerId });
 await joinEncounter(encId, { actorId, name, kind: "pc" }, { store });
 await beginEncounter(encId, { ports, store }); // roll init + activate
-await nextTurn(encId, { store });              // no AI
+await nextTurn(encId, { store }); // no AI
 await leaveEncounter(encId, actorId, { store });
 await endEncounter(encId, { store });
 ```
@@ -131,12 +131,12 @@ await endEncounter(encId, { store });
 
 ```ts
 import {
-  startOrJoin,
-  passTurn,
   endFight,
   formatInitiativeLines,
-  runAdapterSmoke,
   memoryEncounterStore,
+  passTurn,
+  runAdapterSmoke,
+  startOrJoin,
 } from "@ursamu/combat";
 
 // +init style
@@ -164,11 +164,11 @@ const r = await runAdapterSmoke({ store: memoryEncounterStore() });
 
 ```ts
 import {
+  findActiveEncounterRoom,
   nextHopToward,
+  roomHasActiveEncounter,
   startZoneLoop,
   stopZoneLoop,
-  roomHasActiveEncounter,
-  findActiveEncounterRoom,
 } from "@ursamu/combat";
 
 // Pathfind: host supplies exits
@@ -183,9 +183,8 @@ startZoneLoop(zoneId, 30_000, () => tickMyZone(zoneId));
 stopZoneLoop(zoneId);
 ```
 
-**Collections:** each game keeps its own encounter DBO
-(`cofd.encounters`, etc.) via `registerEncounterStore`. Do not rename
-collections without a migrator.
+**Collections:** each game keeps its own encounter DBO (`cofd.encounters`, etc.)
+via `registerEncounterStore`. Do not rename collections without a migrator.
 
 ## Initiative
 
@@ -208,11 +207,11 @@ import { getArchetype } from "@ursamu/combat";
 const fn = getArchetype("beshilu-swarmer");
 ```
 
-| aiKey | Behavior |
-|-------|----------|
-| `beshilu-swarmer` etc. | JSON strategy |
-| `manual` / `off` / `none` | Walker halts (ST) |
-| `llm` / `ai-gm` | JSON skips; hook/brain may handle |
+| aiKey                     | Behavior                          |
+| ------------------------- | --------------------------------- |
+| `beshilu-swarmer` etc.    | JSON strategy                     |
+| `manual` / `off` / `none` | Walker halts (ST)                 |
+| `llm` / `ai-gm`           | JSON skips; hook/brain may handle |
 
 ## Optional ai-gm (ships wired)
 
@@ -221,8 +220,8 @@ const fn = getArchetype("beshilu-swarmer");
 1. `gameHooks.on("combat:decide", …)` for `aiKey` `llm` / `ai-gm`
 2. Brain id `ai-gm` (prefer with `"brains": ["ai-gm", "json"]`)
 
-Without `GOOGLE_API_KEY`, the listener still decides via
-weakest-enemy attack fallback so the walker does not hang.
+Without `GOOGLE_API_KEY`, the listener still decides via weakest-enemy attack
+fallback so the walker does not hang.
 
 ```ts
 // NPC sheet
@@ -251,12 +250,12 @@ cofd-plugin    dnd-plugin    ai-gm (optional)
 
 `@ursamu/dnd-plugin` implements the same ports:
 
-| Piece | CofD | D&D |
-|-------|------|-----|
-| Store | `cofd.encounters` | `dnd.encounters` |
-| Default AI | `beshilu-swarmer` | `aggressive` |
-| Attack | CoFD dice + weapons | d20+mod vs AC, 1d8 dmg |
-| Walker | `cofd/.../walker.ts` | `dnd/.../walker.ts` |
+| Piece      | CofD                 | D&D                    |
+| ---------- | -------------------- | ---------------------- |
+| Store      | `cofd.encounters`    | `dnd.encounters`       |
+| Default AI | `beshilu-swarmer`    | `aggressive`           |
+| Attack     | CoFD dice + weapons  | d20+mod vs AC, 1d8 dmg |
+| Walker     | `cofd/.../walker.ts` | `dnd/.../walker.ts`    |
 
 Both call:
 

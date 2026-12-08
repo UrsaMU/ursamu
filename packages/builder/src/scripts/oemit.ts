@@ -22,7 +22,7 @@ export default async (u: IUrsamuSDK) => {
   const allInRoom = await u.db.search({
     $and: [{ location: u.here.id }, { flags: /connected/i }],
   });
-  const others = allInRoom.filter(occ => occ.id !== u.me.id);
+  const others = allInRoom.filter((occ) => occ.id !== u.me.id);
 
   for (const occ of others) {
     u.send(message, occ.id);

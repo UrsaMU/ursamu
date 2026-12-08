@@ -115,7 +115,5 @@ export function isStaffFlags(raw: unknown): boolean {
   } else if (typeof raw === "string") {
     list = raw.toLowerCase().split(/[\s,|]+/).filter(Boolean);
   }
-  return list.some((f) =>
-    f === "admin" || f === "wizard" || f === "superuser"
-  );
+  return list.some((f) => f === "admin" || f === "wizard" || f === "superuser");
 }

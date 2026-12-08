@@ -4,8 +4,10 @@ Welcome to the UrsaMU documentation. All pages are written in Markdown and
 rendered by the Lume static-site generator — they also read cleanly directly
 on GitHub.
 
-**Current pins (docs):** engine `@ursamu/mush@1.0.40`, CLI
-`@ursamu/cli@0.1.6`, public FE `@ursamu/site`, staff FE `@ursamu/web`.
+**Current pins (docs):** engine `@ursamu/mush@1.0.40`, core
+`@ursamu/core@1.0.6`, CLI `@ursamu/cli@0.1.6`, public FE
+`@ursamu/site@0.1.96`, staff FE `@ursamu/web@0.2.73`. Catalog:
+[plugins/official-plugins.md](./plugins/official-plugins.md).
 
 Visual system matches the product FE contracts:
 
@@ -22,8 +24,8 @@ Visual system matches the product FE contracts:
 - [Configuration](./configuration/) — `config.json` shape and `JWT_SECRET`
 - [Plugins](./plugins/) — plugin authoring and JSR packages
 - [Development](./development/) — pre-commit gauntlet, testing, contributing
+- [Repo map](./development/repo-map.md) — monorepo tour (also root `MAP.md`)
 - [LLM Reference](./llms.md) — machine-optimized API summary
-
 ## Building the Site Locally
 
 ```bash

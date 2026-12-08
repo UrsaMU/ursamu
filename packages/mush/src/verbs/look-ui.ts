@@ -8,7 +8,7 @@
  * Building blocks: header → text → entity-list → actions
  * Interactive items carry `action.cmd` for FE click → send.
  */
-import type { IUrsamuSDK, IDBObj } from "../commands/types.ts";
+import type { IDBObj, IUrsamuSDK } from "../commands/types.ts";
 import { getConfig } from "@ursamu/core";
 import { dbrefWithFlags } from "../world/flags.ts";
 import {
@@ -63,8 +63,7 @@ export type LookTheme = {
 };
 
 const NO_DESCRIPTION = "You see nothing special.";
-const SHORTDESC_PROMPT =
-  "To set this, type ‘&short-desc me=<desc>’";
+const SHORTDESC_PROMPT = "To set this, type ‘&short-desc me=<desc>’";
 
 const DEFAULT_ROLE_TAGS: LookTheme["roleTags"] = [
   { flag: "wizard", display: "(Wizard)" },
@@ -86,12 +85,11 @@ export function getLookTheme(): LookTheme {
       : "upper";
 
   const roleTagsRaw = raw.roleTags;
-  const roleTags =
-    Array.isArray(roleTagsRaw) && roleTagsRaw.length > 0
-      ? (roleTagsRaw as LookTheme["roleTags"]).filter(
-        (t) => t && typeof t.flag === "string" && t.display != null,
-      )
-      : DEFAULT_ROLE_TAGS;
+  const roleTags = Array.isArray(roleTagsRaw) && roleTagsRaw.length > 0
+    ? (roleTagsRaw as LookTheme["roleTags"]).filter(
+      (t) => t && typeof t.flag === "string" && t.display != null,
+    )
+    : DEFAULT_ROLE_TAGS;
 
   const cols = Number(raw.exitColumns);
   const indent = Number(raw.descIndent);
@@ -150,8 +148,7 @@ function getShortDesc(obj: IDBObj): string {
     a.name?.toLowerCase() === "shortdesc"
   );
   if (sd?.value) return sd.value;
-  const flat =
-    (obj.state?.["short-desc"] as string | undefined) ||
+  const flat = (obj.state?.["short-desc"] as string | undefined) ||
     (obj.state?.shortdesc as string | undefined);
   return flat || "";
 }
@@ -485,9 +482,7 @@ export async function buildSingleLookLayout(
   });
 
   if (showContents && target.contents && target.contents.length > 0) {
-    const players = target.contents.filter((c) =>
-      c.flags.has("player")
-    );
+    const players = target.contents.filter((c) => c.flags.has("player"));
     const things = target.contents.filter(
       (c) => !c.flags.has("player") && !c.flags.has("exit"),
     );

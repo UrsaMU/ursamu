@@ -16,8 +16,7 @@ addCmd({
   pattern: /^\+magic(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+magic — List known magic item catalog.\n` +
+  help: `+magic — List known magic item catalog.\n` +
     `+magic/info <name> — Detail.\n` +
     `+attune <item slug|name> — Attune (max 3).\n` +
     `+unattune <item>`,
@@ -58,9 +57,7 @@ addCmd({
       if (sheet) {
         const a = attunedSlugs(sheet);
         u.send(
-          a.length
-            ? `Attuned: ${a.join(", ")}`
-            : "Attuned: (none)",
+          a.length ? `Attuned: ${a.join(", ")}` : "Attuned: (none)",
         );
       }
       return;

@@ -3,21 +3,11 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { findByPlayer, saveChar, unsetCharFields } from "../db/charDb.ts";
-import {
-  deepenBond,
-  weakenBond,
-  listBonds,
-  bondLevel,
-} from "../core/bond.ts";
+import { bondLevel, deepenBond, listBonds, weakenBond } from "../core/bond.ts";
 import { isKindred } from "../core/kindred.ts";
 import { frame } from "../core/format.ts";
 import { poseRoom } from "../core/poseRoom.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 addCmd({
   name: "+bond",
@@ -55,9 +45,7 @@ SEE ALSO: +help feed, +help embrace, +help blood`,
         u.send(frame("Blood Bonds", ["  (none)"]));
         return;
       }
-      const lines = bonds.map((b) =>
-        `  ${b.id.padEnd(24)}  ${b.level}/3`
-      );
+      const lines = bonds.map((b) => `  ${b.id.padEnd(24)}  ${b.level}/3`);
       u.send(frame("Blood Bonds", lines));
       return;
     }

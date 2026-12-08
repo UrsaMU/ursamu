@@ -3,10 +3,10 @@ import { assert, assertEquals, assertStrictEquals } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
 import {
-  FRENZY_TRIGGERS,
-  FRENZY_TURN_MS,
   clearFrenzy,
   enterFrenzy,
+  FRENZY_TRIGGERS,
+  FRENZY_TURN_MS,
   frenzyDuration,
   isFrenzied,
   resistFrenzy,
@@ -16,33 +16,61 @@ import type { IWoDChar } from "../core/types.ts";
 
 function makeChar(over: Partial<IWoDChar> = {}): IWoDChar {
   return {
-    id: "t1", playerId: "p1", splat: "wta", status: "draft", chargenStep: 1,
+    id: "t1",
+    playerId: "p1",
+    splat: "wta",
+    status: "draft",
+    chargenStep: 1,
     concept: "",
-    attributePriority: ["","",""] as [string,string,string],
-    attributes: {}, attributeSpecialties: {},
-    abilityPriority: ["","",""] as [string,string,string],
-    abilities: {}, abilitySpecialties: {},
-    backgrounds: {}, willpower: 5,
+    attributePriority: ["", "", ""] as [string, string, string],
+    attributes: {},
+    attributeSpecialties: {},
+    abilityPriority: ["", "", ""] as [string, string, string],
+    abilities: {},
+    abilitySpecialties: {},
+    backgrounds: {},
+    willpower: 5,
     rage: 4,
-    freebiesRemaining: 15, freebiesLog: [],
-    xpTotal: 0, xpSpent: 0, notes: [],
-    staffNotes: "", statLog: [], createdAt: 0, updatedAt: 0,
+    freebiesRemaining: 15,
+    freebiesLog: [],
+    xpTotal: 0,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     ...over,
   };
 }
 
 function stubRoll(over: Partial<IDiceRoll>): IDiceRoll {
   return {
-    pool: 5, difficulty: 7, dice: [5,5,5,5,5],
-    rawSuccesses: 0, ones: 0, netSuccesses: 0,
-    botch: false, exceptional: false, specialty: false,
+    pool: 5,
+    difficulty: 7,
+    dice: [5, 5, 5, 5, 5],
+    rawSuccesses: 0,
+    ones: 0,
+    netSuccesses: 0,
+    botch: false,
+    exceptional: false,
+    specialty: false,
     ...over,
   };
 }
 
 describe("FRENZY_TRIGGERS", () => {
   it("contains the canonical M20 keys", () => {
-    for (const key of ["humiliation","taunt","full-moon","wound","surprise","vampire"]) {
+    for (
+      const key of [
+        "humiliation",
+        "taunt",
+        "full-moon",
+        "wound",
+        "surprise",
+        "vampire",
+      ]
+    ) {
       assert(FRENZY_TRIGGERS[key], `missing trigger: ${key}`);
       assert(FRENZY_TRIGGERS[key].difficulty >= 2);
       assert(FRENZY_TRIGGERS[key].difficulty <= 10);
@@ -111,31 +139,47 @@ describe("isFrenzied", () => {
 describe("resistFrenzy", () => {
   it("botch -> berserk regardless of failureState", () => {
     const c = makeChar();
-    const r = resistFrenzy(c, "taunt", "fox",
-      () => stubRoll({ botch: true, ones: 3 }));
+    const r = resistFrenzy(
+      c,
+      "taunt",
+      "fox",
+      () => stubRoll({ botch: true, ones: 3 }),
+    );
     assertEquals(r.ok, false);
     assertEquals(r.outcome, "berserk");
   });
 
   it("0 successes -> caller-chosen failureState", () => {
     const c = makeChar();
-    const r = resistFrenzy(c, "vampire", "fox",
-      () => stubRoll({ netSuccesses: 0 }));
+    const r = resistFrenzy(
+      c,
+      "vampire",
+      "fox",
+      () => stubRoll({ netSuccesses: 0 }),
+    );
     assertEquals(r.ok, false);
     assertEquals(r.outcome, "fox");
   });
 
   it(">=1 success -> resisted", () => {
     const c = makeChar();
-    const r = resistFrenzy(c, "humiliation", "berserk",
-      () => stubRoll({ netSuccesses: 2, rawSuccesses: 2 }));
+    const r = resistFrenzy(
+      c,
+      "humiliation",
+      "berserk",
+      () => stubRoll({ netSuccesses: 2, rawSuccesses: 2 }),
+    );
     assertEquals(r.ok, true);
     assertEquals(r.outcome, "resisted");
   });
 
   it("throws on unknown trigger", () => {
     let threw = false;
-    try { resistFrenzy(makeChar(), "bogus"); } catch { threw = true; }
+    try {
+      resistFrenzy(makeChar(), "bogus");
+    } catch {
+      threw = true;
+    }
     assert(threw);
   });
 });

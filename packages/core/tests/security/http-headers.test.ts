@@ -19,51 +19,66 @@ const REQUIRED = [
   "referrer-policy",
 ];
 
-Deno.test("HTTP security headers — /health response must include all security headers", OPTS, async () => {
-  const res = await requestHandler(new Request("http://localhost/health"));
+Deno.test(
+  "HTTP security headers — /health response must include all security headers",
+  OPTS,
+  async () => {
+    const res = await requestHandler(new Request("http://localhost/health"));
 
-  for (const header of REQUIRED) {
-    const val = res.headers.get(header);
-    assertEquals(
-      val !== null,
-      true,
-      `Missing security header: ${header}`,
+    for (const header of REQUIRED) {
+      const val = res.headers.get(header);
+      assertEquals(
+        val !== null,
+        true,
+        `Missing security header: ${header}`,
+      );
+    }
+  },
+);
+
+Deno.test(
+  "HTTP security headers — 404 response must include security headers",
+  OPTS,
+  async () => {
+    const res = await requestHandler(
+      new Request("http://localhost/no-such-route"),
     );
-  }
-});
 
-Deno.test("HTTP security headers — 404 response must include security headers", OPTS, async () => {
-  const res = await requestHandler(
-    new Request("http://localhost/no-such-route"),
-  );
+    for (const header of REQUIRED) {
+      assertEquals(
+        res.headers.get(header) !== null,
+        true,
+        `Missing security header on 404: ${header}`,
+      );
+    }
+  },
+);
 
-  for (const header of REQUIRED) {
-    assertEquals(
-      res.headers.get(header) !== null,
-      true,
-      `Missing security header on 404: ${header}`,
+Deno.test(
+  "HTTP CORS — OPTIONS preflight returns 204 and allow-origin",
+  OPTS,
+  async () => {
+    const res = await requestHandler(
+      new Request("http://localhost/api/v1/register", {
+        method: "OPTIONS",
+        headers: {
+          origin: "http://localhost:53525",
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "content-type",
+        },
+      }),
     );
-  }
-});
-
-Deno.test("HTTP CORS — OPTIONS preflight returns 204 and allow-origin", OPTS, async () => {
-  const res = await requestHandler(
-    new Request("http://localhost/api/v1/register", {
-      method: "OPTIONS",
-      headers: {
-        origin: "http://localhost:53525",
-        "access-control-request-method": "POST",
-        "access-control-request-headers": "content-type",
-      },
-    }),
-  );
-  assertEquals(res.status, 204);
-  assertEquals(res.headers.get("access-control-allow-origin"), "http://localhost:53525");
-  assertEquals(
-    (res.headers.get("access-control-allow-methods") ?? "").includes("POST"),
-    true,
-  );
-});
+    assertEquals(res.status, 204);
+    assertEquals(
+      res.headers.get("access-control-allow-origin"),
+      "http://localhost:53525",
+    );
+    assertEquals(
+      (res.headers.get("access-control-allow-methods") ?? "").includes("POST"),
+      true,
+    );
+  },
+);
 
 Deno.test("HTTP CORS — JSON responses include allow-origin", OPTS, async () => {
   const res = await requestHandler(
@@ -71,5 +86,8 @@ Deno.test("HTTP CORS — JSON responses include allow-origin", OPTS, async () =>
       headers: { origin: "http://localhost:53525" },
     }),
   );
-  assertEquals(res.headers.get("access-control-allow-origin"), "http://localhost:53525");
+  assertEquals(
+    res.headers.get("access-control-allow-origin"),
+    "http://localhost:53525",
+  );
 });

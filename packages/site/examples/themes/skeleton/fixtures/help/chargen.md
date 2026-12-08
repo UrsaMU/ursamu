@@ -12,5 +12,5 @@ section: chargen
 
 ## Description
 
-Enter or resume character generation. Section filter in the left
-rail should list this under **chargen**.
+Enter or resume character generation. Section filter in the left rail should
+list this under **chargen**.

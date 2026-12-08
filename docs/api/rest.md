@@ -11,7 +11,8 @@ The UrsaMU HTTP API runs on the same port as the WebSocket hub (default
 plugins (mail, jobs, bbs, help, wiki, builder, events) register their own
 routes via `registerPluginRoute()` and document them in their own repos.
 
-Verified against `src/routes/` and `src/app.ts` for v2.6.0.
+Verified against `packages/mush/src/routes/` and
+`packages/mush/src/app.ts`.
 
 ## Contents
 

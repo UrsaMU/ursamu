@@ -22,13 +22,19 @@ Examples:
   +help split`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
 
     if (sw === "clear") {
-      if (!char.actionDecl) { u.send("You have no action declaration."); return; }
+      if (!char.actionDecl) {
+        u.send("You have no action declaration.");
+        return;
+      }
       await unsetCharFields(char.id, ["actionDecl"]);
       u.send("%cyAction declaration cleared.%cn");
       return;
@@ -40,8 +46,10 @@ Examples:
         u.send("No split declared. Default: 1 action, full pool.");
         return;
       }
-      u.send(`%cyDeclared:%cn ${d.count} action(s), ${d.used} used, ` +
-             `penalty -${splitPenalty(char)} per roll.`);
+      u.send(
+        `%cyDeclared:%cn ${d.count} action(s), ${d.used} used, ` +
+          `penalty -${splitPenalty(char)} per roll.`,
+      );
       return;
     }
 
@@ -57,7 +65,9 @@ Examples:
     if (n === 1) {
       u.send("Declared 1 action -- single full-pool action this turn.");
     } else {
-      u.send(`%cgDeclared ${n} actions; each rolls at %cy-${n - 1}%cn%cg dice.%cn`);
+      u.send(
+        `%cgDeclared ${n} actions; each rolls at %cy-${n - 1}%cn%cg dice.%cn`,
+      );
     }
   },
 });

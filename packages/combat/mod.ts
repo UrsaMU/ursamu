@@ -88,7 +88,6 @@ export {
   advanceTurn,
   allNpcsDown,
   allPcsDown,
-  shouldResolveEncounter,
   createEncounter,
   currentParticipant,
   encounterDb,
@@ -96,6 +95,7 @@ export {
   getEncounterForRoom,
   patchParticipant,
   setEncounter,
+  shouldResolveEncounter,
 } from "./src/encounter.ts";
 
 // Encounter store (pluggable persistence)
@@ -108,10 +108,7 @@ export {
 } from "./src/store.ts";
 
 // Initiative (engine sort/activate; formula via ports)
-export type {
-  ActivateOptions,
-  JoinActiveOptions,
-} from "./src/initiative.ts";
+export type { ActivateOptions, JoinActiveOptions } from "./src/initiative.ts";
 export {
   activateEncounter,
   joinActiveEncounter,
@@ -160,18 +157,11 @@ export type {
   AdapterSmokeOptions,
   AdapterSmokeResult,
 } from "./src/adapter-kit.ts";
-export {
-  memoryEncounterStore,
-  runAdapterSmoke,
-} from "./src/adapter-kit.ts";
+export { memoryEncounterStore, runAdapterSmoke } from "./src/adapter-kit.ts";
 
 // Walker
 export type { WalkerOptions } from "./src/walker.ts";
-export {
-  advanceTurnSmart,
-  runCombatAction,
-  smartNext,
-} from "./src/walker.ts";
+export { advanceTurnSmart, runCombatAction, smartNext } from "./src/walker.ts";
 
 // Pathfind (zone wander / hunter hop)
 export type { PathfindOptions } from "./src/pathfind.ts";
@@ -190,10 +180,7 @@ export {
 } from "./src/zone-loop.ts";
 
 // Encounter-aware room queries for wander / aggro
-export type {
-  ActiveEncounterHit,
-  ZoneQueryOptions,
-} from "./src/zone-query.ts";
+export type { ActiveEncounterHit, ZoneQueryOptions } from "./src/zone-query.ts";
 export {
   findActiveEncounterRoom,
   roomHasActiveEncounter,
@@ -201,8 +188,8 @@ export {
 
 // AI
 export {
-  AI_STRATEGY_ERRORS,
   AI_STRATEGIES,
+  AI_STRATEGY_ERRORS,
   aiStrategyKeys,
   evaluateStrategy,
   getAiStrategy,

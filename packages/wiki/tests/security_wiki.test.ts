@@ -10,7 +10,7 @@
  */
 import { assertEquals } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { isWebhookUrlSafe, isPrivateIp } from "../src/url-safety.ts";
+import { isPrivateIp, isWebhookUrlSafe } from "../src/url-safety.ts";
 import { safePath } from "../src/fs.ts";
 import { readSnapshot } from "../src/history.ts";
 import { isValidReadLock } from "../src/permissions.ts";
@@ -19,7 +19,10 @@ import { isValidReadLock } from "../src/permissions.ts";
 
 describe("isWebhookUrlSafe — SSRF guard", () => {
   it("EXPLOIT: http:// is blocked", () => {
-    assertEquals(isWebhookUrlSafe("http://discord.com/api/webhooks/123"), false);
+    assertEquals(
+      isWebhookUrlSafe("http://discord.com/api/webhooks/123"),
+      false,
+    );
   });
 
   it("EXPLOIT: loopback 127.0.0.1 is blocked", () => {
@@ -52,24 +55,48 @@ describe("isWebhookUrlSafe — SSRF guard", () => {
   });
 
   it("PATCH: valid public https:// URL is allowed", () => {
-    assertEquals(isWebhookUrlSafe("https://discord.com/api/webhooks/123/abc"), true);
+    assertEquals(
+      isWebhookUrlSafe("https://discord.com/api/webhooks/123/abc"),
+      true,
+    );
   });
 
   it("PATCH: non-private https:// URL is allowed", () => {
     // Note: URL format only — no real token. GitHub push protection requires clearly-fake values.
-    assertEquals(isWebhookUrlSafe("https://hooks.slack.com/services/TEST_TEAM/TEST_CHANNEL/TEST_WEBHOOK_TOKEN_PLACEHOLDER"), true);
+    assertEquals(
+      isWebhookUrlSafe(
+        "https://hooks.slack.com/services/TEST_TEAM/TEST_CHANNEL/TEST_WEBHOOK_TOKEN_PLACEHOLDER",
+      ),
+      true,
+    );
   });
 });
 
 describe("isPrivateIp", () => {
-  it("detects 127.0.0.1 as private", () => { assertEquals(isPrivateIp("127.0.0.1"), true); });
-  it("detects 10.0.0.1 as private", () => { assertEquals(isPrivateIp("10.0.0.1"), true); });
-  it("detects 192.168.1.1 as private", () => { assertEquals(isPrivateIp("192.168.1.1"), true); });
-  it("detects 172.20.0.1 as private", () => { assertEquals(isPrivateIp("172.20.0.1"), true); });
-  it("detects 169.254.0.1 as private (link-local)", () => { assertEquals(isPrivateIp("169.254.0.1"), true); });
-  it("does not flag 8.8.8.8", () => { assertEquals(isPrivateIp("8.8.8.8"), false); });
-  it("does not flag 1.1.1.1", () => { assertEquals(isPrivateIp("1.1.1.1"), false); });
-  it("detects ::1 as private", () => { assertEquals(isPrivateIp("::1"), true); });
+  it("detects 127.0.0.1 as private", () => {
+    assertEquals(isPrivateIp("127.0.0.1"), true);
+  });
+  it("detects 10.0.0.1 as private", () => {
+    assertEquals(isPrivateIp("10.0.0.1"), true);
+  });
+  it("detects 192.168.1.1 as private", () => {
+    assertEquals(isPrivateIp("192.168.1.1"), true);
+  });
+  it("detects 172.20.0.1 as private", () => {
+    assertEquals(isPrivateIp("172.20.0.1"), true);
+  });
+  it("detects 169.254.0.1 as private (link-local)", () => {
+    assertEquals(isPrivateIp("169.254.0.1"), true);
+  });
+  it("does not flag 8.8.8.8", () => {
+    assertEquals(isPrivateIp("8.8.8.8"), false);
+  });
+  it("does not flag 1.1.1.1", () => {
+    assertEquals(isPrivateIp("1.1.1.1"), false);
+  });
+  it("detects ::1 as private", () => {
+    assertEquals(isPrivateIp("::1"), true);
+  });
 });
 
 // ─── 2. Path traversal ────────────────────────────────────────────────────────
@@ -134,7 +161,10 @@ describe("readSnapshot — timestamp path traversal", () => {
   });
 
   it("PATCH: valid ISO-ish timestamp (not found) returns null without throwing", async () => {
-    const result = await readSnapshot("nonexistent/page", "2024-01-01T00-00-00.000Z");
+    const result = await readSnapshot(
+      "nonexistent/page",
+      "2024-01-01T00-00-00.000Z",
+    );
     assertEquals(result, null);
   });
 });

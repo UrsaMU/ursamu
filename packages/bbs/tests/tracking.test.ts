@@ -15,13 +15,21 @@ function getReadSet(state: ReadState, boardNum: number): Set<string> {
   return new Set(state[String(boardNum)] ?? []);
 }
 
-function markRead(state: ReadState, boardNum: number, msgKey: string): ReadState {
+function markRead(
+  state: ReadState,
+  boardNum: number,
+  msgKey: string,
+): ReadState {
   const arr = [...(state[String(boardNum)] ?? [])];
   if (!arr.includes(msgKey)) arr.push(msgKey);
   return { ...state, [String(boardNum)]: arr };
 }
 
-function getUnreadKeys(state: ReadState, allKeys: string[], boardNum: number): string[] {
+function getUnreadKeys(
+  state: ReadState,
+  allKeys: string[],
+  boardNum: number,
+): string[] {
   const readSet = getReadSet(state, boardNum);
   return allKeys.filter((k) => !readSet.has(k));
 }

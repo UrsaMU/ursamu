@@ -75,7 +75,7 @@ Deno.test("softcode smoke: logic and lit", OPTS, async () => {
   // chr avoids raw [ ] in source (parser delimiters)
   assertEquals(await sc("[chr(91)]"), "[");
   assertEquals(await sc("[chr(93)]"), "]");
-})
+});
 
 Deno.test("softcode smoke: center and nest", OPTS, async () => {
   const centered = await sc("[center(X,5,=)]");

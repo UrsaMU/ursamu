@@ -7,8 +7,8 @@ import {
   unionLiveVisible,
 } from "../fog.ts";
 import {
-  coordKey,
   type Coord,
+  coordKey,
   type FogRecord,
   type MapEntity,
 } from "../schemas.ts";
@@ -87,7 +87,9 @@ Deno.test("buildVisibilityMask: live wins over memory", OPTS, () => {
   const memory: FogRecord[] = [{
     key: `owner|${key}`,
     ownerId: "owner",
-    x: 0, y: 0, z: 0,
+    x: 0,
+    y: 0,
+    z: 0,
     glyph: ".",
     lastSeenAt: 1,
   }];
@@ -97,49 +99,61 @@ Deno.test("buildVisibilityMask: live wins over memory", OPTS, () => {
   assertEquals(mask.memory.has(key), false);
 });
 
-Deno.test("buildVisibilityMask: memory-only tiles appear in mask.memory", OPTS, () => {
-  const liveKey = coordKey({ x: 0, y: 0, z: 0 });
-  const memKey = coordKey({ x: 5, y: 5, z: 0 });
-  const live = new Set<string>([liveKey]);
-  const memory: FogRecord[] = [{
-    key: `owner|${memKey}`,
-    ownerId: "owner",
-    x: 5, y: 5, z: 0,
-    glyph: ".",
-    lastSeenAt: 1,
-  }];
-  const mask = buildVisibilityMask(live, memory);
-  assertEquals(mask.memory.has(memKey), true);
-  assertEquals(mask.live.has(liveKey), true);
-});
+Deno.test(
+  "buildVisibilityMask: memory-only tiles appear in mask.memory",
+  OPTS,
+  () => {
+    const liveKey = coordKey({ x: 0, y: 0, z: 0 });
+    const memKey = coordKey({ x: 5, y: 5, z: 0 });
+    const live = new Set<string>([liveKey]);
+    const memory: FogRecord[] = [{
+      key: `owner|${memKey}`,
+      ownerId: "owner",
+      x: 5,
+      y: 5,
+      z: 0,
+      glyph: ".",
+      lastSeenAt: 1,
+    }];
+    const mask = buildVisibilityMask(live, memory);
+    assertEquals(mask.memory.has(memKey), true);
+    assertEquals(mask.live.has(liveKey), true);
+  },
+);
 
-Deno.test("buildOcclusionLookup: overlay occludes overrides biome", OPTS, () => {
-  const biome = {
-    id: "wall",
-    name: "Wall",
-    glyph: "#",
-    occludes: 0.3,
-    phrases: { self: [] },
-  };
-  const topo = {
-    sample: (coord: Coord) => ({
-      coord,
-      elevation: 0.5,
-      moisture: 0.5,
-      biome,
-    }),
+Deno.test(
+  "buildOcclusionLookup: overlay occludes overrides biome",
+  OPTS,
+  () => {
+    const biome = {
+      id: "wall",
+      name: "Wall",
+      glyph: "#",
+      occludes: 0.3,
+      phrases: { self: [] },
+    };
+    const topo = {
+      sample: (coord: Coord) => ({
+        coord,
+        elevation: 0.5,
+        moisture: 0.5,
+        biome,
+      }),
+      // deno-lint-ignore no-explicit-any
+      sampleNeighborhood: (() => ({})) as any,
+    };
+    const overlays = [{
+      key: "0,0,0",
+      x: 0,
+      y: 0,
+      z: 0,
+      occludes: 0.9,
+    }];
     // deno-lint-ignore no-explicit-any
-    sampleNeighborhood: (() => ({})) as any,
-  };
-  const overlays = [{
-    key: "0,0,0",
-    x: 0, y: 0, z: 0,
-    occludes: 0.9,
-  }];
-  // deno-lint-ignore no-explicit-any
-  const lookup = buildOcclusionLookup(topo as any, overlays);
-  const atOverlay = lookup({ x: 0, y: 0, z: 0 });
-  const atBiomeOnly = lookup({ x: 1, y: 0, z: 0 });
-  assertEquals(atOverlay, 0.9);
-  assertEquals(atBiomeOnly, 0.3);
-});
+    const lookup = buildOcclusionLookup(topo as any, overlays);
+    const atOverlay = lookup({ x: 0, y: 0, z: 0 });
+    const atBiomeOnly = lookup({ x: 1, y: 0, z: 0 });
+    assertEquals(atOverlay, 0.9);
+    assertEquals(atBiomeOnly, 0.3);
+  },
+);

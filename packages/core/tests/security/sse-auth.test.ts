@@ -16,38 +16,50 @@ import { requestHandler } from "../../src/server/http.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
-Deno.test("SSE auth — must reject when requireAuthForSSE=true and no token", OPTS, async () => {
-  setConfig("server.requireAuthForSSE", true);
+Deno.test(
+  "SSE auth — must reject when requireAuthForSSE=true and no token",
+  OPTS,
+  async () => {
+    setConfig("server.requireAuthForSSE", true);
 
-  const req = new Request("http://localhost/events", {
-    method: "GET",
-    headers: { accept: "text/event-stream" },
-    // No Authorization header
-  });
+    const req = new Request("http://localhost/events", {
+      method: "GET",
+      headers: { accept: "text/event-stream" },
+      // No Authorization header
+    });
 
-  const res = await requestHandler(req);
-  res.body?.cancel();
+    const res = await requestHandler(req);
+    res.body?.cancel();
 
-  assertEquals(
-    res.status,
-    401,
-    "SSE endpoint must return 401 when requireAuthForSSE=true and no token presented",
-  );
+    assertEquals(
+      res.status,
+      401,
+      "SSE endpoint must return 401 when requireAuthForSSE=true and no token presented",
+    );
 
-  // Reset for other tests
-  setConfig("server.requireAuthForSSE", false);
-});
+    // Reset for other tests
+    setConfig("server.requireAuthForSSE", false);
+  },
+);
 
-Deno.test("SSE auth — must allow when requireAuthForSSE=false (default)", OPTS, async () => {
-  setConfig("server.requireAuthForSSE", false);
+Deno.test(
+  "SSE auth — must allow when requireAuthForSSE=false (default)",
+  OPTS,
+  async () => {
+    setConfig("server.requireAuthForSSE", false);
 
-  const req = new Request("http://localhost/events", {
-    method: "GET",
-    headers: { accept: "text/event-stream" },
-  });
+    const req = new Request("http://localhost/events", {
+      method: "GET",
+      headers: { accept: "text/event-stream" },
+    });
 
-  const res = await requestHandler(req);
-  res.body?.cancel();
+    const res = await requestHandler(req);
+    res.body?.cancel();
 
-  assertEquals(res.status, 200, "SSE must be open when requireAuthForSSE=false");
-});
+    assertEquals(
+      res.status,
+      200,
+      "SSE must be open when requireAuthForSSE=false",
+    );
+  },
+);

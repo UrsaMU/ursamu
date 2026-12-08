@@ -1,0 +1,37 @@
+{
+  "key": "xp",
+  "label": "XP awards and improvement spends",
+  "steps": [
+    { "cmd": "+chargen/start" },
+    { "cmd": "+chargen/type hero" },
+    { "cmd": "+stat strength=2" },
+    { "cmd": "+stat dexterity=2" },
+    { "cmd": "+stat constitution=2" },
+    { "cmd": "+stat intelligence=2" },
+    { "cmd": "+stat perception=2" },
+    { "cmd": "+stat willpower=2" },
+    { "cmd": "+drawback clown", "note": "1-pt drawback for the buyoff demo" },
+    { "cmd": "+skill kung-fu=2" },
+    { "cmd": "+chargen/submit" },
+    {
+      "cmd": "+chargen/approve Riley",
+      "note": "staff approval locks the sheet"
+    },
+    { "cmd": "+xp Riley=40", "note": "admin XP grant" },
+    { "cmd": "+xp/spend attr strength", "note": "2 to 3 for 15 XP" },
+    { "cmd": "+xp/spend attr strength", "note": "mortal +1 cap — refused" },
+    { "cmd": "+xp/spend skill kung-fu", "note": "2 to 3 for 6 XP" },
+    { "cmd": "+xp/spend skill acrobatics", "note": "brand-new skill for 5 XP" },
+    {
+      "cmd": "+xp/spend quality fast-reaction-time",
+      "note": "face cost, 2 XP"
+    },
+    { "cmd": "+xp/spend drawback clown", "note": "bought off for 1 XP" },
+    {
+      "cmd": "+xp/spend skill languages",
+      "note": "staff waives the month of study"
+    },
+    { "cmd": "+drama/buy 1", "note": "2 XP buys a Drama Point (Hero rate)" },
+    { "cmd": "+sheet", "note": "XP ledger on the sheet" }
+  ]
+}

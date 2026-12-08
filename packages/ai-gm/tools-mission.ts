@@ -55,8 +55,7 @@ export const get_mission = new DynamicStructuredTool({
 
 export const complete_objective = new DynamicStructuredTool({
   name: "complete_objective",
-  description:
-    "Mark a mission objective done (by id or text fragment).",
+  description: "Mark a mission objective done (by id or text fragment).",
   schema: z.object({
     roomId: z.string(),
     objectiveId: z.string().describe("Objective id or text fragment"),
@@ -100,8 +99,7 @@ export const advance_mission_phase = new DynamicStructuredTool({
 
 export const tick_mission_heat = new DynamicStructuredTool({
   name: "tick_mission_heat",
-  description:
-    "Raise mission heat/alarm (escalation). Max heat fails the run.",
+  description: "Raise mission heat/alarm (escalation). Max heat fails the run.",
   schema: z.object({
     roomId: z.string(),
     amount: z.number().int().min(1).max(3).optional(),

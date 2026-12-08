@@ -29,9 +29,15 @@ export default async (u: IUrsamuSDK) => {
   }
 
   const targets = await u.db.search(targetName);
-  const target  = targets[0];
-  if (!target) { u.send(`I can't find "${targetName}" here.`); return; }
-  if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+  const target = targets[0];
+  if (!target) {
+    u.send(`I can't find "${targetName}" here.`);
+    return;
+  }
+  if (!(await u.canEdit(u.me, target))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   if (description.length > 4096) {
     u.send("Description too long (max 4096 characters).");

@@ -2,10 +2,7 @@
  * Condition apply/remove and combat roll modifiers.
  */
 import type { DndSheet } from "./dnd_sheet.ts";
-import {
-  conditionBySlug,
-  type ConditionEntry,
-} from "../data/catalog.ts";
+import { conditionBySlug, type ConditionEntry } from "../data/catalog.ts";
 
 export type AttackContext = {
   /** Attacker is making a ranged weapon/spell attack. */
@@ -41,9 +38,7 @@ export function hasCondition(
   slug: string,
 ): boolean {
   const t = slug.toLowerCase().trim();
-  return (sheet.conditions ?? []).some((c) =>
-    c.toLowerCase() === t
-  );
+  return (sheet.conditions ?? []).some((c) => c.toLowerCase() === t);
 }
 
 export function addCondition(
@@ -73,9 +68,7 @@ export function removeCondition(
   const slug = ent?.slug ?? raw.toLowerCase().trim();
   const s = structuredClone(sheet) as DndSheet;
   const before = s.conditions?.length ?? 0;
-  s.conditions = (s.conditions ?? []).filter((c) =>
-    c.toLowerCase() !== slug
-  );
+  s.conditions = (s.conditions ?? []).filter((c) => c.toLowerCase() !== slug);
   return {
     sheet: s,
     removed: (s.conditions?.length ?? 0) < before,

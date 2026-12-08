@@ -51,7 +51,7 @@ Examples:
 export async function cmdShow(u: IUrsamuSDK): Promise<void> {
   const langs = getPlayerLangs(u.me);
   const known = { ...langs.known };
-  
+
   const ctx = { player: u.me, known };
   await emitLang("language:get_known", ctx);
 
@@ -103,11 +103,11 @@ export async function cmdSpeak(u: IUrsamuSDK, name: string): Promise<void> {
     u.send("You are no longer speaking any language.");
     return;
   }
-  
+
   const langKey = name.toLowerCase().trim();
   const langs = getPlayerLangs(u.me);
   let skill = langs.known[langKey] ?? 0;
-  
+
   const ctx = { player: u.me, language: langKey, skill };
   await emitLang("language:get_skill", ctx);
   skill = ctx.skill;
@@ -183,4 +183,3 @@ Examples:
     return cmdSpeak(u, arg);
   },
 });
-

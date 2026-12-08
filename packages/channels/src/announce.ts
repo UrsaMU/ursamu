@@ -5,12 +5,12 @@
  * channel bridges do not mirror these system lines.
  */
 
-import { DBO, getConfig, dbojs } from "@ursamu/mush";
+import { DBO, dbojs, getConfig } from "@ursamu/mush";
 import { rooms, send } from "@ursamu/core";
-import type { IChannel, IChanEntry } from "./types.ts";
+import type { IChanEntry, IChannel } from "./types.ts";
 
 const chans = new DBO<IChannel>(() =>
-  getConfig<string>("plugins.channels.db", "server.chans"),
+  getConfig<string>("plugins.channels.db", "server.chans")
 );
 
 function monikerOf(obj: {

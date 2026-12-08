@@ -9,15 +9,17 @@ import "./splats/kinfolk/index.ts";
 import {
   gameHooks,
   registerFormatHandler,
-  send,
   registerPluginRoute,
+  send,
   unregisterFormatHandler,
 } from "@ursamu/mush";
 import * as ursamu from "@ursamu/mush";
 import type { IPlugin, SessionEvent } from "@ursamu/mush";
+import { getConfig } from "@ursamu/ursamu";
 import { wod20thRouteHandler } from "./router.ts";
 import { wod20thStatSystem } from "./statSystem.ts";
 import { findByPlayer } from "./db/charDb.ts";
+import { ensureChargenChannel } from "./integrations.ts";
 import { wod20thGlobalsOverlay } from "./core/globalsTheme.ts";
 import { wodNameFormat } from "./core/nameFormat.ts";
 import { wodConformatHandler } from "./core/lookConformat.ts";
@@ -25,6 +27,7 @@ import {
   registerPoseTracker,
   unregisterPoseTracker,
 } from "./core/poseTracker.ts";
+import { missingSiblingPlugins } from "./core/siblingPlugins.ts";
 
 // -- player:login handler --------------------------------------------------
 
@@ -44,6 +47,18 @@ async function onLogin(e: SessionEvent): Promise<void> {
   } catch (_err) {
     // Non-fatal -- don't crash login if charDb is unavailable
   }
+}
+
+/**
+ * engine:ready -- create the chargen channel if @ursamu/channels is
+ * installed and no "chargen"/"applications" channel exists yet. Runs
+ * after locally-installed plugin seeds (init order) so we don't fight
+ * the channels plugin's own defaults.
+ */
+function onEngineReady(): void {
+  void ensureChargenChannel().catch(() => {
+    /* silent -- channels plugin absent or DBO unavailable */
+  });
 }
 
 /**
@@ -76,8 +91,8 @@ export const plugin: IPlugin = {
   name: "wod20th",
   version: "1.1.1",
   description:
-    "WoD20th character generation -- WtA, Mortal, and Kinfolk splats " +
-    "with guided step-based chargen, live budget feedback, and hooks.",
+    "WoD20th chargen for vampire, werewolf, mortal, and kinfolk, alongside the " +
+    "ghoul vitae lifecycle, with step-based guidance, budget feedback, and hooks.",
 
   init: () => {
     const registerStatSystem =
@@ -85,8 +100,15 @@ export const plugin: IPlugin = {
     if (typeof registerStatSystem === "function") {
       registerStatSystem(wod20thStatSystem);
     }
+    const plugins = getConfig<string[]>("server.plugins", []) ?? [];
+    for (const miss of missingSiblingPlugins(plugins)) {
+      console.warn(
+        `[wod20th] missing sibling plugin '${miss.id}' -- ${miss.impact}`,
+      );
+    }
     registerPluginRoute("/api/v1/wod20th", wod20thRouteHandler);
     gameHooks.on("player:login", onLogin);
+    gameHooks.on("engine:ready", onEngineReady);
     trySetTheme();
     registerFormatHandler("NAMEFORMAT", wodNameFormat);
     registerFormatHandler(
@@ -96,19 +118,6 @@ export const plugin: IPlugin = {
     );
     registerPoseTracker();
 
-    (async () => {
-      try {
-        const helpMod = await import("@ursamu/help/register");
-        const dir = new URL("./help", import.meta.url).pathname;
-        helpMod.registerHelpDir(dir, "wod20th");
-        console.log(
-          "[wod20th] Registered help directory with help-plugin.",
-        );
-      } catch (_err) {
-        // help-plugin not installed
-      }
-    })();
-
     console.log(
       "[wod20th] Plugin initialized -- +chargen, +sheet, +stat, +xp.",
     );
@@ -117,6 +126,7 @@ export const plugin: IPlugin = {
 
   remove: () => {
     gameHooks.off("player:login", onLogin);
+    gameHooks.off("engine:ready", onEngineReady);
     unregisterFormatHandler("NAMEFORMAT", wodNameFormat);
     unregisterFormatHandler("CONFORMAT", wodConformatHandler);
     unregisterPoseTracker();

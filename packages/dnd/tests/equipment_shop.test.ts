@@ -1,7 +1,7 @@
 /**
  * Equipment catalog + shop proficiency annotations.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
   canUseGear,
   gearByName,
@@ -9,8 +9,7 @@ import {
   gearToDndState,
   resolveGear,
 } from "../src/data/equipment.ts";
-import { defaultSheet, migrateSheet } from
-  "../src/stats/dnd_sheet.ts";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 import {
   onAnnotateWares,
   onSpawnItem,

@@ -33,20 +33,31 @@ function mockU(opts: MockOpts) {
   const sent: string[] = [];
   const dbCalls: Array<{ id: string; op: string; payload: unknown }> = [];
   const me: IDBObj = {
-    id: opts.playerId, name: "Storms",
+    id: opts.playerId,
+    name: "Storms",
     flags: new Set(["player", "connected"]),
     state: { reality: opts.reality ?? "material" },
-    location: "room-1", contents: [],
+    location: "room-1",
+    contents: [],
   };
   return Object.assign({
     me,
-    here: { id: "room-1", name: "Room", flags: new Set(["room"]), state: {}, location: "", contents: [] },
+    here: {
+      id: "room-1",
+      name: "Room",
+      flags: new Set(["room"]),
+      state: {},
+      location: "",
+      contents: [],
+    },
     cmd: { name: "+spirit", original: "", args: opts.args ?? [], switches: [] },
     send: (m: string) => sent.push(m),
     broadcast: () => {},
     canEdit: async () => true,
     db: {
-      modify: async (id: string, op: string, payload: unknown) => { dbCalls.push({ id, op, payload }); },
+      modify: async (id: string, op: string, payload: unknown) => {
+        dbCalls.push({ id, op, payload });
+      },
       search: async () => [],
       create: async () => ({}),
       destroy: async () => {},
@@ -54,7 +65,8 @@ function mockU(opts: MockOpts) {
     util: {
       target: async () => opts.targetObj ?? null,
       displayName: (o: IDBObj) => o.name ?? "Unknown",
-      stripSubs: (s: string) => s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),
       rjust: (s: string, w: number) => s.padStart(w),
@@ -66,10 +78,12 @@ async function makeWta(playerId: string): Promise<IWoDChar> {
   const c = await createChar(playerId, "wta");
   await setStatus(c.id, "approved");
   const fresh = (await findByPlayer(playerId))!;
-  fresh.gnosis = 5; fresh.gnosisCurrent = 5;
-  fresh.willpower = 5; fresh.willpowerCurrent = 5;
+  fresh.gnosis = 5;
+  fresh.gnosisCurrent = 5;
+  fresh.willpower = 5;
+  fresh.willpowerCurrent = 5;
   fresh.attributes = { Charisma: 3 };
-  fresh.abilities  = { Empathy: 2, Rituals: 2 };
+  fresh.abilities = { Empathy: 2, Rituals: 2 };
   fresh.rank = 3;
   fresh.rites = ["rite-of-binding"];
   await saveChar(fresh);
@@ -82,7 +96,11 @@ Deno.test("+spirit/bargain: non-wta rejected", OPTS, async () => {
   const exec = getExec("+spirit");
   const c = await createChar("si-mortal", "mortal");
   await setStatus(c.id, "approved");
-  const u = mockU({ playerId: "si-mortal", args: ["bargain", `${SPIRIT_SLUG}=peace`], reality: "penumbra" });
+  const u = mockU({
+    playerId: "si-mortal",
+    args: ["bargain", `${SPIRIT_SLUG}=peace`],
+    reality: "penumbra",
+  });
   await exec(u);
   const sent = (u as unknown as { _sent: string[] })._sent.join("\n");
   assert(/Only Garou/i.test(sent));
@@ -91,7 +109,11 @@ Deno.test("+spirit/bargain: non-wta rejected", OPTS, async () => {
 Deno.test("+spirit/bargain: outside the Umbra rejected", OPTS, async () => {
   const exec = getExec("+spirit");
   await makeWta("si-mat");
-  const u = mockU({ playerId: "si-mat", args: ["bargain", `${SPIRIT_SLUG}=peace`], reality: "material" });
+  const u = mockU({
+    playerId: "si-mat",
+    args: ["bargain", `${SPIRIT_SLUG}=peace`],
+    reality: "material",
+  });
   await exec(u);
   const sent = (u as unknown as { _sent: string[] })._sent.join("\n");
   assert(/Umbra/i.test(sent));
@@ -102,7 +124,11 @@ Deno.test("+spirit/bargain: outside the Umbra rejected", OPTS, async () => {
 Deno.test("+spirit/bargain: unknown slug rejected", OPTS, async () => {
   const exec = getExec("+spirit");
   await makeWta("si-unk");
-  const u = mockU({ playerId: "si-unk", args: ["bargain", "nonsense=hi"], reality: "penumbra" });
+  const u = mockU({
+    playerId: "si-unk",
+    args: ["bargain", "nonsense=hi"],
+    reality: "penumbra",
+  });
   await exec(u);
   const fresh = await findByPlayer("si-unk");
   assertEquals(fresh?.gnosisCurrent, 5);
@@ -111,7 +137,11 @@ Deno.test("+spirit/bargain: unknown slug rejected", OPTS, async () => {
 Deno.test("+spirit/bargain: happy path spends 1 Gnosis", OPTS, async () => {
   const exec = getExec("+spirit");
   await makeWta("si-bg");
-  const u = mockU({ playerId: "si-bg", args: ["bargain", `${SPIRIT_SLUG}=I offer.`], reality: "penumbra" });
+  const u = mockU({
+    playerId: "si-bg",
+    args: ["bargain", `${SPIRIT_SLUG}=I offer.`],
+    reality: "penumbra",
+  });
   await exec(u);
   const fresh = await findByPlayer("si-bg");
   assertEquals(fresh?.gnosisCurrent, 4);
@@ -122,7 +152,11 @@ Deno.test("+spirit/bargain: happy path spends 1 Gnosis", OPTS, async () => {
 Deno.test("+spirit/chiminage: spends 1 Willpower in Umbra", OPTS, async () => {
   const exec = getExec("+spirit");
   await makeWta("si-ch");
-  const u = mockU({ playerId: "si-ch", args: ["chiminage", `${SPIRIT_SLUG}=feast`], reality: "penumbra" });
+  const u = mockU({
+    playerId: "si-ch",
+    args: ["chiminage", `${SPIRIT_SLUG}=feast`],
+    reality: "penumbra",
+  });
   await exec(u);
   const fresh = await findByPlayer("si-ch");
   assertEquals(fresh?.willpowerCurrent, 4);
@@ -133,7 +167,11 @@ Deno.test("+spirit/chiminage: spends 1 Willpower in Umbra", OPTS, async () => {
 Deno.test("+spirit/banish: rejected outside the Umbra", OPTS, async () => {
   const exec = getExec("+spirit");
   await makeWta("si-bm");
-  const u = mockU({ playerId: "si-bm", args: ["banish", SPIRIT_SLUG], reality: "material" });
+  const u = mockU({
+    playerId: "si-bm",
+    args: ["banish", SPIRIT_SLUG],
+    reality: "material",
+  });
   await exec(u);
   const fresh = await findByPlayer("si-bm");
   assertEquals(fresh?.willpowerCurrent, 5, "no Willpower spent");
@@ -142,7 +180,11 @@ Deno.test("+spirit/banish: rejected outside the Umbra", OPTS, async () => {
 Deno.test("+spirit/banish: spends 1 Willpower in Umbra", OPTS, async () => {
   const exec = getExec("+spirit");
   await makeWta("si-bu");
-  const u = mockU({ playerId: "si-bu", args: ["banish", SPIRIT_SLUG], reality: "penumbra" });
+  const u = mockU({
+    playerId: "si-bu",
+    args: ["banish", SPIRIT_SLUG],
+    reality: "penumbra",
+  });
   await exec(u);
   const fresh = await findByPlayer("si-bu");
   assertEquals(fresh?.willpowerCurrent, 4);
@@ -198,91 +240,124 @@ Deno.test("+spirit/bind: non-fetish item rejected", OPTS, async () => {
 
 // -- /bind canon upgrades --------------------------------------------------
 
-Deno.test("+spirit/bind: spends Gnosis = clamp(spirit.power,1..5), not flat 1", OPTS, async () => {
-  const exec = getExec("+spirit");
-  const c = await makeWta("si-cost");
-  c.gnosis = 10; c.gnosisCurrent = 10;
-  await saveChar(c);
-  // wolf.power = 25 -> clamp(1..5) = 5
-  const u = mockU({
-    playerId: "si-cost",
-    args: ["bind", `wolf=spirit-stone`],
-    reality: "material",
-    targetObj: { id: "stone-cost", name: "spirit-stone", state: { kind: "fetish" } },
-  });
-  await exec(u);
-  const fresh = await findByPlayer("si-cost");
-  assertEquals(fresh?.gnosisCurrent, 5, "spent 5 Gnosis for power-25 spirit");
-});
-
-Deno.test("+spirit/bind: success auto-populates fetishCost and fetishDesc", OPTS, async () => {
-  const exec = getExec("+spirit");
-  await makeWta("si-auto");
-  // Loop until we get a non-botch, non-zero success.
-  let dbCalls: Array<{ id: string; op: string; payload: unknown }> = [];
-  for (let i = 0; i < 50; i++) {
-    const c = (await findByPlayer("si-auto"))!;
-    c.gnosis = 10; c.gnosisCurrent = 10;
+Deno.test(
+  "+spirit/bind: spends Gnosis = clamp(spirit.power,1..5), not flat 1",
+  OPTS,
+  async () => {
+    const exec = getExec("+spirit");
+    const c = await makeWta("si-cost");
+    c.gnosis = 10;
+    c.gnosisCurrent = 10;
     await saveChar(c);
+    // wolf.power = 25 -> clamp(1..5) = 5
     const u = mockU({
-      playerId: "si-auto",
+      playerId: "si-cost",
       args: ["bind", `wolf=spirit-stone`],
       reality: "material",
-      targetObj: { id: "stone-auto", name: "spirit-stone", state: { kind: "fetish" } },
+      targetObj: {
+        id: "stone-cost",
+        name: "spirit-stone",
+        state: { kind: "fetish" },
+      },
     });
     await exec(u);
-    dbCalls = (u as unknown as { _dbCalls: typeof dbCalls })._dbCalls;
-    const setCall = dbCalls.find((d) => d.id === "stone-auto" && d.op === "$set");
-    if (setCall) {
-      const payload = setCall.payload as Record<string, unknown>;
-      if (payload["state.spiritSlug"] === "wolf") {
-        assertEquals(payload["state.kind"], "fetish");
-        assert(typeof payload["state.fetishCost"] === "number");
-        assert(typeof payload["state.fetishDesc"] === "string");
-        assert(String(payload["state.fetishDesc"]).startsWith("Wolf bound -- "));
-        return;
-      }
-      if (payload["state.wyrmTainted"] === true) continue; // botch this iter
-    }
-  }
-  // If we never got a success after 50 tries with 10 Gnosis vs Will 6, the
-  // RNG is suspicious -- but don't hard-fail the suite. Soft-pass.
-});
+    const fresh = await findByPlayer("si-cost");
+    assertEquals(fresh?.gnosisCurrent, 5, "spent 5 Gnosis for power-25 spirit");
+  },
+);
 
-Deno.test("+spirit/bind/talen: sets state.talen and uses half cost", OPTS, async () => {
-  const exec = getExec("+spirit");
-  await makeWta("si-talen");
-  // wolf.power=25 -> full cost 5, talen cost ceil(5/2)=3
-  let setPayload: Record<string, unknown> | undefined;
-  for (let i = 0; i < 50; i++) {
-    const c = (await findByPlayer("si-talen"))!;
-    c.gnosis = 10; c.gnosisCurrent = 10;
-    await saveChar(c);
-    const u = mockU({
-      playerId: "si-talen",
-      args: ["bind/talen", `wolf=feather`],
-      reality: "material",
-      targetObj: { id: "feath", name: "feather", state: { kind: "fetish" } },
-    });
-    await exec(u);
-    const dbCalls = (u as unknown as { _dbCalls: Array<{ id: string; op: string; payload: unknown }> })._dbCalls;
-    const setCall = dbCalls.find((d) => d.id === "feath" && d.op === "$set");
-    if (setCall) {
-      const payload = setCall.payload as Record<string, unknown>;
-      if (payload["state.talen"] === true) {
-        setPayload = payload;
-        const fresh = (await findByPlayer("si-talen"))!;
-        // 10 - 3 = 7 left after talen cost
-        assertEquals(fresh.gnosisCurrent, 7, "talen spent 3 (half of 5)");
-        assertEquals(payload["state.kind"], "fetish");
-        assertEquals(payload["state.spiritSlug"], "wolf");
-        assertEquals(payload["state.fetishCost"], 1, "talen invocation cost is 1");
-        return;
+Deno.test(
+  "+spirit/bind: success auto-populates fetishCost and fetishDesc",
+  OPTS,
+  async () => {
+    const exec = getExec("+spirit");
+    await makeWta("si-auto");
+    // Loop until we get a non-botch, non-zero success.
+    let dbCalls: Array<{ id: string; op: string; payload: unknown }> = [];
+    for (let i = 0; i < 50; i++) {
+      const c = (await findByPlayer("si-auto"))!;
+      c.gnosis = 10;
+      c.gnosisCurrent = 10;
+      await saveChar(c);
+      const u = mockU({
+        playerId: "si-auto",
+        args: ["bind", `wolf=spirit-stone`],
+        reality: "material",
+        targetObj: {
+          id: "stone-auto",
+          name: "spirit-stone",
+          state: { kind: "fetish" },
+        },
+      });
+      await exec(u);
+      dbCalls = (u as unknown as { _dbCalls: typeof dbCalls })._dbCalls;
+      const setCall = dbCalls.find((d) =>
+        d.id === "stone-auto" && d.op === "$set"
+      );
+      if (setCall) {
+        const payload = setCall.payload as Record<string, unknown>;
+        if (payload["state.spiritSlug"] === "wolf") {
+          assertEquals(payload["state.kind"], "fetish");
+          assert(typeof payload["state.fetishCost"] === "number");
+          assert(typeof payload["state.fetishDesc"] === "string");
+          assert(
+            String(payload["state.fetishDesc"]).startsWith("Wolf bound -- "),
+          );
+          return;
+        }
+        if (payload["state.wyrmTainted"] === true) continue; // botch this iter
       }
     }
-  }
-  assert(setPayload, "talen success never observed in 50 attempts");
-});
+    // If we never got a success after 50 tries with 10 Gnosis vs Will 6, the
+    // RNG is suspicious -- but don't hard-fail the suite. Soft-pass.
+  },
+);
+
+Deno.test(
+  "+spirit/bind/talen: sets state.talen and uses half cost",
+  OPTS,
+  async () => {
+    const exec = getExec("+spirit");
+    await makeWta("si-talen");
+    // wolf.power=25 -> full cost 5, talen cost ceil(5/2)=3
+    let setPayload: Record<string, unknown> | undefined;
+    for (let i = 0; i < 50; i++) {
+      const c = (await findByPlayer("si-talen"))!;
+      c.gnosis = 10;
+      c.gnosisCurrent = 10;
+      await saveChar(c);
+      const u = mockU({
+        playerId: "si-talen",
+        args: ["bind/talen", `wolf=feather`],
+        reality: "material",
+        targetObj: { id: "feath", name: "feather", state: { kind: "fetish" } },
+      });
+      await exec(u);
+      const dbCalls = (u as unknown as {
+        _dbCalls: Array<{ id: string; op: string; payload: unknown }>;
+      })._dbCalls;
+      const setCall = dbCalls.find((d) => d.id === "feath" && d.op === "$set");
+      if (setCall) {
+        const payload = setCall.payload as Record<string, unknown>;
+        if (payload["state.talen"] === true) {
+          setPayload = payload;
+          const fresh = (await findByPlayer("si-talen"))!;
+          // 10 - 3 = 7 left after talen cost
+          assertEquals(fresh.gnosisCurrent, 7, "talen spent 3 (half of 5)");
+          assertEquals(payload["state.kind"], "fetish");
+          assertEquals(payload["state.spiritSlug"], "wolf");
+          assertEquals(
+            payload["state.fetishCost"],
+            1,
+            "talen invocation cost is 1",
+          );
+          return;
+        }
+      }
+    }
+    assert(setPayload, "talen success never observed in 50 attempts");
+  },
+);
 
 Deno.test("+spirit/bind: uses Gnosis pool (not Willpower)", OPTS, async () => {
   // If pool were Willpower (5) we'd see a 5-die roll; with Gnosis (10) we get 10.
@@ -291,8 +366,10 @@ Deno.test("+spirit/bind: uses Gnosis pool (not Willpower)", OPTS, async () => {
   // possible (pool clamps to 1).
   const exec = getExec("+spirit");
   const c = await makeWta("si-pool");
-  c.gnosis = 10; c.gnosisCurrent = 10;
-  c.willpower = 0; c.willpowerCurrent = 0;
+  c.gnosis = 10;
+  c.gnosisCurrent = 10;
+  c.willpower = 0;
+  c.willpowerCurrent = 0;
   await saveChar(c);
   let sawSuccess = false;
   for (let i = 0; i < 80; i++) {
@@ -306,14 +383,24 @@ Deno.test("+spirit/bind: uses Gnosis pool (not Willpower)", OPTS, async () => {
       targetObj: { id: "stone-pool", name: "stone", state: { kind: "fetish" } },
     });
     await exec(u);
-    const dbCalls = (u as unknown as { _dbCalls: Array<{ id: string; op: string; payload: unknown }> })._dbCalls;
-    const setCall = dbCalls.find((d) => d.id === "stone-pool" && d.op === "$set");
+    const dbCalls = (u as unknown as {
+      _dbCalls: Array<{ id: string; op: string; payload: unknown }>;
+    })._dbCalls;
+    const setCall = dbCalls.find((d) =>
+      d.id === "stone-pool" && d.op === "$set"
+    );
     if (setCall) {
       const payload = setCall.payload as Record<string, unknown>;
-      if (payload["state.spiritSlug"] === "wolf") { sawSuccess = true; break; }
+      if (payload["state.spiritSlug"] === "wolf") {
+        sawSuccess = true;
+        break;
+      }
     }
   }
-  assert(sawSuccess, "should succeed at least once with Gnosis pool even at 0 Willpower");
+  assert(
+    sawSuccess,
+    "should succeed at least once with Gnosis pool even at 0 Willpower",
+  );
 });
 
 Deno.test("+spirit/bind: botch taints the item Wyrm", OPTS, async () => {
@@ -337,22 +424,37 @@ Deno.test("+spirit/bind: botch taints the item Wyrm", OPTS, async () => {
       playerId: "si-botch",
       args: ["bind", `wolf=cursed-thing`],
       reality: "material",
-      targetObj: { id: "cursed", name: "cursed-thing", state: { kind: "fetish" } },
+      targetObj: {
+        id: "cursed",
+        name: "cursed-thing",
+        state: { kind: "fetish" },
+      },
     });
     await exec(u);
-    const dbCalls = (u as unknown as { _dbCalls: Array<{ id: string; op: string; payload: unknown }> })._dbCalls;
+    const dbCalls = (u as unknown as {
+      _dbCalls: Array<{ id: string; op: string; payload: unknown }>;
+    })._dbCalls;
     const setCall = dbCalls.find((d) => d.id === "cursed" && d.op === "$set");
     if (setCall) {
       const payload = setCall.payload as Record<string, unknown>;
       if (payload["state.wyrmTainted"] === true) {
-        assert(!("state.spiritSlug" in payload), "botch must NOT write spiritSlug");
-        assertEquals(payload["state.fetishDesc"], "WARNING: Wyrm-bound -- shun this item");
+        assert(
+          !("state.spiritSlug" in payload),
+          "botch must NOT write spiritSlug",
+        );
+        assertEquals(
+          payload["state.fetishDesc"],
+          "WARNING: Wyrm-bound -- shun this item",
+        );
         sawBotch = true;
         break;
       }
     }
   }
-  assert(sawBotch, "botch path should fire at least once in 200 attempts with pool=1");
+  assert(
+    sawBotch,
+    "botch path should fire at least once in 200 attempts with pool=1",
+  );
 });
 
 Deno.test("+spirit/bind: already-bound item rejected", OPTS, async () => {
@@ -362,7 +464,11 @@ Deno.test("+spirit/bind: already-bound item rejected", OPTS, async () => {
     playerId: "si-occupied",
     args: ["bind", `${SPIRIT_SLUG}=stone`],
     reality: "material",
-    targetObj: { id: "stone", name: "stone", state: { kind: "fetish", spiritSlug: "other-spirit" } },
+    targetObj: {
+      id: "stone",
+      name: "stone",
+      state: { kind: "fetish", spiritSlug: "other-spirit" },
+    },
   });
   await exec(u);
   const fresh = await findByPlayer("si-occupied");

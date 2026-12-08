@@ -1,13 +1,8 @@
 /**
  * Web/html formatter: web keeps %c; html closes spans.
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "@std/assert";
-import parser, {
-  mushMessageToHtml,
-} from "../src/render/parser.ts";
+import { assertEquals, assertStringIncludes } from "@std/assert";
+import parser, { mushMessageToHtml } from "../src/render/parser.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

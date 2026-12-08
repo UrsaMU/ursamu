@@ -31,8 +31,10 @@ export interface EventTable {
   bands: EventBand[];
 }
 
-export const EVENT_TABLES: Record<string, EventTable> =
-  eventsJson as Record<string, EventTable>;
+export const EVENT_TABLES: Record<string, EventTable> = eventsJson as Record<
+  string,
+  EventTable
+>;
 
 export type EventResult =
   | { kind: "flavor" | "boon" | "risk"; text: string; band: EventBand }

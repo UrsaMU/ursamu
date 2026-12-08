@@ -4,13 +4,13 @@
 import { assertEquals, assertGreaterOrEqual } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
 import {
+  addLocationEffect,
   CALLED_SHOT_EFFECT,
   CALLED_SHOT_NARRATIVE,
   hasLocationEffect,
-  addLocationEffect,
-  resolveBrawlOpposed,
-  resolveBrawlDV,
   type ILocationEffect,
+  resolveBrawlDV,
+  resolveBrawlOpposed,
 } from "../engine/fnff.ts";
 import { buildNewCharacter } from "../engine/character.ts";
 import type { ICPRCharacter } from "../db/schemas.ts";
@@ -22,10 +22,14 @@ function makeChar(overrides: Partial<ICPRCharacter> = {}): ICPRCharacter {
 // ── CALLED_SHOT_EFFECT / CALLED_SHOT_NARRATIVE ────────────────────────────────
 
 describe("CALLED_SHOT_EFFECT", () => {
-  it("arm maps to arm_disabled", () => assertEquals(CALLED_SHOT_EFFECT.arm, "arm_disabled"));
-  it("leg maps to leg_slowed",    () => assertEquals(CALLED_SHOT_EFFECT.leg, "leg_slowed"));
-  it("hand maps to hand_disabled",() => assertEquals(CALLED_SHOT_EFFECT.hand, "hand_disabled"));
-  it("eye maps to eye_damaged",   () => assertEquals(CALLED_SHOT_EFFECT.eye, "eye_damaged"));
+  it("arm maps to arm_disabled", () =>
+    assertEquals(CALLED_SHOT_EFFECT.arm, "arm_disabled"));
+  it("leg maps to leg_slowed", () =>
+    assertEquals(CALLED_SHOT_EFFECT.leg, "leg_slowed"));
+  it("hand maps to hand_disabled", () =>
+    assertEquals(CALLED_SHOT_EFFECT.hand, "hand_disabled"));
+  it("eye maps to eye_damaged", () =>
+    assertEquals(CALLED_SHOT_EFFECT.eye, "eye_damaged"));
 });
 
 describe("CALLED_SHOT_NARRATIVE", () => {
@@ -53,13 +57,21 @@ describe("hasLocationEffect()", () => {
   });
 
   it("returns true when effect is present", () => {
-    const effect: ILocationEffect = { type: "grabbed", source: "attacker1", appliedAt: Date.now() };
+    const effect: ILocationEffect = {
+      type: "grabbed",
+      source: "attacker1",
+      appliedAt: Date.now(),
+    };
     const cpr = makeChar({ locationEffects: [effect] });
     assertEquals(hasLocationEffect(cpr, "grabbed"), true);
   });
 
   it("returns false for a different effect type", () => {
-    const effect: ILocationEffect = { type: "grabbed", source: "attacker1", appliedAt: Date.now() };
+    const effect: ILocationEffect = {
+      type: "grabbed",
+      source: "attacker1",
+      appliedAt: Date.now(),
+    };
     const cpr = makeChar({ locationEffects: [effect] });
     assertEquals(hasLocationEffect(cpr, "pinned"), false);
   });
@@ -82,7 +94,11 @@ describe("addLocationEffect()", () => {
   });
 
   it("appends to an existing array", () => {
-    const existing: ILocationEffect[] = [{ type: "grabbed", source: "src1", appliedAt: 0 }];
+    const existing: ILocationEffect[] = [{
+      type: "grabbed",
+      source: "src1",
+      appliedAt: 0,
+    }];
     const result = addLocationEffect(existing, "pinned", "src2");
     assertEquals(result.length, 2);
     assertEquals(result[1].type, "pinned");
@@ -91,7 +107,7 @@ describe("addLocationEffect()", () => {
   it("appliedAt is a recent timestamp", () => {
     const before = Date.now();
     const result = addLocationEffect([], "grabbed", "src1");
-    const after  = Date.now();
+    const after = Date.now();
     assertGreaterOrEqual(result[0].appliedAt, before);
     assertGreaterOrEqual(after, result[0].appliedAt);
   });

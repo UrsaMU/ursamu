@@ -13,7 +13,11 @@ import type { IWoDChar } from "../core/types.ts";
 import { frenzyBlockMessage } from "../core/frenzyGate.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 import { shiftedDisplayName } from "../core/displayName.ts";
-import { applyTotemBoonSpend, boonSlug, findBoonInList } from "../core/totemBoon.ts";
+import {
+  applyTotemBoonSpend,
+  boonSlug,
+  findBoonInList,
+} from "../core/totemBoon.ts";
 
 /** Re-export for the parent command. */
 export { boonSlug };
@@ -38,11 +42,17 @@ export async function tryUseTotemBoon(
   if (!boon) return false;
 
   const block = frenzyBlockMessage(char, "invoke a totem boon");
-  if (block) { u.send(block); return true; }
+  if (block) {
+    u.send(block);
+    return true;
+  }
 
   // Single fail-closed spend (applyTotemBoonSpend handles the check + mutation).
   const applied = applyTotemBoonSpend(char);
-  if (!applied.ok) { u.send(applied.message); return true; }
+  if (!applied.ok) {
+    u.send(applied.message);
+    return true;
+  }
 
   await saveChar(char);
 
@@ -60,7 +70,7 @@ export async function tryUseTotemBoon(
   poseRoom(
     u,
     `%cy${seenAs}%cn calls on %ch${pack?.totem || "the pack totem"}%cn ` +
-    `for the boon: %ch${boon}%cn.`,
+      `for the boon: %ch${boon}%cn.`,
   );
   return true;
 }

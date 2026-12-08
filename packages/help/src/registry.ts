@@ -49,7 +49,10 @@ export interface HelpProvider {
 
 /** Normalize a raw topic string to a canonical slug. */
 export function slugify(raw: string): string {
-  return raw.toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9\-/]/g, "");
+  return raw.toLowerCase().trim().replace(/\s+/g, "-").replace(
+    /[^a-z0-9\-/]/g,
+    "",
+  );
 }
 
 export class HelpRegistry {
@@ -88,7 +91,9 @@ export class HelpRegistry {
     const seen = new Map<string, HelpEntry>();
 
     // Iterate lowest-priority first so higher-priority entries overwrite
-    const ordered = [...this._providers].sort((a, b) => a.priority - b.priority);
+    const ordered = [...this._providers].sort((a, b) =>
+      a.priority - b.priority
+    );
     for (const provider of ordered) {
       const entries = await provider.all();
       for (const entry of entries) {
@@ -129,7 +134,8 @@ export function registerHelpEntry(entry: HelpEntry): void {
   // Inline single-entry provider, lowest priority
   const p: HelpProvider = {
     priority: 5,
-    get: (topic) => Promise.resolve(slugify(entry.name) === topic ? entry : null),
+    get: (topic) =>
+      Promise.resolve(slugify(entry.name) === topic ? entry : null),
     all: () => Promise.resolve([entry]),
   };
   helpRegistry.addProvider(p);

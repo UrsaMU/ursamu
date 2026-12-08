@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "fledgling",
+    "name": "Fledgling",
+    "powerCeiling": 7,
+    "centuries": 2,
+    "source": "supplement Ch.3"
+  },
+  {
+    "slug": "established",
+    "name": "Established",
+    "powerCeiling": 8,
+    "centuries": 3,
+    "source": "supplement Ch.3"
+  },
+  {
+    "slug": "elder",
+    "name": "Elder",
+    "powerCeiling": 9,
+    "centuries": 4,
+    "source": "supplement Ch.3"
+  },
+  {
+    "slug": "ancient",
+    "name": "Ancient",
+    "powerCeiling": null,
+    "centuries": 5,
+    "source": "supplement Ch.3"
+  }
+]

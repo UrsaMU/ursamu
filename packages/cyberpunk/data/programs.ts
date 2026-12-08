@@ -11,10 +11,10 @@ export interface IProgramDef {
   name: string;
   displayName: string;
   type: ProgramType;
-  atk?: number;       // ATK value for offensive programs
-  def?: number;       // DEF value for defensive programs
-  rez?: number;       // REZ (hit points) of the program
-  strength?: number;  // Strength value (ICE and attack programs)
+  atk?: number; // ATK value for offensive programs
+  def?: number; // DEF value for defensive programs
+  rez?: number; // REZ (hit points) of the program
+  strength?: number; // Strength value (ICE and attack programs)
   priceCategory: PriceCategory;
   costEb: number;
   description: string;
@@ -95,7 +95,8 @@ export const PROGRAMS: IProgramDef[] = [
     rez: 10,
     priceCategory: "costly",
     costEb: 100,
-    description: "Cloaks Netrunner's presence. Makes tracking harder. Interface version (Cloak) is free.",
+    description:
+      "Cloaks Netrunner's presence. Makes tracking harder. Interface version (Cloak) is free.",
   },
   {
     name: "worm",
@@ -104,7 +105,8 @@ export const PROGRAMS: IProgramDef[] = [
     rez: 10,
     priceCategory: "costly",
     costEb: 100,
-    description: "Move data between architecture nodes. Copy or transfer files.",
+    description:
+      "Move data between architecture nodes. Copy or transfer files.",
   },
   {
     name: "eraser",
@@ -122,7 +124,8 @@ export const PROGRAMS: IProgramDef[] = [
     rez: 15,
     priceCategory: "expensive",
     costEb: 500,
-    description: "Leave a custom virus at architecture core. Interface version (Virus) is free.",
+    description:
+      "Leave a custom virus at architecture core. Interface version (Virus) is free.",
   },
 
   // ── Black ICE ─────────────────────────────────────────────────────────────
@@ -172,7 +175,8 @@ export const PROGRAMS: IProgramDef[] = [
     priceCategory: "luxury",
     costEb: 5000,
     description: "Top-tier Corporate ICE. Lethal on contact.",
-    iceEffect: "Deals 8 damage. Locks Netrunner in architecture until destroyed.",
+    iceEffect:
+      "Deals 8 damage. Locks Netrunner in architecture until destroyed.",
   },
   {
     name: "scorpion",
@@ -184,7 +188,8 @@ export const PROGRAMS: IProgramDef[] = [
     priceCategory: "costly",
     costEb: 200,
     description: "Stun ICE. Non-lethal but disabling.",
-    iceEffect: "Stuns Netrunner for 1 NET turn. Cannot take actions while stunned.",
+    iceEffect:
+      "Stuns Netrunner for 1 NET turn. Cannot take actions while stunned.",
   },
   {
     name: "kraken",
@@ -196,7 +201,8 @@ export const PROGRAMS: IProgramDef[] = [
     priceCategory: "expensive",
     costEb: 500,
     description: "Trapping ICE. Prevents exit without defeating it.",
-    iceEffect: "Deals 5 damage. Netrunner cannot use Slide until Kraken is destroyed.",
+    iceEffect:
+      "Deals 5 damage. Netrunner cannot use Slide until Kraken is destroyed.",
   },
 ];
 
@@ -204,31 +210,36 @@ export const PROGRAMS: IProgramDef[] = [
 export const INTERFACE_ABILITIES = [
   {
     name: "backdoor",
-    description: "Break through Passwords/obstructions without using a program.",
+    description:
+      "Break through Passwords/obstructions without using a program.",
     rollBase: "int",
     skill: "interface",
   },
   {
     name: "cloak",
-    description: "Hide your actions and presence before leaving an Architecture.",
+    description:
+      "Hide your actions and presence before leaving an Architecture.",
     rollBase: "int",
     skill: "interface",
   },
   {
     name: "control",
-    description: "Take control of hardware or systems attached to the Architecture.",
+    description:
+      "Take control of hardware or systems attached to the Architecture.",
     rollBase: "int",
     skill: "interface",
   },
   {
     name: "eye_dee",
-    description: "Identify a piece of data: what it is and its Eurodollar value.",
+    description:
+      "Identify a piece of data: what it is and its Eurodollar value.",
     rollBase: "int",
     skill: "interface",
   },
   {
     name: "pathfinder",
-    description: "Learn the layout of the Architecture (number of floors, types).",
+    description:
+      "Learn the layout of the Architecture (number of floors, types).",
     rollBase: "int",
     skill: "interface",
   },
@@ -240,7 +251,8 @@ export const INTERFACE_ABILITIES = [
   },
   {
     name: "slide",
-    description: "Slip away from one Black ICE that is currently following you.",
+    description:
+      "Slip away from one Black ICE that is currently following you.",
     rollBase: "int",
     skill: "interface",
   },
@@ -252,7 +264,8 @@ export const INTERFACE_ABILITIES = [
   },
   {
     name: "zap",
-    description: "Basic attack against Programs and other Netrunners. ATK = Interface Rank.",
+    description:
+      "Basic attack against Programs and other Netrunners. ATK = Interface Rank.",
     rollBase: "int",
     skill: "interface",
   },

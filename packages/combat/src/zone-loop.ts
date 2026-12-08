@@ -17,7 +17,7 @@ export function startZoneLoop(
   stopZoneLoop(zoneId);
   const ms = Math.max(250, Math.floor(intervalMs) || 30_000);
   const handle = setInterval(() => {
-    Promise.resolve(tick()).catch(() => { /* swallow */ });
+    Promise.resolve(tick()).catch(() => {/* swallow */});
   }, ms);
   try {
     // deno-lint-ignore no-explicit-any

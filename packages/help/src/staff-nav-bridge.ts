@@ -3,11 +3,7 @@
  * (`route: "help"` → /admin/help).
  */
 
-import {
-  HELP_DESCRIPTION,
-  HELP_PLUGIN_ID,
-  HELP_TITLE,
-} from "./version.ts";
+import { HELP_DESCRIPTION, HELP_PLUGIN_ID, HELP_TITLE } from "./version.ts";
 
 const NAV = {
   id: HELP_PLUGIN_ID,

@@ -10,9 +10,15 @@ export async function execAlias(u: IUrsamuSDK): Promise<void> {
   const aliasVal = eqIdx === -1 ? "" : input.slice(eqIdx + 1).trim();
 
   const tar = await u.util.target(u.me, name, true);
-  if (!tar) { u.send("I can't find that object."); return; }
+  if (!tar) {
+    u.send("I can't find that object.");
+    return;
+  }
 
-  if (!(await u.canEdit(u.me, tar))) { u.send("Permission denied."); return; }
+  if (!(await u.canEdit(u.me, tar))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   if (aliasVal) {
     const takenAlias = await u.db.search({

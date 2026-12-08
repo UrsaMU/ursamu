@@ -75,12 +75,14 @@ export function getDerangement(idOrName: string): IDerangementDef | undefined {
 export function listDerangements(char: IWoDChar): IDerangementDef[] {
   const ids = char.derangements ?? [];
   return ids
-    .map((id) => getDerangement(id) ?? {
-      id,
-      name: id,
-      blurb: "(custom)",
-      book: "",
-    });
+    .map((id) =>
+      getDerangement(id) ?? {
+        id,
+        name: id,
+        blurb: "(custom)",
+        book: "",
+      }
+    );
 }
 
 export interface IDerangeResult {
@@ -124,8 +126,7 @@ export function removeDerangement(
   if (malkavianNeedsDerangement(char) && cur.length <= 1) {
     return {
       ok: false,
-      message:
-        "Malkavian weakness: must retain at least one derangement.",
+      message: "Malkavian weakness: must retain at least one derangement.",
     };
   }
   // After removal check: if they are Malkavian and this is last, block.
@@ -133,8 +134,7 @@ export function removeDerangement(
   if (clan === "malkavian" && cur.length <= 1) {
     return {
       ok: false,
-      message:
-        "Malkavian weakness: must retain at least one derangement.",
+      message: "Malkavian weakness: must retain at least one derangement.",
     };
   }
   cur.splice(idx, 1);

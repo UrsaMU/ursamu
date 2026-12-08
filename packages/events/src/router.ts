@@ -57,9 +57,7 @@ export async function eventsRouteHandler(
     const params = url.searchParams;
     const statusF = params.get("status");
     const tagF = params.get("tag");
-    const fromF = params.get("from")
-      ? parseInt(params.get("from")!, 10)
-      : null;
+    const fromF = params.get("from") ? parseInt(params.get("from")!, 10) : null;
     const toF = params.get("to") ? parseInt(params.get("to")!, 10) : null;
     const limit = Math.min(parseInt(params.get("limit") || "50", 10), 200);
     const offset = Math.max(parseInt(params.get("offset") || "0", 10), 0);
@@ -137,7 +135,9 @@ export async function eventsRouteHandler(
     const idParam = evMatch[1];
     const sub = evMatch[2] || "";
 
-    if (idParam === "upcoming") return jsonResponse({ error: "Not Found" }, 404);
+    if (idParam === "upcoming") {
+      return jsonResponse({ error: "Not Found" }, 404);
+    }
 
     // ── GET /api/v1/events/:id ─────────────────────────────────────────────
     if (!sub && method === "GET") {

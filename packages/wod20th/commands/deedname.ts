@@ -4,6 +4,7 @@
 import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
+import { isStaff } from "../core/isStaff.ts";
 
 const MAX_LEN = 40;
 
@@ -32,13 +33,16 @@ EXAMPLES
 SEE ALSO: +help shift, +help sheet`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const rest = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- /clear --------------------------------------------------------------
     if (sw === "clear") {
       const char = await findByPlayer(u.me.id);
-      if (!char) { u.send("You have no character on file."); return; }
+      if (!char) {
+        u.send("You have no character on file.");
+        return;
+      }
       // saveChar's allowlist skips undefined fields, so use "" as the cleared
       // sentinel. shiftedDisplayName treats empty as no deed.
       char.deedName = "";
@@ -55,22 +59,37 @@ SEE ALSO: +help shift, +help sheet`,
     // -- staff: +deedname <target>=<value> ----------------------------------
     const eq = rest.indexOf("=");
     if (eq !== -1) {
-      const isStaff = u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-      if (!isStaff) { u.send("Permission denied."); return; }
+      if (!isStaff(u)) {
+        u.send("Permission denied.");
+        return;
+      }
 
       const targetArg = rest.slice(0, eq).trim();
-      const value     = rest.slice(eq + 1).trim();
-      if (!targetArg || !value) { u.send("Usage: +deedname <target>=<value>"); return; }
+      const value = rest.slice(eq + 1).trim();
+      if (!targetArg || !value) {
+        u.send("Usage: +deedname <target>=<value>");
+        return;
+      }
       if (value.length > MAX_LEN) {
-        u.send(`Deed names are limited to ${MAX_LEN} characters.`); return;
+        u.send(`Deed names are limited to ${MAX_LEN} characters.`);
+        return;
       }
 
       const target = await u.util.target(u.me, targetArg, true);
-      if (!target) { u.send("Target not found."); return; }
-      if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+      if (!target) {
+        u.send("Target not found.");
+        return;
+      }
+      if (!(await u.canEdit(u.me, target))) {
+        u.send("Permission denied.");
+        return;
+      }
 
       const char = await findByPlayer(target.id);
-      if (!char) { u.send(`${u.util.displayName(target, u.me)} has no character on file.`); return; }
+      if (!char) {
+        u.send(`${u.util.displayName(target, u.me)} has no character on file.`);
+        return;
+      }
 
       const old = char.deedName;
       char.deedName = value;
@@ -82,23 +101,33 @@ SEE ALSO: +help shift, +help sheet`,
         ts: Date.now(),
       });
       await saveChar(char);
-      u.send(`%cg${u.util.displayName(target, u.me)}'s deed name set to %ch${value}%cn%cg.%cn`);
+      u.send(
+        `%cg${
+          u.util.displayName(target, u.me)
+        }'s deed name set to %ch${value}%cn%cg.%cn`,
+      );
       return;
     }
 
     // -- self: show or set ---------------------------------------------------
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
 
     if (!rest) {
-      u.send(char.deedName
-        ? `Your deed name: %ch${char.deedName}%cn`
-        : "You have no deed name set. Try %ch+deedname <value>%cn.");
+      u.send(
+        char.deedName
+          ? `Your deed name: %ch${char.deedName}%cn`
+          : "You have no deed name set. Try %ch+deedname <value>%cn.",
+      );
       return;
     }
 
     if (rest.length > MAX_LEN) {
-      u.send(`Deed names are limited to ${MAX_LEN} characters.`); return;
+      u.send(`Deed names are limited to ${MAX_LEN} characters.`);
+      return;
     }
 
     char.deedName = rest;

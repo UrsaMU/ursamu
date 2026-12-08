@@ -80,7 +80,9 @@ export async function findMootsForSept(septId: string): Promise<IMoot[]> {
  * sept may be in phase opening-howl..revel at a time. Returns null when
  * the sept has only scheduled or closed moots.
  */
-export async function findOpenMootForSept(septId: string): Promise<IMoot | null> {
+export async function findOpenMootForSept(
+  septId: string,
+): Promise<IMoot | null> {
   const all = await db.find({});
   return all.find(
     (m) =>
@@ -95,7 +97,9 @@ export async function findAllOpenMoots(): Promise<IMoot[]> {
   const all = await db.find({});
   return all
     .filter((m) => m.phase !== "scheduled" && m.phase !== "closed")
-    .sort((a, b) => (a.openedAt ?? a.scheduledAt) - (b.openedAt ?? b.scheduledAt));
+    .sort((a, b) =>
+      (a.openedAt ?? a.scheduledAt) - (b.openedAt ?? b.scheduledAt)
+    );
 }
 
 /**

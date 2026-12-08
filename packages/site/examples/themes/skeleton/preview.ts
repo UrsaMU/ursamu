@@ -31,8 +31,7 @@ const THEME = resolve(dirname(fromFileUrl(import.meta.url)));
 const DEFAULT_PORT = 4173;
 const CACHE_DIR = join(THEME, ".preview-shell");
 const SHELL_REF_DEFAULT = "main";
-const SHELL_BASE =
-  "https://raw.githubusercontent.com/UrsaMU/ursamu";
+const SHELL_BASE = "https://raw.githubusercontent.com/UrsaMU/ursamu";
 
 /** Minimal public files needed for home/wiki/help/login chrome. */
 const SHELL_FILES = [
@@ -511,8 +510,7 @@ async function shellHtml(): Promise<string> {
   const barJs = existsSync(join(fixturesDir, "preview-bar.js"))
     ? `\n    <script src="/site/theme/installed/${themeId}/fixtures/preview-bar.js" defer></script>`
     : "";
-  const playPrev =
-    `\n    <script>window.__SITE_PLAY_PREVIEW__=true;</script>`;
+  const playPrev = `\n    <script>window.__SITE_PLAY_PREVIEW__=true;</script>`;
   html = html.replace(
     "</head>",
     `${playPrev}${barCss}${barJs}\n  </head>`,
@@ -546,9 +544,7 @@ async function fileResponse(
   return new Response(bytes.slice(), {
     headers: {
       "content-type": contentType(file),
-      "cache-control": immutable
-        ? "public, max-age=3600"
-        : "no-store",
+      "cache-control": immutable ? "public, max-age=3600" : "no-store",
     },
   });
 }

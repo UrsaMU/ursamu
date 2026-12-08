@@ -1,30 +1,45 @@
 // core/validator.ts -- Per-step validators. Each returns IStepBudget.
 // ChargenEngine calls these after every mutation and on advanceStep().
-import type { IWoDChar, IStepBudget, IWtaSplatExt, IVtmSplatExt, ISplat } from "./types.ts";
+import type {
+  ISplat,
+  IStepBudget,
+  IVtmSplatExt,
+  IWoDChar,
+  IWtaSplatExt,
+} from "./types.ts";
 import { SplatRegistry } from "./registry.ts";
 import {
-  ATTRIBUTE_GROUPS,
+  ABIL_ALLOC,
+  ABIL_CATEGORY_NAMES,
   ABILITY_GROUPS,
   ATTR_ALLOC,
-  ABIL_ALLOC,
-  ATTR_CATEGORY_NAMES,
-  ABIL_CATEGORY_NAMES,
-  SPECIALTY_OVERRIDE_LIST,
   ATTR_BASE,
+  ATTR_CATEGORY_NAMES,
+  ATTRIBUTE_GROUPS,
+  SPECIALTY_OVERRIDE_LIST,
 } from "./attributes.ts";
-import type { AttributeGroup, AbilityGroup } from "./attributes.ts";
+import type { AbilityGroup, AttributeGroup } from "./attributes.ts";
 
 // -- Public entry -----------------------------------------------------------
 
 /** Validate the given step and return a budget with issues. */
-export function validateStep(char: IWoDChar, step: 1 | 2 | 3 | 4 | 5 | 6): IStepBudget {
+export function validateStep(
+  char: IWoDChar,
+  step: 1 | 2 | 3 | 4 | 5 | 6,
+): IStepBudget {
   switch (step) {
-    case 1: return validateStep1(char);
-    case 2: return validateStep2(char);
-    case 3: return validateStep3(char);
-    case 4: return validateStep4(char);
-    case 5: return validateStep5(char);
-    case 6: return validateStep6(char);
+    case 1:
+      return validateStep1(char);
+    case 2:
+      return validateStep2(char);
+    case 3:
+      return validateStep3(char);
+    case 4:
+      return validateStep4(char);
+    case 5:
+      return validateStep5(char);
+    case 6:
+      return validateStep6(char);
   }
 }
 
@@ -41,7 +56,9 @@ function validateStep1(char: IWoDChar): IStepBudget {
       issues.push("clan is required (+chargen/set clan=<clan>)");
     } else if (vtm?.clans?.length) {
       const hit = vtm.clans.find(
-        (c) => c.id === char.clan || c.name.toLowerCase() === char.clan?.toLowerCase(),
+        (c) =>
+          c.id === char.clan ||
+          c.name.toLowerCase() === char.clan?.toLowerCase(),
       );
       if (!hit) issues.push(`Unknown clan "${char.clan}"`);
     }
@@ -77,13 +94,17 @@ function validateStep1(char: IWoDChar): IStepBudget {
           !tribeDef.breedRestriction.includes(char.breed)
         ) {
           issues.push(
-            `${tribeDef.displayName} only accepts ${tribeDef.breedRestriction.join(" or ")} breed`
+            `${tribeDef.displayName} only accepts ${
+              tribeDef.breedRestriction.join(" or ")
+            } breed`,
           );
         }
       }
 
       if (char.breed === "metis" && !char.deformity?.trim()) {
-        issues.push("metis characters require a deformity (+chargen/set deformity=<description>)");
+        issues.push(
+          "metis characters require a deformity (+chargen/set deformity=<description>)",
+        );
       }
     }
   }
@@ -97,11 +118,21 @@ function validateStep1(char: IWoDChar): IStepBudget {
 function validateStep2(char: IWoDChar): IStepBudget {
   const issues: string[] = [];
 
-  if (!char.fullName?.trim()) issues.push("full name is required (+chargen/set fullName=<name>)");
-  if (!char.concept.trim())   issues.push("concept is required (+chargen/set concept=<concept>)");
-  if (!char.age?.trim())      issues.push("age is required (+chargen/set age=<age>)");
-  if (!char.nature?.trim())   issues.push("nature is required (+chargen/set nature=<archetype>)");
-  if (!char.demeanor?.trim()) issues.push("demeanor is required (+chargen/set demeanor=<archetype>)");
+  if (!char.fullName?.trim()) {
+    issues.push("full name is required (+chargen/set fullName=<name>)");
+  }
+  if (!char.concept.trim()) {
+    issues.push("concept is required (+chargen/set concept=<concept>)");
+  }
+  if (!char.age?.trim()) {
+    issues.push("age is required (+chargen/set age=<age>)");
+  }
+  if (!char.nature?.trim()) {
+    issues.push("nature is required (+chargen/set nature=<archetype>)");
+  }
+  if (!char.demeanor?.trim()) {
+    issues.push("demeanor is required (+chargen/set demeanor=<archetype>)");
+  }
 
   return { step: 2, complete: issues.length === 0, issues, remaining: {} };
 }
@@ -124,7 +155,9 @@ function validateStep3(char: IWoDChar): IStepBudget {
     ATTR_CATEGORY_NAMES.includes(ter as AttributeGroup);
 
   if (!validPriority) {
-    issues.push("Set attribute priority first: +chargen/priority attrs=physical/social/mental");
+    issues.push(
+      "Set attribute priority first: +chargen/priority attrs=physical/social/mental",
+    );
     return { step: 3, complete: false, issues, remaining };
   }
 
@@ -282,12 +315,16 @@ function validateStep5(char: IWoDChar): IStepBudget {
     if (tribeDef) {
       for (const bg of tribeDef.backgroundRestrictions.restricted) {
         if ((char.backgrounds[bg] ?? 0) > 1) {
-          issues.push(`${bg} is restricted for ${tribeDef.displayName} -- max 1 dot without staff exception`);
+          issues.push(
+            `${bg} is restricted for ${tribeDef.displayName} -- max 1 dot without staff exception`,
+          );
         }
       }
       for (const req of tribeDef.backgroundRestrictions.required ?? []) {
         if ((char.backgrounds[req.name] ?? 0) < req.minDots) {
-          issues.push(`${tribeDef.displayName} requires ${req.name} >= ${req.minDots} dots`);
+          issues.push(
+            `${tribeDef.displayName} requires ${req.name} >= ${req.minDots} dots`,
+          );
         }
       }
     }
@@ -297,7 +334,9 @@ function validateStep5(char: IWoDChar): IStepBudget {
   if (char.splat === "wta" && ext) {
     const gifts = char.gifts ?? [];
     if (gifts.length !== 3) {
-      issues.push(`Select 3 gifts (breed, auspice, tribe) -- have ${gifts.length}`);
+      issues.push(
+        `Select 3 gifts (breed, auspice, tribe) -- have ${gifts.length}`,
+      );
       remaining.giftsNeeded = 3 - gifts.length;
     } else {
       const breedDef = ext.breeds?.find((b) => b.id === char.breed);
@@ -306,13 +345,19 @@ function validateStep5(char: IWoDChar): IStepBudget {
       const giftData = ext.gifts;
 
       if (breedDef && !breedDef.beginningGifts.includes(gifts[0])) {
-        issues.push(`"${gifts[0]}" is not a valid breed gift for ${breedDef.name}`);
+        issues.push(
+          `"${gifts[0]}" is not a valid breed gift for ${breedDef.name}`,
+        );
       }
       if (auspiceDef && !auspiceDef.beginningGifts.includes(gifts[1])) {
-        issues.push(`"${gifts[1]}" is not a valid auspice gift for ${auspiceDef.name}`);
+        issues.push(
+          `"${gifts[1]}" is not a valid auspice gift for ${auspiceDef.name}`,
+        );
       }
       if (tribeDef && !tribeDef.beginningGifts.includes(gifts[2])) {
-        issues.push(`"${gifts[2]}" is not a valid tribe gift for ${tribeDef.displayName}`);
+        issues.push(
+          `"${gifts[2]}" is not a valid tribe gift for ${tribeDef.displayName}`,
+        );
       }
       // Verify all gifts exist in the gift table
       for (const g of gifts) {
@@ -329,21 +374,30 @@ function validateStep5(char: IWoDChar): IStepBudget {
     } else {
       const auspiceDef = ext.auspices?.find((a) => a.id === char.auspice);
       if (auspiceDef) {
-        const total = char.renown.glory + char.renown.honor + char.renown.wisdom;
+        const total = char.renown.glory + char.renown.honor +
+          char.renown.wisdom;
         const expected = auspiceDef.beginningRenown.glory +
           auspiceDef.beginningRenown.honor +
           auspiceDef.beginningRenown.wisdom;
         if (auspiceDef.renownFlex) {
-          if (total !== 1) issues.push(`Ragabash renown must total 1 (have ${total})`);
+          if (total !== 1) {
+            issues.push(`Ragabash renown must total 1 (have ${total})`);
+          }
         } else {
           if (char.renown.glory !== auspiceDef.beginningRenown.glory) {
-            issues.push(`Glory must be ${auspiceDef.beginningRenown.glory} for ${auspiceDef.name}`);
+            issues.push(
+              `Glory must be ${auspiceDef.beginningRenown.glory} for ${auspiceDef.name}`,
+            );
           }
           if (char.renown.honor !== auspiceDef.beginningRenown.honor) {
-            issues.push(`Honor must be ${auspiceDef.beginningRenown.honor} for ${auspiceDef.name}`);
+            issues.push(
+              `Honor must be ${auspiceDef.beginningRenown.honor} for ${auspiceDef.name}`,
+            );
           }
           if (char.renown.wisdom !== auspiceDef.beginningRenown.wisdom) {
-            issues.push(`Wisdom must be ${auspiceDef.beginningRenown.wisdom} for ${auspiceDef.name}`);
+            issues.push(
+              `Wisdom must be ${auspiceDef.beginningRenown.wisdom} for ${auspiceDef.name}`,
+            );
           }
         }
       }
@@ -420,14 +474,14 @@ export function freebiesCost(
 ): number {
   const ft = splat.freebieTable;
   if (traitField.startsWith("attributes.")) return ft.attribute * dots;
-  if (traitField.startsWith("abilities."))  return ft.ability   * dots;
-  if (traitField.startsWith("backgrounds."))return ft.background * dots;
-  if (traitField.startsWith("gifts."))      return (ft.gift ?? 7) * dots;
+  if (traitField.startsWith("abilities.")) return ft.ability * dots;
+  if (traitField.startsWith("backgrounds.")) return ft.background * dots;
+  if (traitField.startsWith("gifts.")) return (ft.gift ?? 7) * dots;
   if (traitField.startsWith("disciplines.")) return (ft.discipline ?? 7) * dots;
-  if (traitField.startsWith("virtues."))    return (ft.virtue ?? 2) * dots;
-  if (traitField === "humanity")            return (ft.humanity ?? 1) * dots;
-  if (traitField === "rage")                return (ft.rage ?? 1) * dots;
-  if (traitField === "gnosis")              return (ft.gnosis ?? 2) * dots;
-  if (traitField === "willpower")           return ft.willpower * dots;
+  if (traitField.startsWith("virtues.")) return (ft.virtue ?? 2) * dots;
+  if (traitField === "humanity") return (ft.humanity ?? 1) * dots;
+  if (traitField === "rage") return (ft.rage ?? 1) * dots;
+  if (traitField === "gnosis") return (ft.gnosis ?? 2) * dots;
+  if (traitField === "willpower") return ft.willpower * dots;
   return 0;
 }

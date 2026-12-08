@@ -86,7 +86,9 @@ export function buildInjectedPrompt(opts: IInjectOptions): string {
     sceneDescription: formatScene(roomCtx),
     scenePlayers,
     activeFronts: formatFronts(snapshot.fronts),
-    recentExchanges: formatRecentExchanges(recentTrim as typeof recentExchanges),
+    recentExchanges: formatRecentExchanges(
+      recentTrim as typeof recentExchanges,
+    ),
     criticalMemories: formatCriticalMemories(snapshot.memories),
     chaosLevel: config.chaosLevel,
     currentRound: currentRound ? formatRound(currentRound) : undefined,

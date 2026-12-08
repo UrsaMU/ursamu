@@ -5,14 +5,20 @@
  * +cyber/install without needing a live SDK. Where possible they test
  * the exported helpers from data/cyberware.ts directly.
  */
-import { assertEquals, assertGreaterOrEqual, assertLessOrEqual } from "@std/assert";
+import {
+  assertEquals,
+  assertGreaterOrEqual,
+  assertLessOrEqual,
+} from "@std/assert";
 import { describe, it } from "jsr:@std/testing@^0.224.0/bdd";
 import { installCost, installDV } from "../data/cyberware.ts";
 import type { ICyberware } from "../db/schemas.ts";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function makeInstallType(t: ICyberware["installType"]) { return t; }
+function makeInstallType(t: ICyberware["installType"]) {
+  return t;
+}
 
 /**
  * Pure re-implementation of the fee-check guard from installCyberware().
@@ -120,7 +126,12 @@ describe("canAffordInstall() — insufficient funds", () => {
 
 describe("resolveSurgery() — clinic (DV 15)", () => {
   it("success when total equals DV", () => {
-    const result = resolveSurgery({ tech: 5, cybertech: 4, d10: 6, installType: "clinic" });
+    const result = resolveSurgery({
+      tech: 5,
+      cybertech: 4,
+      d10: 6,
+      installType: "clinic",
+    });
     assertEquals(result.dv, 15);
     assertEquals(result.total, 15);
     assertEquals(result.success, true);
@@ -128,12 +139,22 @@ describe("resolveSurgery() — clinic (DV 15)", () => {
   });
 
   it("success when total exceeds DV", () => {
-    const result = resolveSurgery({ tech: 8, cybertech: 6, d10: 10, installType: "clinic" });
+    const result = resolveSurgery({
+      tech: 8,
+      cybertech: 6,
+      d10: 10,
+      installType: "clinic",
+    });
     assertEquals(result.success, true);
   });
 
   it("failure when total < DV — fee still spent", () => {
-    const result = resolveSurgery({ tech: 3, cybertech: 2, d10: 1, installType: "clinic" });
+    const result = resolveSurgery({
+      tech: 3,
+      cybertech: 2,
+      d10: 1,
+      installType: "clinic",
+    });
     assertEquals(result.dv, 15);
     assertEquals(result.total, 6);
     assertEquals(result.success, false);
@@ -145,8 +166,18 @@ describe("resolveSurgery() — clinic (DV 15)", () => {
 
 describe("resolveSurgery() — hospital vs clinic DV comparison", () => {
   it("hospital uses DV 17 (higher than clinic DV 15)", () => {
-    const clinic = resolveSurgery({ tech: 5, cybertech: 4, d10: 6, installType: "clinic" });
-    const hospital = resolveSurgery({ tech: 5, cybertech: 4, d10: 6, installType: "hospital" });
+    const clinic = resolveSurgery({
+      tech: 5,
+      cybertech: 4,
+      d10: 6,
+      installType: "clinic",
+    });
+    const hospital = resolveSurgery({
+      tech: 5,
+      cybertech: 4,
+      d10: 6,
+      installType: "hospital",
+    });
     // Same roll, hospital has higher DV
     assertGreaterOrEqual(hospital.dv, clinic.dv);
     assertEquals(clinic.dv, 15);
@@ -155,14 +186,26 @@ describe("resolveSurgery() — hospital vs clinic DV comparison", () => {
 
   it("roll that succeeds at clinic (total=15) fails at hospital (DV=17)", () => {
     const opts = { tech: 5, cybertech: 4, d10: 6 }; // total = 15
-    assertEquals(resolveSurgery({ ...opts, installType: "clinic" }).success, true);
-    assertEquals(resolveSurgery({ ...opts, installType: "hospital" }).success, false);
+    assertEquals(
+      resolveSurgery({ ...opts, installType: "clinic" }).success,
+      true,
+    );
+    assertEquals(
+      resolveSurgery({ ...opts, installType: "hospital" }).success,
+      false,
+    );
   });
 
   it("roll that succeeds at hospital also succeeds at clinic", () => {
     const opts = { tech: 5, cybertech: 5, d10: 7 }; // total = 17
-    assertEquals(resolveSurgery({ ...opts, installType: "hospital" }).success, true);
-    assertEquals(resolveSurgery({ ...opts, installType: "clinic" }).success, true);
+    assertEquals(
+      resolveSurgery({ ...opts, installType: "hospital" }).success,
+      true,
+    );
+    assertEquals(
+      resolveSurgery({ ...opts, installType: "clinic" }).success,
+      true,
+    );
   });
 });
 
@@ -205,20 +248,33 @@ describe("surgery roll bounds", () => {
     const tech = 5;
     const cybertech = 4;
     // min total: 5+4+1 = 10, max total: 5+4+10 = 19
-    const min = resolveSurgery({ tech, cybertech, d10: 1, installType: "clinic" }).total;
-    const max = resolveSurgery({ tech, cybertech, d10: 10, installType: "clinic" }).total;
+    const min =
+      resolveSurgery({ tech, cybertech, d10: 1, installType: "clinic" }).total;
+    const max =
+      resolveSurgery({ tech, cybertech, d10: 10, installType: "clinic" }).total;
     assertGreaterOrEqual(min, 10);
     assertLessOrEqual(max, 19);
   });
 
   it("max roll (d10=10, tech=10, cybertech=10) always succeeds at clinic or hospital", () => {
     const opts = { tech: 10, cybertech: 10, d10: 10 };
-    assertEquals(resolveSurgery({ ...opts, installType: "clinic" }).success, true);
-    assertEquals(resolveSurgery({ ...opts, installType: "hospital" }).success, true);
+    assertEquals(
+      resolveSurgery({ ...opts, installType: "clinic" }).success,
+      true,
+    );
+    assertEquals(
+      resolveSurgery({ ...opts, installType: "hospital" }).success,
+      true,
+    );
   });
 
   it("min roll (d10=1, tech=0, cybertech=0) always fails at clinic", () => {
-    const result = resolveSurgery({ tech: 0, cybertech: 0, d10: 1, installType: "clinic" });
+    const result = resolveSurgery({
+      tech: 0,
+      cybertech: 0,
+      d10: 1,
+      installType: "clinic",
+    });
     assertEquals(result.success, false);
   });
 });

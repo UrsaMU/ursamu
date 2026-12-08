@@ -21,7 +21,7 @@ import { poseRoom } from "../core/poseRoom.ts";
 import { shiftedDisplayName } from "../core/displayName.ts";
 import { divider, footer, header } from "../core/format.ts";
 import { getSpirit } from "../splats/wta/data/spirits.ts";
-import { getCharm, charmsForSpirit } from "../splats/wta/data/charms.ts";
+import { charmsForSpirit, getCharm } from "../splats/wta/data/charms.ts";
 import { rollDice } from "../core/dice.ts";
 import { appliedPool } from "../core/wounds.ts";
 
@@ -31,7 +31,9 @@ type AnyObj = any;
 const DEFAULT_FETISH_COST = 1;
 
 function findInContents(holder: AnyObj, q: string): AnyObj | undefined {
-  const items: AnyObj[] = Array.isArray(holder?.contents) ? holder.contents : [];
+  const items: AnyObj[] = Array.isArray(holder?.contents)
+    ? holder.contents
+    : [];
   const ql = q.toLowerCase();
   for (const it of items) {
     const raw = String(it?.state?.name ?? it?.name ?? "");
@@ -45,7 +47,10 @@ function findInContents(holder: AnyObj, q: string): AnyObj | undefined {
   return undefined;
 }
 
-async function resolveCarriedItem(u: IUrsamuSDK, arg: string): Promise<AnyObj | undefined> {
+async function resolveCarriedItem(
+  u: IUrsamuSDK,
+  arg: string,
+): Promise<AnyObj | undefined> {
   const found = findInContents(u.me, arg);
   if (found) return found;
   return await u.util.target(u.me, arg, true);
@@ -93,7 +98,9 @@ async function renderInfo(u: IUrsamuSDK, item: AnyObj): Promise<string> {
   if (meta.wyrmTainted) {
     stateLine = "%crWYRM-TAINTED -- shun this item%cn";
   } else if (meta.talen) {
-    stateLine = meta.talenSpent ? "%crspent (talen)%cn" : "%cytalen -- single use%cn";
+    stateLine = meta.talenSpent
+      ? "%crspent (talen)%cn"
+      : "%cytalen -- single use%cn";
   } else {
     stateLine = meta.fetishActive ? "%cgactive%cn" : "dormant";
   }
@@ -111,7 +118,9 @@ async function renderInfo(u: IUrsamuSDK, item: AnyObj): Promise<string> {
     if (sp) {
       lines.push(divider(`Bound Spirit: ${sp.name}`));
       lines.push(`  Type:        ${sp.type}`);
-      lines.push(`  Rage:        ${sp.rage}    Gnosis: ${sp.gnosis}    Willpower: ${sp.willpower}    Power: ${sp.power}`);
+      lines.push(
+        `  Rage:        ${sp.rage}    Gnosis: ${sp.gnosis}    Willpower: ${sp.willpower}    Power: ${sp.power}`,
+      );
       lines.push(`  Ban:         ${sp.ban}`);
     } else {
       lines.push(divider("Bound Spirit"));
@@ -146,7 +155,7 @@ EXAMPLES
 SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // /list (or no switch) -- list carried fetishes.
@@ -155,7 +164,10 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
       return;
     }
 
-    if (!arg) { u.send(`Usage: +fetish/${sw} <item>`); return; }
+    if (!arg) {
+      u.send(`Usage: +fetish/${sw} <item>`);
+      return;
+    }
 
     // /charm takes "<item>=<charm-slug>". Strip the charm half before
     // resolving the item; otherwise resolveCarriedItem looks for a thing
@@ -167,11 +179,20 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
 
     // Resolve item first (info doesn't need char gating).
     const item = await resolveCarriedItem(u, itemArg);
-    if (!item) { u.send(`You aren't carrying anything called "${itemArg}".`); return; }
-    if (!isCarried(u, item)) { u.send("You can only act on what you are carrying."); return; }
+    if (!item) {
+      u.send(`You aren't carrying anything called "${itemArg}".`);
+      return;
+    }
+    if (!isCarried(u, item)) {
+      u.send("You can only act on what you are carrying.");
+      return;
+    }
 
     const meta = getEqMeta(item);
-    if (meta.kind !== "fetish") { u.send(`${u.util.displayName(item, u.me)} is not a fetish.`); return; }
+    if (meta.kind !== "fetish") {
+      u.send(`${u.util.displayName(item, u.me)} is not a fetish.`);
+      return;
+    }
 
     if (sw === "info") {
       u.send(await renderInfo(u, item));
@@ -180,7 +201,10 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
 
     // From here on the actor's own character is required + splat-gated.
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
     if (!canUseFetishes(char.splat)) {
       u.send("Only Garou and Kinfolk with Gnosis may bind fetishes.");
       return;
@@ -189,21 +213,32 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
     // /use <item>
     if (sw === "use") {
       const block = frenzyBlockMessage(char, "activate a fetish");
-      if (block) { u.send(block); return; }
+      if (block) {
+        u.send(block);
+        return;
+      }
       const itemName = u.util.displayName(item, u.me);
       if (meta.wyrmTainted) {
-        u.send(`%cr${itemName} is Wyrm-tainted -- you will not lay hand to it.%cn`);
+        u.send(
+          `%cr${itemName} is Wyrm-tainted -- you will not lay hand to it.%cn`,
+        );
         return;
       }
       if (meta.talen && meta.talenSpent) {
         u.send(`%cr${itemName} has been spent.%cn`);
         return;
       }
-      if (!meta.talen && meta.fetishActive) { u.send(`${itemName} is already active.`); return; }
+      if (!meta.talen && meta.fetishActive) {
+        u.send(`${itemName} is already active.`);
+        return;
+      }
 
       const cost = meta.fetishCost ?? DEFAULT_FETISH_COST;
       const spend = spendPool(char, "gnosis", cost);
-      if (!spend.ok) { u.send(spend.message); return; }
+      if (!spend.ok) {
+        u.send(spend.message);
+        return;
+      }
 
       char.gnosisCurrent = spend.remaining;
       await saveChar(char);
@@ -223,10 +258,17 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
       const loginName = u.util.displayName(u.me, u.me);
       const seenAs = shiftedDisplayName(char, loginName);
       if (meta.talen) {
-        u.send(`%cgYou invoke %ch${itemName}%cn%cg; it crumbles to dust (-%cy${cost}%cn%cg Gnosis).%cn`);
-        poseRoom(u, `%cy${seenAs}%cn invokes the talen %ch${itemName}%cn; it is spent.`);
+        u.send(
+          `%cgYou invoke %ch${itemName}%cn%cg; it crumbles to dust (-%cy${cost}%cn%cg Gnosis).%cn`,
+        );
+        poseRoom(
+          u,
+          `%cy${seenAs}%cn invokes the talen %ch${itemName}%cn; it is spent.`,
+        );
       } else {
-        u.send(`%cgYou bind the spirit in %ch${itemName}%cn%cg (-%cy${cost}%cn%cg Gnosis).%cn`);
+        u.send(
+          `%cgYou bind the spirit in %ch${itemName}%cn%cg (-%cy${cost}%cn%cg Gnosis).%cn`,
+        );
         poseRoom(u, `%cy${seenAs}%cn invokes the fetish %ch${itemName}%cn.`);
       }
       return;
@@ -235,10 +277,17 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
     // /deactivate <item>
     if (sw === "deactivate") {
       if (meta.talen) {
-        u.send(`${u.util.displayName(item, u.me)} is a talen; it cannot be released.`);
+        u.send(
+          `${
+            u.util.displayName(item, u.me)
+          } is a talen; it cannot be released.`,
+        );
         return;
       }
-      if (!meta.fetishActive) { u.send(`${u.util.displayName(item, u.me)} is not active.`); return; }
+      if (!meta.fetishActive) {
+        u.send(`${u.util.displayName(item, u.me)} is not active.`);
+        return;
+      }
       await u.db.modify(item.id, "$set", { "state.fetishActive": false });
 
       gameHooks.emit("wod20th:fetish-released", {
@@ -249,22 +298,34 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
 
       const itemName = u.util.displayName(item, u.me);
       u.send(`You release ${itemName}.`);
-      poseRoom(u, `${u.util.displayName(u.me, u.me)} releases the spirit in ${itemName}.`);
+      poseRoom(
+        u,
+        `${u.util.displayName(u.me, u.me)} releases the spirit in ${itemName}.`,
+      );
       return;
     }
 
     // /charms <item> -- list the bound spirit's charms (universal + named).
     if (sw === "charms") {
       if (meta.wyrmTainted) {
-        u.send(`%cr${u.util.displayName(item, u.me)} is Wyrm-tainted -- its charms are forbidden.%cn`);
+        u.send(
+          `%cr${
+            u.util.displayName(item, u.me)
+          } is Wyrm-tainted -- its charms are forbidden.%cn`,
+        );
         return;
       }
       if (!meta.spiritSlug) {
-        u.send(`${u.util.displayName(item, u.me)} houses no spirit; no charms.`);
+        u.send(
+          `${u.util.displayName(item, u.me)} houses no spirit; no charms.`,
+        );
         return;
       }
       const sp = getSpirit(meta.spiritSlug);
-      if (!sp) { u.send(`Unknown bound spirit (slug: ${meta.spiritSlug}).`); return; }
+      if (!sp) {
+        u.send(`Unknown bound spirit (slug: ${meta.spiritSlug}).`);
+        return;
+      }
       const charms = charmsForSpirit(sp);
       const lines: string[] = [
         header(`Charms -- ${u.util.displayName(item, u.me)} / ${sp.name}`),
@@ -274,12 +335,18 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
       } else {
         for (const c of charms) {
           const costParts: string[] = [];
-          if (c.cost?.gnosis)    costParts.push(`${c.cost.gnosis}G`);
+          if (c.cost?.gnosis) costParts.push(`${c.cost.gnosis}G`);
           if (c.cost?.willpower) costParts.push(`${c.cost.willpower}W`);
-          if (c.cost?.rage)      costParts.push(`${c.cost.rage}R`);
+          if (c.cost?.rage) costParts.push(`${c.cost.rage}R`);
           const costTag = costParts.length ? `  [${costParts.join("/")}]` : "";
-          const rollTag = c.roll ? `  (${c.roll.pool} vs ${c.roll.difficulty ?? 6})` : "";
-          lines.push(`  %ch${c.name.padEnd(24)}%cn  %cw[${c.slug}]%cn${costTag}${rollTag}`);
+          const rollTag = c.roll
+            ? `  (${c.roll.pool} vs ${c.roll.difficulty ?? 6})`
+            : "";
+          lines.push(
+            `  %ch${
+              c.name.padEnd(24)
+            }%cn  %cw[${c.slug}]%cn${costTag}${rollTag}`,
+          );
           lines.push(`    ${c.description}`);
         }
       }
@@ -291,13 +358,24 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
     // /charm <item>=<charm-slug> -- invoke a charm from the bound spirit.
     if (sw === "charm") {
       const block = frenzyBlockMessage(char, "invoke a charm");
-      if (block) { u.send(block); return; }
+      if (block) {
+        u.send(block);
+        return;
+      }
       if (meta.wyrmTainted) {
-        u.send(`%cr${u.util.displayName(item, u.me)} is Wyrm-tainted -- you will not invoke it.%cn`);
+        u.send(
+          `%cr${
+            u.util.displayName(item, u.me)
+          } is Wyrm-tainted -- you will not invoke it.%cn`,
+        );
         return;
       }
       if (!meta.spiritSlug) {
-        u.send(`${u.util.displayName(item, u.me)} houses no spirit; no charms to invoke.`);
+        u.send(
+          `${
+            u.util.displayName(item, u.me)
+          } houses no spirit; no charms to invoke.`,
+        );
         return;
       }
       if (meta.talen && meta.talenSpent) {
@@ -307,32 +385,58 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
       // Parse <item>=<charm-slug> from the original arg (resolveCarriedItem
       // already consumed the item half; we re-parse here).
       const eq = arg.indexOf("=");
-      if (eq < 0) { u.send("Usage: +fetish/charm <item>=<charm-slug>"); return; }
+      if (eq < 0) {
+        u.send("Usage: +fetish/charm <item>=<charm-slug>");
+        return;
+      }
       const charmSlug = arg.slice(eq + 1).trim().toLowerCase();
-      if (!charmSlug) { u.send("Usage: +fetish/charm <item>=<charm-slug>"); return; }
+      if (!charmSlug) {
+        u.send("Usage: +fetish/charm <item>=<charm-slug>");
+        return;
+      }
 
       const sp = getSpirit(meta.spiritSlug);
-      if (!sp) { u.send(`Unknown bound spirit (slug: ${meta.spiritSlug}).`); return; }
+      if (!sp) {
+        u.send(`Unknown bound spirit (slug: ${meta.spiritSlug}).`);
+        return;
+      }
       const available = charmsForSpirit(sp);
-      const def = available.find((c) => c.slug === charmSlug) ?? getCharm(charmSlug);
-      if (!def) { u.send(`Unknown charm: ${charmSlug}. Try +fetish/charms ${u.util.displayName(item, u.me)}.`); return; }
+      const def = available.find((c) => c.slug === charmSlug) ??
+        getCharm(charmSlug);
+      if (!def) {
+        u.send(
+          `Unknown charm: ${charmSlug}. Try +fetish/charms ${
+            u.util.displayName(item, u.me)
+          }.`,
+        );
+        return;
+      }
       if (!available.some((c) => c.slug === def.slug)) {
         u.send(`${sp.name} does not grant ${def.name}.`);
         return;
       }
 
       // Pay charm cost from the user (each pool independently, fail-closed).
-      const spends: Array<{ pool: "gnosis" | "willpower" | "rage"; amt: number }> = [];
-      if (def.cost?.gnosis)    spends.push({ pool: "gnosis",    amt: def.cost.gnosis });
-      if (def.cost?.willpower) spends.push({ pool: "willpower", amt: def.cost.willpower });
-      if (def.cost?.rage)      spends.push({ pool: "rage",      amt: def.cost.rage });
+      const spends: Array<
+        { pool: "gnosis" | "willpower" | "rage"; amt: number }
+      > = [];
+      if (def.cost?.gnosis) {
+        spends.push({ pool: "gnosis", amt: def.cost.gnosis });
+      }
+      if (def.cost?.willpower) {
+        spends.push({ pool: "willpower", amt: def.cost.willpower });
+      }
+      if (def.cost?.rage) spends.push({ pool: "rage", amt: def.cost.rage });
       const spent: string[] = [];
       for (const s of spends) {
         const sp2 = spendPool(char, s.pool, s.amt);
-        if (!sp2.ok) { u.send(sp2.message); return; }
-        if (s.pool === "gnosis")    char.gnosisCurrent    = sp2.remaining;
+        if (!sp2.ok) {
+          u.send(sp2.message);
+          return;
+        }
+        if (s.pool === "gnosis") char.gnosisCurrent = sp2.remaining;
         if (s.pool === "willpower") char.willpowerCurrent = sp2.remaining;
-        if (s.pool === "rage")      char.rageCurrent      = sp2.remaining;
+        if (s.pool === "rage") char.rageCurrent = sp2.remaining;
         spent.push(`-${s.amt} ${s.pool[0].toUpperCase() + s.pool.slice(1)}`);
       }
       await saveChar(char);
@@ -346,7 +450,8 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
         const pool = appliedPool(char, base).pool;
         const diff = Math.max(2, Math.min(10, def.roll.difficulty ?? 6));
         const roll = rollDice(pool, diff);
-        rollLine = `  %cy${def.roll.pool} (${roll.pool}d vs ${diff}): ${roll.netSuccesses} net.%cn`;
+        rollLine =
+          `  %cy${def.roll.pool} (${roll.pool}d vs ${diff}): ${roll.netSuccesses} net.%cn`;
       }
 
       // Talen consumption.
@@ -356,11 +461,16 @@ SEE ALSO: +help fetish, +help gnosis, +help eq, +help spirit`,
 
       const itemName = u.util.displayName(item, u.me);
       const costStr = spent.length ? spent.join(", ") : "no cost";
-      u.send(`%cgYou invoke %ch${def.name}%cn%cg from ${itemName} (${costStr}).%cn`);
+      u.send(
+        `%cgYou invoke %ch${def.name}%cn%cg from ${itemName} (${costStr}).%cn`,
+      );
       if (rollLine) u.send(rollLine);
       const loginName = u.util.displayName(u.me, u.me);
       const seenAs = shiftedDisplayName(char, loginName);
-      poseRoom(u, `%cy${seenAs}%cn invokes %ch${def.name}%cn through %ch${itemName}%cn.`);
+      poseRoom(
+        u,
+        `%cy${seenAs}%cn invokes %ch${def.name}%cn through %ch${itemName}%cn.`,
+      );
       return;
     }
 

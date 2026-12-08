@@ -23,7 +23,7 @@ import type { IGiftDef } from "../core/types.ts";
 import { frenzyBlockMessage } from "../core/frenzyGate.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 import { shiftedDisplayName } from "../core/displayName.ts";
-import { header, footer } from "../core/format.ts";
+import { footer, header } from "../core/format.ts";
 
 const ROW_WIDTH = 78;
 
@@ -61,8 +61,8 @@ function fmtGiftRow(slug: string, def: IGiftDef): string {
   const out: string[] = [];
   for (let i = 0; i < chunks.length; i++) {
     const prefix = i === 0 ? head : indent;
-    const open   = i === 0 ? "(" : " ";
-    const close  = i === chunks.length - 1 ? ")" : ",";
+    const open = i === 0 ? "(" : " ";
+    const close = i === chunks.length - 1 ? ")" : ",";
     out.push(`${prefix}%cy${open}${chunks[i]}${close}%cn`);
   }
   return out.join("%r");
@@ -75,9 +75,7 @@ async function renderCatalog(filterLevel?: number): Promise<string> {
   const lines: string[] = [header(title)];
   const entries = Object.entries(WTA_GIFTS)
     .filter(([, d]) => !filterLevel || d.level === filterLevel)
-    .sort(([, a], [, b]) =>
-      a.level - b.level || a.name.localeCompare(b.name)
-    );
+    .sort(([, a], [, b]) => a.level - b.level || a.name.localeCompare(b.name));
   if (entries.length === 0) {
     lines.push("  (No gifts match.)");
   } else {
@@ -126,7 +124,10 @@ async function renderKnown(
 
 /** Lowercase-hyphenated slug used in the boon list rendering. */
 function boonSlugRender(boon: string): string {
-  return boon.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return boon.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(
+    /^-|-$/g,
+    "",
+  );
 }
 
 async function renderInfo(slug: string, def: IGiftDef): Promise<string> {
@@ -160,7 +161,7 @@ EXAMPLES
 SEE ALSO: +help gift, +help gnosis, +help rage, +help frenzy`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // /list [level]
@@ -180,16 +181,25 @@ SEE ALSO: +help gift, +help gnosis, +help rage, +help frenzy`,
 
     // /info <slug>
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +gift/info <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +gift/info <slug>");
+        return;
+      }
       const hit = lookupGift(arg);
-      if (!hit) { u.send(`Unknown gift: ${arg}`); return; }
+      if (!hit) {
+        u.send(`Unknown gift: ${arg}`);
+        return;
+      }
       u.send(await renderInfo(hit.key, hit.def));
       return;
     }
 
     // From here on the actor's own character is required.
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
 
     // Resolve pack (if any) -- used for totem-boon listing AND boon use.
     // Totem boons via +gift/use are available to any pack member (including
@@ -208,7 +218,10 @@ SEE ALSO: +help gift, +help gnosis, +help rage, +help frenzy`,
 
     // /use <slug>
     if (sw === "use") {
-      if (!arg) { u.send("Usage: +gift/use <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +gift/use <slug>");
+        return;
+      }
 
       // Totem-boon path (open to all pack members, kinfolk included).
       // Helper lives in commands/giftBoon.ts so audit guards on this file
@@ -216,34 +229,52 @@ SEE ALSO: +help gift, +help gnosis, +help rage, +help frenzy`,
       if (await tryUseTotemBoon(u, char, pack, arg)) return;
 
       const block = frenzyBlockMessage(char, "activate a gift");
-      if (block) { u.send(block); return; }
+      if (block) {
+        u.send(block);
+        return;
+      }
 
       const result = activateGift(char, arg);
-      if (!result.ok) { u.send(result.message); return; }
+      if (!result.ok) {
+        u.send(result.message);
+        return;
+      }
 
       // Resolve the structured cost (action path) or legacy single-Gnosis.
       const breakdown = result.costBreakdown ??
         { gnosis: result.cost ?? result.level ?? 1 };
 
       // Fail-closed pre-check across ALL pools BEFORE spending any.
-      const spends: Array<{ pool: "gnosis" | "willpower" | "rage"; amt: number }> = [];
-      if (breakdown.gnosis)    spends.push({ pool: "gnosis",    amt: breakdown.gnosis });
-      if (breakdown.willpower) spends.push({ pool: "willpower", amt: breakdown.willpower });
-      if (breakdown.rage)      spends.push({ pool: "rage",      amt: breakdown.rage });
+      const spends: Array<
+        { pool: "gnosis" | "willpower" | "rage"; amt: number }
+      > = [];
+      if (breakdown.gnosis) {
+        spends.push({ pool: "gnosis", amt: breakdown.gnosis });
+      }
+      if (breakdown.willpower) {
+        spends.push({ pool: "willpower", amt: breakdown.willpower });
+      }
+      if (breakdown.rage) spends.push({ pool: "rage", amt: breakdown.rage });
 
       for (const s of spends) {
         const spend = spendPool(char, s.pool, s.amt);
-        if (!spend.ok) { u.send(spend.message); return; }
+        if (!spend.ok) {
+          u.send(spend.message);
+          return;
+        }
       }
 
       // Commit each spend.
       const spent: string[] = [];
       for (const s of spends) {
         const spend = spendPool(char, s.pool, s.amt);
-        if (!spend.ok) { u.send(spend.message); return; }
-        if (s.pool === "gnosis")    char.gnosisCurrent    = spend.remaining;
+        if (!spend.ok) {
+          u.send(spend.message);
+          return;
+        }
+        if (s.pool === "gnosis") char.gnosisCurrent = spend.remaining;
         if (s.pool === "willpower") char.willpowerCurrent = spend.remaining;
-        if (s.pool === "rage")      char.rageCurrent      = spend.remaining;
+        if (s.pool === "rage") char.rageCurrent = spend.remaining;
         spent.push(`-${s.amt} ${s.pool[0].toUpperCase() + s.pool.slice(1)}`);
       }
 
@@ -271,23 +302,25 @@ SEE ALSO: +help gift, +help gnosis, +help rage, +help frenzy`,
 
       const loginName = u.util.displayName(u.me, u.me);
       const seenAs = shiftedDisplayName(char, loginName);
-      const costStr = spent.length ? spent.join(", ") : `-${result.level ?? 0} Gnosis`;
+      const costStr = spent.length
+        ? spent.join(", ")
+        : `-${result.level ?? 0} Gnosis`;
       u.send(
         `%cgYou activate %ch${result.name}%cn%cg ` +
-        `(level %cy${result.level}%cn%cg, ${costStr}).%cn`,
+          `(level %cy${result.level}%cn%cg, ${costStr}).%cn`,
       );
       if (result.roll && result.poolLabel) {
         const r = result.roll;
         const outcome = r.botch
           ? "%crBOTCH%cn"
           : r.exceptional
-            ? `%cgexceptional (${r.netSuccesses})%cn`
-            : r.netSuccesses > 0
-              ? `%cg${r.netSuccesses} success${r.netSuccesses === 1 ? "" : "es"}%cn`
-              : "%cyfailure%cn";
+          ? `%cgexceptional (${r.netSuccesses})%cn`
+          : r.netSuccesses > 0
+          ? `%cg${r.netSuccesses} success${r.netSuccesses === 1 ? "" : "es"}%cn`
+          : "%cyfailure%cn";
         u.send(
           `  Roll: %cw${result.poolLabel}%cn (${r.pool}d, diff ${r.difficulty}) ` +
-          `[${r.dice.join(",")}] -> ${outcome}`,
+            `[${r.dice.join(",")}] -> ${outcome}`,
         );
       }
       if (result.action?.description) {

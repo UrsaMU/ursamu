@@ -1,16 +1,18 @@
 import { assert, assertEquals } from "@std/assert";
 import { cmdLearn, cmdReload } from "../commands.ts";
-import {
-  clearLangs,
-  registerLangForTest,
-} from "../src/langStore.ts";
-import { mockU, mockPlayer } from "./helpers/mockU.ts";
+import { clearLangs, registerLangForTest } from "../src/langStore.ts";
+import { mockPlayer, mockU } from "./helpers/mockU.ts";
 import type { LangDef } from "../src/schema.ts";
 
 const lang: LangDef = {
-  schema: 1, name: "huttese", mode: "phoneme",
-  onsets: ["k"], nuclei: ["a"], codas: [""],
-  syllablePatterns: ["CV"], wordLenWeights: [0, 1],
+  schema: 1,
+  name: "huttese",
+  mode: "phoneme",
+  onsets: ["k"],
+  nuclei: ["a"],
+  codas: [""],
+  syllablePatterns: ["CV"],
+  wordLenWeights: [0, 1],
 };
 
 function setup() {
@@ -27,7 +29,10 @@ Deno.test("cmdLearn — rejects non-staff caller (no DB write, denial sent)", as
   await cmdLearn(u, "Victim=huttese/100");
   const sent = (u as unknown as { _sent: string[] })._sent;
   const dbCalls = (u as unknown as { _dbCalls: unknown[][] })._dbCalls;
-  assert(sent.some((m) => /permission denied/i.test(m)), `expected denial, got: ${sent.join(" | ")}`);
+  assert(
+    sent.some((m) => /permission denied/i.test(m)),
+    `expected denial, got: ${sent.join(" | ")}`,
+  );
   assertEquals(dbCalls.length, 0, "no DB writes for unprivileged caller");
 });
 
@@ -66,7 +71,11 @@ Deno.test("cmdLearn — rejects when target is not a player flag", async () => {
   setup();
   const u = mockU({
     me: { id: "1", flags: new Set(["player", "connected", "admin"]) },
-    targetResult: mockPlayer({ id: "5", name: "Rock", flags: new Set(["thing"]) }),
+    targetResult: mockPlayer({
+      id: "5",
+      name: "Rock",
+      flags: new Set(["thing"]),
+    }),
   });
   await cmdLearn(u, "Rock=huttese/50");
   const sent = (u as unknown as { _sent: string[] })._sent;

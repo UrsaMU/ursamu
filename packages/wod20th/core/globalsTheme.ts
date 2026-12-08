@@ -13,11 +13,9 @@ export type WodGlobalsOverlay = {
 };
 
 export const wod20thGlobalsOverlay: WodGlobalsOverlay = {
-  headerfmt:
-    "%qsep[repeat(%qsmaj,5)]%cn %qtitle%0%cn " +
+  headerfmt: "%qsep[repeat(%qsmaj,5)]%cn %qtitle%0%cn " +
     "%qsep[ansipad(%qtitle%0%cn ,sub(%2,6),%qsmaj)]%cn",
-  dividerfmt:
-    "%qsep[repeat(%qsmin,5)]%cn %qsection%0%cn " +
+  dividerfmt: "%qsep[repeat(%qsmin,5)]%cn %qsection%0%cn " +
     "%qsep[ansipad(%qsection%0%cn ,sub(%2,6),%qsmin)]%cn",
   footerfmt: "%qsep[repeat(%qsmaj,%2)]%cn",
   tokens: {

@@ -1,7 +1,7 @@
 /**
  * Death saves, massive damage, rest gates.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 import {
   applyDamage,

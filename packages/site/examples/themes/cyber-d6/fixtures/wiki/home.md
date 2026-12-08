@@ -4,8 +4,8 @@ path: home
 featured: false
 ---
 
-Jack in. Fight **THREATS**. Extract the `SOFT`. Spend **RES**
-on the black market.
+Jack in. Fight **THREATS**. Extract the `SOFT`. Spend **RES** on the black
+market.
 
 ## Headings
 
@@ -13,8 +13,8 @@ on the black market.
 
 #### Level 4
 
-Body paragraph with a [text link](/site/wiki/lore/city),
-**strong**, *emphasis*, and inline `H04`.
+Body paragraph with a [text link](/site/wiki/lore/city), **strong**, _emphasis_,
+and inline `H04`.
 
 ---
 
@@ -43,21 +43,19 @@ function roll(n) {
 
 ## Table
 
-| Stat | Value | Notes |
-|------|------:|-------|
-| `INT` | 6 | Netrunner baseline |
-| `REF` | 8 | Combat focus |
-| `COOL` | 7 | Face work |
-| **Total** | 21 | sample row |
+| Stat      | Value | Notes              |
+| --------- | ----: | ------------------ |
+| `INT`     |     6 | Netrunner baseline |
+| `REF`     |     8 | Combat focus       |
+| `COOL`    |     7 | Face work          |
+| **Total** |    21 | sample row         |
 
 ## More wiki
 
-Featured pages appear in the **left rail**.
-Open [Mainframe](/site/wiki/lore/city) or the
-[wiki index](/site/wiki/).
+Featured pages appear in the **left rail**. Open
+[Mainframe](/site/wiki/lore/city) or the [wiki index](/site/wiki/).
 
-Help browser: [Help home](/site/help/) ·
-[+look](/site/help/look).
+Help browser: [Help home](/site/help/) · [+look](/site/help/look).
 
-Auth chrome: [Log in](/site/login) (any password in preview)
-or use the preview bar **Player** / **Staff** toggles.
+Auth chrome: [Log in](/site/login) (any password in preview) or use the preview
+bar **Player** / **Staff** toggles.

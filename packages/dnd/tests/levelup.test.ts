@@ -1,11 +1,8 @@
 /**
  * Level-up plan, ASI, spell pick.
  */
-import { assertEquals, assert } from "@std/assert";
-import {
-  defaultSheet,
-  migrateSheet,
-} from "../src/stats/dnd_sheet.ts";
+import { assert, assertEquals } from "@std/assert";
+import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 import {
   applyAsiChoice,
   applyLevelCore,

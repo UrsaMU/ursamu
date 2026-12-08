@@ -31,17 +31,17 @@ export interface CaravanRun {
   lastLegAt: number;
 }
 
-export const CARAVANS: Record<string, CaravanDef> =
-  caravansJson as Record<string, CaravanDef>;
+export const CARAVANS: Record<string, CaravanDef> = caravansJson as Record<
+  string,
+  CaravanDef
+>;
 
 export function caravanBySlug(
   raw: string,
 ): CaravanDef | undefined {
   const t = raw.toLowerCase().trim();
   return CARAVANS[t] ??
-    Object.values(CARAVANS).find((c) =>
-      c.name.toLowerCase() === t
-    );
+    Object.values(CARAVANS).find((c) => c.name.toLowerCase() === t);
 }
 
 export function listCaravans(): CaravanDef[] {

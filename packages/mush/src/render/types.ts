@@ -1,9 +1,9 @@
 export interface IState {
-  msg?:  string;
+  msg?: string;
   data?: unknown;
   room?: {
-    name:  string;
-    desc:  string;
+    name: string;
+    desc: string;
     exits: string[];
   };
 }

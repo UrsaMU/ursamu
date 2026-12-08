@@ -18,27 +18,39 @@ export interface DbAccessor {
   search(query: string | Record<string, unknown>): Promise<IDBObj[]>;
   create(template: Partial<IDBObj>): Promise<IDBObj>;
   destroy(id: string): Promise<void>;
-  modify(id: string, op: "$set" | "$inc" | "$unset" | string, data: unknown): Promise<void>;
+  modify(
+    id: string,
+    op: "$set" | "$inc" | "$unset" | string,
+    data: unknown,
+  ): Promise<void>;
 }
 
 export interface OutputAccessor {
-  send(message: string, target?: string, options?: Record<string, unknown>): void;
-  roomBroadcast(roomId: string, message: string, options?: Record<string, unknown>): void;
+  send(
+    message: string,
+    target?: string,
+    options?: Record<string, unknown>,
+  ): void;
+  roomBroadcast(
+    roomId: string,
+    message: string,
+    options?: Record<string, unknown>,
+  ): void;
   broadcast(message: string, options?: Record<string, unknown>): void;
 }
 
 export interface ICmd {
-  name:      string;
-  pattern:   RegExp;
-  lock?:     string;      // optional for backwards compat; default ""
+  name: string;
+  pattern: RegExp;
+  lock?: string; // optional for backwards compat; default ""
   category?: string;
-  help?:     string;
+  help?: string;
   /**
    * Web play: show the player's input line (faded) before output.
    * Default true. Set false for speech/pose (chat bubble is enough).
    */
-  echo?:     boolean;
-  exec:      (u: IUrsamuSDK) => void | Promise<void>;
+  echo?: boolean;
+  exec: (u: IUrsamuSDK) => void | Promise<void>;
 }
 
 export interface IUrsamuSDK {
@@ -47,8 +59,12 @@ export interface IUrsamuSDK {
   /** From session.meta.clientType ("web" | "telnet" | …). */
   clientType?: string;
   me: IDBObj;
-  here: IDBObj & { broadcast(message: string, options?: Record<string, unknown>): void };
-  target?: IDBObj & { broadcast(message: string, options?: Record<string, unknown>): void };
+  here: IDBObj & {
+    broadcast(message: string, options?: Record<string, unknown>): void;
+  };
+  target?: IDBObj & {
+    broadcast(message: string, options?: Record<string, unknown>): void;
+  };
 
   ui: {
     panel(options: {
@@ -74,7 +90,11 @@ export interface IUrsamuSDK {
   util: {
     displayName(obj: IDBObj, actor: IDBObj): string;
     // deno-lint-ignore no-node-globals
-    target(actor: IDBObj, query: string, global?: boolean): Promise<IDBObj | undefined>;
+    target(
+      actor: IDBObj,
+      query: string,
+      global?: boolean,
+    ): Promise<IDBObj | undefined>;
     center(string: string, length: number, filler?: string): string;
     ljust(string: string, length: number, filler?: string): string;
     rjust(string: string, length: number, filler?: string): string;
@@ -83,15 +103,37 @@ export interface IUrsamuSDK {
     footer(string?: string, filler?: string, width?: number): string;
     template(
       string: string,
-      data?: Record<string, string | string[] | { value: string | string[]; align?: "left" | "right" | "center" }>
+      data?: Record<
+        string,
+        string | string[] | {
+          value: string | string[];
+          align?: "left" | "right" | "center";
+        }
+      >,
     ): string;
     sprintf(format: string, ...args: unknown[]): string;
     stripSubs(str: string): string;
     parseDesc?(desc: string, actor: IDBObj, target: IDBObj): Promise<string>;
-    resolveFormat?(target: IDBObj, slot: string, defaultArg: string): Promise<string | null>;
-    resolveFormatOr?(target: IDBObj, slot: string, defaultArg: string, fallback: string): Promise<string>;
-    resolveGlobalFormat?(slot: string, defaultArg: string): Promise<string | null>;
-    resolveGlobalFormatOr?(slot: string, defaultArg: string, fallback: string): Promise<string>;
+    resolveFormat?(
+      target: IDBObj,
+      slot: string,
+      defaultArg: string,
+    ): Promise<string | null>;
+    resolveFormatOr?(
+      target: IDBObj,
+      slot: string,
+      defaultArg: string,
+      fallback: string,
+    ): Promise<string>;
+    resolveGlobalFormat?(
+      slot: string,
+      defaultArg: string,
+    ): Promise<string | null>;
+    resolveGlobalFormatOr?(
+      slot: string,
+      defaultArg: string,
+      fallback: string,
+    ): Promise<string>;
     [key: string]: unknown;
   };
 
@@ -105,15 +147,30 @@ export interface IUrsamuSDK {
   };
 
   canEdit(actor: IDBObj, target: IDBObj): Promise<boolean>;
-  send(message: string, target?: string, options?: Record<string, unknown>): void;
-  notify(actorId: string, message: string, options?: Record<string, unknown>): Promise<boolean>;
+  send(
+    message: string,
+    target?: string,
+    options?: Record<string, unknown>,
+  ): void;
+  notify(
+    actorId: string,
+    message: string,
+    options?: Record<string, unknown>,
+  ): Promise<boolean>;
   broadcast(message: string, options?: Record<string, unknown>): void;
   execute(command: string): void;
   force(command: string): void;
   forceAs(targetId: string, command: string): Promise<void>;
   teleport(target: string, destination: string): void;
   checkLock(target: string | IDBObj, lock: string): Promise<boolean>;
-  intercept?(intent: { name: string; actorId: string; targetId?: string; args: string[] }): boolean | void;
+  intercept?(
+    intent: {
+      name: string;
+      actorId: string;
+      targetId?: string;
+      args: string[];
+    },
+  ): boolean | void;
 
   auth: {
     verify(name: string, password: string): Promise<IDBObj | false>;
@@ -139,7 +196,10 @@ export interface IUrsamuSDK {
     join(channel: string, alias: string): Promise<void>;
     leave(alias: string): Promise<void>;
     list(): Promise<unknown[]>;
-    create(name: string, options?: { header?: string; lock?: string; hidden?: boolean }): Promise<unknown>;
+    create(
+      name: string,
+      options?: { header?: string; lock?: string; hidden?: boolean },
+    ): Promise<unknown>;
     destroy(name: string): Promise<unknown>;
     set(name: string, options: {
       header?: string;
@@ -150,7 +210,12 @@ export interface IUrsamuSDK {
       historyLimit?: number;
       announce?: boolean;
     }): Promise<unknown>;
-    history(name: string, limit?: number): Promise<{ id: string; playerName: string; message: string; timestamp: number }[]>;
+    history(
+      name: string,
+      limit?: number,
+    ): Promise<
+      { id: string; playerName: string; message: string; timestamp: number }[]
+    >;
   };
 
   attr: {
@@ -168,7 +233,11 @@ export interface IUrsamuSDK {
   };
 
   events: {
-    emit(event: string, data: unknown, context?: Record<string, unknown>): Promise<void>;
+    emit(
+      event: string,
+      data: unknown,
+      context?: Record<string, unknown>,
+    ): Promise<void>;
     on(event: string, handler: string): Promise<string>;
   };
 

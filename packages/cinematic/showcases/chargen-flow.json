@@ -4,7 +4,7 @@
   "steps": [
     {
       "cmd": "+cg",
-      "note": "STEP 1 \u2014 Concept & Archetype"
+      "note": "STEP 1 — Concept & Archetype"
     },
     {
       "cmd": "+cg/concept=Newest Slayer in town"
@@ -14,7 +14,7 @@
     },
     {
       "cmd": "+cg/next",
-      "note": "STEP 2 \u2014 Attributes"
+      "note": "STEP 2 — Attributes"
     },
     {
       "cmd": "+cg/attr dex=5"
@@ -32,44 +32,48 @@
       "cmd": "+cg/attr per=3"
     },
     {
-      "cmd": "+cg/attr wil=3"
+      "cmd": "+cg/attr wil=3",
+      "note": "20/20 — the Hero attribute pool is full"
     },
     {
       "cmd": "+cg/attr str=6",
-      "note": "over budget \u2014 rejected"
+      "note": "level 6 costs 8 points — over budget, rejected"
     },
     {
       "cmd": "+cg/next",
-      "note": "STEP 3 \u2014 Supernatural Type"
+      "note": "STEP 3 — Supernatural Type"
     },
     {
       "cmd": "+cg/template=Vampire",
-      "note": "buys the 12-pt package"
+      "note": "a package — level 1, 12 points"
+    },
+    {
+      "cmd": "+cg/info vampire",
+      "note": "the price, the package, and what it grants"
     },
     {
       "cmd": "+cg/next",
-      "note": "STEP 4 \u2014 Qualities"
+      "note": "STEP 4 — Qualities"
     },
     {
       "cmd": "+cg/quality hard-to-kill=2",
-      "note": "granted by template \u2014 dup rejected"
+      "note": "the template already grants it — refused"
     },
     {
-      "cmd": "+cg/quality contacts=2:RIPD"
-    },
-    {
-      "cmd": "+cg/quality status=1:Sunnydale High"
-    },
-    {
-      "cmd": "+cg/next",
-      "note": "STEP 5 \u2014 Drawbacks"
-    },
-    {
-      "cmd": "+cg/drawback covetous=2:Conquests"
+      "cmd": "+cg/quality eidetic-memory=2",
+      "note": "a tier — the 2-point version, 2 points"
     },
     {
       "cmd": "+cg/next",
-      "note": "STEP 6 \u2014 Skills"
+      "note": "STEP 5 — Drawbacks"
+    },
+    {
+      "cmd": "+cg/drawback covetous=2:Conquests",
+      "note": "its own pool — drawbacks grant no Quality points"
+    },
+    {
+      "cmd": "+cg/next",
+      "note": "STEP 6 — Skills"
     },
     {
       "cmd": "+cg/skill kung=4"
@@ -82,7 +86,7 @@
     },
     {
       "cmd": "+cg/skill c=2",
-      "note": "ambiguous \u2014 rejected"
+      "note": "ambiguous — rejected"
     },
     {
       "cmd": "+powers",
@@ -90,39 +94,42 @@
     },
     {
       "cmd": "+cg/next",
-      "note": "STEP 7 \u2014 Powers"
+      "note": "STEP 7 — Powers"
     },
     {
-      "cmd": "+cg/power master-vampire=5",
-      "note": "prereq fails: willpower 3 < 5"
+      "cmd": "+cg/power master-vampire=1",
+      "note": "restricted — staff conferral only"
     },
     {
-      "cmd": "+cg/power blood-sense=1"
+      "cmd": "+cg/power blood-sense=1",
+      "note": "a package — level 1, 1 point"
     },
     {
       "cmd": "+cg/power gaze=1",
-      "note": "Gaze costs 2 \u2014 over?"
+      "note": "a package — level 1, 2 points"
     },
     {
       "cmd": "+cg/next",
-      "note": "STEP 8 \u2014 Status & Contacts"
+      "note": "STEP 8 — Status & Contacts"
     },
     {
-      "cmd": "+cg/status=Sunnydale=1"
+      "cmd": "+cg/status=Sunnydale=1",
+      "note": "a rating — level 1, 1 point"
     },
     {
-      "cmd": "+cg/contact=RPIT=2"
+      "cmd": "+cg/contact=RIPD=2",
+      "note": "a rating — a 2-point contact, 2 points"
     },
     {
       "cmd": "+cg/next",
-      "note": "STEP 9 \u2014 Background"
+      "note": "STEP 9 — Background"
     },
     {
       "cmd": "+cg/background=Came to Portland hunting the thing that killed her sister. Trains at the downtown dojo; the cops owe her one."
     },
     {
       "cmd": "+cg/next",
-      "note": "STEP 10 \u2014 Review"
+      "note": "STEP 10 — Review"
     },
     {
       "cmd": "+cg/sheet",

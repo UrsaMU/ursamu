@@ -4,24 +4,24 @@ import { dbojs } from "../world/dbobjs.ts";
 import { ensureDir } from "@std/fs";
 import { join } from "@std/path";
 import {
-  fetchAndValidate,
-  isPrivateHost,
   buildPinnedFetchUrl,
   chooseFetchTarget,
+  fetchAndValidate,
+  isPrivateHost,
 } from "./avatar-fetch.ts";
 import {
   clearImageDataFields,
+  IMAGES_DIR,
   importImageFromUrl,
   removeObjectImage,
   setImageDataFields,
-  IMAGES_DIR,
 } from "../media/object-image.ts";
 
 export {
-  isPrivateHost,
   buildPinnedFetchUrl,
   chooseFetchTarget,
   fetchAndValidate,
+  isPrivateHost,
 } from "./avatar-fetch.ts";
 
 /** Legacy path — still written so old /avatars/ links work. */

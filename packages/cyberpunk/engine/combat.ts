@@ -2,17 +2,28 @@
  * Cyberpunk RED -- Combat Calculation Utilities
  * Attack resolution, armor, initiative, aimed shots.
  */
-import { rollDamage, rollD10Critical, applyArmor as calcNetDamage, IDamageResult } from "./dice.ts";
+import {
+  applyArmor as calcNetDamage,
+  IDamageResult,
+  rollD10Critical,
+  rollDamage,
+} from "./dice.ts";
 import type { IArmorState, ICPRCharacter } from "../db/schemas.ts";
 import { isCriticalHit } from "../data/weapons.ts";
 import {
-  type AmmoType, type ArmorTier, type IAmmoEffect,
-  canHarmTarget, effectiveSpForAmmo, finalDamageForAmmo, isNonLethal, onHitEffects,
+  type AmmoType,
+  type ArmorTier,
+  canHarmTarget,
+  effectiveSpForAmmo,
+  finalDamageForAmmo,
+  type IAmmoEffect,
+  isNonLethal,
+  onHitEffects,
 } from "../data/ammo.ts";
 
 /** Map a raw SP value to a CPR armor tier (CPR Core armor table). */
 export const armorTierForSp = (sp: number): ArmorTier => {
-  if (sp <= 0)  return "none";
+  if (sp <= 0) return "none";
   if (sp <= 10) return "light";
   if (sp <= 12) return "medium";
   if (sp <= 17) return "heavy";
@@ -24,19 +35,19 @@ export const armorTierForSp = (sp: number): ArmorTier => {
 export type AttackLocation = "body" | "head";
 
 export interface IAttackOptions {
-  attackerStat: number;   // REF for ranged, DEX for melee
+  attackerStat: number; // REF for ranged, DEX for melee
   attackerSkill: number;
-  defenderDV?: number;    // if set, vs DV not opposed roll
-  defenderStat?: number;  // for opposed: DEX + Evasion
+  defenderDV?: number; // if set, vs DV not opposed roll
+  defenderStat?: number; // for opposed: DEX + Evasion
   defenderSkill?: number;
-  aimed?: boolean;        // aimed shot: -8 to attack, +1 damage on hit
-  calledShot?: boolean;   // called shot: -8 to attack (location effect handled by caller)
+  aimed?: boolean; // aimed shot: -8 to attack, +1 damage on hit
+  calledShot?: boolean; // called shot: -8 to attack (location effect handled by caller)
   location?: AttackLocation;
   damageDice: number;
-  meleeBody?: number;     // add BODY to melee damage total
+  meleeBody?: number; // add BODY to melee damage total
   autofireMode?: boolean; // autofire: 3 rounds in burst
-  luckSpend?: number;     // Luck points added to roll
-  ammoType?: AmmoType;    // loaded ammo (defaults to "basic")
+  luckSpend?: number; // Luck points added to roll
+  ammoType?: AmmoType; // loaded ammo (defaults to "basic")
 }
 
 export interface IAttackResult {
@@ -46,8 +57,8 @@ export interface IAttackResult {
   hit: boolean;
   location: AttackLocation;
   damageResult: IDamageResult;
-  rawDamage: number;      // before armor
-  netDamage: number;      // after armor
+  rawDamage: number; // before armor
+  netDamage: number; // after armor
   isCritical: boolean;
   aimedMultiplier: number;
   ammoType: AmmoType;
@@ -62,20 +73,22 @@ export interface IAttackResult {
  */
 export const resolveAttack = (
   opts: IAttackOptions,
-  armorSp: number
+  armorSp: number,
 ): IAttackResult => {
   const { base, total: rollD10 } = rollD10Critical();
   const attackRoll = rollD10;
   const aimPenalty = opts.aimed ? -8 : 0;
   const calledPenalty = opts.calledShot ? -8 : 0;
-  const attackTotal = opts.attackerStat + opts.attackerSkill + attackRoll
-    + aimPenalty + calledPenalty + (opts.luckSpend ?? 0);
+  const attackTotal = opts.attackerStat + opts.attackerSkill + attackRoll +
+    aimPenalty + calledPenalty + (opts.luckSpend ?? 0);
 
   // Defense: either DV or opposed roll
   let defenseTotal: number;
   if (opts.defenderDV !== undefined) {
     defenseTotal = opts.defenderDV;
-  } else if (opts.defenderStat !== undefined && opts.defenderSkill !== undefined) {
+  } else if (
+    opts.defenderStat !== undefined && opts.defenderSkill !== undefined
+  ) {
     const { total: defRoll } = rollD10Critical();
     defenseTotal = opts.defenderStat + opts.defenderSkill + defRoll;
   } else {
@@ -94,14 +107,16 @@ export const resolveAttack = (
   const damageResult = rollDamage(opts.damageDice);
   let rawDamage = damageResult.total;
   if (opts.meleeBody) rawDamage += opts.meleeBody;
-  if (opts.aimed && hit) rawDamage += 1;          // aimed shot: +1 damage on hit
+  if (opts.aimed && hit) rawDamage += 1; // aimed shot: +1 damage on hit
   rawDamage = finalDamageForAmmo(ammoType, rawDamage, tier);
-  const aimedMultiplier = opts.aimed ? 1 : 1;     // legacy field; aimed no longer multiplies
+  const aimedMultiplier = opts.aimed ? 1 : 1; // legacy field; aimed no longer multiplies
 
   const effectiveSp = effectiveSpForAmmo(ammoType, armorSp);
 
   // Head hits double damage AFTER armor (CPR Core p.180)
-  let netDamage = hit && !blockedByArmor ? calcNetDamage(rawDamage, effectiveSp) : 0;
+  let netDamage = hit && !blockedByArmor
+    ? calcNetDamage(rawDamage, effectiveSp)
+    : 0;
   if (hit && !blockedByArmor && location === "head") netDamage *= 2;
 
   return {
@@ -128,11 +143,11 @@ export interface IAutofireResult {
   hit: boolean;
   attackTotal: number;
   defenseTotal: number;
-  sv: number;           // Stagger Value: min(margin, autofireMax)
-  autofireMax: number;  // weapon cap used
+  sv: number; // Stagger Value: min(margin, autofireMax)
+  autofireMax: number; // weapon cap used
   diceResult: IDamageResult | null; // 2d6 roll (null on miss)
-  totalDamage: number;  // 2d6 result × sv
-  netDamage: number;    // after armor
+  totalDamage: number; // 2d6 result × sv
+  netDamage: number; // after armor
 }
 
 /**
@@ -148,14 +163,23 @@ export const resolveAutofire = (
   defenderDV: number,
   armorSp: number,
   autofireMax: number,
-  luckSpend = 0
+  luckSpend = 0,
 ): IAutofireResult => {
   const { total: rollD10 } = rollD10Critical();
   const attackTotal = atkStat + autofireSkill + rollD10 + luckSpend;
   const hit = attackTotal >= defenderDV;
 
   if (!hit) {
-    return { hit, attackTotal, defenseTotal: defenderDV, sv: 0, autofireMax, diceResult: null, totalDamage: 0, netDamage: 0 };
+    return {
+      hit,
+      attackTotal,
+      defenseTotal: defenderDV,
+      sv: 0,
+      autofireMax,
+      diceResult: null,
+      totalDamage: 0,
+      netDamage: 0,
+    };
   }
 
   // SV = amount you beat DV by, capped at the weapon's autofire max (default 4)
@@ -168,7 +192,16 @@ export const resolveAutofire = (
   const totalDamage = diceResult.total * sv;
   const netDamage = calcNetDamage(totalDamage, armorSp);
 
-  return { hit, attackTotal, defenseTotal: defenderDV, sv, autofireMax, diceResult, totalDamage, netDamage };
+  return {
+    hit,
+    attackTotal,
+    defenseTotal: defenderDV,
+    sv,
+    autofireMax,
+    diceResult,
+    totalDamage,
+    netDamage,
+  };
 };
 
 // -- Armor Ablation ------------------------------------------------------------
@@ -177,7 +210,9 @@ export const resolveAutofire = (
  * Ablate armor by 1 SP after it takes a hit.
  * Returns the updated armor state.
  */
-export const ablateArmorState = (armor: IArmorState | null): IArmorState | null => {
+export const ablateArmorState = (
+  armor: IArmorState | null,
+): IArmorState | null => {
   if (!armor) return null;
   return { ...armor, currentSp: Math.max(0, armor.currentSp - 1) };
 };
@@ -235,7 +270,12 @@ export const ablateArmorSource = (
 
 // -- Range Difficulty Values ---------------------------------------------------
 
-export type RangeCategory = "point_blank" | "close" | "medium" | "long" | "extreme";
+export type RangeCategory =
+  | "point_blank"
+  | "close"
+  | "medium"
+  | "long"
+  | "extreme";
 
 export const RANGE_DV: Record<RangeCategory, number> = {
   point_blank: 10,
@@ -261,7 +301,7 @@ export const sortInitiative = (actors: ICombatActor[]): ICombatActor[] =>
  */
 export const advanceTurn = (
   queue: ICombatActor[],
-  currentIndex: number
+  currentIndex: number,
 ): { nextIndex: number; newRound: boolean } => {
   const nextIndex = (currentIndex + 1) % queue.length;
   return { nextIndex, newRound: nextIndex === 0 };
@@ -281,8 +321,11 @@ export const canDodgeRanged = (ref: number): boolean => ref >= 8;
  * Facedown: COOL + Reputation + 1d10.
  * Negative reputation counts against you.
  */
-export const facedownTotal = (cool: number, reputation: number, d10Roll: number): number =>
-  cool + reputation + d10Roll;
+export const facedownTotal = (
+  cool: number,
+  reputation: number,
+  d10Roll: number,
+): number => cool + reputation + d10Roll;
 
 /** Outcome of a single facedown contest. */
 export type FacedownOutcome = "attacker" | "defender" | "stalemate";
@@ -311,8 +354,11 @@ export const resolveFacedown = (
     dTotal = facedownTotal(defender.cool, defender.reputation, d);
     if (aTotal !== dTotal) break;
   }
-  const outcome: FacedownOutcome =
-    aTotal === dTotal ? "stalemate" : aTotal > dTotal ? "attacker" : "defender";
+  const outcome: FacedownOutcome = aTotal === dTotal
+    ? "stalemate"
+    : aTotal > dTotal
+    ? "attacker"
+    : "defender";
   return { outcome, rolls, attackerTotal: aTotal, defenderTotal: dTotal };
 };
 

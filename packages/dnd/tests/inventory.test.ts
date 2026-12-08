@@ -5,11 +5,11 @@ import { getAbilityMod } from "../src/stats/dnd_sheet.ts";
 function calculateACForTest(
   abilities: { dexterity: number },
   armor: { ac: number; armorType: string } | null,
-  shield: { ac: number } | null
+  shield: { ac: number } | null,
 ): number {
   const dexMod = getAbilityMod(abilities.dexterity);
   let baseAc = 10;
-  
+
   if (armor) {
     const armorAc = armor.ac;
     const armorType = armor.armorType;

@@ -20,13 +20,13 @@ const host = args.host as string;
 const port = Number(args.port) || 4201;
 
 // ── IAC telnet constants ──────────────────────────────────────────────────────
-const IAC  = 255;
+const IAC = 255;
 const WILL = 251;
 const WONT = 252;
-const DO   = 253;
+const DO = 253;
 const DONT = 254;
-const SB   = 250;
-const SE   = 240;
+const SB = 250;
+const SE = 240;
 
 /**
  * Walk through raw bytes from the server.
@@ -38,14 +38,20 @@ function processIAC(raw: Uint8Array, conn: Deno.Conn): Uint8Array {
   const out: number[] = [];
   let i = 0;
   while (i < raw.length) {
-    if (raw[i] !== IAC) { out.push(raw[i++]); continue; }
+    if (raw[i] !== IAC) {
+      out.push(raw[i++]);
+      continue;
+    }
     i++;
     if (i >= raw.length) break;
     const cmd = raw[i++];
     if (cmd === SB) {
       // Skip subnegotiation block: IAC SB ... IAC SE
       while (i < raw.length) {
-        if (raw[i] === IAC && i + 1 < raw.length && raw[i + 1] === SE) { i += 2; break; }
+        if (raw[i] === IAC && i + 1 < raw.length && raw[i + 1] === SE) {
+          i += 2;
+          break;
+        }
         i++;
       }
       continue;
@@ -53,11 +59,15 @@ function processIAC(raw: Uint8Array, conn: Deno.Conn): Uint8Array {
     if (cmd === WILL || cmd === DO) {
       const option = raw[i++] ?? 0;
       // WILL → DONT, DO → WONT
-      conn.write(new Uint8Array([IAC, cmd === WILL ? DONT : WONT, option])).catch(() => {});
+      conn.write(new Uint8Array([IAC, cmd === WILL ? DONT : WONT, option]))
+        .catch(() => {});
       continue;
     }
-    if (cmd === WONT || cmd === DONT) { i++; continue; }
-    if (cmd === IAC) { out.push(IAC); }
+    if (cmd === WONT || cmd === DONT) {
+      i++;
+      continue;
+    }
+    if (cmd === IAC) out.push(IAC);
   }
   return new Uint8Array(out);
 }
@@ -95,16 +105,25 @@ console.log("Connected. Type 'QUIT' to disconnect.\n");
   try {
     while (true) {
       const n = await conn.read(buf);
-      if (n === null) { console.log("\n[Server closed the connection]"); Deno.exit(0); }
+      if (n === null) {
+        console.log("\n[Server closed the connection]");
+        Deno.exit(0);
+      }
       await Deno.stdout.write(processIAC(buf.slice(0, n), conn));
     }
-  } catch { console.log("\n[Disconnected]"); Deno.exit(0); }
+  } catch {
+    console.log("\n[Disconnected]");
+    Deno.exit(0);
+  }
 })();
 
 // ── stdin → server ────────────────────────────────────────────────────────────
 const encoder = new TextEncoder();
 for await (const line of readLines()) {
-  if (line.trim().toUpperCase() === "QUIT") { conn.close(); Deno.exit(0); }
+  if (line.trim().toUpperCase() === "QUIT") {
+    conn.close();
+    Deno.exit(0);
+  }
   try {
     await conn.write(encoder.encode(line + "\r\n"));
   } catch {

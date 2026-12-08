@@ -30,17 +30,17 @@ export interface BountyProgress {
   takenAt: number;
 }
 
-export const BOUNTIES: Record<string, BountyDef> =
-  bountiesJson as Record<string, BountyDef>;
+export const BOUNTIES: Record<string, BountyDef> = bountiesJson as Record<
+  string,
+  BountyDef
+>;
 
 export function bountyBySlug(
   raw: string,
 ): BountyDef | undefined {
   const t = raw.toLowerCase().trim();
   return BOUNTIES[t] ??
-    Object.values(BOUNTIES).find((b) =>
-      b.name.toLowerCase() === t
-    );
+    Object.values(BOUNTIES).find((b) => b.name.toLowerCase() === t);
 }
 
 export function listBounties(board?: string): BountyDef[] {
@@ -100,7 +100,5 @@ export function progressLine(
     return `${n}/${def.goal.count} ${def.goal.template}`;
   }
   const done = prog.delves.includes(def.goal.skin.toLowerCase());
-  return done
-    ? `cleared ${def.goal.skin}`
-    : `need delve ${def.goal.skin}`;
+  return done ? `cleared ${def.goal.skin}` : `need delve ${def.goal.skin}`;
 }

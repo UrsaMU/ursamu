@@ -18,10 +18,7 @@
 
 import type { HelpEntry, HelpProvider } from "../registry.ts";
 import { slugify } from "../registry.ts";
-import {
-  pathImpliesStaff,
-  sectionImpliesStaff,
-} from "../visibility.ts";
+import { pathImpliesStaff, sectionImpliesStaff } from "../visibility.ts";
 
 interface RegisteredDir {
   /** Filesystem path, or "" when remote-only. */
@@ -316,8 +313,7 @@ async function scanDir(
       continue;
     }
 
-    const isContained =
-      realPath === resolvedRoot ||
+    const isContained = realPath === resolvedRoot ||
       realPath.startsWith(resolvedRoot + "/");
 
     if (!isContained) {
@@ -357,9 +353,7 @@ async function scanDir(
       continue;
     }
 
-    const rel = prefix
-      ? `${prefix}/${entry.name}`
-      : entry.name;
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     entries.push(entryFromFile(rel, section, content));
   }
 

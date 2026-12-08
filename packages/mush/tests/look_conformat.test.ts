@@ -47,8 +47,7 @@ Deno.test(
   "default CONFORMAT name col is compact; row fits 78",
   OPTS,
   async () => {
-    const longSd =
-      "a tall figure in a worn leather jacket watching " +
+    const longSd = "a tall figure in a worn leather jacket watching " +
       "the rain fall outside the cafe window";
     const bob = mockObj("5", "Bob", ["player", "connected", "wizard"], {
       attributes: [{ name: "short-desc", value: longSd }],

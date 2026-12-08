@@ -32,7 +32,8 @@ export const ROLES: IRoleDef[] = [
       7: "Small concert halls / local video feed. Fan risks life. Large group: commits minor crimes.",
       8: "Small concert halls. Fan commits major crimes. Large group: riot, destroy, kill on command.",
       9: "Large concert halls / national feed. Fan commits major crimes. Huge group: riot or destroy.",
-      10: "Stadiums / international. Fan sacrifices themselves. Groups act as private army.",
+      10:
+        "Stadiums / international. Fan sacrifices themselves. Groups act as private army.",
     },
   },
   {
@@ -52,7 +53,8 @@ export const ROLES: IRoleDef[] = [
       7: "7 pts.",
       8: "8 pts. Damage Deflection (8 pts) = -4 first damage.",
       9: "9 pts. Precision Attack (6 pts) = +2 to attacks.",
-      10: "10 pts. Precision Attack (9 pts) = +3 to attacks. Damage Deflection (10 pts) = -5.",
+      10:
+        "10 pts. Precision Attack (9 pts) = +3 to attacks. Damage Deflection (10 pts) = -5.",
     },
   },
   {
@@ -81,7 +83,13 @@ export const ROLES: IRoleDef[] = [
     abilityName: "Medicine",
     description:
       "Gain specialties in Surgery, Pharmaceuticals, or Cryosystem Operation. Keep people alive who should be dead.",
-    linkedSkills: ["surgery", "pharmaceuticals", "cryosystem_operation", "first_aid", "paramedic"],
+    linkedSkills: [
+      "surgery",
+      "pharmaceuticals",
+      "cryosystem_operation",
+      "first_aid",
+      "paramedic",
+    ],
     rankDescriptions: {
       1: "1 specialty rank. Surgery DV13 access; basic pharma (Antibiotic, Rapidetox).",
       2: "2 specialty ranks total.",
@@ -102,8 +110,12 @@ export const ROLES: IRoleDef[] = [
     description:
       "Gain specialties in Field, Upgrade, Fabrication, or Invention Expertise. Fix, improve, modify, make, and invent.",
     linkedSkills: [
-      "basic_tech", "cybertech", "electronics_security_tech",
-      "weaponstech", "land_vehicle_tech", "air_vehicle_tech",
+      "basic_tech",
+      "cybertech",
+      "electronics_security_tech",
+      "weaponstech",
+      "land_vehicle_tech",
+      "air_vehicle_tech",
     ],
     rankDescriptions: {
       1: "2 Maker specialty ranks across Field/Upgrade/Fabrication/Invention.",
@@ -124,7 +136,12 @@ export const ROLES: IRoleDef[] = [
     abilityName: "Credibility",
     description:
       "Publish stories and access information. GM rolls twice weekly for passive rumors. Publish scoops for real-world impact.",
-    linkedSkills: ["composition", "photography_film", "library_search", "conversation"],
+    linkedSkills: [
+      "composition",
+      "photography_film",
+      "library_search",
+      "conversation",
+    ],
     rankDescriptions: {
       1: "Local honcho access. Neighborhood audience. Believability 2/10.",
       2: "Same as 1. Can cause incremental local change.",
@@ -135,7 +152,8 @@ export const ROLES: IRoleDef[] = [
       7: "Corp president/mayor access. Statewide audience. Believability 5/10.",
       8: "Same as 7. Multi-city change.",
       9: "Divisional head access. Nationwide. Believability 6/10. Country-wide change.",
-      10: "Board member access. International audience. Believability 7/10. Global change.",
+      10:
+        "Board member access. International audience. Believability 7/10. Global change.",
     },
   },
   {
@@ -164,7 +182,13 @@ export const ROLES: IRoleDef[] = [
     abilityName: "Backup",
     description:
       "Call for backup. Roll 1d10; if result ≤ Backup Rank, backup arrives. Quality scales with Rank.",
-    linkedSkills: ["handgun", "shoulder_arms", "brawling", "tactics", "interrogation"],
+    linkedSkills: [
+      "handgun",
+      "shoulder_arms",
+      "brawling",
+      "tactics",
+      "interrogation",
+    ],
     rankDescriptions: {
       1: "1-in-10 chance. 1 officer: Combat Number 8 (SP 7, HP 20).",
       2: "2-in-10 chance. 1 officer: Combat Number 8.",
@@ -195,7 +219,8 @@ export const ROLES: IRoleDef[] = [
       7: "Contacts: Corp president, mayor. Reach: Very Expensive solo. Haggle: Luxury on installment. Grease: +3 cultures.",
       8: "Same as 7.",
       9: "Contacts: Divisional head. Reach: Luxury. Midnight Market access. Haggle: 20% off/on. Grease: Corp/gov.",
-      10: "Contacts: World leaders, Corp heads. Reach: Super Luxury. Haggle: Double pay on dangerous jobs.",
+      10:
+        "Contacts: World leaders, Corp heads. Reach: Super Luxury. Haggle: Double pay on dangerous jobs.",
     },
   },
   {
@@ -205,8 +230,12 @@ export const ROLES: IRoleDef[] = [
     description:
       "Vehicle expertise and Family Motorpool. Add Moto Rank to all vehicle Skill checks. Gain vehicles/upgrades on rank up.",
     linkedSkills: [
-      "drive_land_vehicle", "pilot_air_vehicle", "pilot_sea_vehicle",
-      "land_vehicle_tech", "air_vehicle_tech", "sea_vehicle_tech",
+      "drive_land_vehicle",
+      "pilot_air_vehicle",
+      "pilot_sea_vehicle",
+      "land_vehicle_tech",
+      "air_vehicle_tech",
+      "sea_vehicle_tech",
     ],
     rankDescriptions: {
       1: "+1 to vehicle checks. Motorpool: 1 Cheap vehicle OR 1 vehicle upgrade (Rank 1).",
@@ -218,7 +247,8 @@ export const ROLES: IRoleDef[] = [
       7: "+7. Motorpool: 1 Luxury vehicle.",
       8: "+8. Motorpool: 1 Luxury vehicle.",
       9: "+9. Motorpool: 1 Super Luxury vehicle.",
-      10: "+10. Family leader. All Family Vehicles out at once. Future purchases at market price.",
+      10:
+        "+10. Family leader. All Family Vehicles out at once. Future purchases at market price.",
     },
   },
 ];
@@ -239,21 +269,20 @@ export const netActionsPerTurn = (rank: number): number => {
  * Returns the maximum allocation for each bonus type.
  */
 export interface ISoloBonuses {
-  damageDeflection: number;  // 2/4/6/8/10 pts → 1/2/3/4/5 reduction
-  fumbleRecovery: boolean;    // 4 pts
+  damageDeflection: number; // 2/4/6/8/10 pts → 1/2/3/4/5 reduction
+  fumbleRecovery: boolean; // 4 pts
   initiativeReaction: number; // 1 pt each
-  precisionAttack: number;   // 3/6/9 pts → +1/+2/+3
-  spotWeakness: number;      // 1 pt each
-  threatDetection: number;   // 1 pt each
+  precisionAttack: number; // 3/6/9 pts → +1/+2/+3
+  spotWeakness: number; // 1 pt each
+  threatDetection: number; // 1 pt each
 }
 
 /** Validate that a solo bonus allocation does not exceed available points. */
 export const validateSoloBonuses = (
   bonuses: ISoloBonuses,
-  rank: number
+  rank: number,
 ): boolean => {
-  const total =
-    bonuses.damageDeflection * 2 +
+  const total = bonuses.damageDeflection * 2 +
     (bonuses.fumbleRecovery ? 4 : 0) +
     bonuses.initiativeReaction +
     Math.min(bonuses.precisionAttack, 3) * 3 +

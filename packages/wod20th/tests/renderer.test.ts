@@ -1,9 +1,5 @@
 // tests/renderer.test.ts -- Renderer output shape and content checks
-import {
-  assertStringIncludes,
-  assertEquals,
-  assert,
-} from "jsr:@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
 import "../splats/wta/index.ts";
@@ -11,17 +7,17 @@ import "../splats/mortal/index.ts";
 import "../splats/kinfolk/index.ts";
 
 import {
-  formatSheet,
   formatBudget,
   formatDashboard,
+  formatFlawList,
   formatGiftList,
   formatMeritList,
-  formatFlawList,
   formatQueue,
   formatRoll,
+  formatSheet,
 } from "../core/renderer.ts";
 import { evaluateRoll } from "../core/dice.ts";
-import type { IWoDChar, IStepBudget } from "../core/types.ts";
+import type { IStepBudget, IWoDChar } from "../core/types.ts";
 
 function baseChar(): IWoDChar {
   return {
@@ -34,18 +30,38 @@ function baseChar(): IWoDChar {
     breed: "homid",
     auspice: "ahroun",
     tribe: "fianna",
-    attributePriority: ["physical", "social", "mental"] as [string, string, string],
+    attributePriority: ["physical", "social", "mental"] as [
+      string,
+      string,
+      string,
+    ],
     attributes: {
-      Strength: 3, Dexterity: 2, Stamina: 2,
-      Charisma: 2, Manipulation: 2, Appearance: 1,
-      Perception: 1, Intelligence: 1, Wits: 1,
+      Strength: 3,
+      Dexterity: 2,
+      Stamina: 2,
+      Charisma: 2,
+      Manipulation: 2,
+      Appearance: 1,
+      Perception: 1,
+      Intelligence: 1,
+      Wits: 1,
     },
     attributeSpecialties: {},
-    abilityPriority: ["talents", "skills", "knowledges"] as [string, string, string],
+    abilityPriority: ["talents", "skills", "knowledges"] as [
+      string,
+      string,
+      string,
+    ],
     abilities: {
-      Brawl: 3, Athletics: 3, Alertness: 3,
-      Melee: 3, Drive: 2, Etiquette: 2,
-      Academics: 2, Computer: 2, Enigmas: 1,
+      Brawl: 3,
+      Athletics: 3,
+      Alertness: 3,
+      Melee: 3,
+      Drive: 2,
+      Etiquette: 2,
+      Academics: 2,
+      Computer: 2,
+      Enigmas: 1,
     },
     abilitySpecialties: {},
     backgrounds: { Allies: 3, Kinfolk: 2 },
@@ -140,7 +156,10 @@ describe("formatSheet", () => {
   it("status does not appear in player view", async () => {
     const char = { ...baseChar(), status: "submitted" as const };
     const out = await formatSheet(char, false);
-    assert(!out.includes("Submitted"), "Status should not appear in player view");
+    assert(
+      !out.includes("Submitted"),
+      "Status should not appear in player view",
+    );
   });
 
   it("shows deformity line for metis", async () => {
@@ -153,7 +172,10 @@ describe("formatSheet", () => {
   it("omits staff section for non-staff", async () => {
     const char = { ...baseChar(), staffNotes: "SECRET" };
     const out = await formatSheet(char, false);
-    assert(!out.includes("SECRET"), "Staff notes should not appear for non-staff");
+    assert(
+      !out.includes("SECRET"),
+      "Staff notes should not appear for non-staff",
+    );
   });
 
   it("includes staff section for staff", async () => {
@@ -181,31 +203,56 @@ describe("formatSheet", () => {
 
 describe("formatBudget", () => {
   it("shows COMPLETE when complete=true", async () => {
-    const budget: IStepBudget = { step: 1, complete: true, issues: [], remaining: {} };
+    const budget: IStepBudget = {
+      step: 1,
+      complete: true,
+      issues: [],
+      remaining: {},
+    };
     const out = await formatBudget(budget);
     assertStringIncludes(out, "COMPLETE");
   });
 
   it("shows IN PROGRESS when complete=false", async () => {
-    const budget: IStepBudget = { step: 2, complete: false, issues: ["Need 3 more dots"], remaining: { physicalDots: 3 } };
+    const budget: IStepBudget = {
+      step: 2,
+      complete: false,
+      issues: ["Need 3 more dots"],
+      remaining: { physicalDots: 3 },
+    };
     const out = await formatBudget(budget);
     assertStringIncludes(out, "IN PROGRESS");
   });
 
-  it("lists issues when present", async () => {
-    const budget: IStepBudget = { step: 1, complete: false, issues: ["concept is required"], remaining: {} };
-    const out = await formatBudget(budget);
+  it("lists issues when present (showErrors=true)", async () => {
+    const budget: IStepBudget = {
+      step: 1,
+      complete: false,
+      issues: ["concept is required"],
+      remaining: {},
+    };
+    const out = await formatBudget(budget, true);
     assertStringIncludes(out, "concept is required");
   });
 
   it("shows remaining counts", async () => {
-    const budget: IStepBudget = { step: 2, complete: false, issues: [], remaining: { physicalDots: 4 } };
+    const budget: IStepBudget = {
+      step: 2,
+      complete: false,
+      issues: [],
+      remaining: { physicalDots: 4 },
+    };
     const out = await formatBudget(budget);
     assertStringIncludes(out, "4");
   });
 
   it("includes step number in header", async () => {
-    const budget: IStepBudget = { step: 3, complete: false, issues: [], remaining: {} };
+    const budget: IStepBudget = {
+      step: 3,
+      complete: false,
+      issues: [],
+      remaining: {},
+    };
     const out = await formatBudget(budget);
     assertStringIncludes(out, "Step 3");
   });
@@ -272,9 +319,8 @@ describe("formatDashboard", () => {
     const out = await formatDashboard(char);
     assertStringIncludes(out, "Step 6 - Freebies");
     // Must NOT show green Done for step 6 with leftover
-    const step6Line = out.split("%r").find((l) =>
-      l.includes("Step 6 - Freebies")
-    ) ?? "";
+    const step6Line =
+      out.split("%r").find((l) => l.includes("Step 6 - Freebies")) ?? "";
     assertEquals(step6Line.includes("[X]"), false);
     assertStringIncludes(step6Line, "[~]");
   });
@@ -353,15 +399,30 @@ describe("formatGiftList", () => {
       // canAccessStep only needs prior step complete, not current.
       attributePriority: ["physical", "social", "mental"],
       attributes: {
-        Strength: 3, Dexterity: 2, Stamina: 2,
-        Charisma: 2, Manipulation: 2, Appearance: 1,
-        Perception: 1, Intelligence: 1, Wits: 1,
+        Strength: 3,
+        Dexterity: 2,
+        Stamina: 2,
+        Charisma: 2,
+        Manipulation: 2,
+        Appearance: 1,
+        Perception: 1,
+        Intelligence: 1,
+        Wits: 1,
       },
       abilityPriority: ["talents", "skills", "knowledges"],
       abilities: {
-        Brawl: 3, Athletics: 3, Alertness: 3, Empathy: 2,
-        Expression: 2, Melee: 3, Drive: 2, Etiquette: 2,
-        Stealth: 2, Academics: 2, Computer: 2, Enigmas: 1,
+        Brawl: 3,
+        Athletics: 3,
+        Alertness: 3,
+        Empathy: 2,
+        Expression: 2,
+        Melee: 3,
+        Drive: 2,
+        Etiquette: 2,
+        Stealth: 2,
+        Academics: 2,
+        Computer: 2,
+        Enigmas: 1,
       },
     };
     // Force prior steps complete by using all mode if gate still fails
@@ -380,7 +441,10 @@ describe("formatGiftList", () => {
 });
 
 describe("formatRoll", () => {
-  const res = { pubLabel: "Strength + Brawl", privLabel: "Strength(3) + Brawl(3)" };
+  const res = {
+    pubLabel: "Strength + Brawl",
+    privLabel: "Strength(3) + Brawl(3)",
+  };
 
   it("pub line contains roller name and pubLabel", () => {
     const roll = evaluateRoll([6, 8, 3], 6);
@@ -413,7 +477,7 @@ describe("formatRoll", () => {
   it("shows success count in both lines", () => {
     const roll = evaluateRoll([6, 8, 3], 6); // 2 successes
     const { pub, priv } = formatRoll(roll, res, "Alice");
-    assertStringIncludes(pub,  "2 Success");
+    assertStringIncludes(pub, "2 Success");
     assertStringIncludes(priv, "2 Success");
   });
 
@@ -437,7 +501,10 @@ describe("formatRoll", () => {
 
   it("shows difficulty in output", () => {
     const roll = evaluateRoll([7, 8], 7);
-    const { pub } = formatRoll(roll, { pubLabel: "Dexterity", privLabel: "Dexterity(3)" }, "Bob");
+    const { pub } = formatRoll(roll, {
+      pubLabel: "Dexterity",
+      privLabel: "Dexterity(3)",
+    }, "Bob");
     assertStringIncludes(pub, "vs");
     assertStringIncludes(pub, "7");
   });
@@ -451,7 +518,10 @@ describe("formatRoll", () => {
   it("no (spec) tag when specialty is false", () => {
     const roll = evaluateRoll([10, 8], 6, false);
     const { pub } = formatRoll(roll, res, "Alice");
-    assert(!pub.includes("(spec)"), "should not show (spec) for non-specialty rolls");
+    assert(
+      !pub.includes("(spec)"),
+      "should not show (spec) for non-specialty rolls",
+    );
   });
 
   it("pub line starts with Roll> prefix", () => {

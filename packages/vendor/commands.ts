@@ -1,10 +1,10 @@
 import {
   addCmd,
-  type IUrsamuSDK,
-  header,
   divider,
   footer,
-  gameHooks
+  gameHooks,
+  header,
+  type IUrsamuSDK,
 } from "@ursamu/mush";
 
 export interface VendorItem {
@@ -65,12 +65,12 @@ Examples:
       state: {
         name,
         vendor: vendorState,
-        owner: u.me.id
-      }
+        owner: u.me.id,
+      },
     });
 
     u.send(`Created vendor ${name} (#${thing.id}) in this room.`);
-  }
+  },
 });
 
 addCmd({
@@ -88,9 +88,9 @@ addCmd({
 
     const items = await u.db.search({ location: roomId });
     const vendors = items.filter(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
-        ((i.state as any).vendor || (i.state as any).dnd_vendor)
+        ((i.state as any).vendor || (i.state as any).dnd_vendor),
     );
 
     if (vendors.length === 0) {
@@ -101,9 +101,7 @@ addCmd({
     const lines: string[] = [];
     for (const v of vendors) {
       const physicalWares = await u.db.search({ location: v.id });
-      const physicalItems = physicalWares.filter((w) =>
-        w.flags.has("thing")
-      );
+      const physicalItems = physicalWares.filter((w) => w.flags.has("thing"));
 
       const idList = physicalItems.map((item) => `#${item.id}`).join(" ");
       let override: string | null = null;
@@ -118,12 +116,11 @@ addCmd({
       lines.push(header(`${v.name?.toUpperCase()}'S SHOP`));
       lines.push(
         `  ${u.util.ljust("Item", 24)}` +
-          `${u.util.ljust("Price", 14)}Description`
+          `${u.util.ljust("Price", 14)}Description`,
       );
       lines.push(divider());
 
-      const vState =
-        (v.state as any).vendor || (v.state as any).dnd_vendor;
+      const vState = (v.state as any).vendor || (v.state as any).dnd_vendor;
       const hasLegacy = vState?.inventory && vState.inventory.length > 0;
       const hasPhysical = physicalItems.length > 0;
 
@@ -137,7 +134,7 @@ addCmd({
             const desc = formatData.desc || "General item";
             lines.push(
               `  ${u.util.ljust(item.name, 24)}` +
-                `${u.util.ljust(`${item.price} gp`, 14)}${desc}`
+                `${u.util.ljust(`${item.price} gp`, 14)}${desc}`,
             );
           }
         }
@@ -165,7 +162,7 @@ addCmd({
 
             lines.push(
               `  ${u.util.ljust(item.name ?? "", 24)}` +
-                `${u.util.ljust(`${price} gp${stockStr}`, 14)}${desc}`
+                `${u.util.ljust(`${price} gp${stockStr}`, 14)}${desc}`,
             );
           }
         }
@@ -174,7 +171,7 @@ addCmd({
     }
 
     u.send(lines.join("\n"));
-  }
+  },
 });
 
 addCmd({
@@ -198,9 +195,9 @@ addCmd({
 
     const items = await u.db.search({ location: roomId });
     const vendors = items.filter(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
-        ((i.state as any).vendor || (i.state as any).dnd_vendor)
+        ((i.state as any).vendor || (i.state as any).dnd_vendor),
     );
 
     let foundItem: any = null;
@@ -213,7 +210,7 @@ addCmd({
       const physicalMatch = physicalWares.find(
         (w: any) =>
           w.flags.has("thing") &&
-          w.name?.toLowerCase() === itemName.toLowerCase()
+          w.name?.toLowerCase() === itemName.toLowerCase(),
       );
 
       if (physicalMatch) {
@@ -235,15 +232,14 @@ addCmd({
         foundItem = {
           name: physicalMatch.name,
           price,
-          spec
+          spec,
         };
         break;
       }
 
-      const vState =
-        (v.state as any).vendor || (v.state as any).dnd_vendor;
+      const vState = (v.state as any).vendor || (v.state as any).dnd_vendor;
       const match = vState.inventory?.find(
-        (i: any) => i.name.toLowerCase() === itemName.toLowerCase()
+        (i: any) => i.name.toLowerCase() === itemName.toLowerCase(),
       );
       if (match) {
         foundItem = match;
@@ -273,7 +269,7 @@ addCmd({
       hasFunds: false,
       balance: 0,
       currency: "gp",
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:check_funds", fundsData);
 
@@ -282,7 +278,7 @@ addCmd({
         `You do not have enough ${fundsData.currency}. ` +
           `"${foundItem.name}" costs ${foundItem.price} ` +
           `${fundsData.currency}, but you only have ` +
-          `${fundsData.balance} ${fundsData.currency}.`
+          `${fundsData.balance} ${fundsData.currency}.`,
       );
       return;
     }
@@ -291,7 +287,7 @@ addCmd({
       actorId: u.me.id,
       price: foundItem.price,
       success: false,
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:deduct_funds", deductData);
 
@@ -314,7 +310,7 @@ addCmd({
             price: undefined,
             stock: undefined,
             vendor: undefined,
-          }
+          },
         });
 
         const stockVal = (foundPhysicalItem.state as any).stock ??
@@ -323,14 +319,14 @@ addCmd({
           const newStock = stockVal - 1;
           if ((foundPhysicalItem.state as any).stock !== undefined) {
             await u.db.modify(foundPhysicalItem.id, "$set", {
-              "data.stock": newStock
+              "data.stock": newStock,
             });
             foundPhysicalItem.state.stock = newStock;
           } else if (
             (foundPhysicalItem.state as any).vendor?.stock !== undefined
           ) {
             await u.db.modify(foundPhysicalItem.id, "$set", {
-              "data.vendor.stock": newStock
+              "data.vendor.stock": newStock,
             });
             foundPhysicalItem.state.vendor.stock = newStock;
           }
@@ -345,7 +341,7 @@ addCmd({
         itemName: foundItem.name,
         spec: foundItem.spec,
         success: false,
-        db: u.db
+        db: u.db,
       };
       await gameHooks.emit("vendor:spawn_item", spawnData);
 
@@ -361,16 +357,16 @@ addCmd({
       itemName: foundItem.name,
       price: foundItem.price,
       clonedItemId: clone?.id,
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:purchased", purchaseData);
 
     u.send(
       `You buy ${foundItem.name} from ${foundVendorName} ` +
         `for ${foundItem.price} ${fundsData.currency}. ` +
-        `(Remaining: ${deductData.balance} ${fundsData.currency})`
+        `(Remaining: ${deductData.balance} ${fundsData.currency})`,
     );
-  }
+  },
 });
 
 addCmd({
@@ -394,9 +390,9 @@ addCmd({
 
     const roomItems = await u.db.search({ location: roomId });
     const vendors = roomItems.filter(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
-        ((i.state as any).vendor || (i.state as any).dnd_vendor)
+        ((i.state as any).vendor || (i.state as any).dnd_vendor),
     );
     if (vendors.length === 0) {
       u.send("There are no vendors here to sell to.");
@@ -405,9 +401,9 @@ addCmd({
 
     const playerItems = await u.db.search({ location: u.me.id });
     const itemToSell = playerItems.find(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
-        i.name?.toLowerCase() === itemName.toLowerCase()
+        i.name?.toLowerCase() === itemName.toLowerCase(),
     );
 
     if (!itemToSell) {
@@ -419,7 +415,7 @@ addCmd({
       actorId: u.me.id,
       itemId: itemToSell.id,
       equipped: false,
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:check_equipped", checkEquipped);
 
@@ -432,10 +428,9 @@ addCmd({
     let originalPrice = 0;
     // Check if vendor lists it first
     for (const v of vendors) {
-      const vState =
-        (v.state as any).vendor || (v.state as any).dnd_vendor;
+      const vState = (v.state as any).vendor || (v.state as any).dnd_vendor;
       const match = vState.inventory?.find(
-        (i: any) => i.name.toLowerCase() === itemToSell.name?.toLowerCase()
+        (i: any) => i.name.toLowerCase() === itemToSell.name?.toLowerCase(),
       );
       if (match) {
         originalPrice = match.price;
@@ -447,7 +442,7 @@ addCmd({
       const priceData = {
         item: itemToSell,
         price: 10,
-        db: u.db
+        db: u.db,
       };
       await gameHooks.emit("vendor:get_item_price", priceData);
       originalPrice = priceData.price;
@@ -461,7 +456,7 @@ addCmd({
       success: false,
       currency: "gp",
       balance: 0,
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:add_funds", refundData);
 
@@ -475,14 +470,15 @@ addCmd({
     u.send(
       `You sell ${itemToSell.name} to ${vendors[0].name} ` +
         `for ${sellPrice} ${refundData.currency}. ` +
-        `(New Total: ${refundData.balance} ${refundData.currency})`
+        `(New Total: ${refundData.balance} ${refundData.currency})`,
     );
-  }
+  },
 });
 
 addCmd({
   name: "+vendor/stock",
-  pattern: /^\+vendor\/stock\s+([^=]+)\s*=\s*([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?/i,
+  pattern:
+    /^\+vendor\/stock\s+([^=]+)\s*=\s*([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?/i,
   lock: "connected",
   category: "Vendor",
   help: `+vendor/stock <vendor>=<item>[/<price>[/<stock>]]
@@ -502,10 +498,10 @@ Sets optionally price and stock. Default stock is infinite.`,
     }
     const roomItems = await u.db.search({ location: roomId });
     const vendor = roomItems.find(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
         ((i.state as any).vendor || (i.state as any).dnd_vendor) &&
-        i.name?.toLowerCase() === vendorName.toLowerCase()
+        i.name?.toLowerCase() === vendorName.toLowerCase(),
     );
 
     if (!vendor) {
@@ -525,9 +521,9 @@ Sets optionally price and stock. Default stock is infinite.`,
 
     const playerItems = await u.db.search({ location: u.me.id });
     const item = playerItems.find(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
-        i.name?.toLowerCase() === itemRef.toLowerCase()
+        i.name?.toLowerCase() === itemRef.toLowerCase(),
     );
 
     if (!item) {
@@ -539,7 +535,7 @@ Sets optionally price and stock. Default stock is infinite.`,
       actorId: u.me.id,
       itemId: item.id,
       equipped: false,
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:check_equipped", checkEquipped);
     if (checkEquipped.equipped) {
@@ -587,16 +583,16 @@ Sets optionally price and stock. Default stock is infinite.`,
       itemId: item.id,
       price,
       stock,
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:stocked", stockData);
 
     u.send(
       `Stocked ${item.name} in ${vendor.name} ` +
         `(Price: ${price !== undefined ? price + " gp" : "default"}, ` +
-        `Stock: ${stock !== undefined ? stock : "infinite"}).`
+        `Stock: ${stock !== undefined ? stock : "infinite"}).`,
     );
-  }
+  },
 });
 
 addCmd({
@@ -618,10 +614,10 @@ Removes a physical stocked item from a vendor's inventory.`,
     }
     const roomItems = await u.db.search({ location: roomId });
     const vendor = roomItems.find(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
         ((i.state as any).vendor || (i.state as any).dnd_vendor) &&
-        i.name?.toLowerCase() === vendorName.toLowerCase()
+        i.name?.toLowerCase() === vendorName.toLowerCase(),
     );
 
     if (!vendor) {
@@ -641,9 +637,9 @@ Removes a physical stocked item from a vendor's inventory.`,
 
     const vendorItems = await u.db.search({ location: vendor.id });
     const item = vendorItems.find(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
-        i.name?.toLowerCase() === itemRef.toLowerCase()
+        i.name?.toLowerCase() === itemRef.toLowerCase(),
     );
 
     if (!item) {
@@ -658,15 +654,15 @@ Removes a physical stocked item from a vendor's inventory.`,
       actorId: u.me.id,
       vendorId: vendor.id,
       itemId: item.id,
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:removed", removeData);
 
     u.send(
       `Removed ${item.name} from ${vendor.name} and placed it ` +
-        `in your inventory.`
+        `in your inventory.`,
     );
-  }
+  },
 });
 
 addCmd({
@@ -691,10 +687,10 @@ Supported properties: price, stock, desc (or description), spec.`,
     }
     const roomItems = await u.db.search({ location: roomId });
     const vendor = roomItems.find(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
         ((i.state as any).vendor || (i.state as any).dnd_vendor) &&
-        i.name?.toLowerCase() === vendorName.toLowerCase()
+        i.name?.toLowerCase() === vendorName.toLowerCase(),
     );
 
     if (!vendor) {
@@ -714,9 +710,9 @@ Supported properties: price, stock, desc (or description), spec.`,
 
     const vendorItems = await u.db.search({ location: vendor.id });
     const item = vendorItems.find(
-      i =>
+      (i) =>
         i.flags.has("thing") &&
-        i.name?.toLowerCase() === itemRef.toLowerCase()
+        i.name?.toLowerCase() === itemRef.toLowerCase(),
     );
 
     if (!item) {
@@ -764,7 +760,7 @@ Supported properties: price, stock, desc (or description), spec.`,
       u.send(`Set spec of ${item.name} to "${value}".`);
     } else {
       u.send(
-        `Unknown property "${property}". Use: price, stock, desc, spec.`
+        `Unknown property "${property}". Use: price, stock, desc, spec.`,
       );
       return;
     }
@@ -775,8 +771,8 @@ Supported properties: price, stock, desc (or description), spec.`,
       itemId: item.id,
       property,
       value,
-      db: u.db
+      db: u.db,
     };
     await gameHooks.emit("vendor:set", setData);
-  }
+  },
 });

@@ -9,12 +9,7 @@ import { allTitles, getTitle } from "../core/titles.ts";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
 import { awardRenown } from "../core/renown.ts";
 import { divider, footer, header } from "../core/format.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") ||
-    u.me.flags.has("wizard") ||
-    u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 addCmd({
   name: "+title",
@@ -40,14 +35,18 @@ EXAMPLES
 SEE ALSO: +help npc, +help renown, +help sheet`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- catalog list --------------------------------------------------
     if (sw === "list") {
       const lines: string[] = [header("Title Catalog")];
       for (const t of allTitles()) {
-        lines.push(`  %ch${t.name.padEnd(24)}%cn  [${t.slug}]  +${t.reward.amount} ${t.reward.track}`);
+        lines.push(
+          `  %ch${
+            t.name.padEnd(24)
+          }%cn  [${t.slug}]  +${t.reward.amount} ${t.reward.track}`,
+        );
       }
       lines.push(footer());
       u.send(lines.join("%r"));
@@ -56,9 +55,15 @@ SEE ALSO: +help npc, +help renown, +help sheet`,
 
     // -- info on one title --------------------------------------------
     if (sw === "info") {
-      if (!arg) { u.send("Usage: +title/info <slug>"); return; }
+      if (!arg) {
+        u.send("Usage: +title/info <slug>");
+        return;
+      }
       const t = getTitle(arg);
-      if (!t) { u.send(`Unknown title: ${arg}`); return; }
+      if (!t) {
+        u.send(`Unknown title: ${arg}`);
+        return;
+      }
       const lines: string[] = [
         header(`Title: ${t.name}`),
         `  Slug:    ${t.slug}`,
@@ -77,14 +82,20 @@ SEE ALSO: +help npc, +help renown, +help sheet`,
       let label: string;
       if (arg) {
         const tgt = await u.util.target(u.me, arg, true);
-        if (!tgt) { u.send(`Target not found: ${arg}`); return; }
+        if (!tgt) {
+          u.send(`Target not found: ${arg}`);
+          return;
+        }
         char = await findByPlayer(tgt.id);
         label = u.util.displayName(tgt, u.me);
       } else {
         char = await findByPlayer(u.me.id);
         label = u.util.displayName(u.me, u.me);
       }
-      if (!char) { u.send("No character on file."); return; }
+      if (!char) {
+        u.send("No character on file.");
+        return;
+      }
 
       const titles = char.titles ?? [];
       const lines: string[] = [header(`Titles -- ${label}`)];
@@ -93,7 +104,10 @@ SEE ALSO: +help npc, +help renown, +help sheet`,
       } else {
         for (const slug of titles) {
           const t = getTitle(slug);
-          if (!t) { lines.push(`  %cy(unknown title: ${slug})%cn`); continue; }
+          if (!t) {
+            lines.push(`  %cy(unknown title: ${slug})%cn`);
+            continue;
+          }
           lines.push(`  %ch${t.name}%cn  [${slug}]`);
           lines.push(`    ${t.description}`);
         }
@@ -105,34 +119,66 @@ SEE ALSO: +help npc, +help renown, +help sheet`,
 
     // -- staff: award / revoke ----------------------------------------
     if (sw === "award" || sw === "revoke") {
-      if (!isStaff(u)) { u.send("Permission denied."); return; }
+      if (!isStaff(u)) {
+        u.send("Permission denied.");
+        return;
+      }
       const eq = arg.indexOf("=");
-      if (eq < 0) { u.send(`Usage: +title/${sw} <target>=<slug>`); return; }
+      if (eq < 0) {
+        u.send(`Usage: +title/${sw} <target>=<slug>`);
+        return;
+      }
       const name = arg.slice(0, eq).trim();
       const slug = arg.slice(eq + 1).trim().toLowerCase();
-      if (!name || !slug) { u.send(`Usage: +title/${sw} <target>=<slug>`); return; }
+      if (!name || !slug) {
+        u.send(`Usage: +title/${sw} <target>=<slug>`);
+        return;
+      }
       const tgt = await u.util.target(u.me, name, true);
-      if (!tgt) { u.send(`Target not found: ${name}`); return; }
+      if (!tgt) {
+        u.send(`Target not found: ${name}`);
+        return;
+      }
       const char = await findByPlayer(tgt.id);
-      if (!char) { u.send("Target has no character on file."); return; }
+      if (!char) {
+        u.send("Target has no character on file.");
+        return;
+      }
       const def = getTitle(slug);
-      if (!def) { u.send(`Unknown title: ${slug}`); return; }
+      if (!def) {
+        u.send(`Unknown title: ${slug}`);
+        return;
+      }
 
       const titles = char.titles ?? [];
       const has = titles.includes(slug);
       if (sw === "award") {
-        if (has) { u.send(`${u.util.displayName(tgt, u.me)} already holds ${def.name}.`); return; }
+        if (has) {
+          u.send(`${u.util.displayName(tgt, u.me)} already holds ${def.name}.`);
+          return;
+        }
         char.titles = [...titles, slug];
         awardRenown(char, def.reward.track, def.reward.amount);
         await saveChar(char);
-        u.send(`%cgGranted %ch${def.name}%cn%cg to ${u.util.displayName(tgt, u.me)} (+${def.reward.amount} ${def.reward.track}).%cn`);
+        u.send(
+          `%cgGranted %ch${def.name}%cn%cg to ${
+            u.util.displayName(tgt, u.me)
+          } (+${def.reward.amount} ${def.reward.track}).%cn`,
+        );
         return;
       }
       // revoke
-      if (!has) { u.send(`${u.util.displayName(tgt, u.me)} does not hold ${def.name}.`); return; }
+      if (!has) {
+        u.send(`${u.util.displayName(tgt, u.me)} does not hold ${def.name}.`);
+        return;
+      }
       char.titles = titles.filter((s) => s !== slug);
       await saveChar(char);
-      u.send(`%cyRevoked ${def.name} from ${u.util.displayName(tgt, u.me)} (renown not refunded).%cn`);
+      u.send(
+        `%cyRevoked ${def.name} from ${
+          u.util.displayName(tgt, u.me)
+        } (renown not refunded).%cn`,
+      );
       return;
     }
 

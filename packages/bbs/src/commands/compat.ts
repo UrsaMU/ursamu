@@ -4,14 +4,11 @@
  */
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import {
-  getAllBoards,
-  findBoard,
-} from "../query.ts";
+import { findBoard, getAllBoards } from "../query.ts";
 import { canRead } from "../permissions.ts";
 import { getUnreadCount, isMember } from "../tracking.ts";
-import { header, divider, footer } from "../display.ts";
-import { BBS_VERSION, BBS_CODENAME } from "../version.ts";
+import { divider, footer, header } from "../display.ts";
+import { BBS_CODENAME, BBS_VERSION } from "../version.ts";
 import { boards } from "../db.ts";
 import { isStaff } from "../permissions.ts";
 import { collectUnreadRows } from "../unread-list.ts";
@@ -38,7 +35,7 @@ Examples:
     const lines = [
       header("BBS Unread"),
       "  " + "Msg".padEnd(10) + "Subject".padEnd(36) +
-        "Posted".padEnd(10) + "By",
+      "Posted".padEnd(10) + "By",
       divider(),
       ...rows,
       footer(),
@@ -61,7 +58,7 @@ Examples:
     const lines = [
       header("BBS Scan"),
       "  " + "#".padStart(3) + "  " +
-        "Board".padEnd(28) + "Unread",
+      "Board".padEnd(28) + "Unread",
       divider(),
     ];
     let any = false;
@@ -70,9 +67,7 @@ Examples:
       if (!isMember(u, board.num)) continue;
       const n = await getUnreadCount(u, board.num);
       any = true;
-      const mark = n > 0
-        ? `%ch%cy${String(n).padStart(4)}%cn`
-        : "   0";
+      const mark = n > 0 ? `%ch%cy${String(n).padStart(4)}%cn` : "   0";
       lines.push(
         `  ${String(board.num).padStart(3)}  ` +
           `%cc${board.title.padEnd(28).slice(0, 28)}%cn ` +
@@ -144,10 +139,10 @@ Examples:
       [
         header("BBS Colors"),
         "  Listing chrome uses game.layout " +
-          "header/divider/footer.",
+        "header/divider/footer.",
         "  Set templates in config under game.layout.",
         "  Per-player Myrddin +bbcolor themes are not " +
-          "ported;",
+        "ported;",
         "  board text uses standard %c codes in posts.",
         divider(),
         "  SEE ALSO: +help bbs, game.layout (mush)",

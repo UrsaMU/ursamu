@@ -22,12 +22,25 @@ describe("pickWielded", () => {
   });
 
   it("rejects /melee when only an unwielded sword is carried", () => {
-    const a = actor([item("sword", { kind: "weapon", weaponType: "melee", damage: 2, damageType: "L" })]);
+    const a = actor([
+      item("sword", {
+        kind: "weapon",
+        weaponType: "melee",
+        damage: 2,
+        damageType: "L",
+      }),
+    ]);
     assertEquals(pickWielded(a, "melee"), undefined);
   });
 
   it("returns the wielded melee weapon and exposes damage/damageType", () => {
-    const sword = item("sword", { kind: "weapon", weaponType: "melee", damage: 3, damageType: "L", wielded: true });
+    const sword = item("sword", {
+      kind: "weapon",
+      weaponType: "melee",
+      damage: 3,
+      damageType: "L",
+      wielded: true,
+    });
     const a = actor([sword]);
     const found = pickWielded(a, "melee");
     assert(found);
@@ -37,22 +50,46 @@ describe("pickWielded", () => {
 
   it("picks the first wielded weapon when multiple match", () => {
     const a = actor([
-      item("axe",   { kind: "weapon", weaponType: "melee", damage: 2, damageType: "L", wielded: true }),
-      item("knife", { kind: "weapon", weaponType: "melee", damage: 1, damageType: "L", wielded: true }),
+      item("axe", {
+        kind: "weapon",
+        weaponType: "melee",
+        damage: 2,
+        damageType: "L",
+        wielded: true,
+      }),
+      item("knife", {
+        kind: "weapon",
+        weaponType: "melee",
+        damage: 1,
+        damageType: "L",
+        wielded: true,
+      }),
     ]);
     const found = pickWielded(a, "melee");
     assertEquals(found?.name, "axe");
   });
 
   it("type mismatch: /firearms is rejected when only melee is wielded", () => {
-    const a = actor([item("sword", { kind: "weapon", weaponType: "melee", damage: 2, damageType: "L", wielded: true })]);
+    const a = actor([
+      item("sword", {
+        kind: "weapon",
+        weaponType: "melee",
+        damage: 2,
+        damageType: "L",
+        wielded: true,
+      }),
+    ]);
     assertEquals(pickWielded(a, "firearms"), undefined);
   });
 
   it("propagates silver flag", () => {
     const silverBlade = item("silver dagger", {
-      kind: "weapon", weaponType: "melee", damage: 2, damageType: "L",
-      wielded: true, silver: true,
+      kind: "weapon",
+      weaponType: "melee",
+      damage: 2,
+      damageType: "L",
+      wielded: true,
+      silver: true,
     });
     const a = actor([silverBlade]);
     const found = pickWielded(a, "melee");

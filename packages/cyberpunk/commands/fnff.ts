@@ -5,22 +5,44 @@
 import { addCmd } from "@ursamu/mush";
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter } from "../db/schemas.ts";
-import { resolveAttack, effectiveSP, ablateArmorState, facedownTotal } from "../engine/combat.ts";
+import {
+  ablateArmorState,
+  effectiveSP,
+  facedownTotal,
+  resolveAttack,
+} from "../engine/combat.ts";
 import { rollD10Critical } from "../engine/dice.ts";
 import { applyDamageToChar } from "../engine/character.ts";
 import { getWeapon } from "../data/weapons.ts";
 import {
+  addLocationEffect,
   CALLED_SHOT_EFFECT,
   CALLED_SHOT_NARRATIVE,
-  addLocationEffect,
   type CalledShotLocation,
 } from "../engine/fnff.ts";
 import { MAX_LOCATION_EFFECTS } from "../engine/validation.ts";
 import { emitAttackResolved } from "../engine/emitters.ts";
-import { div, lbl, val, acc, dim, bad, ylw, ARR, ERR, OK, row, tbl } from "./chargen.ts";
+import {
+  acc,
+  ARR,
+  bad,
+  dim,
+  div,
+  ERR,
+  lbl,
+  OK,
+  row,
+  tbl,
+  val,
+  ylw,
+} from "./chargen.ts";
 
 const rv = (n: number) => val(String(n));
-const rc = (label: string, width: number) => ({ label, width, align: "right" as const });
+const rc = (label: string, width: number) => ({
+  label,
+  width,
+  align: "right" as const,
+});
 
 // -- +attack/called -------------------------------------------------------------
 
@@ -29,7 +51,8 @@ addCmd({
   pattern: /^\+attack\/called\s+(\S+)\/(\S+)(?:\s+with\s+(\S+))?$/i,
   lock: "connected",
   category: "Cyberpunk RED",
-  help: `+attack/called <target>/<location> [with <weapon>]  -- Called shot (FNFF).
+  help:
+    `+attack/called <target>/<location> [with <weapon>]  -- Called shot (FNFF).
 
 -8 attack penalty. On hit, applies a location-specific debuff for the scene.
 
@@ -45,29 +68,40 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     const targetName = u.util.stripSubs(u.cmd.args[0]).trim();
-    const location   = u.util.stripSubs(u.cmd.args[1]).trim().toLowerCase() as CalledShotLocation;
+    const location = u.util.stripSubs(u.cmd.args[1]).trim()
+      .toLowerCase() as CalledShotLocation;
     const weaponName = u.util.stripSubs(u.cmd.args[2] ?? "").trim();
 
     if (!CALLED_SHOT_EFFECT[location]) {
-      u.send(`${ERR}Unknown location ${val(location)}. Valid: ${acc("arm")}, ${acc("leg")}, ${acc("hand")}, ${acc("eye")}`);
+      u.send(
+        `${ERR}Unknown location ${val(location)}. Valid: ${acc("arm")}, ${
+          acc("leg")
+        }, ${acc("hand")}, ${acc("eye")}`,
+      );
       return;
     }
     const target = await u.util.target(u.me, targetName || "", false);
-    if (!target) { u.send(`${ERR}No target ${val(targetName)} found nearby.`); return; }
+    if (!target) {
+      u.send(`${ERR}No target ${val(targetName)} found nearby.`);
+      return;
+    }
 
-    const targetCpr  = target.state.cpr as ICPRCharacter | undefined;
-    const weapon     = weaponName ? getWeapon(weaponName) : null;
+    const targetCpr = target.state.cpr as ICPRCharacter | undefined;
+    const weapon = weaponName ? getWeapon(weaponName) : null;
     const defenderSP = targetCpr ? effectiveSP(targetCpr, "body") : 0;
 
     const result = resolveAttack({
-      attackerStat:  cpr.stats.ref,
+      attackerStat: cpr.stats.ref,
       attackerSkill: cpr.skills[weapon?.skill ?? "handgun"] ?? 0,
-      aimed:         true,
-      damageDice:    weapon?.damageDice ?? 2,
-      defenderStat:  targetCpr?.stats.dex ?? 5,
+      aimed: true,
+      damageDice: weapon?.damageDice ?? 2,
+      defenderStat: targetCpr?.stats.dex ?? 5,
       defenderSkill: targetCpr?.skills["evasion"] ?? 0,
     }, defenderSP);
 
@@ -77,13 +111,28 @@ Examples:
     const csResult = result.hit ? acc("HIT!") : bad("MISS");
     const lines = [
       div(),
-      `  ${lbl("CALLED SHOT")}  ${val(atkName)} ${ARR}${val(defName)} / ${acc(location.toUpperCase())}`,
+      `  ${lbl("CALLED SHOT")}  ${val(atkName)} ${ARR}${val(defName)} / ${
+        acc(location.toUpperCase())
+      }`,
       ...tbl(
-        [rc("ROLL", 6), rc("TOTAL", 6), rc("DEFENSE", 7), rc("RESULT", 14), rc("NET", 5)],
-        [[rv(result.attackRoll), rv(result.attackTotal), rv(result.defenseTotal), csResult,
-          result.hit ? rv(result.netDamage) : ""]],
+        [
+          rc("ROLL", 6),
+          rc("TOTAL", 6),
+          rc("DEFENSE", 7),
+          rc("RESULT", 14),
+          rc("NET", 5),
+        ],
+        [[
+          rv(result.attackRoll),
+          rv(result.attackTotal),
+          rv(result.defenseTotal),
+          csResult,
+          result.hit ? rv(result.netDamage) : "",
+        ]],
       ),
-      ...(result.hit ? [`  ${ARR}${dim(CALLED_SHOT_NARRATIVE[location])}`] : []),
+      ...(result.hit
+        ? [`  ${ARR}${dim(CALLED_SHOT_NARRATIVE[location])}`]
+        : []),
       div(),
     ];
     const msg = lines.join("\r\n");
@@ -94,10 +143,16 @@ Examples:
       await applyCalledShot(u, target, targetCpr, location, result.netDamage);
     }
     await emitAttackResolved({
-      attackerId: u.me.id, attackerName: atkName,
-      defenderId: target.id, defenderName: defName,
-      hit: result.hit, roll: result.attackRoll, dv: result.defenseTotal,
-      damage: result.netDamage, armorSp: defenderSP, location: "body",
+      attackerId: u.me.id,
+      attackerName: atkName,
+      defenderId: target.id,
+      defenderName: defName,
+      hit: result.hit,
+      roll: result.attackRoll,
+      dv: result.defenseTotal,
+      damage: result.netDamage,
+      armorSp: defenderSP,
+      location: "body",
       critical: result.isCritical,
     });
   },
@@ -114,14 +169,22 @@ async function applyCalledShot(
   const updates: Record<string, unknown> = {};
 
   if (netDamage > 0) {
-    const { char: updated, newWoundState } = applyDamageToChar(targetCpr, netDamage);
-    updates["state.cpr.hp"]         = updated.hp;
+    const { char: updated, newWoundState } = applyDamageToChar(
+      targetCpr,
+      netDamage,
+    );
+    updates["state.cpr.hp"] = updated.hp;
     updates["state.cpr.woundState"] = updated.woundState;
-    updates["state.cpr.armorBody"]  = ablateArmorState(targetCpr.armorBody);
+    updates["state.cpr.armorBody"] = ablateArmorState(targetCpr.armorBody);
     u.send([
       ...tbl(
         [rc("HP", 10), rc("STATUS", 10)],
-        [[`${rv(updated.hp.current)} ${dim("/")} ${dim(String(updated.hp.max))}`, val(newWoundState.toUpperCase())]],
+        [[
+          `${rv(updated.hp.current)} ${dim("/")} ${
+            dim(String(updated.hp.max))
+          }`,
+          val(newWoundState.toUpperCase()),
+        ]],
       ),
     ].join("\r\n"));
   }
@@ -155,13 +218,21 @@ Examples:
 
   exec: (u: IUrsamuSDK) => {
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     const area = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-    if (!area) { u.send(`${ERR}Specify the area being suppressed: ${val("+suppress <area>")}`); return; }
+    if (!area) {
+      u.send(
+        `${ERR}Specify the area being suppressed: ${val("+suppress <area>")}`,
+      );
+      return;
+    }
 
     const name = u.util.displayName(u.me, u.me);
-    const msg  = [
+    const msg = [
       div(),
       `  ${lbl("SUPPRESSIVE FIRE")}  ${val(name)}`,
       row("AREA", acc(area)),
@@ -192,7 +263,10 @@ Examples:
 
   exec: async (u: IUrsamuSDK) => {
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     const targetName = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
     const myName = u.util.displayName(u.me, u.me);
@@ -201,7 +275,12 @@ Examples:
 
     const myLine = [
       `  ${lbl("FACEDOWN")}  ${val(myName)}`,
-      row("ROLL", `${dim(`COOL(${cpr.stats.cool})`)} + ${dim(`REP(${cpr.reputation})`)} + ${dim(`d10(${myBase})`)} = ${val(myTotal)}`),
+      row(
+        "ROLL",
+        `${dim(`COOL(${cpr.stats.cool})`)} + ${
+          dim(`REP(${cpr.reputation})`)
+        } + ${dim(`d10(${myBase})`)} = ${val(myTotal)}`,
+      ),
     ];
 
     if (!targetName) {
@@ -210,7 +289,10 @@ Examples:
     }
 
     const target = await u.util.target(u.me, targetName || "", true);
-    if (!target) { u.send(`${ERR}No target ${val(targetName)} found.`); return; }
+    if (!target) {
+      u.send(`${ERR}No target ${val(targetName)} found.`);
+      return;
+    }
 
     const targetCpr = target.state.cpr as ICPRCharacter | undefined;
     const defName = u.util.displayName(target, u.me);
@@ -219,14 +301,27 @@ Examples:
     let defTotal: number;
     let defLine: string;
     if (targetCpr) {
-      defTotal = facedownTotal(targetCpr.stats.cool, targetCpr.reputation, defRoll);
-      defLine = row("ROLL", `${dim(`COOL(${targetCpr.stats.cool})`)} + ${dim(`REP(${targetCpr.reputation})`)} + ${dim(`d10(${defBase})`)} = ${val(defTotal)}`);
+      defTotal = facedownTotal(
+        targetCpr.stats.cool,
+        targetCpr.reputation,
+        defRoll,
+      );
+      defLine = row(
+        "ROLL",
+        `${dim(`COOL(${targetCpr.stats.cool})`)} + ${
+          dim(`REP(${targetCpr.reputation})`)
+        } + ${dim(`d10(${defBase})`)} = ${val(defTotal)}`,
+      );
     } else {
       defTotal = defRoll;
       defLine = row("ROLL", `${dim(`d10(${defBase})`)} = ${val(defTotal)}`);
     }
 
-    const winner = myTotal > defTotal ? myName : myTotal < defTotal ? defName : "TIE";
+    const winner = myTotal > defTotal
+      ? myName
+      : myTotal < defTotal
+      ? defName
+      : "TIE";
     const resultLine = myTotal === defTotal
       ? `  ${dim("Result:")} ${ylw("TIE")}`
       : `  ${dim("Result:")} ${OK}${val(winner)} ${dim("wins the facedown!")}`;

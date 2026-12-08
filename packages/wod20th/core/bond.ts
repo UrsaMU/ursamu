@@ -96,7 +96,9 @@ export function weakenBond(
   };
 }
 
-export function listBonds(char: IWoDChar): Array<{ id: string; level: number }> {
+export function listBonds(
+  char: IWoDChar,
+): Array<{ id: string; level: number }> {
   const b = char.bonds ?? {};
   return Object.entries(b)
     .filter(([, v]) => typeof v === "number" && v > 0)

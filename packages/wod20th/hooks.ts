@@ -2,23 +2,23 @@
 // Other plugins (jobs, bbs, Discord) subscribe here; zero coupling to chargen internals.
 import { gameHooks } from "@ursamu/ursamu";
 import type {
-  ChargenStartedEvent,
-  ChargenStepEvent,
-  ChargenSubmittedEvent,
+  CharCreatedEvent,
   ChargenApprovedEvent,
   ChargenDeniedEvent,
   ChargenResetEvent,
-  SheetViewedEvent,
-  StatChangedEvent,
-  CharCreatedEvent,
+  ChargenStartedEvent,
+  ChargenStepEvent,
+  ChargenSubmittedEvent,
   CharUpdatedEvent,
+  FormChangedEvent,
   HealthChangedEvent,
   PoolChangedEvent,
-  FormChangedEvent,
+  RankAdvancedEvent,
   RenownAwardedEvent,
   RenownLostEvent,
-  RankAdvancedEvent,
+  SheetViewedEvent,
   SplatId,
+  StatChangedEvent,
 } from "./core/types.ts";
 
 /** Payload for wod20th:rite-learned. */
@@ -41,12 +41,12 @@ export interface RiteCastEvent {
 
 /** Payload for wod20th:frenzy-* events. */
 export interface FrenzyEvent {
-  actorId: string;     // who triggered the change (self for /check, staff for /calm /force)
-  targetId: string;    // whose state changed
+  actorId: string; // who triggered the change (self for /check, staff for /calm /force)
+  targetId: string; // whose state changed
   charId: string;
   state: "berserk" | "fox" | null;
-  trigger?: string;    // FRENZY_TRIGGERS key, when applicable
-  until: number;       // epoch ms; 0 = indefinite or cleared
+  trigger?: string; // FRENZY_TRIGGERS key, when applicable
+  until: number; // epoch ms; 0 = indefinite or cleared
 }
 
 // GameHookMap augmentation lives in game-hooks-augment.ts
@@ -54,29 +54,29 @@ export interface FrenzyEvent {
 
 /** Payload for wod20th:init-rolled. */
 export interface InitRolledEvent {
-  charId:   string;
+  charId: string;
   playerId: string;
-  total:    number;
+  total: number;
 }
 
 /** Payload for wod20th:vote-cast. */
 export interface VoteCastEvent {
-  voterId:     string;
+  voterId: string;
   voterCharId: string;
-  voteeId:     string;
+  voteeId: string;
   voteeCharId: string;
-  amount:      number;
-  reason:      string;
-  ts:          number;
-  xpEntryId:   string;
+  amount: number;
+  reason: string;
+  ts: number;
+  xpEntryId: string;
 }
 
 /** Payload for wod20th:xp-spent. */
 export interface XpSpentEvent {
   playerId: string;
-  charId:   string;
-  trait:    string;
-  cost:     number;
+  charId: string;
+  trait: string;
+  cost: number;
   newRating?: number;
 }
 
@@ -120,14 +120,14 @@ export interface FetishReleasedEvent {
 export interface CombatAttackEvent {
   attackerId: string;
   defenderId: string;
-  result:     import("./core/combat.ts").IAttackResult;
+  result: import("./core/combat.ts").IAttackResult;
 }
 
 export interface SteppedSidewaysEvent {
   playerId: string;
-  charId:   string;
-  outcome:  "entered" | "exited" | "failed" | "botched";
-  roll:     import("./core/dice.ts").IDiceRoll;
+  charId: string;
+  outcome: "entered" | "exited" | "failed" | "botched";
+  roll: import("./core/dice.ts").IDiceRoll;
 }
 
 export function emitSteppedSideways(e: SteppedSidewaysEvent): void {
@@ -136,11 +136,20 @@ export function emitSteppedSideways(e: SteppedSidewaysEvent): void {
 
 // -- Typed emit helpers -- call these instead of gameHooks.emit() directly ----
 
-export function emitChargenStarted(playerId: string, charId: string, splat: SplatId): void {
+export function emitChargenStarted(
+  playerId: string,
+  charId: string,
+  splat: SplatId,
+): void {
   gameHooks.emit("wod20th:chargen:started", { playerId, charId, splat });
 }
 
-export function emitChargenStep(playerId: string, charId: string, splat: SplatId, step: number): void {
+export function emitChargenStep(
+  playerId: string,
+  charId: string,
+  splat: SplatId,
+  step: number,
+): void {
   gameHooks.emit("wod20th:chargen:step", { playerId, charId, splat, step });
 }
 
@@ -168,11 +177,19 @@ export function emitStatChanged(e: StatChangedEvent): void {
   gameHooks.emit("wod20th:stat:changed", e);
 }
 
-export function emitCharCreated(playerId: string, charId: string, splat: SplatId): void {
+export function emitCharCreated(
+  playerId: string,
+  charId: string,
+  splat: SplatId,
+): void {
   gameHooks.emit("wod20th:char:created", { playerId, charId, splat });
 }
 
-export function emitCharUpdated(playerId: string, charId: string, changedFields: string[]): void {
+export function emitCharUpdated(
+  playerId: string,
+  charId: string,
+  changedFields: string[],
+): void {
   gameHooks.emit("wod20th:char:updated", { playerId, charId, changedFields });
 }
 

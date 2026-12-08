@@ -12,17 +12,15 @@
  * scatter and partial-radius targeting are a follow-up.
  */
 import { addCmd } from "@ursamu/mush";
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 import type { ICPRCharacter, IGearItem } from "../db/schemas.ts";
 import { getWeapon, type IWeaponDef } from "../data/weapons.ts";
 import { rollD10Critical } from "../engine/dice.ts";
 import { defaultAmmoForWeaponType } from "../data/ammo.ts";
-import { effectiveSP, ablateArmorState } from "../engine/combat.ts";
+import { ablateArmorState, effectiveSP } from "../engine/combat.ts";
 import { applyDamageToChar } from "../engine/character.ts";
-import { resolveGrenadeHit, resolveAoeSave } from "../engine/grenade.ts";
-import {
-  div, val, acc, bad, dim, ARR, ERR, OK, lbl, tbl,
-} from "./chargen.ts";
+import { resolveAoeSave, resolveGrenadeHit } from "../engine/grenade.ts";
+import { acc, ARR, bad, dim, div, ERR, lbl, OK, tbl, val } from "./chargen.ts";
 
 const RANGE_DV_NEAR = 13;
 
@@ -42,10 +40,16 @@ Examples:
   +throw flashbang=here`,
   exec: async (u: IUrsamuSDK) => {
     const item = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-    const tgt  = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-    if (!item || !tgt) { u.send(`${ERR}Usage: +throw <grenade>=<target>`); return; }
+    const tgt = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
+    if (!item || !tgt) {
+      u.send(`${ERR}Usage: +throw <grenade>=<target>`);
+      return;
+    }
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
     await throwGrenade(u, cpr, item, tgt);
   },
 });
@@ -58,27 +62,41 @@ addCmd({
   help: `+grenade <type>=<target>  -- Alias for +throw. See +help grenade.`,
   exec: async (u: IUrsamuSDK) => {
     const item = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-    const tgt  = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-    if (!item || !tgt) { u.send(`${ERR}Usage: +grenade <type>=<target>`); return; }
+    const tgt = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
+    if (!item || !tgt) {
+      u.send(`${ERR}Usage: +grenade <type>=<target>`);
+      return;
+    }
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
     await throwGrenade(u, cpr, item, tgt);
   },
 });
 
 async function throwGrenade(
-  u: IUrsamuSDK, cpr: ICPRCharacter, itemName: string, targetName: string,
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  itemName: string,
+  targetName: string,
 ): Promise<void> {
   const def = getWeapon(itemName);
   if (!def || !def.thrown) {
-    u.send(`${ERR}${val(itemName)} is not a throwable grenade.`); return;
+    u.send(`${ERR}${val(itemName)} is not a throwable grenade.`);
+    return;
   }
   const gear = cpr.gear ?? [];
-  const idx  = gear.findIndex((g: IGearItem) => g.name === def.name);
-  if (idx < 0) { u.send(`${ERR}You don't carry a ${val(def.name)}.`); return; }
+  const idx = gear.findIndex((g: IGearItem) => g.name === def.name);
+  if (idx < 0) {
+    u.send(`${ERR}You don't carry a ${val(def.name)}.`);
+    return;
+  }
 
   const roll = rollD10Critical();
-  const attackTotal = cpr.stats.dex + (cpr.skills?.["athletics"] ?? 0) + roll.total;
+  const attackTotal = cpr.stats.dex + (cpr.skills?.["athletics"] ?? 0) +
+    roll.total;
   const onTarget = attackTotal >= RANGE_DV_NEAR;
   const ammoType = defaultAmmoForWeaponType(def.type);
 
@@ -90,13 +108,19 @@ async function throwGrenade(
     div(),
     `  ${lbl("THROW")}  ${val(def.name)} ${ARR}${val(targetName)}`,
     `  ${lbl("ROLL")}   ${val(String(roll.total))}  ${lbl("TOTAL")} ` +
-      `${val(String(attackTotal))}  ${lbl("DV")} ${val(String(RANGE_DV_NEAR))}` +
-      `  ${lbl("AMMO")} ${acc(ammoType)}  ${lbl("R")} ${val((def.areaRadius ?? 5) + "m")}`,
+    `${val(String(attackTotal))}  ${lbl("DV")} ${val(String(RANGE_DV_NEAR))}` +
+    `  ${lbl("AMMO")} ${acc(ammoType)}  ${lbl("R")} ${
+      val((def.areaRadius ?? 5) + "m")
+    }`,
     `  ${lbl("RESULT")} ${onTarget ? acc("ON TARGET") : bad("SCATTER")}` +
-      (def.aoeSave
-        ? `  ${dim(`[${def.aoeSave.effect.toUpperCase()} DV${def.aoeSave.dv} ` +
-          `${def.aoeSave.stat.toUpperCase()}]`)}`
-        : ""),
+    (def.aoeSave
+      ? `  ${
+        dim(
+          `[${def.aoeSave.effect.toUpperCase()} DV${def.aoeSave.dv} ` +
+            `${def.aoeSave.stat.toUpperCase()}]`,
+        )
+      }`
+      : ""),
   ];
 
   const targets = await findCombatants(u);
@@ -106,16 +130,16 @@ async function throwGrenade(
     ...header,
     ...(rows.length
       ? tbl(
-          [
-            { label: "TARGET", width: 22 },
-            { label: "OUTCOME", width: 12 },
-            { label: "RAW", width: 6, align: "right" },
-            { label: "SP", width: 5, align: "right" },
-            { label: "NET", width: 5, align: "right" },
-            { label: "HP", width: 14 },
-          ],
-          rows,
-        )
+        [
+          { label: "TARGET", width: 22 },
+          { label: "OUTCOME", width: 12 },
+          { label: "RAW", width: 6, align: "right" },
+          { label: "SP", width: 5, align: "right" },
+          { label: "NET", width: 5, align: "right" },
+          { label: "HP", width: 14 },
+        ],
+        rows,
+      )
       : [`  ${dim("No combatants in area.")}`]),
     div(),
   ].join("\r\n"));
@@ -131,7 +155,10 @@ async function findCombatants(u: IUrsamuSDK): Promise<IDBObj[]> {
 }
 
 async function applyAoe(
-  u: IUrsamuSDK, def: IWeaponDef, ammoType: string, targets: IDBObj[],
+  u: IUrsamuSDK,
+  def: IWeaponDef,
+  ammoType: string,
+  targets: IDBObj[],
 ): Promise<string[][]> {
   const rows: string[][] = [];
   for (const t of targets) {
@@ -150,19 +177,31 @@ async function applyAoe(
 }
 
 function resolveSaveTarget(
-  tcpr: ICPRCharacter, def: IWeaponDef, name: string,
+  tcpr: ICPRCharacter,
+  def: IWeaponDef,
+  name: string,
 ): string[] {
   const stat = tcpr.stats[def.aoeSave!.stat] ?? 0;
   const save = resolveAoeSave({ saveStatValue: stat, saveDV: def.aoeSave!.dv });
   if (save.success) return [name, dim("SAVED"), "", "", "", ""];
   // Effect persistence is engine/effects.ts territory (other agent owns it).
-  return [name, bad(def.aoeSave!.effect.toUpperCase()), "", "", "",
-    dim(`r:${save.total}/${def.aoeSave!.dv}`)];
+  return [
+    name,
+    bad(def.aoeSave!.effect.toUpperCase()),
+    "",
+    "",
+    "",
+    dim(`r:${save.total}/${def.aoeSave!.dv}`),
+  ];
 }
 
 async function resolveDamageTarget(
-  u: IUrsamuSDK, t: IDBObj, tcpr: ICPRCharacter,
-  def: IWeaponDef, ammoType: string, name: string,
+  u: IUrsamuSDK,
+  t: IDBObj,
+  tcpr: ICPRCharacter,
+  def: IWeaponDef,
+  ammoType: string,
+  name: string,
 ): Promise<string[]> {
   const sp = effectiveSP(tcpr, "body");
   const hit = resolveGrenadeHit({
@@ -183,8 +222,11 @@ async function resolveDamageTarget(
     "state.cpr.armorBody": ablateArmorState(tcpr.armorBody),
   });
   return [
-    name, acc("HIT"),
-    String(hit.rawDamage), String(sp), String(hit.netDamage),
+    name,
+    acc("HIT"),
+    String(hit.rawDamage),
+    String(sp),
+    String(hit.netDamage),
     `${post.hp.current}/${post.hp.max}`,
   ];
 }

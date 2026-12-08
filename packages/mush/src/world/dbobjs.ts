@@ -1,20 +1,39 @@
 import { DBO } from "@ursamu/core";
-import type { IDBOBJ, IDBObj, IAttribute } from "./types.ts";
+import type { IAttribute, IDBOBJ, IDBObj } from "./types.ts";
 import { flags } from "./flags.ts";
 
 // Namespace names match the existing engine KV layout for data compatibility.
-export const dbojs: DBO<IDBOBJ>      = new DBO<IDBOBJ>("server.db");
-export const counters: DBO<{ id: string; value: number }>   = new DBO<{ id: string; value: number }>("server.counters");
-export const chans: DBO<Record<string, unknown> & { id: string; name: string }>      = new DBO<Record<string, unknown> & { id: string; name: string }>("server.chans");
-export const texts: DBO<{ id: string; content: string }>      = new DBO<{ id: string; content: string }>("server.texts");
+export const dbojs: DBO<IDBOBJ> = new DBO<IDBOBJ>("server.db");
+export const counters: DBO<{ id: string; value: number }> = new DBO<
+  { id: string; value: number }
+>("server.counters");
+export const chans: DBO<
+  Record<string, unknown> & { id: string; name: string }
+> = new DBO<Record<string, unknown> & { id: string; name: string }>(
+  "server.chans",
+);
+export const texts: DBO<{ id: string; content: string }> = new DBO<
+  { id: string; content: string }
+>("server.texts");
 // deno-lint-ignore no-explicit-any
-export const scenes: DBO<any & { id: string }>      = new DBO<any & { id: string }>("server.scenes");
+export const scenes: DBO<any & { id: string }> = new DBO<any & { id: string }>(
+  "server.scenes",
+);
 // deno-lint-ignore no-explicit-any
-export const chanHistory: DBO<any & { id: string }>     = new DBO<any & { id: string }>("server.chan_history");
-export const zoneMemberships: DBO<{ id: string } & Record<string, unknown>> = new DBO<{ id: string } & Record<string, unknown>>("server.zones");
-export const userFuncs: DBO<{ id: string; name: string; code: string; owner: string }>       = new DBO<{ id: string; name: string; code: string; owner: string }>("server.userfuncs");
-export const serverTags: DBO<{ id: string } & Record<string, unknown>>      = new DBO<{ id: string } & Record<string, unknown>>("server.tags");
-export const playerTags: DBO<{ id: string } & Record<string, unknown>>      = new DBO<{ id: string } & Record<string, unknown>>("server.ltags");
+export const chanHistory: DBO<any & { id: string }> = new DBO<
+  any & { id: string }
+>("server.chan_history");
+export const zoneMemberships: DBO<{ id: string } & Record<string, unknown>> =
+  new DBO<{ id: string } & Record<string, unknown>>("server.zones");
+export const userFuncs: DBO<
+  { id: string; name: string; code: string; owner: string }
+> = new DBO<{ id: string; name: string; code: string; owner: string }>(
+  "server.userfuncs",
+);
+export const serverTags: DBO<{ id: string } & Record<string, unknown>> =
+  new DBO<{ id: string } & Record<string, unknown>>("server.tags");
+export const playerTags: DBO<{ id: string } & Record<string, unknown>> =
+  new DBO<{ id: string } & Record<string, unknown>>("server.ltags");
 
 /** Get the next numeric object ID from the counters collection. */
 async function getNextId(name: string): Promise<string> {

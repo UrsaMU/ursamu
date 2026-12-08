@@ -1,11 +1,11 @@
-import { addCmd, type IUrsamuSDK, header, divider, footer } from "@ursamu/mush";
+import { addCmd, divider, footer, header, type IUrsamuSDK } from "@ursamu/mush";
 import {
-  type DndAbility,
-  type DndSkill,
   DND_ABILITIES,
   DND_SKILLS,
+  type DndAbility,
+  type DndSkill,
   getAbilityMod,
-  migrateSheet
+  migrateSheet,
 } from "../stats/dnd_sheet.ts";
 import { recalculateAndSaveAC } from "./inventory.ts";
 
@@ -35,7 +35,7 @@ export function initCgState(): DndCgState {
       constitution: 8,
       intelligence: 8,
       wisdom: 8,
-      charisma: 8
+      charisma: 8,
     },
     abilityIncreases: {
       strength: 0,
@@ -43,13 +43,13 @@ export function initCgState(): DndCgState {
       constitution: 0,
       intelligence: 0,
       wisdom: 0,
-      charisma: 0
+      charisma: 0,
     },
     chosenSkills: [],
     chosenSpells: [],
     chosenFeats: [],
     startingGear: "equipment",
-    chosenGearOptions: []
+    chosenGearOptions: [],
   };
 }
 
@@ -714,7 +714,6 @@ export const CLASS_METADATA: Record<string, ClassData> = {
   },
 };
 
-
 // D&D 2024 Backgrounds metadata
 export interface BackgroundData {
   skills: DndSkill[];
@@ -725,39 +724,88 @@ export interface BackgroundData {
 export const BACKGROUND_METADATA: Record<string, BackgroundData> = {
   acolyte: {
     skills: ["insight", "religion"],
-    fixedIncreases: { strength: 0, dexterity: 0, constitution: 0, intelligence: 0, wisdom: 2, charisma: 1 },
-    feat: "Magic Initiate (Cleric)"
+    fixedIncreases: {
+      strength: 0,
+      dexterity: 0,
+      constitution: 0,
+      intelligence: 0,
+      wisdom: 2,
+      charisma: 1,
+    },
+    feat: "Magic Initiate (Cleric)",
   },
   soldier: {
     skills: ["athletics", "intimidation"],
-    fixedIncreases: { strength: 2, dexterity: 0, constitution: 1, intelligence: 0, wisdom: 0, charisma: 0 },
-    feat: "Savage Attacker"
+    fixedIncreases: {
+      strength: 2,
+      dexterity: 0,
+      constitution: 1,
+      intelligence: 0,
+      wisdom: 0,
+      charisma: 0,
+    },
+    feat: "Savage Attacker",
   },
   sage: {
     skills: ["arcana", "history"],
-    fixedIncreases: { strength: 0, dexterity: 0, constitution: 0, intelligence: 2, wisdom: 1, charisma: 0 },
-    feat: "Magic Initiate (Wizard)"
+    fixedIncreases: {
+      strength: 0,
+      dexterity: 0,
+      constitution: 0,
+      intelligence: 2,
+      wisdom: 1,
+      charisma: 0,
+    },
+    feat: "Magic Initiate (Wizard)",
   },
   criminal: {
     skills: ["deception", "stealth"],
-    fixedIncreases: { strength: 0, dexterity: 2, constitution: 1, intelligence: 0, wisdom: 0, charisma: 0 },
-    feat: "Alert"
+    fixedIncreases: {
+      strength: 0,
+      dexterity: 2,
+      constitution: 1,
+      intelligence: 0,
+      wisdom: 0,
+      charisma: 0,
+    },
+    feat: "Alert",
   },
   guide: {
     skills: ["stealth", "survival"],
-    fixedIncreases: { strength: 0, dexterity: 1, constitution: 0, intelligence: 0, wisdom: 2, charisma: 0 },
-    feat: "Skilled"
+    fixedIncreases: {
+      strength: 0,
+      dexterity: 1,
+      constitution: 0,
+      intelligence: 0,
+      wisdom: 2,
+      charisma: 0,
+    },
+    feat: "Skilled",
   },
   merchant: {
     skills: ["animal_handling", "persuasion"],
-    fixedIncreases: { strength: 0, dexterity: 0, constitution: 0, intelligence: 0, wisdom: 1, charisma: 2 },
-    feat: "Lucky"
-  }
+    fixedIncreases: {
+      strength: 0,
+      dexterity: 0,
+      constitution: 0,
+      intelligence: 0,
+      wisdom: 1,
+      charisma: 2,
+    },
+    feat: "Lucky",
+  },
 };
 
 // Point Buy cost table
 const POINT_BUY_COSTS: Record<number, number> = {
-  8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9
+  8: 0,
+  9: 1,
+  10: 2,
+  11: 3,
+  12: 4,
+  13: 5,
+  14: 7,
+  15: 9,
 };
 
 export const ORIGIN_FEATS = [
@@ -771,16 +819,22 @@ export const ORIGIN_FEATS = [
   "musician",
   "savage_attacker",
   "skilled",
-  "tough"
+  "tough",
 ];
 
-export function validateAbilityScores(abilities: Record<DndAbility, number>): { valid: boolean; error?: string } {
+export function validateAbilityScores(
+  abilities: Record<DndAbility, number>,
+): { valid: boolean; error?: string } {
   // Check if Point Buy
   let totalCost = 0;
   for (const ab of DND_ABILITIES) {
     const val = abilities[ab];
     if (val < 8 || val > 15) {
-      return { valid: false, error: `Ability scores under Point Buy must be between 8 and 15 (got ${ab}=${val}).` };
+      return {
+        valid: false,
+        error:
+          `Ability scores under Point Buy must be between 8 and 15 (got ${ab}=${val}).`,
+      };
     }
     totalCost += POINT_BUY_COSTS[val];
   }
@@ -791,11 +845,17 @@ export function validateAbilityScores(abilities: Record<DndAbility, number>): { 
 
   return {
     valid: false,
-    error: `Invalid ability scores. Must use exactly 27 Point Buy points (current cost: ${totalCost}/27).`
+    error:
+      `Invalid ability scores. Must use exactly 27 Point Buy points (current cost: ${totalCost}/27).`,
   };
 }
 
-export function getStageInstructions(u: IUrsamuSDK, name: string, state: DndCgState, feedback?: string): string {
+export function getStageInstructions(
+  u: IUrsamuSDK,
+  name: string,
+  state: DndCgState,
+  feedback?: string,
+): string {
   const fb = feedback ? `  ${feedback}\n\n` : "";
   if (state.stage === 1) {
     return `\n${header("CHARACTER CREATION: STAGE 1")}
@@ -817,8 +877,12 @@ When finished, type %ch+cg/next%cn to proceed.`;
     return `\n${header("CHARACTER CREATION: STAGE 2")}
 ${fb}  Step 2: Choose your Origin (Species and Background).
 
-  %cySpecies:%cn    ${state.species ? `%cg${state.species}%cn` : "(none chosen)"}
-  %cyBackground:%cn ${state.background ? `%cg${state.background}%cn` : "(none chosen)"}
+  %cySpecies:%cn    ${
+      state.species ? `%cg${state.species}%cn` : "(none chosen)"
+    }
+  %cyBackground:%cn ${
+      state.background ? `%cg${state.background}%cn` : "(none chosen)"
+    }
 
   To view available options, type:
     %ch+cg/list species%cn
@@ -839,7 +903,7 @@ When finished, type %ch+cg/next%cn to proceed.`;
       constitution: "CON",
       intelligence: "INT",
       wisdom: "WIS",
-      charisma: "CHA"
+      charisma: "CHA",
     };
 
     let totalCost = 0;
@@ -851,7 +915,9 @@ When finished, type %ch+cg/next%cn to proceed.`;
       const total = state.abilities[a] + state.abilityIncreases[a];
       const mod = getAbilityMod(total);
       const sign = mod >= 0 ? "+" : "";
-      return `  %cy${abShort[a]}%cn: ${total.toString().padStart(2)} (${sign}${mod})`;
+      return `  %cy${abShort[a]}%cn: ${
+        total.toString().padStart(2)
+      } (${sign}${mod})`;
     });
 
     const formattedRows: string[] = [];
@@ -887,7 +953,9 @@ When finished, type %ch+cg/next%cn to proceed to Skills.`;
 ${fb}  Step 4: Choose Skill Proficiencies.
 
   %cyBackground Skills (Auto):%cn %cg${bgSkills}%cn
-  %cyClass Options (${state.class}):%cn choose %cg${cls?.skillCount ?? 0}%cn from:
+  %cyClass Options (${state.class}):%cn choose %cg${
+      cls?.skillCount ?? 0
+    }%cn from:
     ${cls?.skillOptions.join(", ")}
 
   %cyChosen Skills:%cn %cg${chosenList}%cn
@@ -899,7 +967,9 @@ ${footer()}
 When finished, type %ch+cg/next%cn to proceed to Feats.`;
   }
 
-  const isCaster = state.class ? !!CLASS_METADATA[state.class.toLowerCase()]?.spellcasting : false;
+  const isCaster = state.class
+    ? !!CLASS_METADATA[state.class.toLowerCase()]?.spellcasting
+    : false;
   const gearStage = isCaster ? 7 : 6;
   const reviewStage = isCaster ? 8 : 7;
 
@@ -907,8 +977,12 @@ When finished, type %ch+cg/next%cn to proceed to Feats.`;
     const bg = BACKGROUND_METADATA[state.background.toLowerCase()];
     const maxFeats = state.species.toLowerCase() === "human" ? 2 : 1;
     const defaultFeat = bg?.feat || "None";
-    const chosenList = state.chosenFeats.length > 0 
-      ? state.chosenFeats.map(f => f.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")).join(", ")
+    const chosenList = state.chosenFeats.length > 0
+      ? state.chosenFeats.map((f) =>
+        f.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(
+          " ",
+        )
+      ).join(", ")
       : `${defaultFeat} (default)`;
 
     return `\n${header("CHARACTER CREATION: STAGE 5")}
@@ -931,24 +1005,22 @@ When finished, type %ch+cg/next%cn to proceed.`;
     if (isCaster) {
       const cls = CLASS_METADATA[state.class.toLowerCase()];
       const spellcasting = cls?.spellcasting;
-      const cantripList =
-        spellcasting?.cantripOptions
-          .map((c) =>
-            c
-              .split("_")
-              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-              .join(" ")
-          )
-          .join(", ") || "";
-      const lvl1List =
-        spellcasting?.spellOptions
-          .map((s) =>
-            s
-              .split("_")
-              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-              .join(" ")
-          )
-          .join(", ") || "";
+      const cantripList = spellcasting?.cantripOptions
+        .map((c) =>
+          c
+            .split("_")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ")
+        )
+        .join(", ") || "";
+      const lvl1List = spellcasting?.spellOptions
+        .map((s) =>
+          s
+            .split("_")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ")
+        )
+        .join(", ") || "";
 
       const chosenCantrips = state.chosenSpells.filter((s) =>
         spellcasting?.cantripOptions.includes(s)
@@ -957,24 +1029,22 @@ When finished, type %ch+cg/next%cn to proceed.`;
         spellcasting?.spellOptions.includes(s)
       );
 
-      const chosenCantripNames =
-        chosenCantrips
-          .map((s) =>
-            s
-              .split("_")
-              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-              .join(" ")
-          )
-          .join(", ") || "(none)";
-      const chosenSpellNames =
-        chosenLvl1
-          .map((s) =>
-            s
-              .split("_")
-              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-              .join(" ")
-          )
-          .join(", ") || "(none)";
+      const chosenCantripNames = chosenCantrips
+        .map((s) =>
+          s
+            .split("_")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ")
+        )
+        .join(", ") || "(none)";
+      const chosenSpellNames = chosenLvl1
+        .map((s) =>
+          s
+            .split("_")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ")
+        )
+        .join(", ") || "(none)";
 
       return `\n${header("CHARACTER CREATION: STAGE 6")}
 ${fb}  Step 6: Choose Cantrips and 1st-Level Spells.
@@ -1016,13 +1086,17 @@ When finished, type %ch+cg/next%cn to proceed.`;
         lines.push(`  %cyChoice ${choiceIdx + 1}: ${choice.description}%cn`);
         const chosenOptIdx = state.chosenGearOptions?.[choiceIdx];
         choice.options.forEach((opt, optIdx) => {
-          const prefix = chosenOptIdx === optIdx ? "    %cg[X]%cn " : "    [ ] ";
+          const prefix = chosenOptIdx === optIdx
+            ? "    %cg[X]%cn "
+            : "    [ ] ";
           lines.push(`${prefix}${optIdx + 1}: ${opt.label}`);
         });
         lines.push("");
       });
       lines.push(divider("INSTRUCTIONS"));
-      lines.push("  Configure choice using: %ch+cg/set gear<choice_num>=<option_num>%cn");
+      lines.push(
+        "  Configure choice using: %ch+cg/set gear<choice_num>=<option_num>%cn",
+      );
       lines.push("  e.g., +cg/set gear1=1");
     } else {
       lines.push(divider("INSTRUCTIONS"));
@@ -1054,9 +1128,11 @@ When finished, type %ch+cg/next%cn to proceed.`;
       const total = state.abilities[a] + state.abilityIncreases[a];
       const mod = getAbilityMod(total);
       const sign = mod >= 0 ? "+" : "";
-      return `  %cy${abShort[a]}%cn: ${total
-        .toString()
-        .padStart(2)} (${sign}${mod})`;
+      return `  %cy${abShort[a]}%cn: ${
+        total
+          .toString()
+          .padStart(2)
+      } (${sign}${mod})`;
     });
 
     const formattedRows: string[] = [];
@@ -1069,17 +1145,16 @@ When finished, type %ch+cg/next%cn to proceed.`;
 
     const allSkills = [...(bg?.skills || []), ...state.chosenSkills];
     const defaultFeat = bg?.feat || "None";
-    const featStr =
-      state.chosenFeats.length > 0
-        ? state.chosenFeats
-            .map((f) =>
-              f
-                .split("_")
-                .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                .join(" ")
-            )
-            .join(", ")
-        : defaultFeat;
+    const featStr = state.chosenFeats.length > 0
+      ? state.chosenFeats
+        .map((f) =>
+          f
+            .split("_")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ")
+        )
+        .join(", ")
+      : defaultFeat;
 
     // Columnize Skills list (4 columns, width 18)
     const skillNames = allSkills.map((s) =>
@@ -1113,13 +1188,13 @@ When finished, type %ch+cg/next%cn to proceed.`;
         .join("");
       formattedSpells.push(rowStr);
     }
-    const spellsListStr =
-      spellNames.length > 0 ? formattedSpells.join("\n") : "  None";
+    const spellsListStr = spellNames.length > 0
+      ? formattedSpells.join("\n")
+      : "  None";
 
-    let gearChoiceStr =
-      state.startingGear === "gold"
-        ? `Starting Gold (${cls?.startingGold} gp)`
-        : "Class Equipment (plus 10 gp)";
+    let gearChoiceStr = state.startingGear === "gold"
+      ? `Starting Gold (${cls?.startingGold} gp)`
+      : "Class Equipment (plus 10 gp)";
 
     if (state.startingGear === "equipment" && cls?.startingEquipmentChoices) {
       const chosenLabels: string[] = [];
@@ -1138,7 +1213,9 @@ When finished, type %ch+cg/next%cn to proceed.`;
     return `\n${header(`CHARACTER CREATION: STAGE ${reviewStage}`)}
 ${fb}  Step ${reviewStage}: Review and Finalize.
 
-  %cyClass:%cn      ${state.class} (Hit Die: d${cls?.hitDie}, Saves: ${cls?.saves.join(", ")})
+  %cyClass:%cn      ${state.class} (Hit Die: d${cls?.hitDie}, Saves: ${
+      cls?.saves.join(", ")
+    })
   %cySpecies:%cn    ${state.species}
   %cyBackground:%cn ${state.background} (Feats: ${featStr})
   %cyStarting Gear:%cn ${gearChoiceStr}
@@ -1165,21 +1242,23 @@ export function handleList(u: IUrsamuSDK, rawArg: string): boolean {
   if (!topic) {
     u.send(
       header("CHARGEN TOPICS") + "\n" +
-      "  Available lists to view:\n" +
-      "    * %cyclasses%cn\n" +
-      "    * %cyspecies%cn\n" +
-      "    * %cybackgrounds%cn\n" +
-      "    * %cyskills%cn\n" +
-      "    * %cyspells%cn\n" +
-      "    * %cyfeats%cn\n\n" +
-      "  Type: %ch+cg/list <topic>%cn to view.\n" +
-      footer()
+        "  Available lists to view:\n" +
+        "    * %cyclasses%cn\n" +
+        "    * %cyspecies%cn\n" +
+        "    * %cybackgrounds%cn\n" +
+        "    * %cyskills%cn\n" +
+        "    * %cyspells%cn\n" +
+        "    * %cyfeats%cn\n\n" +
+        "  Type: %ch+cg/list <topic>%cn to view.\n" +
+        footer(),
     );
     return true;
   }
-  
+
   if (topic === "classes") {
-    const classNames = Object.keys(CLASS_METADATA).map(c => c.charAt(0).toUpperCase() + c.slice(1));
+    const classNames = Object.keys(CLASS_METADATA).map((c) =>
+      c.charAt(0).toUpperCase() + c.slice(1)
+    );
     const formatted: string[] = [];
     for (let i = 0; i < classNames.length; i += 3) {
       const slice = classNames.slice(i, i + 3);
@@ -1192,23 +1271,25 @@ export function handleList(u: IUrsamuSDK, rawArg: string): boolean {
     }
     u.send(
       header("CLASSES") + "\n" +
-      formatted.join("\n") + "\n" +
-      footer()
+        formatted.join("\n") + "\n" +
+        footer(),
     );
     return true;
   }
-  
+
   if (topic === "species") {
     u.send(
       header("SPECIES") + "\n" +
-      "  * Human\n  * Elf\n  * Dwarf\n  * Halfling\n" +
-      footer()
+        "  * Human\n  * Elf\n  * Dwarf\n  * Halfling\n" +
+        footer(),
     );
     return true;
   }
-  
+
   if (topic === "backgrounds") {
-    const bgNames = Object.keys(BACKGROUND_METADATA).map(b => b.charAt(0).toUpperCase() + b.slice(1));
+    const bgNames = Object.keys(BACKGROUND_METADATA).map((b) =>
+      b.charAt(0).toUpperCase() + b.slice(1)
+    );
     const formatted: string[] = [];
     for (let i = 0; i < bgNames.length; i += 2) {
       const slice = bgNames.slice(i, i + 2);
@@ -1223,14 +1304,16 @@ export function handleList(u: IUrsamuSDK, rawArg: string): boolean {
     }
     u.send(
       header("BACKGROUNDS") + "\n" +
-      formatted.join("\n") + "\n" +
-      footer()
+        formatted.join("\n") + "\n" +
+        footer(),
     );
     return true;
   }
 
   if (topic === "skills") {
-    const skillNames = DND_SKILLS.map(s => s.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "));
+    const skillNames = DND_SKILLS.map((s) =>
+      s.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
+    );
     const formatted: string[] = [];
     for (let i = 0; i < skillNames.length; i += 3) {
       const slice = skillNames.slice(i, i + 3);
@@ -1243,8 +1326,8 @@ export function handleList(u: IUrsamuSDK, rawArg: string): boolean {
     }
     u.send(
       header("SKILLS") + "\n" +
-      formatted.join("\n") + "\n" +
-      footer()
+        formatted.join("\n") + "\n" +
+        footer(),
     );
     return true;
   }
@@ -1252,21 +1335,23 @@ export function handleList(u: IUrsamuSDK, rawArg: string): boolean {
   if (topic === "spells") {
     u.send(
       header("SPELLS") + "\n" +
-      "  Cantrips:\n" +
-      "    * Fire Bolt, Guidance, Light, Mage Hand, Minor Illusion,\n" +
-      "      Prestidigitation, Produce Flame, Ray of Frost, Sacred Flame,\n" +
-      "      Spare the Dying, Thaumaturgy, Vicious Mockery, Shillelagh, Druidcraft\n\n" +
-      "  1st-Level Spells:\n" +
-      "    * Bless, Burning Hands, Cure Wounds, Dissonant Whispers, Guiding Bolt,\n" +
-      "      Healing Word, Hex, Mage Armor, Magic Missile, Shield,\n" +
-      "      Shield of Faith, Sleep, Thunderwave, Witch Bolt, Entangle\n" +
-      footer()
+        "  Cantrips:\n" +
+        "    * Fire Bolt, Guidance, Light, Mage Hand, Minor Illusion,\n" +
+        "      Prestidigitation, Produce Flame, Ray of Frost, Sacred Flame,\n" +
+        "      Spare the Dying, Thaumaturgy, Vicious Mockery, Shillelagh, Druidcraft\n\n" +
+        "  1st-Level Spells:\n" +
+        "    * Bless, Burning Hands, Cure Wounds, Dissonant Whispers, Guiding Bolt,\n" +
+        "      Healing Word, Hex, Mage Armor, Magic Missile, Shield,\n" +
+        "      Shield of Faith, Sleep, Thunderwave, Witch Bolt, Entangle\n" +
+        footer(),
     );
     return true;
   }
 
   if (topic === "feats") {
-    const featNames = ORIGIN_FEATS.map(f => f.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "));
+    const featNames = ORIGIN_FEATS.map((f) =>
+      f.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")
+    );
     const formatted: string[] = [];
     for (let i = 0; i < featNames.length; i += 2) {
       const slice = featNames.slice(i, i + 2);
@@ -1278,12 +1363,12 @@ export function handleList(u: IUrsamuSDK, rawArg: string): boolean {
     }
     u.send(
       header("FEATS") + "\n" +
-      formatted.join("\n") + "\n" +
-      footer()
+        formatted.join("\n") + "\n" +
+        footer(),
     );
     return true;
   }
-  
+
   return false;
 }
 
@@ -1297,9 +1382,9 @@ export async function dndCgExec(u: IUrsamuSDK) {
     if (!handled) {
       u.send(
         header("CHARGEN ERROR") + "\n" +
-        `  Error: Unknown list topic: "${rawArg}".\n` +
-        `  Valid topics: %cyclasses%cn, %cyspecies%cn, %cybackgrounds%cn, %cyskills%cn.\n` +
-        footer()
+          `  Error: Unknown list topic: "${rawArg}".\n` +
+          `  Valid topics: %cyclasses%cn, %cyspecies%cn, %cybackgrounds%cn, %cyskills%cn.\n` +
+          footer(),
       );
     }
     return;
@@ -1314,17 +1399,26 @@ export async function dndCgExec(u: IUrsamuSDK) {
     }
     cgState = initCgState();
     await u.db.modify(target.id, "$set", { "data.dnd_cg": cgState });
-    u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "%cgYour character generation state has been reset.%cn"));
+    u.send(
+      getStageInstructions(
+        u,
+        u.util.displayName(target, u.me),
+        cgState,
+        "%cgYour character generation state has been reset.%cn",
+      ),
+    );
     return;
   }
 
   if (!cgState) {
     if (target.state?.dnd) {
-      u.send(header("CHARACTER CREATION") + "\n" +
-             " You already have a character sheet. If you want to start over, run:\n" +
-             "   %ch+cg/reset%cn\n\n" +
-             " %crWARNING: This will NOT delete your approved sheet unless you submit and complete the new one.%cn\n" +
-             footer());
+      u.send(
+        header("CHARACTER CREATION") + "\n" +
+          " You already have a character sheet. If you want to start over, run:\n" +
+          "   %ch+cg/reset%cn\n\n" +
+          " %crWARNING: This will NOT delete your approved sheet unless you submit and complete the new one.%cn\n" +
+          footer(),
+      );
       return;
     }
     cgState = initCgState();
@@ -1333,7 +1427,9 @@ export async function dndCgExec(u: IUrsamuSDK) {
     return;
   }
 
-  const isCaster = cgState.class ? !!CLASS_METADATA[cgState.class.toLowerCase()]?.spellcasting : false;
+  const isCaster = cgState.class
+    ? !!CLASS_METADATA[cgState.class.toLowerCase()]?.spellcasting
+    : false;
   const gearStage = isCaster ? 7 : 6;
   const reviewStage = isCaster ? 8 : 7;
   let feedback = "";
@@ -1352,7 +1448,8 @@ export async function dndCgExec(u: IUrsamuSDK) {
         if (key === "class") {
           const clsLower = value.toLowerCase();
           if (!CLASS_METADATA[clsLower]) {
-            feedback = `Unknown class "${value}". Valid: Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard.`;
+            feedback =
+              `Unknown class "${value}". Valid: Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock, Wizard.`;
             isError = true;
           } else {
             cgState.class = value;
@@ -1367,7 +1464,8 @@ export async function dndCgExec(u: IUrsamuSDK) {
           const spLower = value.toLowerCase();
           const validSpecies = ["human", "elf", "dwarf", "halfling"];
           if (!validSpecies.includes(spLower)) {
-            feedback = `Unknown species "${value}". Valid: Human, Elf, Dwarf, Halfling.`;
+            feedback =
+              `Unknown species "${value}". Valid: Human, Elf, Dwarf, Halfling.`;
             isError = true;
           } else {
             cgState.species = value;
@@ -1377,19 +1475,23 @@ export async function dndCgExec(u: IUrsamuSDK) {
           const bgLower = value.toLowerCase();
           const bgMeta = BACKGROUND_METADATA[bgLower];
           if (!bgMeta) {
-            feedback = `Unknown background "${value}". Valid: Acolyte, Soldier, Sage, Criminal, Guide, Merchant.`;
+            feedback =
+              `Unknown background "${value}". Valid: Acolyte, Soldier, Sage, Criminal, Guide, Merchant.`;
             isError = true;
           } else {
             cgState.background = value;
             cgState.abilityIncreases = { ...bgMeta.fixedIncreases };
-            feedback = `Background set to ${value}. Ability increases auto-applied.`;
+            feedback =
+              `Background set to ${value}. Ability increases auto-applied.`;
           }
         } else {
           feedback = "In Stage 2, you can only set: species, background.";
           isError = true;
         }
       } else if (cgState.stage === 3) {
-        const ab = DND_ABILITIES.find(a => a === key || a.slice(0, 3) === key);
+        const ab = DND_ABILITIES.find((a) =>
+          a === key || a.slice(0, 3) === key
+        );
         if (ab) {
           const val = parseInt(value, 10);
           if (isNaN(val) || val < 8 || val > 15) {
@@ -1401,10 +1503,13 @@ export async function dndCgExec(u: IUrsamuSDK) {
             for (const a of DND_ABILITIES) {
               totalCost += POINT_BUY_COSTS[cgState.abilities[a]] ?? 0;
             }
-            feedback = `${ab.charAt(0).toUpperCase() + ab.slice(1)} set to ${val}. You have ${27 - totalCost} points left.`;
+            feedback = `${
+              ab.charAt(0).toUpperCase() + ab.slice(1)
+            } set to ${val}. You have ${27 - totalCost} points left.`;
           }
         } else {
-          feedback = "In Stage 3, you can only set base ability scores (e.g. Strength, Dexterity).";
+          feedback =
+            "In Stage 3, you can only set base ability scores (e.g. Strength, Dexterity).";
           isError = true;
         }
       } else if (cgState.stage === 4) {
@@ -1415,25 +1520,33 @@ export async function dndCgExec(u: IUrsamuSDK) {
             feedback = "Choose a class first.";
             isError = true;
           } else {
-            const sk = DND_SKILLS.find(s => s === skName || s.replace(/_/g, "") === skName.replace(/_/g, ""));
+            const sk = DND_SKILLS.find((s) =>
+              s === skName || s.replace(/_/g, "") === skName.replace(/_/g, "")
+            );
             if (!sk) {
               feedback = `Unknown skill "${value}".`;
               isError = true;
             } else if (!clsMeta.skillOptions.includes(sk)) {
-              feedback = `Skill "${value}" is not on the skill options list for a ${cgState.class}.`;
+              feedback =
+                `Skill "${value}" is not on the skill options list for a ${cgState.class}.`;
               isError = true;
             } else {
-              const bgMeta = BACKGROUND_METADATA[cgState.background.toLowerCase()];
+              const bgMeta =
+                BACKGROUND_METADATA[cgState.background.toLowerCase()];
               if (bgMeta?.skills.includes(sk)) {
-                feedback = `Background ${cgState.background} already grants proficiency in "${value}". Choose another.`;
+                feedback =
+                  `Background ${cgState.background} already grants proficiency in "${value}". Choose another.`;
                 isError = true;
               } else {
                 if (cgState.chosenSkills.includes(sk)) {
-                  cgState.chosenSkills = cgState.chosenSkills.filter(s => s !== sk);
+                  cgState.chosenSkills = cgState.chosenSkills.filter((s) =>
+                    s !== sk
+                  );
                   feedback = `Removed skill proficiency: ${value}.`;
                 } else {
                   if (cgState.chosenSkills.length >= clsMeta.skillCount) {
-                    feedback = `You have already selected the maximum of ${clsMeta.skillCount} skills.`;
+                    feedback =
+                      `You have already selected the maximum of ${clsMeta.skillCount} skills.`;
                     isError = true;
                   } else {
                     cgState.chosenSkills.push(sk);
@@ -1452,7 +1565,8 @@ export async function dndCgExec(u: IUrsamuSDK) {
           const cleanVal = value.toLowerCase().trim().replace(/\s+/g, "_");
           const isFeatOpt = ORIGIN_FEATS.includes(cleanVal);
           if (!isFeatOpt) {
-            feedback = `Feat "${value}" is not a valid origin feat. Options: Alert, Crafter, Healer, Lucky, Magic Initiate Cleric, Magic Initiate Druid, Magic Initiate Wizard, Musician, Savage Attacker, Skilled, Tough.`;
+            feedback =
+              `Feat "${value}" is not a valid origin feat. Options: Alert, Crafter, Healer, Lucky, Magic Initiate Cleric, Magic Initiate Druid, Magic Initiate Wizard, Musician, Savage Attacker, Skilled, Tough.`;
             isError = true;
           } else {
             const maxFeats = cgState.species.toLowerCase() === "human" ? 2 : 1;
@@ -1462,7 +1576,8 @@ export async function dndCgExec(u: IUrsamuSDK) {
               feedback = `Removed feat: ${value}.`;
             } else {
               if (cgState.chosenFeats.length >= maxFeats) {
-                feedback = `You have already selected the maximum of ${maxFeats} feats.`;
+                feedback =
+                  `You have already selected the maximum of ${maxFeats} feats.`;
                 isError = true;
               } else {
                 cgState.chosenFeats.push(cleanVal);
@@ -1487,7 +1602,8 @@ export async function dndCgExec(u: IUrsamuSDK) {
             const isSpellOpt = spellcasting.spellOptions.includes(cleanVal);
 
             if (!isCantripOpt && !isSpellOpt) {
-              feedback = `Spell "${value}" is not on the spell/cantrip options list for a ${cgState.class}.`;
+              feedback =
+                `Spell "${value}" is not on the spell/cantrip options list for a ${cgState.class}.`;
               isError = true;
             } else if (isCantripOpt) {
               const idx = cgState.chosenSpells.indexOf(cleanVal);
@@ -1495,9 +1611,12 @@ export async function dndCgExec(u: IUrsamuSDK) {
                 cgState.chosenSpells.splice(idx, 1);
                 feedback = `Removed cantrip: ${value}.`;
               } else {
-                const currentCantrips = cgState.chosenSpells.filter(s => spellcasting.cantripOptions.includes(s)).length;
+                const currentCantrips = cgState.chosenSpells.filter((s) =>
+                  spellcasting.cantripOptions.includes(s)
+                ).length;
                 if (currentCantrips >= spellcasting.cantripCount) {
-                  feedback = `You have already selected the maximum of ${spellcasting.cantripCount} cantrips.`;
+                  feedback =
+                    `You have already selected the maximum of ${spellcasting.cantripCount} cantrips.`;
                   isError = true;
                 } else {
                   cgState.chosenSpells.push(cleanVal);
@@ -1510,9 +1629,12 @@ export async function dndCgExec(u: IUrsamuSDK) {
                 cgState.chosenSpells.splice(idx, 1);
                 feedback = `Removed spell: ${value}.`;
               } else {
-                const currentSpells = cgState.chosenSpells.filter(s => spellcasting.spellOptions.includes(s)).length;
+                const currentSpells = cgState.chosenSpells.filter((s) =>
+                  spellcasting.spellOptions.includes(s)
+                ).length;
                 if (currentSpells >= spellcasting.spellCount) {
-                  feedback = `You have already selected the maximum of ${spellcasting.spellCount} spells.`;
+                  feedback =
+                    `You have already selected the maximum of ${spellcasting.spellCount} spells.`;
                   isError = true;
                 } else {
                   cgState.chosenSpells.push(cleanVal);
@@ -1532,7 +1654,8 @@ export async function dndCgExec(u: IUrsamuSDK) {
         if (key === "gear") {
           const valLower = value.toLowerCase().trim();
           if (valLower !== "equipment" && valLower !== "gold") {
-            feedback = `Invalid gear option "${value}". Valid choices: equipment, gold.`;
+            feedback =
+              `Invalid gear option "${value}". Valid choices: equipment, gold.`;
             isError = true;
           } else {
             cgState.startingGear = valLower as "equipment" | "gold";
@@ -1551,19 +1674,22 @@ export async function dndCgExec(u: IUrsamuSDK) {
           } else {
             const option = choice.options[optionIndex];
             if (!option) {
-              feedback = `Invalid option "${value}" for Choice ${choiceIndex + 1}.`;
+              feedback = `Invalid option "${value}" for Choice ${
+                choiceIndex + 1
+              }.`;
               isError = true;
             } else {
               if (!cgState.chosenGearOptions) {
                 cgState.chosenGearOptions = [];
               }
               cgState.chosenGearOptions[choiceIndex] = optionIndex;
-              feedback = `Set choice ${choiceIndex + 1} to option ${optionIndex + 1}: ${option.label}.`;
+              feedback = `Set choice ${choiceIndex + 1} to option ${
+                optionIndex + 1
+              }: ${option.label}.`;
             }
           }
         } else {
-          feedback =
-            "Set starting gear type using 'gear=equipment|gold'. " +
+          feedback = "Set starting gear type using 'gear=equipment|gold'. " +
             "Set package options using 'gear1=1', 'gear2=2' etc.";
           isError = true;
         }
@@ -1573,7 +1699,9 @@ export async function dndCgExec(u: IUrsamuSDK) {
     if (!isError) {
       await u.db.modify(target.id, "$set", { "data.dnd_cg": cgState });
     }
-    const finalFeedback = isError ? `%crError: ${feedback}%cn` : `%cg${feedback}%cn`;
+    const finalFeedback = isError
+      ? `%crError: ${feedback}%cn`
+      : `%cg${feedback}%cn`;
     u.send(finalFeedback);
     return;
   }
@@ -1582,9 +1710,23 @@ export async function dndCgExec(u: IUrsamuSDK) {
     if (cgState.stage > 1) {
       cgState.stage -= 1;
       await u.db.modify(target.id, "$set", { "data.dnd_cg": cgState });
-      u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "%cgMoved back one stage.%cn"));
+      u.send(
+        getStageInstructions(
+          u,
+          u.util.displayName(target, u.me),
+          cgState,
+          "%cgMoved back one stage.%cn",
+        ),
+      );
     } else {
-      u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "%crError: You are already at the first stage.%cn"));
+      u.send(
+        getStageInstructions(
+          u,
+          u.util.displayName(target, u.me),
+          cgState,
+          "%crError: You are already at the first stage.%cn",
+        ),
+      );
     }
     return;
   }
@@ -1592,38 +1734,75 @@ export async function dndCgExec(u: IUrsamuSDK) {
   if (sw === "next") {
     if (cgState.stage === 1) {
       if (!cgState.class) {
-        u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "%crError: You must choose a Class to proceed.%cn"));
+        u.send(
+          getStageInstructions(
+            u,
+            u.util.displayName(target, u.me),
+            cgState,
+            "%crError: You must choose a Class to proceed.%cn",
+          ),
+        );
         return;
       }
       cgState.stage = 2;
     } else if (cgState.stage === 2) {
       if (!cgState.species || !cgState.background) {
-        u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "%crError: You must choose both Species and Background to proceed.%cn"));
+        u.send(
+          getStageInstructions(
+            u,
+            u.util.displayName(target, u.me),
+            cgState,
+            "%crError: You must choose both Species and Background to proceed.%cn",
+          ),
+        );
         return;
       }
       cgState.stage = 3;
     } else if (cgState.stage === 3) {
       const valResult = validateAbilityScores(cgState.abilities);
       if (!valResult.valid) {
-        u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, `%crError: ${valResult.error}%cn`));
+        u.send(
+          getStageInstructions(
+            u,
+            u.util.displayName(target, u.me),
+            cgState,
+            `%crError: ${valResult.error}%cn`,
+          ),
+        );
         return;
       }
       cgState.stage = 4;
     } else if (cgState.stage === 4) {
       const clsMeta = CLASS_METADATA[cgState.class.toLowerCase()];
       if (cgState.chosenSkills.length < (clsMeta?.skillCount ?? 0)) {
-        u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, `%crError: You must choose exactly ${clsMeta?.skillCount} skills (selected: ${cgState.chosenSkills.length}).%cn`));
+        u.send(
+          getStageInstructions(
+            u,
+            u.util.displayName(target, u.me),
+            cgState,
+            `%crError: You must choose exactly ${clsMeta?.skillCount} skills (selected: ${cgState.chosenSkills.length}).%cn`,
+          ),
+        );
         return;
       }
       cgState.stage = 5;
     } else if (cgState.stage === 5) {
       const bgMeta = BACKGROUND_METADATA[cgState.background.toLowerCase()];
       if (cgState.chosenFeats.length === 0 && bgMeta?.feat) {
-        cgState.chosenFeats.push(bgMeta.feat.toLowerCase().trim().replace(/\s+/g, "_"));
+        cgState.chosenFeats.push(
+          bgMeta.feat.toLowerCase().trim().replace(/\s+/g, "_"),
+        );
       }
       const maxFeats = cgState.species.toLowerCase() === "human" ? 2 : 1;
       if (cgState.chosenFeats.length < maxFeats) {
-        u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, `%crError: You must choose exactly ${maxFeats} feats (selected: ${cgState.chosenFeats.length}).%cn`));
+        u.send(
+          getStageInstructions(
+            u,
+            u.util.displayName(target, u.me),
+            cgState,
+            `%crError: You must choose exactly ${maxFeats} feats (selected: ${cgState.chosenFeats.length}).%cn`,
+          ),
+        );
         return;
       }
       cgState.stage = 6;
@@ -1632,10 +1811,24 @@ export async function dndCgExec(u: IUrsamuSDK) {
         const clsMeta = CLASS_METADATA[cgState.class.toLowerCase()];
         const spellcasting = clsMeta?.spellcasting;
         if (spellcasting) {
-          const currentCantrips = cgState.chosenSpells.filter(s => spellcasting.cantripOptions.includes(s)).length;
-          const currentSpells = cgState.chosenSpells.filter(s => spellcasting.spellOptions.includes(s)).length;
-          if (currentCantrips < spellcasting.cantripCount || currentSpells < spellcasting.spellCount) {
-            u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, `%crError: You must choose exactly ${spellcasting.cantripCount} cantrips and ${spellcasting.spellCount} spells (selected: ${currentCantrips} cantrips, ${currentSpells} spells).%cn`));
+          const currentCantrips = cgState.chosenSpells.filter((s) =>
+            spellcasting.cantripOptions.includes(s)
+          ).length;
+          const currentSpells = cgState.chosenSpells.filter((s) =>
+            spellcasting.spellOptions.includes(s)
+          ).length;
+          if (
+            currentCantrips < spellcasting.cantripCount ||
+            currentSpells < spellcasting.spellCount
+          ) {
+            u.send(
+              getStageInstructions(
+                u,
+                u.util.displayName(target, u.me),
+                cgState,
+                `%crError: You must choose exactly ${spellcasting.cantripCount} cantrips and ${spellcasting.spellCount} spells (selected: ${currentCantrips} cantrips, ${currentSpells} spells).%cn`,
+              ),
+            );
             return;
           }
         }
@@ -1645,7 +1838,14 @@ export async function dndCgExec(u: IUrsamuSDK) {
       }
     } else if (cgState.stage === gearStage) {
       if (!cgState.startingGear) {
-        u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "%crError: You must choose a starting gear option to proceed.%cn"));
+        u.send(
+          getStageInstructions(
+            u,
+            u.util.displayName(target, u.me),
+            cgState,
+            "%crError: You must choose a starting gear option to proceed.%cn",
+          ),
+        );
         return;
       }
       if (cgState.startingGear === "equipment") {
@@ -1653,25 +1853,55 @@ export async function dndCgExec(u: IUrsamuSDK) {
         const len = clsMeta?.startingEquipmentChoices?.length ?? 0;
         for (let i = 0; i < len; i++) {
           if (cgState.chosenGearOptions?.[i] === undefined) {
-            u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, `%crError: You must select an option for Choice ${i + 1} before proceeding.%cn`));
+            u.send(
+              getStageInstructions(
+                u,
+                u.util.displayName(target, u.me),
+                cgState,
+                `%crError: You must select an option for Choice ${
+                  i + 1
+                } before proceeding.%cn`,
+              ),
+            );
             return;
           }
         }
       }
       cgState.stage = reviewStage;
     } else {
-      u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "Type %ch+cg/submit%cn to finalize your character sheet."));
+      u.send(
+        getStageInstructions(
+          u,
+          u.util.displayName(target, u.me),
+          cgState,
+          "Type %ch+cg/submit%cn to finalize your character sheet.",
+        ),
+      );
       return;
     }
 
     await u.db.modify(target.id, "$set", { "data.dnd_cg": cgState });
-    u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "%cgAdvanced to the next stage.%cn"));
+    u.send(
+      getStageInstructions(
+        u,
+        u.util.displayName(target, u.me),
+        cgState,
+        "%cgAdvanced to the next stage.%cn",
+      ),
+    );
     return;
   }
 
   if (sw === "submit") {
     if (cgState.stage !== reviewStage) {
-      u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState, "%crError: You must complete all steps before submitting.%cn"));
+      u.send(
+        getStageInstructions(
+          u,
+          u.util.displayName(target, u.me),
+          cgState,
+          "%crError: You must complete all steps before submitting.%cn",
+        ),
+      );
       return;
     }
 
@@ -1687,7 +1917,10 @@ export async function dndCgExec(u: IUrsamuSDK) {
     const hitDie = clsMeta?.hitDie ?? 8;
     const hpMax = hitDie + conMod;
 
-    const skillProficiency = {} as Record<DndSkill, "none" | "proficient" | "expert">;
+    const skillProficiency = {} as Record<
+      DndSkill,
+      "none" | "proficient" | "expert"
+    >;
     for (const skill of DND_SKILLS) {
       skillProficiency[skill] = "none";
     }
@@ -1705,7 +1938,9 @@ export async function dndCgExec(u: IUrsamuSDK) {
       skillProficiency.perception = "proficient";
     }
     if (cgState.species.toLowerCase() === "human") {
-      const freeSkill = clsMeta?.skillOptions.find(s => skillProficiency[s] === "none");
+      const freeSkill = clsMeta?.skillOptions.find((s) =>
+        skillProficiency[s] === "none"
+      );
       if (freeSkill) {
         skillProficiency[freeSkill] = "proficient";
       }
@@ -1714,7 +1949,11 @@ export async function dndCgExec(u: IUrsamuSDK) {
     const feats: string[] = [];
     if (cgState.chosenFeats.length > 0) {
       for (const f of cgState.chosenFeats) {
-        feats.push(f.split("_").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "));
+        feats.push(
+          f.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(
+            " ",
+          ),
+        );
       }
     } else if (bgMeta?.feat) {
       feats.push(bgMeta.feat);
@@ -1743,14 +1982,16 @@ export async function dndCgExec(u: IUrsamuSDK) {
       hp: {
         max: hpMax,
         current: hpMax,
-        temp: 0
+        temp: 0,
       },
       ac: 10 + getAbilityMod(finalAbilities.dexterity),
       feats,
       spells,
       spellSlotsMax,
       spellSlotsCurrent,
-      gold: cgState.startingGear === "gold" ? (clsMeta?.startingGold ?? 100) : 10
+      gold: cgState.startingGear === "gold"
+        ? (clsMeta?.startingGold ?? 100)
+        : 10,
     });
 
     await u.db.modify(target.id, "$set", { "data.dnd": sheet });
@@ -1772,14 +2013,16 @@ export async function dndCgExec(u: IUrsamuSDK) {
         const type = parts[0].toLowerCase();
         const dndData: Record<string, any> = {
           type,
-          equipped: true
+          equipped: true,
         };
 
         if (type === "weapon") {
           dndData.damage = parts[1] || "1d6";
           dndData.damageType = parts[2] || "slashing";
-          dndData.properties = parts.slice(3).map(p => p.toLowerCase());
-          dndData.weaponType = dndData.properties.includes("ranged") ? "ranged" : "melee";
+          dndData.properties = parts.slice(3).map((p) => p.toLowerCase());
+          dndData.weaponType = dndData.properties.includes("ranged")
+            ? "ranged"
+            : "melee";
         } else if (type === "armor") {
           dndData.ac = parseInt(parts[1] || "11", 10);
           dndData.armorType = (parts[2] || "light").toLowerCase();
@@ -1795,18 +2038,19 @@ export async function dndCgExec(u: IUrsamuSDK) {
           state: {
             name: eq.name,
             dnd: dndData,
-            owner: target.id
-          }
+            owner: target.id,
+          },
         });
       }
 
       await recalculateAndSaveAC(u, target);
     }
 
-    u.send("%ch%cgCG>>%cn Character generation complete! Your sheet has been approved and saved. Type %ch+sheet%cn to view it.");
+    u.send(
+      "%ch%cgCG>>%cn Character generation complete! Your sheet has been approved and saved. Type %ch+sheet%cn to view it.",
+    );
     return;
   }
-
 
   // Default output
   u.send(getStageInstructions(u, u.util.displayName(target, u.me), cgState));
@@ -1832,22 +2076,40 @@ Examples:
   +cg/next
   +cg/set intelligence=15
   +cg/submit`,
-  exec: dndCgExec
+  exec: dndCgExec,
 });
 
 export function getXpRequired(level: number): number {
   if (level <= 1) return 0;
   if (level > 20) return Infinity;
   const thresholds = [
-    0, 0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000,
-    64000, 85000, 100000, 120000, 140000, 165000, 195000,
-    225000, 265000, 305000, 355000
+    0,
+    0,
+    300,
+    900,
+    2700,
+    6500,
+    14000,
+    23000,
+    34000,
+    48000,
+    64000,
+    85000,
+    100000,
+    120000,
+    140000,
+    165000,
+    195000,
+    225000,
+    265000,
+    305000,
+    355000,
   ];
   return thresholds[level] || Infinity;
 }
 
 export function calculateSpellSlots(
-  classes: Record<string, number>
+  classes: Record<string, number>,
 ): Record<number, number> {
   const slots: Record<number, number> = {};
   for (let i = 1; i <= 9; i++) {
@@ -1892,7 +2154,7 @@ export function calculateSpellSlots(
       17: [4, 3, 3, 3, 2, 1, 1, 1, 1],
       18: [4, 3, 3, 3, 3, 1, 1, 1, 1],
       19: [4, 3, 3, 3, 3, 2, 1, 1, 1],
-      20: [4, 3, 3, 3, 3, 2, 2, 1, 1]
+      20: [4, 3, 3, 3, 3, 2, 2, 1, 1],
     };
     const levelClamped = Math.min(20, casterLevel);
     const row = table[levelClamped] || [];
@@ -1957,7 +2219,7 @@ Usage:
     }
 
     const canonicalClass = Object.keys(CLASS_METADATA).find(
-      (k) => k.toLowerCase() === classArg
+      (k) => k.toLowerCase() === classArg,
     );
     if (!canonicalClass) {
       u.send(`Error: Unknown class: "${classArg}".`);
@@ -1966,7 +2228,7 @@ Usage:
 
     const currentTotalLevel = Object.values(sheet.classes).reduce(
       (a, b) => a + b,
-      0
+      0,
     );
 
     const nextLevel = currentTotalLevel + 1;
@@ -1974,21 +2236,20 @@ Usage:
     if ((sheet.xp || 0) < xpRequired) {
       u.send(
         `You do not have enough XP to level up. ` +
-          `Required: ${xpRequired} XP, Current: ${sheet.xp || 0} XP.`
+          `Required: ${xpRequired} XP, Current: ${sheet.xp || 0} XP.`,
       );
       return;
     }
 
-    const classProperName =
-      canonicalClass.charAt(0).toUpperCase() + canonicalClass.slice(1);
-    sheet.classes[classProperName] =
-      (sheet.classes[classProperName] || 0) + 1;
+    const classProperName = canonicalClass.charAt(0).toUpperCase() +
+      canonicalClass.slice(1);
+    sheet.classes[classProperName] = (sheet.classes[classProperName] || 0) + 1;
     sheet.level = nextLevel;
     sheet.hitDice.max = nextLevel;
     sheet.hitDice.current = Math.min(nextLevel, sheet.hitDice.current + 1);
 
     const classParts = Object.entries(sheet.classes).map(
-      ([cls, lvl]) => `${cls} ${lvl}`
+      ([cls, lvl]) => `${cls} ${lvl}`,
     );
     if (classParts.length === 1) {
       sheet.class = Object.keys(sheet.classes)[0];
@@ -2012,7 +2273,7 @@ Usage:
     await u.db.modify(target.id, "$set", { "data.dnd": sheet });
     u.send(
       `%ch%cgCG>>%cn You leveled up! You are now a Level ${nextLevel} ` +
-        `character: ${sheet.class} (Max HP increased to ${sheet.hp.max}).`
+        `character: ${sheet.class} (Max HP increased to ${sheet.hp.max}).`,
     );
-  }
+  },
 });

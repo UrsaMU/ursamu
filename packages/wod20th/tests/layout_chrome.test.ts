@@ -1,7 +1,7 @@
 // tests/layout_chrome.test.ts -- Multi-line command reports use layout chrome.
 import { assert, assertStringIncludes } from "jsr:@std/assert";
 import { fromFileUrl, join } from "@std/path";
-import { frame, header, footer } from "../core/format.ts";
+import { footer, frame, header } from "../core/format.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -31,12 +31,13 @@ Deno.test("command multi-line joins are framed", OPTS, async () => {
     const lines = text.split("\n");
 
     for (let i = 0; i < lines.length; i++) {
-      if (!/\.join\(\s*["']%r["']\s*\)|\.join\(\s*["']\\n["']\s*\)/.test(lines[i])) {
+      if (
+        !/\.join\(\s*["']%r["']\s*\)|\.join\(\s*["']\\n["']\s*\)/.test(lines[i])
+      ) {
         continue;
       }
       const window = lines.slice(Math.max(0, i - 30), i + 1).join("\n");
-      const hasChrome =
-        /\bheader\s*\(/.test(window) ||
+      const hasChrome = /\bheader\s*\(/.test(window) ||
         /\bframe\s*\(/.test(window) ||
         /\bfooter\s*\(/.test(window) ||
         /\bformat(Sheet|Dashboard|Budget|Queue|GiftList|TemplatePicker|SubtypePicker|Roll|Hurt|Heal)\b/

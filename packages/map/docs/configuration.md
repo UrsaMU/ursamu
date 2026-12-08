@@ -3,7 +3,11 @@
 Reference for authoring a custom `MapConfig`. Every type below mirrors
 `schemas.ts` exactly — that file is the contract.
 
-Contents: [At a glance](#at-a-glance) · [`MapConfig`](#mapconfig-reference) · [`MapNoiseConfig`](#mapnoiseconfig) · [`BiomeDefinition`](#biomedefinition) · [`WhittakerCell`](#whittakercell-and-the-matrix) · [`MapLegend`](#maplegend) · [Worked example](#worked-example-a-swamp-world) · [Loading a custom config](#loading-a-custom-config)
+Contents: [At a glance](#at-a-glance) · [`MapConfig`](#mapconfig-reference) ·
+[`MapNoiseConfig`](#mapnoiseconfig) · [`BiomeDefinition`](#biomedefinition) ·
+[`WhittakerCell`](#whittakercell-and-the-matrix) · [`MapLegend`](#maplegend) ·
+[Worked example](#worked-example-a-swamp-world) ·
+[Loading a custom config](#loading-a-custom-config)
 
 ## At a glance
 
@@ -12,8 +16,16 @@ import type { MapConfig } from "@ursamu/map-plugin/schemas.ts";
 
 const config: MapConfig = {
   noise: {
-    elevation: { seed: "elev-v1", scale: 24, octaves: [{ frequency: 1, amplitude: 1 }] },
-    moisture:  { seed: "moist-v1", scale: 24, octaves: [{ frequency: 1, amplitude: 1 }] },
+    elevation: {
+      seed: "elev-v1",
+      scale: 24,
+      octaves: [{ frequency: 1, amplitude: 1 }],
+    },
+    moisture: {
+      seed: "moist-v1",
+      scale: 24,
+      octaves: [{ frequency: 1, amplitude: 1 }],
+    },
   },
   biomes: [/* BiomeDefinition[] */],
   legend: { terrain: [], infrastructure: [], entities: [] },
@@ -27,38 +39,40 @@ const config: MapConfig = {
 
 ## `MapConfig` reference
 
-| Field             | Type                                                    | Required | Default | Description                                                            |
-| ----------------- | ------------------------------------------------------- | -------- | ------- | ---------------------------------------------------------------------- |
-| `noise.elevation` | `MapNoiseConfig`                                        | yes      | —       | Noise field driving the elevation axis (0..1 after normalization).     |
-| `noise.moisture`  | `MapNoiseConfig`                                        | yes      | —       | Noise field driving the moisture axis (0..1 after normalization).      |
-| `biomes`          | `BiomeDefinition[]`                                     | yes      | —       | All biomes referenced by `matrix[].biome`. `biomes[0]` is the fallback. |
-| `legend`          | `MapLegend`                                             | yes      | —       | Glyph categories for the rendered minimap.                             |
-| `matrix`          | `WhittakerCell[]`                                       | yes      | —       | Lookup table mapping (elevation, moisture) → biome id.                 |
-| `viewportWidth`   | `number` (odd)                                          | no       | `15`    | Minimap width in cells. Must be odd so the centre is well-defined.     |
-| `viewportHeight`  | `number` (odd)                                          | no       | `7`     | Minimap height in cells. Must be odd.                                  |
-| `sectors`         | `Record<string, { name: string; aabb: [Coord, Coord] }>` | no       | —       | Named axis-aligned regions used to label the renderer header.          |
+| Field             | Type                                                     | Required | Default | Description                                                             |
+| ----------------- | -------------------------------------------------------- | -------- | ------- | ----------------------------------------------------------------------- |
+| `noise.elevation` | `MapNoiseConfig`                                         | yes      | —       | Noise field driving the elevation axis (0..1 after normalization).      |
+| `noise.moisture`  | `MapNoiseConfig`                                         | yes      | —       | Noise field driving the moisture axis (0..1 after normalization).       |
+| `biomes`          | `BiomeDefinition[]`                                      | yes      | —       | All biomes referenced by `matrix[].biome`. `biomes[0]` is the fallback. |
+| `legend`          | `MapLegend`                                              | yes      | —       | Glyph categories for the rendered minimap.                              |
+| `matrix`          | `WhittakerCell[]`                                        | yes      | —       | Lookup table mapping (elevation, moisture) → biome id.                  |
+| `viewportWidth`   | `number` (odd)                                           | no       | `15`    | Minimap width in cells. Must be odd so the centre is well-defined.      |
+| `viewportHeight`  | `number` (odd)                                           | no       | `7`     | Minimap height in cells. Must be odd.                                   |
+| `sectors`         | `Record<string, { name: string; aabb: [Coord, Coord] }>` | no       | —       | Named axis-aligned regions used to label the renderer header.           |
 
 ## `MapNoiseConfig`
 
-| Field     | Type                                       | Required | Description                                                  |
-| --------- | ------------------------------------------ | -------- | ------------------------------------------------------------ |
-| `seed`    | `string`                                   | yes      | Deterministic seed — **same string always produces the same world**. |
-| `scale`   | `number`                                   | yes      | World-space distance covered by one base-octave unit. Higher = larger features. |
-| `octaves` | `{ frequency: number; amplitude: number }[]` | yes      | Octave weights. Amplitudes are summed and normalized internally. |
+| Field     | Type                                         | Required | Description                                                                     |
+| --------- | -------------------------------------------- | -------- | ------------------------------------------------------------------------------- |
+| `seed`    | `string`                                     | yes      | Deterministic seed — **same string always produces the same world**.            |
+| `scale`   | `number`                                     | yes      | World-space distance covered by one base-octave unit. Higher = larger features. |
+| `octaves` | `{ frequency: number; amplitude: number }[]` | yes      | Octave weights. Amplitudes are summed and normalized internally.                |
 
 ```typescript
 // 1-octave: smooth, continent-scale
 const smooth: MapNoiseConfig = {
-  seed: "elev-smooth", scale: 48,
+  seed: "elev-smooth",
+  scale: 48,
   octaves: [{ frequency: 1, amplitude: 1 }],
 };
 
 // 3-octave default: broad shape plus fine detail
 const detailed: MapNoiseConfig = {
-  seed: "ursamu-elevation-v1", scale: 24,
+  seed: "ursamu-elevation-v1",
+  scale: 24,
   octaves: [
-    { frequency: 1, amplitude: 1    },
-    { frequency: 2, amplitude: 0.5  },
+    { frequency: 1, amplitude: 1 },
+    { frequency: 2, amplitude: 0.5 },
     { frequency: 4, amplitude: 0.25 },
   ],
 };
@@ -66,28 +80,28 @@ const detailed: MapNoiseConfig = {
 
 ## `BiomeDefinition`
 
-| Field               | Type                                                                | Required | Description                                                        |
-| ------------------- | ------------------------------------------------------------------- | -------- | ------------------------------------------------------------------ |
-| `id`                | `string`                                                            | yes      | Stable identifier referenced by `matrix[].biome` and overlays.     |
-| `name`              | `string`                                                            | yes      | Display label, e.g. `"Mudflats"`.                                  |
-| `glyph`             | `Glyph` (single Latin-1 char)                                       | yes      | The minimap glyph.                                                 |
-| `color`             | `string`                                                            | no       | MUSH color code applied to the glyph, e.g. `"%cg"`.                |
-| `phrases.self`      | `string[]`                                                          | yes      | Used when this biome dominates the centre tile.                    |
-| `phrases.adjacent`  | `string[]`                                                          | no       | Used when this biome appears in a cardinal neighbour tile.         |
-| `traversal`         | `"trivial" \| "easy" \| "rough" \| "hazard" \| "impassable"`        | no       | Hint for movement / vehicle rules.                                 |
+| Field              | Type                                                         | Required | Description                                                    |
+| ------------------ | ------------------------------------------------------------ | -------- | -------------------------------------------------------------- |
+| `id`               | `string`                                                     | yes      | Stable identifier referenced by `matrix[].biome` and overlays. |
+| `name`             | `string`                                                     | yes      | Display label, e.g. `"Mudflats"`.                              |
+| `glyph`            | `Glyph` (single Latin-1 char)                                | yes      | The minimap glyph.                                             |
+| `color`            | `string`                                                     | no       | MUSH color code applied to the glyph, e.g. `"%cg"`.            |
+| `phrases.self`     | `string[]`                                                   | yes      | Used when this biome dominates the centre tile.                |
+| `phrases.adjacent` | `string[]`                                                   | no       | Used when this biome appears in a cardinal neighbour tile.     |
+| `traversal`        | `"trivial" \| "easy" \| "rough" \| "hazard" \| "impassable"` | no       | Hint for movement / vehicle rules.                             |
 
 **Phrasing rule:** briefings are objective. Describe the terrain, not the
 observer. No "you see", no "you find yourself", no second person.
 
 ```typescript
 // good
-"cracked mudflats stretch in every direction"
-"ankle-deep water laps over a silt bed"
+"cracked mudflats stretch in every direction";
+"ankle-deep water laps over a silt bed";
 
 // bad
-"you see a wide stretch of cracked mud"
+"you see a wide stretch of cracked mud";
 // corrected:
-"a wide stretch of cracked mud spans the basin"
+"a wide stretch of cracked mud spans the basin";
 ```
 
 ## `WhittakerCell` and the matrix
@@ -130,11 +144,11 @@ plains `0.30..0.65`): earlier rows win, so the order in `matrix` is meaningful.
 
 Three glyph buckets, all Latin-1:
 
-| Bucket           | Style                | Examples         |
-| ---------------- | -------------------- | ---------------- |
-| `terrain`        | light punctuation    | `.` `,` `~` `^`  |
-| `infrastructure` | heavy symbols        | `#` `=` `+`      |
-| `entities`       | alphabetical letters | `@` `R` `C`      |
+| Bucket           | Style                | Examples        |
+| ---------------- | -------------------- | --------------- |
+| `terrain`        | light punctuation    | `.` `,` `~` `^` |
+| `infrastructure` | heavy symbols        | `#` `=` `+`     |
+| `entities`       | alphabetical letters | `@` `R` `C`     |
 
 The renderer uses these buckets to keep visual weight consistent — terrain
 recedes, infrastructure stands out, entities read as text.
@@ -149,33 +163,60 @@ export const swampConfig: MapConfig = {
     elevation: {
       seed: "swamp-elev-v1",
       scale: 32,
-      octaves: [{ frequency: 1, amplitude: 1 }, { frequency: 3, amplitude: 0.4 }],
+      octaves: [{ frequency: 1, amplitude: 1 }, {
+        frequency: 3,
+        amplitude: 0.4,
+      }],
     },
     moisture: {
       seed: "swamp-moist-v1",
       scale: 32,
-      octaves: [{ frequency: 1, amplitude: 1 }, { frequency: 3, amplitude: 0.4 }],
+      octaves: [{ frequency: 1, amplitude: 1 }, {
+        frequency: 3,
+        amplitude: 0.4,
+      }],
     },
   },
   biomes: [
     {
-      id: "dryland", name: "Dryland", glyph: ".", color: "%cy", traversal: "easy",
+      id: "dryland",
+      name: "Dryland",
+      glyph: ".",
+      color: "%cy",
+      traversal: "easy",
       phrases: {
-        self: ["packed earth rises above the waterline", "tufts of dry grass cover the rise"],
+        self: [
+          "packed earth rises above the waterline",
+          "tufts of dry grass cover the rise",
+        ],
         adjacent: ["the ground lifts toward dry land"],
       },
     },
     {
-      id: "mire", name: "Mire", glyph: ",", color: "%cg", traversal: "rough",
+      id: "mire",
+      name: "Mire",
+      glyph: ",",
+      color: "%cg",
+      traversal: "rough",
       phrases: {
-        self: ["thick mire pulls at every step", "knotted roots break the wet ground"],
+        self: [
+          "thick mire pulls at every step",
+          "knotted roots break the wet ground",
+        ],
         adjacent: ["the mire deepens"],
       },
     },
     {
-      id: "bog", name: "Bog", glyph: "~", color: "%cb", traversal: "hazard",
+      id: "bog",
+      name: "Bog",
+      glyph: "~",
+      color: "%cb",
+      traversal: "hazard",
       phrases: {
-        self: ["stagnant water blackens the basin", "a still bog reflects nothing"],
+        self: [
+          "stagnant water blackens the basin",
+          "a still bog reflects nothing",
+        ],
         adjacent: ["open bog stretches outward"],
       },
     },

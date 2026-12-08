@@ -174,8 +174,13 @@
 /* ── Loading Skeleton (theme-token based — works on all skins) ─── */
 
 @keyframes site-skeleton-pulse {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .site-section--loading .site-section__title {
@@ -206,10 +211,18 @@
 }
 
 /* Width variants — classes avoid CSP-blocked inline style= */
-.site-skeleton-line--w72 { width: 72%; }
-.site-skeleton-line--w94 { width: 94%; }
-.site-skeleton-line--w58 { width: 58%; }
-.site-skeleton-line--w81 { width: 81%; }
+.site-skeleton-line--w72 {
+  width: 72%;
+}
+.site-skeleton-line--w94 {
+  width: 94%;
+}
+.site-skeleton-line--w58 {
+  width: 58%;
+}
+.site-skeleton-line--w81 {
+  width: 81%;
+}
 
 .site-skeleton-line:nth-child(2) {
   animation-delay: 0.12s;
@@ -230,10 +243,10 @@
 /* Fallback when color-mix unavailable */
 @supports not (background: color-mix(in srgb, #000 50%, #fff)) {
   .site-skeleton-line {
-    background: var(--site-border-subtle, var(--site-border, rgba(128, 128, 128, 0.35)));
+    background: var(--site-border-subtle, var(--site-border, rgba(128, 128, 128,
+      0.35)));
   }
 }
-
 
 /* ── Headings ─────────────────────────────────────────────────────── */
 
@@ -1385,4 +1398,3 @@
 .site-media > .site-sep {
   display: none !important;
 }
-

@@ -6,18 +6,18 @@
 
 import { assertEquals, assertExists } from "@std/assert";
 import {
+  _clearFormatHandlers,
   addCmd,
   cmds,
-  evaluateLock,
-  dbojs,
   DBO,
+  dbojs,
+  evaluateLock,
   gameClock,
   registerFormatHandler,
   resolveFormat,
-  _clearFormatHandlers,
   unregisterFormatHandler,
 } from "../mod.ts";
-import type { IDBObj, IUrsamuSDK, FormatSlot } from "../mod.ts";
+import type { FormatSlot, IDBObj, IUrsamuSDK } from "../mod.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -30,7 +30,8 @@ Deno.test("addCmd: registers command and pattern matches", OPTS, () => {
     pattern: /^\+mush-test-cmd\s*(.*)/i,
     lock: "",
     category: "Test",
-    help: "+mush-test-cmd <arg>  — test.\n\nExamples:\n  +mush-test-cmd foo\n  +mush-test-cmd bar",
+    help:
+      "+mush-test-cmd <arg>  — test.\n\nExamples:\n  +mush-test-cmd foo\n  +mush-test-cmd bar",
     exec: async (u) => {
       execCalls.push(u.cmd.args);
       await Promise.resolve();
@@ -52,8 +53,11 @@ Deno.test("addCmd: pattern with switch captures correctly", OPTS, () => {
     pattern: /^\+mush-sw-cmd(?:\/(\S+))?\s*(.*)/i,
     lock: "",
     category: "Test",
-    help: "+mush-sw-cmd  — test.\n\nExamples:\n  +mush-sw-cmd foo\n  +mush-sw-cmd/set bar",
-    exec: async (_u) => { await Promise.resolve(); },
+    help:
+      "+mush-sw-cmd  — test.\n\nExamples:\n  +mush-sw-cmd foo\n  +mush-sw-cmd/set bar",
+    exec: async (_u) => {
+      await Promise.resolve();
+    },
   });
 
   const cmd = cmds.find((c) => c.name === "+mush-sw-cmd")!;
@@ -80,51 +84,71 @@ function mockActor(extraFlags: string[] = []): IDBObj {
   };
 }
 
-Deno.test("evaluateLock: 'connected' passes when actor has connected flag", OPTS, async () => {
-  const actor = mockActor();
-  assertEquals(await evaluateLock("connected", actor, actor), true);
-});
+Deno.test(
+  "evaluateLock: 'connected' passes when actor has connected flag",
+  OPTS,
+  async () => {
+    const actor = mockActor();
+    assertEquals(await evaluateLock("connected", actor, actor), true);
+  },
+);
 
-Deno.test("evaluateLock: 'wizard' fails when actor lacks wizard flag", OPTS, async () => {
-  const actor = mockActor();
-  assertEquals(await evaluateLock("wizard", actor, actor), false);
-});
+Deno.test(
+  "evaluateLock: 'wizard' fails when actor lacks wizard flag",
+  OPTS,
+  async () => {
+    const actor = mockActor();
+    assertEquals(await evaluateLock("wizard", actor, actor), false);
+  },
+);
 
-Deno.test("evaluateLock: AND — 'connected wizard' fails when actor lacks wizard", OPTS, async () => {
-  const actor = mockActor();
-  assertEquals(await evaluateLock("connected wizard", actor, actor), false);
-});
+Deno.test(
+  "evaluateLock: AND — 'connected wizard' fails when actor lacks wizard",
+  OPTS,
+  async () => {
+    const actor = mockActor();
+    assertEquals(await evaluateLock("connected wizard", actor, actor), false);
+  },
+);
 
-Deno.test("evaluateLock: OR — 'connected || wizard' passes when actor has connected", OPTS, async () => {
-  const actor = mockActor();
-  assertEquals(await evaluateLock("connected || wizard", actor, actor), true);
-});
+Deno.test(
+  "evaluateLock: OR — 'connected || wizard' passes when actor has connected",
+  OPTS,
+  async () => {
+    const actor = mockActor();
+    assertEquals(await evaluateLock("connected || wizard", actor, actor), true);
+  },
+);
 
-Deno.test("evaluateLock: me passes when enactor owns target", OPTS, async () => {
-  const owner: IDBObj = {
-    id: "10",
-    name: "Owner",
-    flags: new Set(["player", "connected"]),
-    state: { name: "Owner" },
-    contents: [],
-  };
-  const thing: IDBObj = {
-    id: "20",
-    name: "Sword",
-    flags: new Set(["thing"]),
-    state: { owner: "10" },
-    contents: [],
-  };
-  const stranger: IDBObj = {
-    id: "11",
-    name: "Other",
-    flags: new Set(["player", "connected"]),
-    state: { name: "Other" },
-    contents: [],
-  };
-  assertEquals(await evaluateLock("me", owner, thing), true);
-  assertEquals(await evaluateLock("me", stranger, thing), false);
-});
+Deno.test(
+  "evaluateLock: me passes when enactor owns target",
+  OPTS,
+  async () => {
+    const owner: IDBObj = {
+      id: "10",
+      name: "Owner",
+      flags: new Set(["player", "connected"]),
+      state: { name: "Owner" },
+      contents: [],
+    };
+    const thing: IDBObj = {
+      id: "20",
+      name: "Sword",
+      flags: new Set(["thing"]),
+      state: { owner: "10" },
+      contents: [],
+    };
+    const stranger: IDBObj = {
+      id: "11",
+      name: "Other",
+      flags: new Set(["player", "connected"]),
+      state: { name: "Other" },
+      contents: [],
+    };
+    assertEquals(await evaluateLock("me", owner, thing), true);
+    assertEquals(await evaluateLock("me", stranger, thing), false);
+  },
+);
 
 Deno.test("evaluateLock: *Name matches player name", OPTS, async () => {
   const alice: IDBObj = {
@@ -230,10 +254,14 @@ Deno.test("dbojs: create, queryOne, modify, delete", OPTS, async () => {
   assertEquals(gone, undefined);
 });
 
-Deno.test("dbojs: queryOne returns undefined for missing id", OPTS, async () => {
-  const result = await dbojs.queryOne({ id: "mush_test_nonexistent_zxzx" });
-  assertEquals(result, undefined);
-});
+Deno.test(
+  "dbojs: queryOne returns undefined for missing id",
+  OPTS,
+  async () => {
+    const result = await dbojs.queryOne({ id: "mush_test_nonexistent_zxzx" });
+    assertEquals(result, undefined);
+  },
+);
 
 // ─── Area 4: gameClock ────────────────────────────────────────────────────────
 
@@ -262,8 +290,20 @@ Deno.test("gameClock: partial set preserves other fields", OPTS, () => {
 
 function mockU(): IUrsamuSDK {
   return {
-    me: { id: "fmt_actor", name: "Actor", flags: new Set(["player"]), state: {}, contents: [] },
-    here: { id: "fmt_room", name: "Room", flags: new Set(["room"]), state: {}, contents: [] },
+    me: {
+      id: "fmt_actor",
+      name: "Actor",
+      flags: new Set(["player"]),
+      state: {},
+      contents: [],
+    },
+    here: {
+      id: "fmt_room",
+      name: "Room",
+      flags: new Set(["room"]),
+      state: {},
+      contents: [],
+    },
     socketId: "fmt_socket",
     cmd: { name: "", original: "", args: [], switches: [] },
     send: () => {},
@@ -273,7 +313,15 @@ function mockU(): IUrsamuSDK {
     db: {
       modify: async () => {},
       search: async () => [],
-      create: async (d: unknown) => ({ ...(d as object), id: "99", flags: new Set(), state: {}, contents: [] } as unknown as IDBObj),
+      create: async (
+        d: unknown,
+      ) => ({
+        ...(d as object),
+        id: "99",
+        flags: new Set(),
+        state: {},
+        contents: [],
+      } as unknown as IDBObj),
       destroy: async () => {},
     },
     util: {
@@ -289,35 +337,55 @@ function mockU(): IUrsamuSDK {
   } as unknown as IUrsamuSDK;
 }
 
-Deno.test("resolveFormat: registered handler is called when no softcode attr", OPTS, async () => {
-  _clearFormatHandlers();
-  const slot = "TESTSLOT" as FormatSlot;
-  const target: IDBObj = { id: "fmt_target", name: "T", flags: new Set(), state: {}, contents: [] };
-  let called = false;
+Deno.test(
+  "resolveFormat: registered handler is called when no softcode attr",
+  OPTS,
+  async () => {
+    _clearFormatHandlers();
+    const slot = "TESTSLOT" as FormatSlot;
+    const target: IDBObj = {
+      id: "fmt_target",
+      name: "T",
+      flags: new Set(),
+      state: {},
+      contents: [],
+    };
+    let called = false;
 
-  const handler = (_u: IUrsamuSDK, _t: IDBObj, _d: string) => {
-    called = true;
-    return "handler-output";
-  };
-  registerFormatHandler(slot, handler);
+    const handler = (_u: IUrsamuSDK, _t: IDBObj, _d: string) => {
+      called = true;
+      return "handler-output";
+    };
+    registerFormatHandler(slot, handler);
 
-  const result = await resolveFormat(mockU(), target, slot, "default");
-  assertEquals(called, true);
-  assertEquals(result, "handler-output");
+    const result = await resolveFormat(mockU(), target, slot, "default");
+    assertEquals(called, true);
+    assertEquals(result, "handler-output");
 
-  unregisterFormatHandler(slot, handler);
-  _clearFormatHandlers();
-});
+    unregisterFormatHandler(slot, handler);
+    _clearFormatHandlers();
+  },
+);
 
-Deno.test("resolveFormat: returns null when no handler and no softcode attr", OPTS, async () => {
-  _clearFormatHandlers();
-  const slot = "EMPTYSLOT" as FormatSlot;
-  const target: IDBObj = { id: "fmt_target2", name: "T", flags: new Set(), state: {}, contents: [] };
+Deno.test(
+  "resolveFormat: returns null when no handler and no softcode attr",
+  OPTS,
+  async () => {
+    _clearFormatHandlers();
+    const slot = "EMPTYSLOT" as FormatSlot;
+    const target: IDBObj = {
+      id: "fmt_target2",
+      name: "T",
+      flags: new Set(),
+      state: {},
+      contents: [],
+    };
 
-  const result = await resolveFormat(mockU(), target, slot, "default");
-  assertEquals(result, null);
-  _clearFormatHandlers();
-});
+    const result = await resolveFormat(mockU(), target, slot, "default");
+    assertEquals(result, null);
+    _clearFormatHandlers();
+  },
+);
 
 // Close DB after all tests
 Deno.test("cleanup: close DBO", OPTS, async () => {

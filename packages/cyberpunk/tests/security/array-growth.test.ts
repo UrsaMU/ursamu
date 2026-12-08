@@ -36,11 +36,18 @@ describe("MAX_CRIT_INJURIES cap — ArrayGrowth guard", () => {
     const char = buildNewCharacter("solo");
     // Fill up to exactly the cap
     const stubInjury = {
-      id: "x", location: "body" as const, roll: 2,
-      name: "Broken Arm", effects: "test", deathSavePenalty: 0,
+      id: "x",
+      location: "body" as const,
+      roll: 2,
+      name: "Broken Arm",
+      effects: "test",
+      deathSavePenalty: 0,
       appliedAt: Date.now(),
     };
-    const filled = Array.from({ length: MAX_CRIT_INJURIES }, () => ({ ...stubInjury }));
+    const filled = Array.from(
+      { length: MAX_CRIT_INJURIES },
+      () => ({ ...stubInjury }),
+    );
     // If at cap, adding one more should be rejected (return same array, not longer)
     const capped = filled.length >= MAX_CRIT_INJURIES
       ? filled

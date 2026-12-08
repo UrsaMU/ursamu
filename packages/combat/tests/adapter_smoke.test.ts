@@ -1,12 +1,6 @@
 import { assertEquals } from "@std/assert";
-import {
-  memoryEncounterStore,
-  runAdapterSmoke,
-} from "../src/adapter-kit.ts";
-import {
-  constrainToLegalActions,
-  actionMatchesLegal,
-} from "../src/brains.ts";
+import { memoryEncounterStore, runAdapterSmoke } from "../src/adapter-kit.ts";
+import { actionMatchesLegal, constrainToLegalActions } from "../src/brains.ts";
 import { evaluateStrategy } from "../src/ai/evaluate.ts";
 import type { AiStrategy } from "../src/ai/strategy_types.ts";
 import type { EvalCtx } from "../src/ai/evaluate.ts";

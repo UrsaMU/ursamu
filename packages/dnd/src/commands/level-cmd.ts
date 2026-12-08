@@ -4,8 +4,8 @@
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
 import {
   DND_ABILITIES,
-  migrateSheet,
   type DndAbility,
+  migrateSheet,
 } from "../stats/dnd_sheet.ts";
 import {
   applyAsiChoice,
@@ -22,8 +22,7 @@ addCmd({
   pattern: /^\+level(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+level [<class>] — Level up when XP allows.\n` +
+  help: `+level [<class>] — Level up when XP allows.\n` +
     `+level/asi <ability> [2|ability2] — Spend ASI.\n` +
     `+level/feat <name> — Take a feat instead.\n` +
     `+level/spell <name> — Learn a class spell.\n` +

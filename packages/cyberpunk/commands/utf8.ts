@@ -8,8 +8,19 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import {
-  ARR, ERR, OK, bar, hdr, val, dim,
-  frameTop, frameBot, scan, pill, gauge, runWithMode,
+  ARR,
+  bar,
+  dim,
+  ERR,
+  frameBot,
+  frameTop,
+  gauge,
+  hdr,
+  OK,
+  pill,
+  runWithMode,
+  scan,
+  val,
 } from "./chargen.ts";
 
 addCmd({
@@ -33,14 +44,22 @@ Examples:
     const isOn = u.me.flags.has("utf8");
 
     if (arg === "on") {
-      if (isOn) { u.send(`${ARR}UTF-8 mode is already enabled.`); return; }
+      if (isOn) {
+        u.send(`${ARR}UTF-8 mode is already enabled.`);
+        return;
+      }
       await u.setFlags(u.me, "+utf8");
-      u.send(`${OK}UTF-8 glyphs enabled. Type ${val("+sheet")} to see the new look.`);
+      u.send(
+        `${OK}UTF-8 glyphs enabled. Type ${val("+sheet")} to see the new look.`,
+      );
       return;
     }
 
     if (arg === "off") {
-      if (!isOn) { u.send(`${ARR}UTF-8 mode is already disabled.`); return; }
+      if (!isOn) {
+        u.send(`${ARR}UTF-8 mode is already disabled.`);
+        return;
+      }
       await u.setFlags(u.me, "-utf8");
       u.send(`${OK}UTF-8 glyphs disabled. Reverting to Latin-1.`);
       return;
@@ -53,22 +72,24 @@ Examples:
 
     // Show: render the same sample block in both modes.
     const status = isOn ? pill("ENABLED", "ok") : pill("DISABLED", "info");
-    const sampleAscii = runWithMode("ascii", () => [
-      frameTop({ title: "SAMPLE", right: "ASCII" }),
-      scan(),
-      `  ${ARR}HP gauge ........... ${gauge(40, 50)}  40 / 50`,
-      `  ${ARR}Divider below:`,
-      hdr("ACTIONS"),
-      frameBot({ right: "EOF" }),
-    ].join("\r\n"));
-    const sampleUtf8 = runWithMode("utf8", () => [
-      frameTop({ title: "SAMPLE", right: "UTF-8" }),
-      scan(),
-      `  ${ARR}HP gauge ........... ${gauge(40, 50)}  40 / 50`,
-      `  ${ARR}Divider below:`,
-      hdr("ACTIONS"),
-      frameBot({ right: "EOF" }),
-    ].join("\r\n"));
+    const sampleAscii = runWithMode("ascii", () =>
+      [
+        frameTop({ title: "SAMPLE", right: "ASCII" }),
+        scan(),
+        `  ${ARR}HP gauge ........... ${gauge(40, 50)}  40 / 50`,
+        `  ${ARR}Divider below:`,
+        hdr("ACTIONS"),
+        frameBot({ right: "EOF" }),
+      ].join("\r\n"));
+    const sampleUtf8 = runWithMode("utf8", () =>
+      [
+        frameTop({ title: "SAMPLE", right: "UTF-8" }),
+        scan(),
+        `  ${ARR}HP gauge ........... ${gauge(40, 50)}  40 / 50`,
+        `  ${ARR}Divider below:`,
+        hdr("ACTIONS"),
+        frameBot({ right: "EOF" }),
+      ].join("\r\n"));
 
     u.send([
       bar(),

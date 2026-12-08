@@ -1,0 +1,114 @@
+[
+  {
+    "id": "vampire-regeneration-rates",
+    "chapter": "Ch.3",
+    "topic": "Vampire regeneration and bullet reduction",
+    "detail": "RESOLVED against the base rules. The Vampire package regenerates one Life Point per Constitution level every hour; fire damage regenerates at that rate per day. The Regeneration Quality has three tiers at 1, 3 and 6 points (per hour, per minute, per Turn). Implemented in src/vampire.ts and the +regen command.",
+    "status": "resolved"
+  },
+  {
+    "id": "vampire-power-effects",
+    "chapter": "Ch.3",
+    "topic": "Full Vampire power effects",
+    "detail": "RESOLVED. Gaze, Voice and Deep Mesmerism use the base Hypnosis tiers (resisted Willpower doubled; the victim helpless for a Turn with no defence rolls; Deep Mesmerism makes them comply). Blood Sense and Psychic Feeding follow the package's blood-smell bonus and the base starvation rules. Dream Walker uses the base Dream Travel spell. The five AB-only powers were defined by design - see vampire-remaining-powers.",
+    "status": "resolved"
+  },
+  {
+    "id": "age-ceiling-labels",
+    "chapter": "Ch.3",
+    "topic": "Age and power ceilings",
+    "detail": "RESOLVED by decision. The columns are named for us: power ceiling and minimum age in centuries. Stored in data/vampire-ages.json and shown by +ages. The source never recovered the original labels, and no power rating mechanic exists to gate, so this is a staff reference rather than an enforced ceiling.",
+    "status": "resolved"
+  },
+  {
+    "id": "base-catalogs",
+    "chapter": "Ch.3, Ch.5, Ch.9",
+    "topic": "Skill and Quality catalogs, necromancy effects, XP table",
+    "detail": "RESOLVED from the base rules (and the entries themselves). Sixteen entries the plugin was missing are now in data/qualities.json with the base's point values: Addiction, Adversary, Antisocial Impulses, Demon/Half Demon, Dependent, Emotional Influence, Enhanced/Reduced Attributes, Obligation, Occult Investigator, Occult Library, Physical Disability, Reduced Damage, Secret, Supernatural Attack, Vulnerability and Zombie. Alternative tiers now cost what the base says (Cop/Detective 5 or 8, Outcast 2 or 5, Criminal/Wise Guy 2 or 3, Hypnosis 5/10/20, Magical Family 0 to 2, Dependent 2 or 3), and Reduced Damage and Vulnerability are live mechanics. Promised One is the plugin's existing chosen-one and now carries its combat-school prerequisite; the Age Quality now requires an Adversary or a Secret Drawback, as the base says. The base's own Skill and XP tables remain the reference for skills and advancement; the supplement's Ch.9 award rules are implemented separately.",
+    "status": "resolved"
+  },
+  {
+    "id": "passive-sensing-die",
+    "chapter": "Ch.8",
+    "topic": "Passive sensing: static score or die roll",
+    "detail": "RESOLVED from the source: there is no die. The supplement says an unmasked being 'may usually be recognized without a roll' and the base rules say the Basic sense has 'rarely a Perception roll required'. The passive formula is a STATIC score - doubled Perception or Perception plus Notice - used only where a check is needed, against the system's own threshold of 9. The die is for deliberate active examination only, as The Sight and Insight both roll in the base rules. Implemented: resolvePassive no longer rolls.",
+    "status": "resolved"
+  },
+  {
+    "id": "scan-detection-contest",
+    "chapter": "Ch.8",
+    "topic": "Scan detection and information thresholds",
+    "detail": "RESOLVED. The target makes Perception + Notice + 1d10 against the sensor's total, exactly as the supplement states, and an intrusive ability always alerts. The information thresholds are the base's The Sight: two Success Levels tells the sensor the person is a normal human, three or more tells them psychic, vampire, demon or undefined, on top of the supplement's 1-5 ladder for depth. Implemented in detectScan and isIntrusive; thresholds documented in the sensing help.",
+    "status": "resolved"
+  },
+  {
+    "id": "mask-vs-false-mask",
+    "chapter": "Ch.8",
+    "topic": "Ordinary Mask impressions vs False Mask signatures",
+    "detail": "RESOLVED by the difference in kind. Ordinary Mask SUPPRESSES: it says less, and the observer's best reading is the target's own surface impression or a mortal/weak/hard-to-classify impression (Mask 1 'may sense something unusual without recognizing its nature'). False Mask ASSERTS: it projects a specific false nature, and it needs the power and Mask 2. They are separate channels - mask.impression and mask.falseImpression - and the same contest decides which the observer sees.",
+    "status": "resolved"
+  },
+  {
+    "id": "quiet-beast-mask-requirement",
+    "chapter": "Ch.8",
+    "topic": "Quiet Beast without a purchased Mask rating",
+    "detail": "RESOLVED. Quiet Beast works without a purchased Mask: its +2 is scoped to 'attempts to identify Alpha status', so it does not raise the character's general Mask, and the supplement deliberately gave Veil the Master an explicit Mask 1 requirement while omitting it here. Stacking: masking effects do not sum - each applies to its own aspect or channel, and the base's rule that combined Vulnerabilities 'don't stack completely' is the precedent, so the best bonus for an aspect is used, not the sum.",
+    "status": "resolved"
+  },
+  {
+    "id": "servant-point-accounting",
+    "chapter": "Ch.7",
+    "topic": "Human Servant point accounting",
+    "detail": "RESOLVED from the supplement's own structure. Ch.3 lists Human Servant Bond among the MASTER VAMPIRE's powers, so the Master's sheet pays the 2 points per Mark. The Mark's benefits (Ch.7) all fall to the servant: Mark I sense the Master and +1 resistance to supernatural fear; Mark II emotional impressions and directional sense; Mark III +1 Constitution and enhanced recovery; Mark IV agelessness while the bond survives, mental communication, and shared metaphysical energy. Implemented in src/bonds.ts (servantMark, markBenefits) and applied by +blood-bond.",
+    "status": "resolved"
+  },
+  {
+    "id": "servant-and-triumvirate-costs",
+    "chapter": "Ch.7",
+    "topic": "Animal Servant, Triumvirate, and reserve spending",
+    "detail": "RESOLVED. Neither is a purchase: an Animal Servant is the Animal to Call power in action, and a Triumvirate is a group of three characters. Both stay at zero cost, which is what the source says. The Shared Power Reserve is floor(combined Willpower / 2); one point buys +1 on a supernatural roll, a resistance roll against domination, a healing roll, or a ritual casting - the four listed uses are all roll modifiers here - and points return one per day of rest, the same unit the game uses for healing. +reserve/spend implements it.",
+    "status": "resolved"
+  },
+  {
+    "id": "ranked-resistance-conflict",
+    "chapter": "Ch.2, Ch.8",
+    "topic": "Early ranked resistance bonuses",
+    "detail": "An earlier general proposal used doubled Willpower for supernatural resistance, with ranked Master Vampire and Iron Mind modifiers. Those conflict with the later fixed-cost Qualities, which take precedence; the doubled-Willpower proposal is superseded and is not implemented.",
+    "status": "superseded"
+  },
+  {
+    "id": "example-build-definitions",
+    "chapter": "Ch.10",
+    "topic": "Undefined example entries",
+    "detail": "PARTLY RESOLVED. The undefined 'Hero' entry is the base rules' Hero/Big Damn Hero: once per session, give someone else +10 on any one test, and at Big Damn Hero also restore half another character's Life Points. The 1-point version is the plain Hero. STILL OPEN: Monster Hunter and RPIT Officer have no base equivalent, and the animator example's 22-point total is an arithmetic error in the recovered text.",
+    "status": "partially-resolved"
+  },
+  {
+    "id": "animation-net-success-levels",
+    "chapter": "Ch.5",
+    "topic": "Net Success Levels for the Animation control rating",
+    "detail": "The control rating is Animation plus net Success Levels, but the precise definition of net Success Levels needs confirmation from the original full rule before coding. The control rating is left to staff.",
+    "status": "open"
+  },
+  {
+    "id": "empathy-purchase-models",
+    "chapter": "Ch.6",
+    "topic": "Rated Empathy vs fixed 2-point Empathy",
+    "detail": "The base source also contains a fixed 2-point Empathy option under Supernatural Senses. Do not combine the two purchase models without an explicit rules decision; only the rated model is in the catalog.",
+    "status": "open"
+  },
+  {
+    "id": "iron-mind-sense-interaction",
+    "chapter": "Ch.8",
+    "topic": "Iron Mind and supernatural senses",
+    "detail": "RESOLVED from the base rules: Iron Mind makes a character 'immune to all forms of Telepathy ... and all spells or powers that seek to read or control his thoughts or emotions'. So it blocks Telepathy, Empathy (which reads feelings) and Insight (which reads feelings, desires and fears) - the last by default, with the Director able to rule otherwise as the base allows. It does NOT block Basic Supernatural Sense, The Sight or Fortune Telling, which read power rather than minds. Implemented: an Iron Mind character cannot be read deeply by Insight.",
+    "status": "resolved"
+  },
+  {
+    "id": "vampire-remaining-powers",
+    "chapter": "Ch.3",
+    "topic": "Animal to Call, Blood Bond, Mass Mesmerism, Advanced Animal Call, Territorial Presence",
+    "detail": "RESOLVED by design. The five AB-only powers were defined against the base rules' vocabulary: Animal to Call and Advanced Animal Call use the base's resisted Willpower contest (the handler resists; Advanced wins ties and allows three animals); Mass Mesmerism is the base's one-roll-many-targets pattern; Blood Bond is a consensual two-way sense with no control, per Ch.7's requirement for a consenting Human Servant; Territorial Presence uses the base Resistance quality's -2 shape. Every power states a resistance opportunity, duration, scope and limits as Ch.2 requires. The effects live in data/powers.json and src/vampire-powers.ts.",
+    "status": "resolved"
+  }
+]

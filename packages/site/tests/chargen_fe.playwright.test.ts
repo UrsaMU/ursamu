@@ -4,10 +4,7 @@
  *
  * Uses a local static server + demo mode so no game API is required.
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "jsr:@std/assert@1";
+import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 
@@ -146,9 +143,10 @@ Deno.test(
       );
       // site.js loads chargen.js
       await page.waitForFunction(
-        () => !!(globalThis as unknown as {
-          SiteChargen?: { boot: () => void };
-        }).SiteChargen,
+        () =>
+          !!(globalThis as unknown as {
+            SiteChargen?: { boot: () => void };
+          }).SiteChargen,
         { timeout: 15000 },
       );
       await page.waitForSelector("[data-cg-stepper]", {
@@ -310,9 +308,10 @@ Deno.test(
         { waitUntil: "networkidle", timeout: 60000 },
       );
       await page.waitForFunction(
-        () => !!(globalThis as unknown as {
-          SiteChargen?: { getState: () => unknown };
-        }).SiteChargen,
+        () =>
+          !!(globalThis as unknown as {
+            SiteChargen?: { getState: () => unknown };
+          }).SiteChargen,
         { timeout: 15000 },
       );
       await page.waitForSelector("[data-cg-stepper]", {
@@ -345,15 +344,30 @@ Deno.test(
         st.sheet.vice = "Greedy";
         st.sheet.template = "mortal";
         st.sheet.attributes = {
-          intelligence: 5, wits: 2, resolve: 1,
-          strength: 4, dexterity: 2, stamina: 1,
-          presence: 3, manipulation: 2, composure: 1,
+          intelligence: 5,
+          wits: 2,
+          resolve: 1,
+          strength: 4,
+          dexterity: 2,
+          stamina: 1,
+          presence: 3,
+          manipulation: 2,
+          composure: 1,
         };
         st.sheet.skills = {
-          academics: 3, computer: 2, crafts: 2,
-          investigation: 2, medicine: 1, occult: 1,
-          athletics: 3, brawl: 2, drive: 2, firearms: 2,
-          persuasion: 3, socialize: 2, streetwise: 2,
+          academics: 3,
+          computer: 2,
+          crafts: 2,
+          investigation: 2,
+          medicine: 1,
+          occult: 1,
+          athletics: 3,
+          brawl: 2,
+          drive: 2,
+          firearms: 2,
+          persuasion: 3,
+          socialize: 2,
+          streetwise: 2,
         };
         st.sheet.merits = {
           resources: 3,

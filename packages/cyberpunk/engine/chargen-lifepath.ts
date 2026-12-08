@@ -9,17 +9,17 @@ import type {
 } from "../db/schemas.ts";
 import {
   CULTURAL_TABLE,
-  PERSONALITY_TABLE,
-  LIFE_GOAL_TABLE,
-  VALUES_TABLE,
-  FAMILY_TABLE,
-  FAMILY_CRISIS_TABLE,
-  FRIEND_TABLE,
-  ENEMY_WHO_TABLE,
   ENEMY_CAUSE_TABLE,
   ENEMY_RESOURCES_TABLE,
+  ENEMY_WHO_TABLE,
+  FAMILY_CRISIS_TABLE,
+  FAMILY_TABLE,
+  FRIEND_TABLE,
   LIFE_EVENTS_TABLE,
+  LIFE_GOAL_TABLE,
+  PERSONALITY_TABLE,
   ROLE_EVENTS,
+  VALUES_TABLE,
 } from "../commands/chargen-lifepath-data.ts";
 import { d10, LIFEPATH_STAGES, STAGE_ALIAS } from "./chargen-constants.ts";
 
@@ -55,8 +55,8 @@ function rollCultural(n: number): LifepathRollResult {
 }
 
 function rollPersonality(n: number): LifepathRollResult {
-  const [personality, clothingStyle, hairstyle] =
-    PERSONALITY_TABLE[n] ?? ["", "", ""];
+  const [personality, clothingStyle, hairstyle] = PERSONALITY_TABLE[n] ??
+    ["", "", ""];
   return {
     roll: n,
     patch: { personality, clothingStyle, hairstyle },
@@ -65,8 +65,7 @@ function rollPersonality(n: number): LifepathRollResult {
 }
 
 function rollMotivations(n: number): LifepathRollResult {
-  const [lifeGoal, feelingAboutPeople] =
-    LIFE_GOAL_TABLE[n] ?? ["", ""];
+  const [lifeGoal, feelingAboutPeople] = LIFE_GOAL_TABLE[n] ?? ["", ""];
   const n2 = d10();
   const [mostValuableThing, mostValuablePerson, whatYouValue] =
     VALUES_TABLE[n2] ?? ["", "", ""];
@@ -102,8 +101,7 @@ function rollFamily(
       summary: { familyCrisis },
     };
   }
-  const [familyBackground, childhoodEnvironment] =
-    FAMILY_TABLE[n] ?? ["", ""];
+  const [familyBackground, childhoodEnvironment] = FAMILY_TABLE[n] ?? ["", ""];
   return {
     roll: n,
     patch: { familyBackground, childhoodEnvironment },
@@ -203,9 +201,7 @@ export function mergeLifepath(
     if (Array.isArray(v)) {
       const prev = next[key];
       // deno-lint-ignore no-explicit-any
-      (next as any)[key] = Array.isArray(prev)
-        ? [...prev, ...v]
-        : v;
+      (next as any)[key] = Array.isArray(prev) ? [...prev, ...v] : v;
     } else {
       // deno-lint-ignore no-explicit-any
       (next as any)[key] = v;
@@ -259,8 +255,7 @@ export function lifepathTableRows(
   role: Role = "solo",
   opts: { crisis?: boolean } = {},
 ): Array<{ n: number; label: string; detail?: string }> {
-  const rows: Array<{ n: number; label: string; detail?: string }> =
-    [];
+  const rows: Array<{ n: number; label: string; detail?: string }> = [];
   const push = (n: number, label: string, detail?: string) => {
     rows.push({ n, label, detail });
   };
@@ -273,8 +268,7 @@ export function lifepathTableRows(
       break;
     case "lifepath_personality":
       for (let n = 1; n <= 10; n++) {
-        const [p, style, hair] =
-          PERSONALITY_TABLE[n] ?? ["", "", ""];
+        const [p, style, hair] = PERSONALITY_TABLE[n] ?? ["", "", ""];
         push(n, p, `${style} · ${hair}`);
       }
       break;

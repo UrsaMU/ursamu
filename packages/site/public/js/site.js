@@ -19,22 +19,21 @@
  */
 
 (function () {
-
   // ── DOM handles ────────────────────────────────────────────────────────────
 
-  var root        = document.documentElement;
-  var siteNav     = document.querySelector("[data-site-nav]");
-  var shell       = document.querySelector("[data-site-shell]");
-  var brand       = document.querySelector("[data-site-brand]");
+  var root = document.documentElement;
+  var siteNav = document.querySelector("[data-site-nav]");
+  var shell = document.querySelector("[data-site-shell]");
+  var brand = document.querySelector("[data-site-brand]");
   var bannerTitle = document.querySelector("[data-site-banner-title]");
-  var bannerImg   = document.querySelector("[data-site-banner-img]");
-  var banner      = document.querySelector("[data-site-banner]");
+  var bannerImg = document.querySelector("[data-site-banner-img]");
+  var banner = document.querySelector("[data-site-banner]");
   var bannerConnect = document.querySelector("[data-site-banner-connect]");
-  var navList     = document.querySelector("[data-site-nav-list]");
-  var navToggle   = document.querySelector("[data-site-nav-toggle]");
-  var skinLink    = document.querySelector("[data-site-skin]");
-  var mainEl      = document.querySelector("[data-site-main]");
-  var leftPanels  = document.querySelector("[data-site-left-panels]");
+  var navList = document.querySelector("[data-site-nav-list]");
+  var navToggle = document.querySelector("[data-site-nav-toggle]");
+  var skinLink = document.querySelector("[data-site-skin]");
+  var mainEl = document.querySelector("[data-site-main]");
+  var leftPanels = document.querySelector("[data-site-left-panels]");
   var rightPanels = document.querySelector("[data-site-right-panels]");
 
   // ── Page mode ─────────────────────────────────────────────────────────────
@@ -127,11 +126,13 @@
 
   /** Public path prefix for in-app links ("" at apex, "/site" under mount). */
   function publicBase() {
-    if (pathname === "/" || pathname === "/login" ||
+    if (
+      pathname === "/" || pathname === "/login" ||
       pathname === "/profile" || pathname.startsWith("/wiki") ||
       pathname.startsWith("/help") ||
       pathname.startsWith("/chargen") ||
-      pathname.startsWith("/play")) {
+      pathname.startsWith("/play")
+    ) {
       return "";
     }
     return "/site";
@@ -188,7 +189,7 @@
       .join("/");
   }
 
-  var MODE     = detectMode();
+  var MODE = detectMode();
   var WIKI_PATH = wikiPathFromUrl();
   var HELP_PATH = helpPathFromUrl();
   /** Wiki frontmatter bgImage (default false). Home uses site settings. */
@@ -317,8 +318,7 @@
       brand.setAttribute("href", pubPath(""));
       if (logoSrc) {
         brand.classList.add("has-logo");
-        brand.innerHTML =
-          '<img class="site-nav__brand-logo" src="' +
+        brand.innerHTML = '<img class="site-nav__brand-logo" src="' +
           esc(logoSrc) + '" alt="' + esc(brandTitle) +
           '" decoding="async" />';
       } else {
@@ -327,7 +327,7 @@
       }
     }
 
-    var href  = String(cfg.skinHref || cfg.skinCss || "").trim();
+    var href = String(cfg.skinHref || cfg.skinCss || "").trim();
     var named = String(cfg.skin || "default").trim();
     if (href) {
       setSkinHref(href);
@@ -446,7 +446,7 @@
   // ── Minimal markdown renderer ──────────────────────────────────────────────
 
   // Shared wiki page list — keyed by path for wikilink resolution.
-  var wikiIndex = {};  // path → { title, path }
+  var wikiIndex = {}; // path → { title, path }
 
   function esc(s) {
     return String(s)
@@ -517,9 +517,7 @@
       return ensureMediaSeps(existing);
     }
     var wrap = document.createElement(
-      extraClass && extraClass.indexOf("portrait") >= 0
-        ? "figure"
-        : "span",
+      extraClass && extraClass.indexOf("portrait") >= 0 ? "figure" : "span",
     );
     wrap.className = "site-media image-wrap" +
       (extraClass ? " " + extraClass : "");
@@ -544,14 +542,17 @@
     // basename + safe chars only
     ref = ref.replace(/^.*[/\\]/, "").toLowerCase();
     ref = ref.replace(/\s+/g, "-").replace(/[^a-z0-9._-]+/g, "");
-    if (!/^[a-z0-9][a-z0-9._-]*\.(png|jpe?g|gif|webp|svg)$/i
-      .test(ref)) {
+    if (
+      !/^[a-z0-9][a-z0-9._-]*\.(png|jpe?g|gif|webp|svg)$/i
+        .test(ref)
+    ) {
       return null;
     }
     var page = String(pagePath || "").replace(/^\/+|\/+$/g, "");
     if (!page) return null;
     return "/api/v1/wiki/" + page.split("/").map(encodeURIComponent)
-      .join("/") + "/_assets/" + encodeURIComponent(ref);
+      .join("/") +
+      "/_assets/" + encodeURIComponent(ref);
   }
 
   /**
@@ -590,9 +591,9 @@
         if (!src) return hold(esc(alt || ""));
         return hold(
           '<span class="site-media image-wrap">' +
-          '<img src="' + esc(src) + '" alt="' +
+            '<img src="' + esc(src) + '" alt="' +
             esc(alt || "") + '" loading="lazy">' +
-          "</span>",
+            "</span>",
         );
       },
     );
@@ -632,26 +633,33 @@
   }
 
   function renderMarkdown(md, pagePath) {
-    var lines    = md.split(/\r?\n/);
-    var html     = "";
-    var inList   = false;
-    var listTag  = "";
-    var inPara   = false;
-    var inTable  = false;
+    var lines = md.split(/\r?\n/);
+    var html = "";
+    var inList = false;
+    var listTag = "";
+    var inPara = false;
+    var inTable = false;
     var tableRows = []; // array of string[] (one per row)
     var pg = pagePath || "";
 
     function closePara() {
-      if (inPara) { html += "</p>\n"; inPara = false; }
+      if (inPara) {
+        html += "</p>\n";
+        inPara = false;
+      }
     }
     function closeList() {
       if (inList) {
         html += "</" + listTag + ">\n";
-        inList = false; listTag = "";
+        inList = false;
+        listTag = "";
       }
     }
     function flushTable() {
-      if (!tableRows.length) { inTable = false; return; }
+      if (!tableRows.length) {
+        inTable = false;
+        return;
+      }
       html += "<table>\n<thead>\n<tr>";
       var headers = tableRows[0];
       for (var h = 0; h < headers.length; h++) {
@@ -696,7 +704,8 @@
 
       // ── Fenced code ────────────────────────────────────────────────
       if (/^```/.test(line)) {
-        closePara(); closeList();
+        closePara();
+        closeList();
         if (inTable) flushTable();
         if (inCode) {
           flushCode();
@@ -713,25 +722,31 @@
 
       // ── Table rows ─────────────────────────────────────────────────
       if (/^\|/.test(line)) {
-        closePara(); closeList();
+        closePara();
+        closeList();
         inTable = true;
         if (!isSepRow(line)) {
           tableRows.push(parseRow(line));
         }
         continue;
       }
-      if (inTable) { flushTable(); }
+      if (inTable) flushTable();
 
       // ── Blank line ─────────────────────────────────────────────────
-      if (!line.trim()) { closePara(); closeList(); continue; }
+      if (!line.trim()) {
+        closePara();
+        closeList();
+        continue;
+      }
 
       // ── Headings ───────────────────────────────────────────────────
       var hMatch = line.match(/^(#{1,6})\s+(.*)/);
       if (hMatch) {
-        closePara(); closeList();
+        closePara();
+        closeList();
         var level = hMatch[1].length;
         var hText = hMatch[2];
-        var hId   = slug(hText);
+        var hId = slug(hText);
         html += "<h" + level + ' id="' + esc(hId) + '">' +
           inlineMarkdown(hText, pg) + "</h" + level + ">\n";
         continue;
@@ -739,7 +754,8 @@
 
       // ── Horizontal rule ────────────────────────────────────────────
       if (/^[-*_]{3,}\s*$/.test(line)) {
-        closePara(); closeList();
+        closePara();
+        closeList();
         html += "<hr>\n";
         continue;
       }
@@ -747,7 +763,8 @@
       // ── Blockquote ─────────────────────────────────────────────────
       var bqMatch = line.match(/^>\s?(.*)/);
       if (bqMatch) {
-        closePara(); closeList();
+        closePara();
+        closeList();
         html += "<blockquote><p>" +
           inlineMarkdown(bqMatch[1], pg) + "</p></blockquote>\n";
         continue;
@@ -759,7 +776,9 @@
         closePara();
         if (!inList || listTag !== "ul") {
           closeList();
-          html += "<ul>\n"; inList = true; listTag = "ul";
+          html += "<ul>\n";
+          inList = true;
+          listTag = "ul";
         }
         html += "<li>" + inlineMarkdown(ulMatch[1], pg) + "</li>\n";
         continue;
@@ -771,7 +790,9 @@
         closePara();
         if (!inList || listTag !== "ol") {
           closeList();
-          html += "<ol>\n"; inList = true; listTag = "ol";
+          html += "<ol>\n";
+          inList = true;
+          listTag = "ol";
         }
         html += "<li>" + inlineMarkdown(olMatch[1], pg) + "</li>\n";
         continue;
@@ -792,7 +813,9 @@
       html += inlineMarkdown(line, pg);
     }
     flushCode();
-    closePara(); closeList(); flushTable();
+    closePara();
+    closeList();
+    flushTable();
     return html;
   }
 
@@ -807,10 +830,10 @@
   }
 
   function articleFooterHtml() {
-    return "<footer class=\"site-footer\" id=\"footer\">" +
-      "<div class=\"site-rule site-rule--image\" role=\"presentation\"></div>" +
-      "<p>Powered by <a href=\"https://github.com/UrsaMU/ursamu\"" +
-      " target=\"_blank\" rel=\"noopener\">UrsaMU</a></p></footer>";
+    return '<footer class="site-footer" id="footer">' +
+      '<div class="site-rule site-rule--image" role="presentation"></div>' +
+      '<p>Powered by <a href="https://github.com/UrsaMU/ursamu"' +
+      ' target="_blank" rel="noopener">UrsaMU</a></p></footer>';
   }
 
   function injectArticle(page) {
@@ -819,12 +842,10 @@
     // Home content is wiki path "home"
     if (!pagePath && MODE === "home") pagePath = "home";
     // Trusted HTML bodies (theme fixtures / curated pages) skip markdown
-    var bodyHtml = page.html
-      ? String(page.body || "")
-      : renderMarkdown(
-        String(page.body || ""),
-        pagePath,
-      );
+    var bodyHtml = page.html ? String(page.body || "") : renderMarkdown(
+      String(page.body || ""),
+      pagePath,
+    );
     var title = String(page.title || page.path || "").trim();
     if (!bodyHtml.trim() && !title) return;
     // Wiki stays compact (no hero logo). Re-apply chrome after nav.
@@ -837,7 +858,7 @@
       }
     }
     setDocumentTitle(title);
-    var inner = "<section class=\"site-section\">";
+    var inner = '<section class="site-section">';
     /*
      * Built-in page chrome (optional):
      *   heading: false  — no auto H1 (.site-section__title)
@@ -848,13 +869,13 @@
     var showHeading = page.heading !== false && !!title;
     if (showHeading) {
       var showRule = page.rule !== false;
-      inner += "<h2 class=\"site-section__title\">" + esc(title) + "</h2>" +
+      inner += '<h2 class="site-section__title">' + esc(title) + "</h2>" +
         (showRule
-          ? "<div class=\"site-rule site-rule--image\" " +
-            "role=\"presentation\"></div>"
+          ? '<div class="site-rule site-rule--image" ' +
+            'role="presentation"></div>'
           : "");
     }
-    inner += "<div class=\"site-section__body\">" +
+    inner += '<div class="site-section__body">' +
       (bodyHtml.trim() || "<p><em>No content.</em></p>") +
       "</div></section>";
     inner += articleFooterHtml();
@@ -883,24 +904,26 @@
     } else {
       var hasMeta = false;
       for (var m = 0; m < items.length; m++) {
-        if (items[m].date || items[m].author ||
+        if (
+          items[m].date || items[m].author ||
           (items[m].tags && items[m].tags.length) ||
-          items[m].chars != null) {
+          items[m].chars != null
+        ) {
           hasMeta = true;
           break;
         }
       }
-      body = "<div class=\"site-wiki-table-wrap\">" +
-        "<table class=\"site-wiki-table\">" +
+      body = '<div class="site-wiki-table-wrap">' +
+        '<table class="site-wiki-table">' +
         "<thead><tr>" +
-        "<th scope=\"col\">Title</th>" +
-        "<th scope=\"col\">Path</th>" +
-        "<th scope=\"col\">Type</th>";
+        '<th scope="col">Title</th>' +
+        '<th scope="col">Path</th>' +
+        '<th scope="col">Type</th>';
       if (hasMeta) {
-        body += "<th scope=\"col\">Updated</th>" +
-          "<th scope=\"col\">Tags</th>";
+        body += '<th scope="col">Updated</th>' +
+          '<th scope="col">Tags</th>';
       }
-      body += "<th scope=\"col\"><span class=\"site-sr-only\">" +
+      body += '<th scope="col"><span class="site-sr-only">' +
         "Open</span></th>" +
         "</tr></thead><tbody>";
       for (var i = 0; i < items.length; i++) {
@@ -910,33 +933,30 @@
         var lbl = String(it.title || p).trim();
         var isDir = it.type === "directory";
         var kind = isDir ? "Section" : "Page";
-        var tags = Array.isArray(it.tags)
-          ? it.tags.map(String).join(", ")
-          : "";
+        var tags = Array.isArray(it.tags) ? it.tags.map(String).join(", ") : "";
         body += "<tr>" +
-          "<td><a href=\"" + wikiHref(p) + "\">" +
+          '<td><a href="' + wikiHref(p) + '">' +
           esc(lbl) + "</a></td>" +
           "<td><code>" + esc(p) + "</code></td>" +
-          "<td class=\"site-wiki-type muted\">" + esc(kind) +
+          '<td class="site-wiki-type muted">' + esc(kind) +
           "</td>";
         if (hasMeta) {
-          body += "<td class=\"muted\">" +
+          body += '<td class="muted">' +
             esc(String(it.date || "—")) + "</td>" +
-            "<td class=\"muted\">" +
+            '<td class="muted">' +
             esc(tags || "—") + "</td>";
         }
-        body += "<td class=\"site-wiki-open\">" +
-          "<a class=\"site-wiki-open-link\" href=\"" +
-          wikiHref(p) + "\">Open</a></td>" +
+        body += '<td class="site-wiki-open">' +
+          '<a class="site-wiki-open-link" href="' +
+          wikiHref(p) + '">Open</a></td>' +
           "</tr>";
       }
       body += "</tbody></table></div>";
     }
-    mainEl.innerHTML =
-      "<section class=\"site-section\">" +
-      "<h2 class=\"site-section__title\">" + esc(title) + "</h2>" +
-      "<div class=\"site-rule site-rule--image\" role=\"presentation\"></div>" +
-      "<div class=\"site-section__body\">" + body + "</div></section>" +
+    mainEl.innerHTML = '<section class="site-section">' +
+      '<h2 class="site-section__title">' + esc(title) + "</h2>" +
+      '<div class="site-rule site-rule--image" role="presentation"></div>' +
+      '<div class="site-section__body">' + body + "</div></section>" +
       articleFooterHtml();
   }
 
@@ -953,18 +973,17 @@
     var t = String(title || "Loading").trim();
     setDocumentTitle(t);
     // Theme-neutral skeleton: widths only (colors from CSS tokens)
-    mainEl.innerHTML =
-      "<section class=\"site-section site-section--loading\" " +
-      "aria-busy=\"true\" aria-live=\"polite\">" +
-      "<h2 class=\"site-section__title\">" + esc(t) + "</h2>" +
-      "<div class=\"site-rule site-rule--image\" role=\"presentation\"></div>" +
-      "<div class=\"site-section__body site-loading-skeleton\" " +
-      "role=\"status\">" +
-      "<span class=\"site-sr-only\">Loading content…</span>" +
-      "<div class=\"site-skeleton-line site-skeleton-line--w72\"></div>" +
-      "<div class=\"site-skeleton-line site-skeleton-line--w94\"></div>" +
-      "<div class=\"site-skeleton-line site-skeleton-line--w58\"></div>" +
-      "<div class=\"site-skeleton-line site-skeleton-line--w81\"></div>" +
+    mainEl.innerHTML = '<section class="site-section site-section--loading" ' +
+      'aria-busy="true" aria-live="polite">' +
+      '<h2 class="site-section__title">' + esc(t) + "</h2>" +
+      '<div class="site-rule site-rule--image" role="presentation"></div>' +
+      '<div class="site-section__body site-loading-skeleton" ' +
+      'role="status">' +
+      '<span class="site-sr-only">Loading content…</span>' +
+      '<div class="site-skeleton-line site-skeleton-line--w72"></div>' +
+      '<div class="site-skeleton-line site-skeleton-line--w94"></div>' +
+      '<div class="site-skeleton-line site-skeleton-line--w58"></div>' +
+      '<div class="site-skeleton-line site-skeleton-line--w81"></div>' +
       "</div></section>" +
       articleFooterHtml();
   }
@@ -980,18 +999,18 @@
   }
 
   function wikiLinkHtml(p) {
-    var isCurrent = (p.path === WIKI_PATH);
-    return "<li" + (isCurrent ? " class=\"is-current\"" : "") + ">" +
-      "<a href=\"" + wikiHref(p.path) + "\"" +
-      (isCurrent ? " aria-current=\"page\"" : "") + ">" +
+    var isCurrent = p.path === WIKI_PATH;
+    return "<li" + (isCurrent ? ' class="is-current"' : "") + ">" +
+      '<a href="' + wikiHref(p.path) + '"' +
+      (isCurrent ? ' aria-current="page"' : "") + ">" +
       esc(p.title || p.path) + "</a></li>";
   }
 
   function menuSection(title, items) {
     if (!items.length) return "";
-    var html = "<section class=\"site-menu menu\">" +
-      "<h2 class=\"site-menu__title\">" + esc(title) + "</h2>" +
-      "<ul class=\"site-menu__list\">";
+    var html = '<section class="site-menu menu">' +
+      '<h2 class="site-menu__title">' + esc(title) + "</h2>" +
+      '<ul class="site-menu__list">';
     for (var i = 0; i < items.length; i++) {
       html += wikiLinkHtml(items[i]);
     }
@@ -999,7 +1018,7 @@
     return html;
   }
 
-  var leftAside  = document.getElementById("left");
+  var leftAside = document.getElementById("left");
   var rightAside = document.getElementById("right");
 
   function updateSidebarAndBannerVisibility() {
@@ -1070,14 +1089,14 @@
 
     function renderItems(items) {
       if (!items || !items.length) return "";
-      var out = "<ul class=\"site-menu__list\">";
+      var out = '<ul class="site-menu__list">';
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
-        var cur = it.current ? " class=\"is-current\"" : "";
-        var aria = it.current ? " aria-current=\"page\"" : "";
+        var cur = it.current ? ' class="is-current"' : "";
+        var aria = it.current ? ' aria-current="page"' : "";
         var href = it.href || (it.path ? wikiHref(it.path) : "#");
         var label = it.label || it.title || it.path || "Link";
-        out += "<li" + cur + "><a href=\"" + esc(href) + "\"" + aria + ">" +
+        out += "<li" + cur + '><a href="' + esc(href) + '"' + aria + ">" +
           esc(label) + "</a></li>";
       }
       out += "</ul>";
@@ -1086,8 +1105,8 @@
 
     function renderSection(title, bodyHtml) {
       if (!bodyHtml || !String(bodyHtml).trim()) return "";
-      return "<section class=\"site-menu menu\">" +
-        "<h2 class=\"site-menu__title\">" + esc(title) + "</h2>" +
+      return '<section class="site-menu menu">' +
+        '<h2 class="site-menu__title">' + esc(title) + "</h2>" +
         bodyHtml + "</section>";
     }
 
@@ -1098,7 +1117,7 @@
         html += renderSection(pendingTitle, body);
         pendingTitle = null;
       } else {
-        html += "<section class=\"site-menu menu\">" + body +
+        html += '<section class="site-menu menu">' + body +
           "</section>";
       }
       staticItems = [];
@@ -1129,7 +1148,7 @@
       } else if (/^\s*<section\b/i.test(body)) {
         html += body;
       } else {
-        html += "<section class=\"site-menu menu\">" + body +
+        html += '<section class="site-menu menu">' + body +
           "</section>";
       }
     }
@@ -1185,7 +1204,8 @@
   }
 
   /** Default left rail when config omits leftMenu (matches site menu.ts). */
-  var DEFAULT_LEFT_MENU = "## Featured\n[[featured]]\n\n## Related\n[[section]]\n";
+  var DEFAULT_LEFT_MENU =
+    "## Featured\n[[featured]]\n\n## Related\n[[section]]\n";
 
   function isFeaturedPage(p) {
     if (!p) return false;
@@ -1236,19 +1256,18 @@
         return;
       }
       if (leftPanels) {
-        leftPanels.innerHTML =
-          "<section class=\"site-menu menu\">" +
-          "<h2 class=\"site-menu__title\">Character</h2>" +
-          "<ul class=\"site-menu__list\">" +
-          "<li class=\"is-current\"><a href=\"" +
+        leftPanels.innerHTML = '<section class="site-menu menu">' +
+          '<h2 class="site-menu__title">Character</h2>' +
+          '<ul class="site-menu__list">' +
+          '<li class="is-current"><a href="' +
           pubPath("chargen") +
-          "\" aria-current=\"page\">Sheet</a></li>" +
-          "<li><a href=\"" + pubPath("chargen") +
-          "#reference\">Reference</a></li>" +
-          "<li><a href=\"" + wikiHref("rules/chargen") +
-          "\">Rules</a></li>" +
-          "<li><a href=\"" + helpHref("chargen") +
-          "\">+cg help</a></li>" +
+          '" aria-current="page">Sheet</a></li>' +
+          '<li><a href="' + pubPath("chargen") +
+          '#reference">Reference</a></li>' +
+          '<li><a href="' + wikiHref("rules/chargen") +
+          '">Rules</a></li>' +
+          '<li><a href="' + helpHref("chargen") +
+          '">+cg help</a></li>' +
           "</ul></section>";
       }
       return;
@@ -1273,9 +1292,7 @@
     }
     if (MODE === "wiki" && (siblings.length || wikiIndex[WIKI_PATH])) {
       var current = wikiIndex[WIKI_PATH];
-      var sectionItems = current
-        ? [current].concat(siblings)
-        : siblings;
+      var sectionItems = current ? [current].concat(siblings) : siblings;
       blocks.section = { items: pagesToMenuItems(sectionItems) };
     }
 
@@ -1293,9 +1310,7 @@
     }
     if (MODE === "wiki" && (siblings.length || wikiIndex[WIKI_PATH])) {
       var currentPg = wikiIndex[WIKI_PATH];
-      var secItems = currentPg
-        ? [currentPg].concat(siblings)
-        : siblings;
+      var secItems = currentPg ? [currentPg].concat(siblings) : siblings;
       html += menuSection("Related", secItems);
     }
     leftPanels.innerHTML = html || "";
@@ -1321,7 +1336,14 @@
 
   // ── Auth & Account system ──────────────────────────────────────────────────
 
-  var STAFF_FLAGS = ["wizard", "admin", "superuser", "builder", "staff", "storyteller"];
+  var STAFF_FLAGS = [
+    "wizard",
+    "admin",
+    "superuser",
+    "builder",
+    "staff",
+    "storyteller",
+  ];
   var currentAuthMode = "login"; // "login" | "register"
   /** @type {null | { id: string, flags: string[], isStaff: boolean }} */
   var currentUser = null;
@@ -1380,7 +1402,9 @@
     try {
       var l = localStorage.getItem(AUTH_TOKEN_KEY) || "";
       if (l) {
-        try { sessionStorage.setItem(AUTH_TOKEN_KEY, l); } catch (_) {}
+        try {
+          sessionStorage.setItem(AUTH_TOKEN_KEY, l);
+        } catch (_) {}
         return l;
       }
     } catch (_) { /* private mode */ }
@@ -1390,13 +1414,21 @@
   function writeAuthToken(tok) {
     var t = String(tok || "");
     if (!t) return;
-    try { sessionStorage.setItem(AUTH_TOKEN_KEY, t); } catch (_) {}
-    try { localStorage.setItem(AUTH_TOKEN_KEY, t); } catch (_) {}
+    try {
+      sessionStorage.setItem(AUTH_TOKEN_KEY, t);
+    } catch (_) {}
+    try {
+      localStorage.setItem(AUTH_TOKEN_KEY, t);
+    } catch (_) {}
   }
 
   function clearAuthToken() {
-    try { sessionStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
-    try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
+    try {
+      sessionStorage.removeItem(AUTH_TOKEN_KEY);
+    } catch (_) {}
+    try {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    } catch (_) {}
   }
 
   function probeAuth() {
@@ -1416,13 +1448,17 @@
         ctrl = new AbortController();
         opts.signal = ctrl.signal;
         timer = setTimeout(function () {
-          try { ctrl.abort(); } catch (_) { /* ignore */ }
+          try {
+            ctrl.abort();
+          } catch (_) { /* ignore */ }
         }, 8000);
       }
     } catch (_) { /* ignore */ }
 
     return fetch("/api/v1/me", opts)
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
       .then(function (me) {
         if (!me || !me.id) return null;
         var flags = Array.isArray(me.flags) ? me.flags : [];
@@ -1440,7 +1476,9 @@
           isStaff: isStaff,
         };
       })
-      .catch(function () { return null; })
+      .catch(function () {
+        return null;
+      })
       .finally(function () {
         if (timer) clearTimeout(timer);
       });
@@ -1453,7 +1491,9 @@
       }
     } catch (_) { /* ignore */ }
     clearAuthToken();
-    try { bustHelpIndex(); } catch (_) { /* defined later */ }
+    try {
+      bustHelpIndex();
+    } catch (_) { /* defined later */ }
     window.location.href = pubPath("");
   }
 
@@ -1477,8 +1517,7 @@
     // Never bounce back to login (avoids ?next=/login?next=/login… loops)
     if (isLoginPath(pathOnly)) return pubPath("");
     // Allow public SPA routes + admin after login
-    var ok =
-      pathOnly === "/" ||
+    var ok = pathOnly === "/" ||
       pathOnly.indexOf("/site") === 0 ||
       pathOnly.indexOf("/admin") === 0 ||
       pathOnly.indexOf("/chargen") === 0 ||
@@ -1576,13 +1615,12 @@
       return false;
     }
     if (mainEl) {
-      mainEl.innerHTML =
-        "<section class=\"site-section\">" +
-        "<h2 class=\"site-section__title\">Permission denied</h2>" +
-        "<div class=\"site-rule site-rule--image\" " +
-        "role=\"presentation\"></div>" +
+      mainEl.innerHTML = '<section class="site-section">' +
+        '<h2 class="site-section__title">Permission denied</h2>' +
+        '<div class="site-rule site-rule--image" ' +
+        'role="presentation"></div>' +
         "<p>You do not have access to this page.</p>" +
-        "<p><a href=\"" + pubPath("") + "\">Home</a></p>" +
+        '<p><a href="' + pubPath("") + '">Home</a></p>' +
         "</section>";
     }
     return false;
@@ -1745,34 +1783,34 @@
         (siteConfig && siteConfig.title) || "UrsaMU",
       ).trim() || "UrsaMU";
       var isReg = currentAuthMode === "register";
-      var html = "<div class=\"site-gate\" data-site-gate>";
+      var html = '<div class="site-gate" data-site-gate>';
 
       if (user) {
-        html += "<div class=\"site-gate-card\">" +
+        html += '<div class="site-gate-card">' +
           "<header>" +
-          "<p class=\"site-gate-kicker\">" + esc(brand) + "</p>" +
+          '<p class="site-gate-kicker">' + esc(brand) + "</p>" +
           "<h1>Signed in</h1>" +
-          "<p class=\"site-gate-lede\">Signed in as <strong>" +
+          '<p class="site-gate-lede">Signed in as <strong>' +
           esc(user.name) + "</strong>.</p>" +
           "</header>" +
-          "<div class=\"site-gate-actions\">" +
-          "<a class=\"site-gate-btn site-gate-btn--primary\" href=\"" +
-          pubPath("") + "\">Continue to site</a>";
+          '<div class="site-gate-actions">' +
+          '<a class="site-gate-btn site-gate-btn--primary" href="' +
+          pubPath("") + '">Continue to site</a>';
         if (user.isStaff) {
-          html += "<a class=\"site-gate-btn\" href=\"/admin/\">" +
+          html += '<a class="site-gate-btn" href="/admin/">' +
             "Staff console</a>";
         }
-        html += "<button type=\"button\" class=\"site-gate-btn\" " +
-          "id=\"page-logout-link\">Sign out</button>" +
+        html += '<button type="button" class="site-gate-btn" ' +
+          'id="page-logout-link">Sign out</button>' +
           "</div></div>";
       } else {
-        html += "<div class=\"site-gate-card\">" +
+        html += '<div class="site-gate-card">' +
           "<header>" +
-          "<p class=\"site-gate-kicker\">" + esc(brand) +
+          '<p class="site-gate-kicker">' + esc(brand) +
           " · Web</p>" +
           "<h1>" + (isReg ? "Create account" : "Sign in") +
           "</h1>" +
-          "<p class=\"site-gate-lede\">" +
+          '<p class="site-gate-lede">' +
           (isReg
             ? "Register a player name to join the game and " +
               "use Character on the site."
@@ -1780,46 +1818,46 @@
               "as telnet and the staff console.") +
           "</p>" +
           "</header>" +
-          "<div class=\"site-auth-tabs\" role=\"tablist\">" +
-          "<button type=\"button\" class=\"site-auth-tab" +
+          '<div class="site-auth-tabs" role="tablist">' +
+          '<button type="button" class="site-auth-tab' +
           (isReg ? "" : " is-active") +
-          "\" id=\"tab-login\" role=\"tab\">Sign in</button>" +
-          "<button type=\"button\" class=\"site-auth-tab" +
+          '" id="tab-login" role="tab">Sign in</button>' +
+          '<button type="button" class="site-auth-tab' +
           (isReg ? " is-active" : "") +
-          "\" id=\"tab-register\" role=\"tab\">Register</button>" +
+          '" id="tab-register" role="tab">Register</button>' +
           "</div>" +
-          "<form class=\"site-auth-form\" id=\"site-auth-form\">" +
-          "<div class=\"site-auth-field\">" +
-          "<label class=\"site-auth-label\" for=\"auth-username\">" +
+          '<form class="site-auth-form" id="site-auth-form">' +
+          '<div class="site-auth-field">' +
+          '<label class="site-auth-label" for="auth-username">' +
           "Username</label>" +
-          "<input type=\"text\" id=\"auth-username\" " +
-          "class=\"site-auth-input\" name=\"username\" " +
-          "autocomplete=\"username\" required maxlength=\"64\" " +
-          "autocapitalize=\"none\" spellcheck=\"false\" />" +
+          '<input type="text" id="auth-username" ' +
+          'class="site-auth-input" name="username" ' +
+          'autocomplete="username" required maxlength="64" ' +
+          'autocapitalize="none" spellcheck="false" />' +
           "</div>" +
-          "<div class=\"site-auth-field" +
+          '<div class="site-auth-field' +
           (isReg ? "" : " site-hidden") +
-          "\" id=\"auth-email-group\">" +
-          "<label class=\"site-auth-label\" for=\"auth-email\">" +
+          '" id="auth-email-group">' +
+          '<label class="site-auth-label" for="auth-email">' +
           "Email</label>" +
-          "<input type=\"email\" id=\"auth-email\" " +
-          "class=\"site-auth-input\" name=\"email\" " +
-          "autocomplete=\"email\"" +
+          '<input type="email" id="auth-email" ' +
+          'class="site-auth-input" name="email" ' +
+          'autocomplete="email"' +
           (isReg ? " required" : "") + " />" +
           "</div>" +
-          "<div class=\"site-auth-field\">" +
-          "<label class=\"site-auth-label\" for=\"auth-password\">" +
+          '<div class="site-auth-field">' +
+          '<label class="site-auth-label" for="auth-password">' +
           "Password</label>" +
-          "<input type=\"password\" id=\"auth-password\" " +
-          "class=\"site-auth-input\" name=\"password\" " +
-          "autocomplete=\"" +
+          '<input type="password" id="auth-password" ' +
+          'class="site-auth-input" name="password" ' +
+          'autocomplete="' +
           (isReg ? "new-password" : "current-password") +
-          "\" required maxlength=\"128\" />" +
+          '" required maxlength="128" />' +
           "</div>" +
-          "<div class=\"site-auth-error site-hidden\" " +
-          "id=\"auth-error\" role=\"alert\"></div>" +
-          "<button type=\"submit\" class=\"site-auth-submit\" " +
-          "id=\"auth-submit-btn\">" +
+          '<div class="site-auth-error site-hidden" ' +
+          'id="auth-error" role="alert"></div>' +
+          '<button type="submit" class="site-auth-submit" ' +
+          'id="auth-submit-btn">' +
           (isReg ? "Create account" : "Sign in") +
           "</button>" +
           "</form></div>";
@@ -1858,12 +1896,12 @@
     // TOC (wiki + help topics)
     var toc = buildToc();
     if (toc.length) {
-      html += "<section class=\"site-menu menu\">" +
-        "<h2 class=\"site-menu__title\">On this page</h2>" +
-        "<ul class=\"site-menu__list\">";
+      html += '<section class="site-menu menu">' +
+        '<h2 class="site-menu__title">On this page</h2>' +
+        '<ul class="site-menu__list">';
       for (var i = 0; i < toc.length; i++) {
-        var cls = toc[i].level === "H3" ? " class=\"toc-sub\"" : "";
-        html += "<li" + cls + "><a href=\"#" + esc(toc[i].id) + "\">" +
+        var cls = toc[i].level === "H3" ? ' class="toc-sub"' : "";
+        html += "<li" + cls + '><a href="#' + esc(toc[i].id) + '">' +
           esc(toc[i].text) + "</a></li>";
       }
       html += "</ul></section>";
@@ -1872,12 +1910,13 @@
     // Edit panel (wiki mode + staff)
     if (MODE === "wiki" && WIKI_PATH && user && user.isStaff) {
       var editUrl = "/admin/#/wiki/" + encodeURIComponent(WIKI_PATH);
-      var histUrl = "/api/v1/wiki/" + encodeURIComponent(WIKI_PATH) + "/history";
-      html += "<section class=\"site-menu menu\">" +
-        "<h2 class=\"site-menu__title\">Edit</h2>" +
-        "<ul class=\"site-menu__list\">" +
-        "<li><a href=\"" + esc(editUrl) + "\">Edit this page</a></li>" +
-        "<li><a href=\"" + esc(histUrl) + "\">Page history</a></li>" +
+      var histUrl = "/api/v1/wiki/" + encodeURIComponent(WIKI_PATH) +
+        "/history";
+      html += '<section class="site-menu menu">' +
+        '<h2 class="site-menu__title">Edit</h2>' +
+        '<ul class="site-menu__list">' +
+        '<li><a href="' + esc(editUrl) + '">Edit this page</a></li>' +
+        '<li><a href="' + esc(histUrl) + '">Page history</a></li>' +
         "</ul></section>";
     }
 
@@ -1932,7 +1971,7 @@
         errDiv.textContent = "";
         submitBtn.disabled = true;
 
-        var isReg = (currentAuthMode === "register");
+        var isReg = currentAuthMode === "register";
         var endpoint = isReg ? "/api/v1/register" : "/api/v1/login";
         var payload = { username: username, password: password };
         if (isReg) payload.email = email;
@@ -1951,7 +1990,9 @@
           .then(function (res) {
             submitBtn.disabled = false;
             if (!res.ok || !res.data || !res.data.token) {
-              errDiv.textContent = (res.data && res.data.error) ? res.data.error : "Authentication failed.";
+              errDiv.textContent = (res.data && res.data.error)
+                ? res.data.error
+                : "Authentication failed.";
               errDiv.classList.remove("site-hidden");
               return;
             }
@@ -2009,7 +2050,7 @@
   var searchWired = false;
 
   function wireSearch(pages) {
-    var form  = document.getElementById("search");
+    var form = document.getElementById("search");
     var input = document.getElementById("site-q");
     if (!form || !input) return;
     searchPages = Array.isArray(pages) ? pages : [];
@@ -2057,14 +2098,14 @@
       var hits = searchPages.filter(function (p) {
         return !p.draft && (
           (p.title || "").toLowerCase().includes(q) ||
-          (p.path  || "").toLowerCase().includes(q) ||
-          (p.tags  || []).some(function (t) {
+          (p.path || "").toLowerCase().includes(q) ||
+          (p.tags || []).some(function (t) {
             return String(t).toLowerCase().includes(q);
           })
         );
       });
       if (!hits.length) {
-        alert("No pages match \"" + q + "\".");
+        alert('No pages match "' + q + '".');
         return;
       }
       if (hits.length === 1) {
@@ -2112,7 +2153,6 @@
     }, { rootMargin: "-20% 0px -60% 0px", threshold: 0 });
     for (var h = 0; h < heads.length; h++) obs.observe(heads[h].el);
   }
-
 
   // ── Mobile hamburger nav ─────────────────────────────────────────────────
 
@@ -2191,7 +2231,9 @@
 
   // 1. Config
   var configPromise = fetch(cfgUrl, { credentials: "same-origin" })
-    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (r) {
+      return r.ok ? r.json() : null;
+    })
     .then(function (cfg) {
       // Server config wins. Only fall back to HTML data-skin when the
       // config request failed or omitted skin entirely — never overwrite
@@ -2218,13 +2260,17 @@
 
   // 2. Wiki list (all modes — needed for left sidebar and wikilink resolution)
   var listPromise = fetch("/api/v1/wiki", { credentials: "same-origin" })
-    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (r) {
+      return r.ok ? r.json() : [];
+    })
     .then(function (pages) {
       if (!Array.isArray(pages)) return [];
       buildIndex(pages);
       return pages;
     })
-    .catch(function () { return []; });
+    .catch(function () {
+      return [];
+    });
 
   // 3. Auth probe
   var authPromise = probeAuth();
@@ -2412,22 +2458,24 @@
     var html = "";
 
     // Side rail = section filters only (search is the top box)
-    html += "<section class=\"site-menu menu\">" +
-      "<h2 class=\"site-menu__title\">Sections</h2>" +
-      "<ul class=\"site-menu__list\">";
+    html += '<section class="site-menu menu">' +
+      '<h2 class="site-menu__title">Sections</h2>' +
+      '<ul class="site-menu__list">';
     var filterSec = helpSectionFromUrl();
     html += "<li" +
-      (!HELP_PATH && !filterSec ? " class=\"is-current\"" : "") +
-      "><a href=\"" + helpSectionHref("") + "\">All topics</a></li>";
+      (!HELP_PATH && !filterSec ? ' class="is-current"' : "") +
+      '><a href="' + helpSectionHref("") + '">All topics</a></li>';
     for (var s = 0; s < sections.length; s++) {
       var secName = sections[s];
       var isCur = !HELP_PATH &&
         String(secName).toLowerCase() ===
           String(filterSec || activeSec).toLowerCase() &&
         !!filterSec;
-      if (HELP_PATH && helpTopicByName(HELP_PATH) &&
+      if (
+        HELP_PATH && helpTopicByName(HELP_PATH) &&
         String(activeSec).toLowerCase() ===
-          String(secName).toLowerCase()) {
+          String(secName).toLowerCase()
+      ) {
         isCur = true;
       }
       if (q) {
@@ -2439,16 +2487,18 @@
               body.indexOf(q) !== -1;
           },
         ).length;
-        if (!secHits &&
-          String(secName).toLowerCase().indexOf(q) === -1) {
+        if (
+          !secHits &&
+          String(secName).toLowerCase().indexOf(q) === -1
+        ) {
           continue;
         }
       }
       var n = helpTopicsInSection(secName).length;
-      html += "<li" + (isCur ? " class=\"is-current\"" : "") +
-        "><a href=\"" + helpSectionHref(secName) + "\">" +
+      html += "<li" + (isCur ? ' class="is-current"' : "") +
+        '><a href="' + helpSectionHref(secName) + '">' +
         esc(secName) +
-        " <span class=\"site-help-count\">" + n +
+        ' <span class="site-help-count">' + n +
         "</span></a></li>";
     }
     html += "</ul></section>";
@@ -2488,32 +2538,31 @@
     var body = "";
     if (!topics.length) {
       body = q
-        ? "<p>No help topics match \"" + esc(q) + "\".</p>"
+        ? '<p>No help topics match "' + esc(q) + '".</p>'
         : "<p>No help topics match.</p>";
     } else {
       body = "<table>" +
         "<thead><tr>" +
-        "<th scope=\"col\">Topic</th>" +
+        '<th scope="col">Topic</th>' +
         "</tr></thead><tbody>";
       for (var i = 0; i < topics.length; i++) {
         var t = topics[i];
         var name = String(t.name || "").trim();
         if (!name) continue;
-        body += "<tr><td><a href=\"" + helpHref(name) + "\">" +
+        body += '<tr><td><a href="' + helpHref(name) + '">' +
           esc(name) + "</a></td></tr>";
       }
       body += "</tbody></table>";
     }
 
     var crumb = opts.crumb
-      ? "<p class=\"site-help-crumb\">" + opts.crumb + "</p>"
+      ? '<p class="site-help-crumb">' + opts.crumb + "</p>"
       : "";
-    mainEl.innerHTML =
-      "<section class=\"site-section\">" + crumb +
-      "<h2 class=\"site-section__title\">" + esc(title) + "</h2>" +
-      "<div class=\"site-rule site-rule--image\" " +
-      "role=\"presentation\"></div>" +
-      "<div class=\"site-section__body\">" + body +
+    mainEl.innerHTML = '<section class="site-section">' + crumb +
+      '<h2 class="site-section__title">' + esc(title) + "</h2>" +
+      '<div class="site-rule site-rule--image" ' +
+      'role="presentation"></div>' +
+      '<div class="site-section__body">' + body +
       "</div></section>" + articleFooterHtml();
     if (rightPanels) rightPanels.innerHTML = "";
   }
@@ -2535,7 +2584,7 @@
     injectHelpTopicList({
       title: section,
       topics: topics,
-      crumb: "<a href=\"" + helpHref("") + "\">Help</a> / " +
+      crumb: '<a href="' + helpHref("") + '">Help</a> / ' +
         esc(section),
     });
   }
@@ -2550,20 +2599,19 @@
       bodyHtml = "<p><em>No detailed help for this topic.</em></p>";
     }
     var sec = String(entry.section || "");
-    var crumb = "<p class=\"site-help-crumb\">" +
-      "<a href=\"" + helpHref("") + "\">Help</a>";
+    var crumb = '<p class="site-help-crumb">' +
+      '<a href="' + helpHref("") + '">Help</a>';
     if (sec) {
-      crumb += " / <a href=\"" + helpSectionHref(sec) + "\">" +
+      crumb += ' / <a href="' + helpSectionHref(sec) + '">' +
         esc(sec) + "</a>";
     }
     crumb += " / " + esc(title) + "</p>";
-    mainEl.innerHTML =
-      "<section class=\"site-section\">" + crumb +
-      "<h2 class=\"site-section__title\">" + esc(title) +
+    mainEl.innerHTML = '<section class="site-section">' + crumb +
+      '<h2 class="site-section__title">' + esc(title) +
       "</h2>" +
-      "<div class=\"site-rule site-rule--image\" " +
-      "role=\"presentation\"></div>" +
-      "<div class=\"site-section__body site-help-body\">" +
+      '<div class="site-rule site-rule--image" ' +
+      'role="presentation"></div>' +
+      '<div class="site-section__body site-help-body">' +
       bodyHtml +
       "</div></section>" + articleFooterHtml();
     // TOC into right rail
@@ -2571,13 +2619,13 @@
       var toc = buildToc();
       var rh = "";
       if (toc.length) {
-        rh += "<section class=\"site-menu menu\">" +
-          "<h2 class=\"site-menu__title\">On this page</h2>" +
-          "<ul class=\"site-menu__list\">";
+        rh += '<section class="site-menu menu">' +
+          '<h2 class="site-menu__title">On this page</h2>' +
+          '<ul class="site-menu__list">';
         for (var i = 0; i < toc.length; i++) {
-          var cls = toc[i].level === "H3" ? " class=\"toc-sub\"" : "";
-          rh += "<li" + cls + "><a href=\"#" +
-            esc(toc[i].id) + "\">" +
+          var cls = toc[i].level === "H3" ? ' class="toc-sub"' : "";
+          rh += "<li" + cls + '><a href="#' +
+            esc(toc[i].id) + '">' +
             esc(toc[i].text) + "</a></li>";
         }
         rh += "</ul></section>";
@@ -2608,8 +2656,10 @@
           var secCanon = filterSec;
           var secs = (helpIndex && helpIndex.sections) || [];
           for (var i = 0; i < secs.length; i++) {
-            if (String(secs[i]).toLowerCase() ===
-              filterSec.toLowerCase()) {
+            if (
+              String(secs[i]).toLowerCase() ===
+                filterSec.toLowerCase()
+            ) {
               secCanon = secs[i];
               break;
             }
@@ -2700,7 +2750,9 @@
       var s = document.createElement("script");
       s.src = src;
       s.async = true;
-      s.onload = function () { resolve(true); };
+      s.onload = function () {
+        resolve(true);
+      };
       s.onerror = function () {
         reject(new Error(src + " failed to load"));
       };
@@ -2745,8 +2797,7 @@
     }
     return chargenScriptPromise.then(boot).catch(function () {
       if (mainEl) {
-        mainEl.innerHTML =
-          "<section class=\"site-section\"><p>Could not load " +
+        mainEl.innerHTML = '<section class="site-section"><p>Could not load ' +
           "character page. Refresh and try again.</p>" +
           "</section>";
       }
@@ -2795,11 +2846,10 @@
     if (shell) shell.classList.add("is-mode-play");
     function playFail(detail) {
       if (mainEl) {
-        mainEl.innerHTML =
-          "<section class=\"site-section\"><p>Could not load " +
+        mainEl.innerHTML = '<section class="site-section"><p>Could not load ' +
           "the play client. Refresh and try again.</p>" +
           (detail
-            ? "<p class=\"muted\"><code>" + esc(detail) +
+            ? '<p class="muted"><code>' + esc(detail) +
               "</code></p>"
             : "") +
           "</section>";
@@ -2901,10 +2951,12 @@
               redirectToLogin();
               return null;
             }
-            if (user && !navRequireMet(
-              requireForPath(pathname),
-              user,
-            )) {
+            if (
+              user && !navRequireMet(
+                requireForPath(pathname),
+                user,
+              )
+            ) {
               guardRouteAccess(user);
               return null;
             }
@@ -2931,7 +2983,9 @@
           "/api/v1/wiki/" + encodeWikiApiPath(WIKI_PATH),
           { credentials: "same-origin" },
         )
-          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (r) {
+            return r.ok ? r.json() : null;
+          })
           .then(function (page) {
             if (!page) {
               injectNotFound(WIKI_PATH);
@@ -2999,7 +3053,9 @@
         return fetch("/api/v1/wiki/home", {
           credentials: "same-origin",
         })
-          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (r) {
+            return r.ok ? r.json() : null;
+          })
           .then(function (page) {
             if (page && page.body) {
               injectArticle(page);
@@ -3021,8 +3077,7 @@
             if (mainEl) {
               injectArticle({
                 title: "Welcome",
-                body:
-                  "Welcome. The wiki could not be loaded right now.",
+                body: "Welcome. The wiki could not be loaded right now.",
               });
             }
             return null;
@@ -3067,11 +3122,18 @@
     var a = e.target && e.target.closest ? e.target.closest("a") : null;
     if (!a) return;
     var href = a.getAttribute("href");
-    if (!href || href.startsWith("#") || href.startsWith("javascript:") || a.target === "_blank") return;
+    if (
+      !href || href.startsWith("#") || href.startsWith("javascript:") ||
+      a.target === "_blank"
+    ) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
     var targetUrl;
-    try { targetUrl = new URL(href, window.location.href); } catch (_) { return; }
+    try {
+      targetUrl = new URL(href, window.location.href);
+    } catch (_) {
+      return;
+    }
     if (targetUrl.origin !== window.location.origin) return;
 
     var p = targetUrl.pathname;
@@ -3145,5 +3207,4 @@
 
   // Initial route load
   loadCurrentRoute();
-
 })();

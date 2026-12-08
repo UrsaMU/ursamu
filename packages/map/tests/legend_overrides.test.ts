@@ -77,9 +77,7 @@ Deno.test("legend: save pack add/delete/rename + reset", OPTS, async () => {
   registerMapConfig("default", hedgeMapConfig);
   try {
     const pack = hedgeMapConfig.biomes.map((b, i) => {
-      const cell = hedgeMapConfig.matrix.find((c) =>
-        c.biome === b.id
-      );
+      const cell = hedgeMapConfig.matrix.find((c) => c.biome === b.id);
       return {
         id: b.id === "briar" ? "thorns" : b.id,
         name: b.id === "briar" ? "Thorn Wall" : b.name,
@@ -149,9 +147,7 @@ Deno.test("legend: render uses pack glyph", OPTS, async () => {
       realm: "default",
       replace: true,
       biomes: defaultMapConfig.biomes.map((b) => {
-        const cell = defaultMapConfig.matrix.find((c) =>
-          c.biome === b.id
-        );
+        const cell = defaultMapConfig.matrix.find((c) => c.biome === b.id);
         return {
           id: b.id,
           name: b.name,

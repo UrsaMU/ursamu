@@ -2,10 +2,7 @@
  * Combat registration: init wires store + ports; remove tears down.
  */
 import { assertEquals, assertExists } from "@std/assert";
-import {
-  getCombatPorts,
-  getEncounterStore,
-} from "@ursamu/combat";
+import { getCombatPorts, getEncounterStore } from "@ursamu/combat";
 import {
   dndEncounterStore,
   initDndCombat,

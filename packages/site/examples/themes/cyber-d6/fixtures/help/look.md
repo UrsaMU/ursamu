@@ -13,8 +13,8 @@ section: general
 
 ## Description
 
-Examine the room you are in, or a named target. Preview fixture
-content — styles come from help topic chrome in `components.css`.
+Examine the room you are in, or a named target. Preview fixture content — styles
+come from help topic chrome in `components.css`.
 
 ### Switches
 

@@ -1,6 +1,6 @@
 // core/clanWeakness.ts -- Automated V20 clan weakness hooks.
 
-import type { IWoDChar, IClanDef, IVtmSplatExt } from "./types.ts";
+import type { IClanDef, IVtmSplatExt, IWoDChar } from "./types.ts";
 import { SplatRegistry } from "./registry.ts";
 
 export function getClanDef(char: IWoDChar): IClanDef | undefined {

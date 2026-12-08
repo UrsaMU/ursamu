@@ -1,19 +1,27 @@
 import { addCmd } from "../commands/addCmd.ts";
 import type { IUrsamuSDK } from "../commands/types.ts";
 import { dbojs } from "../world/dbobjs.ts";
-import type { IDBOBJ, IAttribute } from "../world/types.ts";
-import {
-  canSeeAttr,
-  canSetAttr,
-  attrFlagsOf,
-} from "../world/permissions.ts";
+import type { IAttribute, IDBOBJ } from "../world/types.ts";
+import { attrFlagsOf, canSeeAttr, canSetAttr } from "../world/permissions.ts";
 
 // ── @decompile ────────────────────────────────────────────────────────────
 
 const SKIP_KEYS = new Set([
-  "name", "password", "owner", "lock", "locks", "home",
-  "parent", "zone", "moniker", "lastLogout", "termWidth",
-  "quota", "money", "channels", "_attrflags",
+  "name",
+  "password",
+  "owner",
+  "lock",
+  "locks",
+  "home",
+  "parent",
+  "zone",
+  "moniker",
+  "lastLogout",
+  "termWidth",
+  "quota",
+  "money",
+  "channels",
+  "_attrflags",
 ]);
 
 addCmd({
@@ -21,7 +29,8 @@ addCmd({
   pattern: /^@decompile(?:\/(tf))?\s+(.*)/i,
   lock: "connected",
   category: "Building",
-  help: `@decompile[/tf] <object>  — Dump an object as recreatable @set commands.
+  help:
+    `@decompile[/tf] <object>  — Dump an object as recreatable @set commands.
 
 Switches:
   /tf   Output in TinyMUX installer format (& attribute lines).
@@ -30,19 +39,35 @@ Examples:
   @decompile here                 Decompile the current room.
   @decompile/tf mybox             Decompile 'mybox' in TF installer format.`,
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase() === "tf";
+    const sw = (u.cmd.args[0] ?? "").toLowerCase() === "tf";
     const arg = (u.cmd.args[1] ?? "").trim();
-    if (!arg) { u.send("Usage: @decompile[/tf] <object>"); return; }
+    if (!arg) {
+      u.send("Usage: @decompile[/tf] <object>");
+      return;
+    }
 
     const targ = await u.util.target(u.me, arg, true);
-    if (!targ) { u.send("I don't see that here."); return; }
-    if (!await u.canEdit(u.me, targ)) { u.send("Permission denied."); return; }
+    if (!targ) {
+      u.send("I don't see that here.");
+      return;
+    }
+    if (!await u.canEdit(u.me, targ)) {
+      u.send("Permission denied.");
+      return;
+    }
 
     const rawObj = await dbojs.queryOne({ id: targ.id });
-    if (!rawObj) { u.send("Object not found."); return; }
+    if (!rawObj) {
+      u.send("Object not found.");
+      return;
+    }
 
-    const name = (rawObj as unknown as IDBOBJ).data?.name ?? `Object-${targ.id}`;
-    const data = ((rawObj as unknown as IDBOBJ).data ?? {}) as Record<string, unknown>;
+    const name = (rawObj as unknown as IDBOBJ).data?.name ??
+      `Object-${targ.id}`;
+    const data = ((rawObj as unknown as IDBOBJ).data ?? {}) as Record<
+      string,
+      unknown
+    >;
     const lines: string[] = [];
 
     if (sw) {
@@ -92,20 +117,26 @@ addCmd({
   pattern: /^@edit\s+(.*)\/(.*)\s*=\s*(.*)\/(.*)/i,
   lock: "connected",
   category: "Building",
-  help: `@edit <object>/<attr>=<find>/<replace>  — Find and replace text in an attribute.
+  help:
+    `@edit <object>/<attr>=<find>/<replace>  — Find and replace text in an attribute.
 
 Examples:
   @edit me/DESC=tall/short         Replace "tall" with "short" in DESC.
   @edit box/LOCK=player/admin      Replace "player" with "admin" in LOCK.`,
   exec: async (u: IUrsamuSDK) => {
     const [objName, attrName, findStr, replaceStr] = u.cmd.args;
-    if (!objName || !attrName || findStr === undefined || replaceStr === undefined) {
+    if (
+      !objName || !attrName || findStr === undefined || replaceStr === undefined
+    ) {
       u.send("Usage: @edit <object>/<attr>=<find>/<replace>");
       return;
     }
 
     const tar = await u.util.target(u.me, objName, true);
-    if (!tar) { u.send("I can't find that here!"); return; }
+    if (!tar) {
+      u.send("I can't find that here!");
+      return;
+    }
     if (!await u.canEdit(u.me, tar)) {
       u.send("Permission denied.");
       return;
@@ -122,13 +153,17 @@ Examples:
     }
 
     const rawObj = await dbojs.queryOne({ id: tar.id });
-    if (!rawObj) { u.send("Object not found."); return; }
+    if (!rawObj) {
+      u.send("Object not found.");
+      return;
+    }
 
     const objData = rawObj as unknown as IDBOBJ;
-    const attrs =
-      (objData.data?.attributes as Array<
+    const attrs = (objData.data?.attributes as
+      | Array<
         { name: string; value: string }
-      > | undefined) ?? [];
+      >
+      | undefined) ?? [];
     const idx = attrs.findIndex(
       (a) => a.name.toUpperCase() === attrUpper,
     );

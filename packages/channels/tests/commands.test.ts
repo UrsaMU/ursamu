@@ -1,18 +1,15 @@
 /**
  * Command-level tests for @ursamu/channels (0.2.0 contract).
  */
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@std/assert";
 import {
   execAddcom,
-  execChannel,
+  execCboot,
+  execCemit,
   execChancreate,
   execChandestroy,
+  execChannel,
   execChanset,
-  execCemit,
-  execCboot,
   execCwho,
 } from "../src/commands/exec.ts";
 import { mockU } from "./helpers/mockU.ts";

@@ -3,13 +3,8 @@
  */
 import type { IUrsamuSDK } from "@ursamu/mush";
 import type { EventBand } from "./events.ts";
-import {
-  addCoins,
-  spendCoins,
-  formatPurse,
-} from "../stats/currency.ts";
-import { migrateSheet, defaultSheet } from
-  "../stats/dnd_sheet.ts";
+import { addCoins, formatPurse, spendCoins } from "../stats/currency.ts";
+import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
 import { setInspiration } from "../stats/rules.ts";
 
 export async function applyEventBand(

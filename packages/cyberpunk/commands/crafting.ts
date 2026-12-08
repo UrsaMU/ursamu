@@ -3,22 +3,50 @@
  */
 import { addCmd, DBO } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row, wrap, grid } from "./chargen.ts";
-import type { ICPRCharacter, ICraftProject, IBlueprint } from "../db/schemas.ts";
 import {
-  createCraftProject, craftProgressCheck, getMakerRank,
-  totalMakerPoints, fieldRepairCheck, createBlueprint,
-  timeRemainingDisplay, materialsRequired,
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  grid,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+  wrap,
+} from "./chargen.ts";
+import type {
+  IBlueprint,
+  ICPRCharacter,
+  ICraftProject,
+} from "../db/schemas.ts";
+import {
+  craftProgressCheck,
+  createBlueprint,
+  createCraftProject,
+  fieldRepairCheck,
+  getMakerRank,
+  materialsRequired,
+  timeRemainingDisplay,
+  totalMakerPoints,
 } from "../engine/crafting.ts";
 import { craftDVAndTime, priceToEB } from "../engine/dice.ts";
-import { emitCraftStarted, emitCraftCompleted, emitCraftFailed } from "../engine/emitters.ts";
+import {
+  emitCraftCompleted,
+  emitCraftFailed,
+  emitCraftStarted,
+} from "../engine/emitters.ts";
 
 const craftDB = new DBO<ICraftProject>("cpr.projects");
 const blueprintDB = new DBO<IBlueprint>("cpr.blueprints");
 
 addCmd({
   name: "+craft",
-  pattern: /^\+craft(?:\/(start|check|list|cancel|blueprint|fieldrepair|makerpoints))?\s*(.*)/i,
+  pattern:
+    /^\+craft(?:\/(start|check|list|cancel|blueprint|fieldrepair|makerpoints))?\s*(.*)/i,
   lock: "connected",
   category: "Cyberpunk RED",
   help: `+craft[/<switch>] [<argument>]  -- Tech Maker crafting system.
@@ -44,19 +72,46 @@ Examples:
     const sw = (u.cmd.args[0] ?? "list").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
     if (cpr.role !== "tech" && sw !== "fieldrepair" && sw !== "list") {
-      u.send(`${ERR}Only Tech characters can use the Maker ability.`); return;
+      u.send(`${ERR}Only Tech characters can use the Maker ability.`);
+      return;
     }
 
-    if (sw === "list") { await listProjects(u, cpr); return; }
-    if (sw === "makerpoints") { showMakerPoints(u, cpr); return; }
-    if (sw === "start") { await startProject(u, cpr, arg, "fabricate"); return; }
-    if (sw === "check") { await checkProject(u, cpr, arg); return; }
-    if (sw === "cancel") { await cancelProject(u, cpr, arg); return; }
-    if (sw === "blueprint") { await makeBlueprint(u, cpr, arg); return; }
-    if (sw === "fieldrepair") { doFieldRepair(u, cpr, arg); return; }
-    u.send(`${ERR}Unknown switch ${val("/" + sw)}. Type ${val("+craft")} for help.`);
+    if (sw === "list") {
+      await listProjects(u, cpr);
+      return;
+    }
+    if (sw === "makerpoints") {
+      showMakerPoints(u, cpr);
+      return;
+    }
+    if (sw === "start") {
+      await startProject(u, cpr, arg, "fabricate");
+      return;
+    }
+    if (sw === "check") {
+      await checkProject(u, cpr, arg);
+      return;
+    }
+    if (sw === "cancel") {
+      await cancelProject(u, cpr, arg);
+      return;
+    }
+    if (sw === "blueprint") {
+      await makeBlueprint(u, cpr, arg);
+      return;
+    }
+    if (sw === "fieldrepair") {
+      doFieldRepair(u, cpr, arg);
+      return;
+    }
+    u.send(
+      `${ERR}Unknown switch ${val("/" + sw)}. Type ${val("+craft")} for help.`,
+    );
   },
 });
 
@@ -72,10 +127,10 @@ function showMakerPoints(u: IUrsamuSDK, cpr: ICPRCharacter): void {
     row("TOTAL POINTS", `${val(total)} ${dim(`(Rank ${cpr.roleRank} x 2)`)}`),
     row("USED", val(used)),
     div(),
-    row("Field",       val(specs.field ?? 0)),
-    row("Upgrade",     val(specs.upgrade ?? 0)),
+    row("Field", val(specs.field ?? 0)),
+    row("Upgrade", val(specs.upgrade ?? 0)),
     row("Fabrication", val(specs.fabrication ?? 0)),
-    row("Invention",   val(specs.invention ?? 0)),
+    row("Invention", val(specs.invention ?? 0)),
     div(),
     `  ${dim("Ask staff to adjust via +cpr/setmaker.")}`,
     bar(),
@@ -83,7 +138,11 @@ function showMakerPoints(u: IUrsamuSDK, cpr: ICPRCharacter): void {
 }
 
 async function listProjects(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
-  const projects = await craftDB.find({ techId: u.me.id, completed: false, failed: false });
+  const projects = await craftDB.find({
+    techId: u.me.id,
+    completed: false,
+    failed: false,
+  });
   if (projects.length === 0) {
     u.send(`${ARR}No active tech work projects.`);
     return;
@@ -95,21 +154,42 @@ async function listProjects(u: IUrsamuSDK, cpr: ICPRCharacter): Promise<void> {
   ];
   for (const p of projects) {
     const ready = Date.now() >= p.completesAt;
-    const timeStr = ready ? `%cg:: READY%cn` : `${dim(timeRemainingDisplay(p.completesAt))}`;
-    lines.push(row(acc(p.id.slice(0, 8)), `${val(p.itemName)} ${dim("[" + p.type + "]")} DV:${val(p.dv)} -- ${timeStr}`));
+    const timeStr = ready
+      ? `%cg:: READY%cn`
+      : `${dim(timeRemainingDisplay(p.completesAt))}`;
+    lines.push(
+      row(
+        acc(p.id.slice(0, 8)),
+        `${val(p.itemName)} ${dim("[" + p.type + "]")} DV:${
+          val(p.dv)
+        } -- ${timeStr}`,
+      ),
+    );
   }
   lines.push(bar());
   u.send(lines.join("\r\n"));
 }
 
-async function startProject(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string, type: ICraftProject["type"]): Promise<void> {
+async function startProject(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+  type: ICraftProject["type"],
+): Promise<void> {
   const [itemName, priceCategory] = arg.split("=").map((s) => s.trim());
   if (!itemName || !priceCategory) {
     u.send(`${ERR}Usage: ${val("+craft/start <item>=<priceCategory>")}`);
     return;
   }
 
-  const validCats = ["cheap", "everyday", "costly", "premium", "expensive", "very_expensive"];
+  const validCats = [
+    "cheap",
+    "everyday",
+    "costly",
+    "premium",
+    "expensive",
+    "very_expensive",
+  ];
   if (!validCats.includes(priceCategory.toLowerCase())) {
     u.send([
       `${ERR}Invalid price category ${val(priceCategory)}.`,
@@ -122,13 +202,21 @@ async function startProject(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string, type
   const matCost = materialsRequired(priceCategory, type);
 
   if (cpr.eurodollars < matCost) {
-    u.send(`${ERR}Materials cost ${val(matCost + " eb")}. You have ${val(cpr.eurodollars + " eb")}.`);
+    u.send(
+      `${ERR}Materials cost ${val(matCost + " eb")}. You have ${
+        val(cpr.eurodollars + " eb")
+      }.`,
+    );
     return;
   }
 
   const project = createCraftProject({
-    techId: u.me.id, techName: u.util.displayName(u.me, u.me),
-    itemName, type, priceCategory, skill: "weaponstech",
+    techId: u.me.id,
+    techName: u.util.displayName(u.me, u.me),
+    itemName,
+    type,
+    priceCategory,
+    skill: "weaponstech",
   }, makerRank);
 
   await craftDB.create(project);
@@ -137,39 +225,66 @@ async function startProject(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string, type
 
   u.send([
     div(),
-    `  ${OK}Tech work started: ${val(itemName)} ${dim("[" + type + "]")} DV:${val(project.dv)}`,
+    `  ${OK}Tech work started: ${val(itemName)} ${dim("[" + type + "]")} DV:${
+      val(project.dv)
+    }`,
     row("Materials cost", val(matCost + " eb")),
-    row("Ready in",       dim(timeRemainingDisplay(project.completesAt))),
-    row("Project ID",     `${acc(project.id.slice(0, 8))} ${dim("-- use +craft/check <id> when ready")}`),
+    row("Ready in", dim(timeRemainingDisplay(project.completesAt))),
+    row(
+      "Project ID",
+      `${acc(project.id.slice(0, 8))} ${
+        dim("-- use +craft/check <id> when ready")
+      }`,
+    ),
     div(),
   ].join("\r\n"));
 }
 
-async function checkProject(u: IUrsamuSDK, cpr: ICPRCharacter, idPrefix: string): Promise<void> {
-  if (!idPrefix) { u.send(`${ERR}Provide project ID: ${val("+craft/check <id>")}`); return; }
+async function checkProject(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  idPrefix: string,
+): Promise<void> {
+  if (!idPrefix) {
+    u.send(`${ERR}Provide project ID: ${val("+craft/check <id>")}`);
+    return;
+  }
   const projects = await craftDB.find({ techId: u.me.id });
   const project = projects.find((p) => p.id.startsWith(idPrefix));
-  if (!project) { u.send(`${ERR}No project found with ID starting ${val(idPrefix)}.`); return; }
+  if (!project) {
+    u.send(`${ERR}No project found with ID starting ${val(idPrefix)}.`);
+    return;
+  }
   if (project.completed || project.failed) {
-    u.send(`${ARR}Project ${val(project.itemName)} is already ${project.completed ? "complete" : "failed"}.`);
+    u.send(
+      `${ARR}Project ${val(project.itemName)} is already ${
+        project.completed ? "complete" : "failed"
+      }.`,
+    );
     return;
   }
 
   const result = craftProgressCheck(cpr, project);
   if (!result.ready) {
-    u.send(`${ARR}${val(project.itemName)} is not ready yet. ${dim(timeRemainingDisplay(project.completesAt))}`);
+    u.send(
+      `${ARR}${val(project.itemName)} is not ready yet. ${
+        dim(timeRemainingDisplay(project.completesAt))
+      }`,
+    );
     return;
   }
 
   u.send([
     div(),
     `  ${ARR}Fabrication check: ${val(project.itemName)}`,
-    row("Roll",  val(result.roll)),
+    row("Roll", val(result.roll)),
     row("Total", val(result.total)),
-    row("DV",    val(result.dv)),
+    row("DV", val(result.dv)),
     div(),
     result.success
-      ? `  ${OK}${val(project.itemName)} fabricated. Coordinate with staff for the item.`
+      ? `  ${OK}${
+        val(project.itemName)
+      } fabricated. Coordinate with staff for the item.`
       : `  ${ERR}Fabrication failed. Project ruined -- materials lost.`,
     div(),
   ].join("\r\n"));
@@ -183,28 +298,53 @@ async function checkProject(u: IUrsamuSDK, cpr: ICPRCharacter, idPrefix: string)
   }
 }
 
-async function cancelProject(u: IUrsamuSDK, cpr: ICPRCharacter, idPrefix: string): Promise<void> {
-  if (!idPrefix) { u.send(`${ERR}Provide project ID: ${val("+craft/cancel <id>")}`); return; }
+async function cancelProject(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  idPrefix: string,
+): Promise<void> {
+  if (!idPrefix) {
+    u.send(`${ERR}Provide project ID: ${val("+craft/cancel <id>")}`);
+    return;
+  }
   const projects = await craftDB.find({ techId: u.me.id });
   const project = projects.find((p) => p.id.startsWith(idPrefix));
-  if (!project) { u.send(`${ERR}Project not found.`); return; }
+  if (!project) {
+    u.send(`${ERR}Project not found.`);
+    return;
+  }
   await craftDB.update({ id: project.id }, { failed: true });
-  u.send(`${OK}Project ${val(project.itemName)} cancelled. Materials forfeited.`);
+  u.send(
+    `${OK}Project ${val(project.itemName)} cancelled. Materials forfeited.`,
+  );
 }
 
-async function makeBlueprint(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+async function makeBlueprint(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   const [itemName, priceCategory] = arg.split("=").map((s) => s.trim());
   if (!itemName || !priceCategory) {
     u.send(`${ERR}Usage: ${val("+craft/blueprint <item>=<category>")}`);
     return;
   }
-  const bp = createBlueprint(u.me.id, u.util.displayName(u.me, u.me), itemName, `Blueprint for ${itemName}`, priceCategory, "weaponstech");
+  const bp = createBlueprint(
+    u.me.id,
+    u.util.displayName(u.me, u.me),
+    itemName,
+    `Blueprint for ${itemName}`,
+    priceCategory,
+    "weaponstech",
+  );
   await blueprintDB.create(bp);
   u.send([
     div(),
-    `  ${OK}Blueprint logged: ${val(itemName)} ${dim("(" + priceCategory + ")")}`,
-    row("DV",  val(bp.dv)),
-    row("ID",  acc(bp.id.slice(0, 8))),
+    `  ${OK}Blueprint logged: ${val(itemName)} ${
+      dim("(" + priceCategory + ")")
+    }`,
+    row("DV", val(bp.dv)),
+    row("ID", acc(bp.id.slice(0, 8))),
     div(),
   ].join("\r\n"));
 }
@@ -222,9 +362,9 @@ function doFieldRepair(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): void {
   u.send([
     div(),
     `  ${ARR}Field repair: ${val(itemName)}`,
-    row("Roll",  val(result.roll)),
+    row("Roll", val(result.roll)),
     row("Total", val(result.total)),
-    row("DV",    val(dv)),
+    row("DV", val(dv)),
     div(),
     result.success
       ? `  ${OK}Repair successful -- temporary fix holds.`

@@ -4,47 +4,39 @@ Breaking changes to **stable** exports require a **major** bump.
 
 ## Stable (semver-covered)
 
-**Plugin**
-  `discordPlugin` / default export — `init` / `remove`
+**Plugin** `discordPlugin` / default export — `init` / `remove`
 
-**Config (DBO `discord.config`)**
-  `getDiscordConfig`, `getWebhookUrl`, `setWebhook`,
-  `clearWebhook`, `setChannelLink`, `clearChannelLink`,
-  `gameChannelForDiscord`, `setPublicUrl`, `getBotCredentials`
-  Types: `IDiscordConfig`, `IDiscordBotCredentials`
+**Config (DBO `discord.config`)** `getDiscordConfig`, `getWebhookUrl`,
+`setWebhook`, `clearWebhook`, `setChannelLink`, `clearChannelLink`,
+`gameChannelForDiscord`, `setPublicUrl`, `getBotCredentials` Types:
+`IDiscordConfig`, `IDiscordBotCredentials`
 
-**Webhooks**
-  `postWebhook`
-  Types: `WebhookPayload`, `DiscordEmbed`
+**Webhooks** `postWebhook` Types: `WebhookPayload`, `DiscordEmbed`
 
-**Channel bridge**
-  `formatDiscordChannelBody`, `injectChannelMessage`,
-  `onGameChannelMessage`
-  Type: `IChannelMessageEvent`
+**Channel bridge** `formatDiscordChannelBody`, `injectChannelMessage`,
+`onGameChannelMessage` Type: `IChannelMessageEvent`
 
-**Help embeds**
-  `markdownToDiscord`, `truncateDiscord`,
-  `embedForEntry`, `embedForIndex`, `embedForSection`
+**Help embeds** `markdownToDiscord`, `truncateDiscord`, `embedForEntry`,
+`embedForIndex`, `embedForSection`
 
-**Helpers**
-  `clean`, `resolveAvatar`, `COLORS`
+**Helpers** `clean`, `resolveAvatar`, `COLORS`
 
 ## In-game commands (admin+)
 
-`@discord/set`, `@discord/link`, `@discord/publicurl`,
-`@discord/list`, `@discord/test`, `@discord/register-commands`
+`@discord/set`, `@discord/link`, `@discord/publicurl`, `@discord/list`,
+`@discord/test`, `@discord/register-commands`
 
 ## REST
 
-| Path | Auth | Role |
-|------|------|------|
+| Path                                | Auth              | Role         |
+| ----------------------------------- | ----------------- | ------------ |
 | `POST /api/v1/discord/interactions` | Discord signature | `/help` etc. |
-| Other `/api/v1/discord/*` | staff JWT | config REST |
+| Other `/api/v1/discord/*`           | staff JWT         | config REST  |
 
 ## Env secrets (never stored in DB)
 
-`DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`,
-`DISCORD_PUBLIC_KEY`, optional `DISCORD_GUILD_ID`
+`DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, optional
+`DISCORD_GUILD_ID`
 
 Without bot env: **webhooks-only** mode (stable behavior).
 
@@ -64,8 +56,8 @@ Without bot env: **webhooks-only** mode (stable behavior).
 
 ## Version policy
 
-| Change | Bump |
-|--------|------|
+| Change                                 | Bump  |
+| -------------------------------------- | ----- |
 | Remove/rename stable export or command | major |
-| New slash cmd, additive config field | minor |
-| Bugfix, docs, tests | patch |
+| New slash cmd, additive config field   | minor |
+| Bugfix, docs, tests                    | patch |

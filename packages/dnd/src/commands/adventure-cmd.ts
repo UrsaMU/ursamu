@@ -162,8 +162,7 @@ addCmd({
   pattern: /^\+(?:adv|adventure)(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+adv — List skins & sites.\n` +
+  help: `+adv — List skins & sites.\n` +
     `+adv/delve <skin> — New random dungeon/camp run.\n` +
     `+adv/enter <slug> — Fixed site or new skin run.\n` +
     `+adv/leave · +adv/status · +adv/reset (staff)`,
@@ -297,15 +296,12 @@ addCmd({
   pattern: /^\+chest(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+chest [open] <name> — Alias for open <chest>.\n` +
+  help: `+chest [open] <name> — Alias for open <chest>.\n` +
     `Prefer: open <chest name>`,
   exec: async (u: IUrsamuSDK) => {
     const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-    const nameArg = ["open", "loot", "search"].includes(sw)
-      ? arg
-      : (arg || sw);
+    const nameArg = ["open", "loot", "search"].includes(sw) ? arg : (arg || sw);
     if (!nameArg) {
       u.send("Open which chest? Prefer: open <name>");
       return;
@@ -331,15 +327,12 @@ addCmd({
   pattern: /^\+altar(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+altar [touch] <name> — Alias for use <altar>.\n` +
+  help: `+altar [touch] <name> — Alias for use <altar>.\n` +
     `Prefer: use <altar|campfire>`,
   exec: async (u: IUrsamuSDK) => {
     const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-    const nameArg = ["touch", "use", "pray"].includes(sw)
-      ? arg
-      : (arg || sw);
+    const nameArg = ["touch", "use", "pray"].includes(sw) ? arg : (arg || sw);
     if (!nameArg) {
       u.send("Use which altar? Prefer: use <name>");
       return;

@@ -39,11 +39,19 @@ export { matchChannel } from "./src/middleware/matchChannel.ts";
 export { joinChans } from "./src/middleware/joinChans.ts";
 export { channelEvents } from "./src/channel-events.ts";
 export {
-  announcePresence,
   announceChannelMember,
+  announcePresence,
+  broadcastAnnounce,
   channelAnnounces,
 } from "./src/announce.ts";
-export type { IChannel, IChanEntry, IChanMessage } from "./src/types.ts";
+export {
+  channelTagFromHeader,
+  deliverChannelPlain,
+  deliverChannelSpeech,
+  plainChannelTag,
+} from "./src/chan-deliver.ts";
+export { chansDb, historyDb } from "./src/db.ts";
+export type { IChanEntry, IChanMessage, IChannel } from "./src/types.ts";
 
 type ChanDefault = {
   name: string;
@@ -105,8 +113,7 @@ const onReady = async (): Promise<void> => {
   for (const def of defaults) {
     const id = def.name.toLowerCase();
     // Match by id or name — older engine seeds used id "pub" for Public.
-    const existing =
-      (await chans.queryOne({ id })) ||
+    const existing = (await chans.queryOne({ id })) ||
       (await chans.queryOne({ name: def.name }));
     if (!existing) {
       await chans.create({
@@ -167,8 +174,7 @@ const onStaffReady = (): void => {
 export const channelsPlugin: IPlugin = {
   name: "@ursamu/channels",
   version: "1.2.4",
-  description:
-    "Channel system: chat, aliases, history, web hub, staff REST.",
+  description: "Channel system: chat, aliases, history, web hub, staff REST.",
 
   init: () => {
     import("./src/commands/verbs.ts");
@@ -199,4 +205,4 @@ export const channelsPlugin: IPlugin = {
   },
 };
 
-export { channelsPlugin as plugin, channelsPlugin as default };
+export { channelsPlugin as default, channelsPlugin as plugin };

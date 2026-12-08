@@ -3,12 +3,8 @@
  * until stable, conscious, or dead → underworld.
  */
 import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
-import { migrateSheet, type DndSheet } from "./dnd_sheet.ts";
-import {
-  isDead,
-  isDying,
-  rollDeathSave,
-} from "./vitality.ts";
+import { type DndSheet, migrateSheet } from "./dnd_sheet.ts";
+import { isDead, isDying, rollDeathSave } from "./vitality.ts";
 import { maybeProcessPlayerDeath } from "./player-death.ts";
 
 // deno-lint-ignore no-explicit-any

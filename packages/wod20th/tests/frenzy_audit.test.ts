@@ -4,43 +4,66 @@
 // (isStaff + canEdit + state whitelist) are enforced in commands/frenzy.ts
 // and are out of scope for unit-level coverage -- they are reviewed by
 // reading the addCmd exec body. See comments inline.
-import { assert, assertEquals, assertStrictEquals, assertThrows } from "jsr:@std/assert";
+import {
+  assert,
+  assertEquals,
+  assertStrictEquals,
+  assertThrows,
+} from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
 import {
   clearFrenzy,
   enterFrenzy,
   FRENZY_TRIGGERS,
+  type FrenzyState,
   isFrenzied,
   resistFrenzy,
-  type FrenzyState,
 } from "../core/frenzy.ts";
 import type { IDiceRoll } from "../core/dice.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 function makeChar(over: Partial<IWoDChar> = {}): IWoDChar {
   return {
-    id: "audit-1", playerId: "p-1", splat: "wta", status: "approved", chargenStep: 6,
+    id: "audit-1",
+    playerId: "p-1",
+    splat: "wta",
+    status: "approved",
+    chargenStep: 6,
     concept: "",
     attributePriority: ["", "", ""] as [string, string, string],
-    attributes: {}, attributeSpecialties: {},
+    attributes: {},
+    attributeSpecialties: {},
     abilityPriority: ["", "", ""] as [string, string, string],
-    abilities: {}, abilitySpecialties: {},
+    abilities: {},
+    abilitySpecialties: {},
     backgrounds: {},
     willpower: 5,
     rage: 4,
-    freebiesRemaining: 0, freebiesLog: [],
-    xpTotal: 0, xpSpent: 0, notes: [],
-    staffNotes: "", statLog: [], createdAt: 0, updatedAt: 0,
+    freebiesRemaining: 0,
+    freebiesLog: [],
+    xpTotal: 0,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     ...over,
   };
 }
 
 function stub(over: Partial<IDiceRoll>): IDiceRoll {
   return {
-    pool: 5, difficulty: 7, dice: [5, 5, 5, 5, 5],
-    rawSuccesses: 0, ones: 0, netSuccesses: 0,
-    botch: false, exceptional: false, specialty: false,
+    pool: 5,
+    difficulty: 7,
+    dice: [5, 5, 5, 5, 5],
+    rawSuccesses: 0,
+    ones: 0,
+    netSuccesses: 0,
+    botch: false,
+    exceptional: false,
+    specialty: false,
     ...over,
   };
 }
@@ -94,14 +117,20 @@ describe("+frenzy security audit", () => {
 
   it("E-3b resistFrenzy ignores rage/other fields for pool", () => {
     let seenPool = -1;
-    const rng = (pool: number, _diff: number) => { seenPool = pool; return stub({ pool }); };
+    const rng = (pool: number, _diff: number) => {
+      seenPool = pool;
+      return stub({ pool });
+    };
     resistFrenzy(makeChar({ willpower: 3, rage: 10 }), "taunt", "berserk", rng);
     assertEquals(seenPool, 3);
   });
 
   it("E-3c resistFrenzy uses canonical trigger difficulty", () => {
     let seenDiff = -1;
-    const rng = (_pool: number, diff: number) => { seenDiff = diff; return stub({ difficulty: diff }); };
+    const rng = (_pool: number, diff: number) => {
+      seenDiff = diff;
+      return stub({ difficulty: diff });
+    };
     resistFrenzy(makeChar(), "taunt", "berserk", rng);
     assertEquals(seenDiff, FRENZY_TRIGGERS["taunt"].difficulty);
   });
@@ -128,8 +157,11 @@ describe("+frenzy security audit", () => {
   // E-6: clearFrenzy doesn't lift OTHER status fields.
   it("E-6 clearFrenzy only resets frenzy fields", () => {
     const c = makeChar({
-      frenzyState: "berserk", frenzyUntil: 99999,
-      willpower: 5, rage: 4, willpowerCurrent: 2,
+      frenzyState: "berserk",
+      frenzyUntil: 99999,
+      willpower: 5,
+      rage: 4,
+      willpowerCurrent: 2,
     });
     const r = clearFrenzy(c);
     assertStrictEquals(r.frenzyState, null);

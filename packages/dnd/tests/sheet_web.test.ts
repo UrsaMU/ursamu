@@ -1,7 +1,7 @@
 /**
  * Web sheet layout components.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { defaultSheet, migrateSheet } from "../src/stats/dnd_sheet.ts";
 import { buildSheetWebLayout } from "../src/sheet/web-layout.ts";
 import {
@@ -24,9 +24,7 @@ Deno.test("buildSheetWebLayout has header and vitals", OPTS, () => {
   assert(lay.components.length >= 4);
   assertEquals(lay.meta.system, "dnd");
   assertEquals(lay.meta.type, "dnd-sheet");
-  const types = lay.components.map((c) =>
-    (c as { type: string }).type
-  );
+  const types = lay.components.map((c) => (c as { type: string }).type);
   assert(types.includes("header"));
   assert(types.includes("grid"));
   assert(types.includes("list"));

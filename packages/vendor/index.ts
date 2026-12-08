@@ -14,7 +14,7 @@ export const plugin: IPlugin = {
 
   remove: () => {
     // Teardown logic
-  }
+  },
 };
 
 export default plugin;

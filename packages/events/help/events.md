@@ -2,7 +2,6 @@
 
 List the event calendar. Alias for +event/list.
 
-SYNTAX
-  +events
+SYNTAX +events
 
 SEE ALSO: +help event

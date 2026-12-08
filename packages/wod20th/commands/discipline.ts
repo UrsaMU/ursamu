@@ -5,21 +5,21 @@ import type { IUrsamuSDK } from "@ursamu/mush";
 import { findByPlayer, saveChar, unsetCharFields } from "../db/charDb.ts";
 import {
   findDiscipline,
-  listDisciplines,
-  useDisciplinePower,
-  powersKnown,
   getPower,
+  listDisciplines,
+  powersKnown,
+  useDisciplinePower,
 } from "../core/disciplineUse.ts";
 import {
-  potenceAutoSuccesses,
-  fortitudeSoakBonus,
   celerityLeft,
+  fortitudeSoakBonus,
+  potenceAutoSuccesses,
 } from "../core/disciplineCombat.ts";
 import { isKindred } from "../core/kindred.ts";
 import { VTM_DISCIPLINES } from "../splats/vtm/data/disciplines.ts";
 import { discDots, powersForDiscipline } from "../splats/vtm/data/powers.ts";
 import { getMagicPath } from "../splats/vtm/data/magicPaths.ts";
-import { header, footer, frame } from "../core/format.ts";
+import { footer, frame, header } from "../core/format.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 import { emitPoolSpent } from "../hooks.ts";
 
@@ -115,7 +115,9 @@ Examples:
       );
       if (schoolDots < 1) {
         u.send(
-          `%crYou need ${path.school === "thaumaturgy" ? "Thaumaturgy" : "Necromancy"} ` +
+          `%crYou need ${
+            path.school === "thaumaturgy" ? "Thaumaturgy" : "Necromancy"
+          } ` +
             `1+ before choosing a primary path.%cn`,
         );
         return;
@@ -166,20 +168,23 @@ Examples:
       if (power) {
         const dots = findDiscipline(char, power.discipline)?.dots ?? 0;
         const ok = dots >= power.level;
-        u.send(frame(power.name, [
-          `  Disc:   ${power.discipline} ${power.level}+`,
-          `  Cost:   ${power.bloodCost} Blood`,
-          power.pool
-            ? `  Pool:   ${power.pool} vs ${power.difficulty ?? 6}`
-            : "",
-          power.needsTarget ? "  Target: required" : "",
-          power.resist === "willpower" ? "  Resist: Willpower" : "",
-          `  Book:   ${power.book}`,
-          `  ${power.blurb}`,
-          ok
-            ? "  %cgYou can use this.%cn"
-            : `  %cyNeed ${power.discipline} ${power.level} (have ${dots}).%cn`,
-        ].filter(Boolean)));
+        u.send(frame(
+          power.name,
+          [
+            `  Disc:   ${power.discipline} ${power.level}+`,
+            `  Cost:   ${power.bloodCost} Blood`,
+            power.pool
+              ? `  Pool:   ${power.pool} vs ${power.difficulty ?? 6}`
+              : "",
+            power.needsTarget ? "  Target: required" : "",
+            power.resist === "willpower" ? "  Resist: Willpower" : "",
+            `  Book:   ${power.book}`,
+            `  ${power.blurb}`,
+            ok
+              ? "  %cgYou can use this.%cn"
+              : `  %cyNeed ${power.discipline} ${power.level} (have ${dots}).%cn`,
+          ].filter(Boolean),
+        ));
         return;
       }
       const known = findDiscipline(char, arg);

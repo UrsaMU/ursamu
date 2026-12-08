@@ -8,10 +8,7 @@
 // graph (not a nested jsr:@ursamu/mush pin from this package's imports).
 import { registerPluginRoute } from "@ursamu/mush";
 import type { IPlugin } from "@ursamu/mush";
-import {
-  applySkinDefaults,
-  readSiteConfig,
-} from "./config.ts";
+import { applySkinDefaults, readSiteConfig } from "./config.ts";
 import { setSiteRuntime, siteStaticHandler } from "./static.ts";
 import { scanInstalledThemes } from "./themes.ts";
 import { registerSiteNav } from "./site-nav.ts";

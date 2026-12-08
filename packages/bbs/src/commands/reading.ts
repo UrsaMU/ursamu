@@ -1,19 +1,31 @@
 import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
-import { getAllBoards, findBoard, getBoardPosts, getPost, parseBoardPost, parsePostSpec, resolveKey } from "../query.ts";
+import {
+  findBoard,
+  getAllBoards,
+  getBoardPosts,
+  getPost,
+  parseBoardPost,
+  parsePostSpec,
+  resolveKey,
+} from "../query.ts";
 import { canRead } from "../permissions.ts";
 import {
-  markRead, markAllRead, markAllBoardsRead,
-  getUnreadKeys, getUnreadCount, isMember,
   getAllMessageKeys,
+  getUnreadCount,
+  getUnreadKeys,
+  isMember,
+  markAllBoardsRead,
+  markAllRead,
+  markRead,
 } from "../tracking.ts";
 import {
   bbDate,
+  divider,
+  footer,
   formatPost,
   formatPostResolved,
   header,
-  divider,
-  footer,
 } from "../display.ts";
 import { trueNameFromId } from "../author.ts";
 
@@ -40,7 +52,10 @@ Examples:
   +bbread 2/u         Read all unread on board 2.`,
   exec: async (u: IUrsamuSDK) => {
     const args = (u.cmd.args[0] ?? "").trim();
-    if (!args) { await doBBList(u); return; }
+    if (!args) {
+      await doBBList(u);
+      return;
+    }
     const parsed = parseBoardPost(args);
     if (parsed) {
       await doReadPosts(u, parsed.boardStr, parsed.postStr);
@@ -56,7 +71,10 @@ async function doBBList(u: IUrsamuSDK): Promise<void> {
   for (const b of allBoards) {
     if (await canRead(u, b)) visible.push(b);
   }
-  if (!visible.length) { u.send("%ch>BBS:%cn No accessible boards."); return; }
+  if (!visible.length) {
+    u.send("%ch>BBS:%cn No accessible boards.");
+    return;
+  }
 
   // Group by category
   const cats = new Map<string, typeof visible>();
@@ -70,9 +88,9 @@ async function doBBList(u: IUrsamuSDK): Promise<void> {
   for (const [cat, catBoards] of cats) {
     lines.push(divider(cat));
     for (const board of catBoards) {
-      const bPosts  = await getBoardPosts(board.num);
-      const unread  = await getUnreadCount(u, board.num);
-      const total   = (await getAllMessageKeys(board.num)).length;
+      const bPosts = await getBoardPosts(board.num);
+      const unread = await getUnreadCount(u, board.num);
+      const total = (await getAllMessageKeys(board.num)).length;
       let lastTime = 0;
       let lastSubject = "";
       for (const post of bPosts) {
@@ -100,9 +118,11 @@ async function doBBList(u: IUrsamuSDK): Promise<void> {
         lastStr = "".padEnd(32);
       }
 
-      const modMark = (board.moderators ?? []).includes(u.me.id) ? "[M]" : "   ";
-      const num     = String(board.num).padStart(3);
-      const title   = board.title.padEnd(18).slice(0, 18);
+      const modMark = (board.moderators ?? []).includes(u.me.id)
+        ? "[M]"
+        : "   ";
+      const num = String(board.num).padStart(3);
+      const title = board.title.padEnd(18).slice(0, 18);
       const unreadStr = unread > 0 ? `%ch%cy${unread}%cn` : "0";
       lines.push(
         `${num} ${modMark} %cc${title}%cn  ${lastStr}  ` +
@@ -118,11 +138,17 @@ async function doBBList(u: IUrsamuSDK): Promise<void> {
 
 async function doListPosts(u: IUrsamuSDK, boardStr: string): Promise<void> {
   const { board, error } = await findBoard(boardStr);
-  if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-  if (!(await canRead(u, board))) { u.send("%ch>BBS:%cn You don't have access to that board."); return; }
+  if (!board) {
+    u.send(`%ch>BBS:%cn ${error}`);
+    return;
+  }
+  if (!(await canRead(u, board))) {
+    u.send("%ch>BBS:%cn You don't have access to that board.");
+    return;
+  }
 
   const bPosts = await getBoardPosts(board.num);
-  const lines  = [
+  const lines = [
     header(board.title),
     "     " + "Message".padEnd(45) + "Posted".padEnd(13) + "By",
     divider(),
@@ -154,20 +180,36 @@ async function doListPosts(u: IUrsamuSDK, boardStr: string): Promise<void> {
   u.send(lines.join("\n"));
 }
 
-async function doReadPosts(u: IUrsamuSDK, boardStr: string, postSpec: string): Promise<void> {
+async function doReadPosts(
+  u: IUrsamuSDK,
+  boardStr: string,
+  postSpec: string,
+): Promise<void> {
   const { board, error } = await findBoard(boardStr);
-  if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-  if (!(await canRead(u, board))) { u.send("%ch>BBS:%cn You don't have access to that board."); return; }
+  if (!board) {
+    u.send(`%ch>BBS:%cn ${error}`);
+    return;
+  }
+  if (!(await canRead(u, board))) {
+    u.send("%ch>BBS:%cn You don't have access to that board.");
+    return;
+  }
 
   const bPosts = await getBoardPosts(board.num);
 
   // Thread mode: 3*
   if (postSpec.trimEnd().endsWith("*")) {
-    const base    = postSpec.trimEnd().slice(0, -1).replace(/\.\d+$/, "").trim();
+    const base = postSpec.trimEnd().slice(0, -1).replace(/\.\d+$/, "").trim();
     const postNum = parseInt(base, 10);
-    if (isNaN(postNum)) { u.send("%ch>BBS:%cn Invalid post number."); return; }
+    if (isNaN(postNum)) {
+      u.send("%ch>BBS:%cn Invalid post number.");
+      return;
+    }
     const post = await getPost(board.num, postNum);
-    if (!post) { u.send("%ch>BBS:%cn Post not found."); return; }
+    if (!post) {
+      u.send("%ch>BBS:%cn Post not found.");
+      return;
+    }
     const output = [formatPost(board, post)];
     await markRead(u, board.num, String(postNum));
     for (
@@ -228,7 +270,10 @@ async function doReadPosts(u: IUrsamuSDK, boardStr: string, postSpec: string): P
 
   // Range or list
   const nums = parsePostSpec(postSpec, bPosts);
-  if (!nums || nums === "unread" || nums.length === 0) { u.send("%ch>BBS:%cn No matching posts."); return; }
+  if (!nums || nums === "unread" || nums.length === 0) {
+    u.send("%ch>BBS:%cn No matching posts.");
+    return;
+  }
   const output: string[] = [];
   for (const n of nums) {
     const post = bPosts.find((p) => p.num === n);
@@ -256,16 +301,18 @@ Examples:
   exec: async (u: IUrsamuSDK) => {
     const boardStr = (u.cmd.args[0] ?? "").trim();
     const allBoards = await getAllBoards();
-    const toCheck   = boardStr
+    const toCheck = boardStr
       ? [(await findBoard(boardStr)).board].filter(Boolean)
       : allBoards;
 
     for (const board of toCheck) {
-      if (!board || !(await canRead(u, board)) || !isMember(u, board.num)) continue;
+      if (!board || !(await canRead(u, board)) || !isMember(u, board.num)) {
+        continue;
+      }
       const unread = await getUnreadKeys(u, board.num);
       if (!unread.length) continue;
-      const bPosts  = await getBoardPosts(board.num);
-      const key     = unread[0];
+      const bPosts = await getBoardPosts(board.num);
+      const key = unread[0];
       const { post, reply } = resolveKey(bPosts, key);
       if (!post) continue;
       u.send(
@@ -298,8 +345,14 @@ Examples:
       return;
     }
     const { board, error } = await findBoard(arg);
-    if (!board) { u.send(`%ch>BBS:%cn ${error}`); return; }
-    if (!(await canRead(u, board))) { u.send("%ch>BBS:%cn Access denied."); return; }
+    if (!board) {
+      u.send(`%ch>BBS:%cn ${error}`);
+      return;
+    }
+    if (!(await canRead(u, board))) {
+      u.send("%ch>BBS:%cn Access denied.");
+      return;
+    }
     await markAllRead(u, board.num);
     u.send(`%ch>BBS:%cn ${board.title} marked as read.`);
   },

@@ -30,19 +30,28 @@ Examples:
   exec: async (u: IUrsamuSDK) => {
     const switchArg = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const targetArg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-    const value     = (u.cmd.args[2] ?? "").trim();
+    const value = (u.cmd.args[2] ?? "").trim();
 
-    if (!targetArg) { u.send("Usage: @desc[/<plane>] <target>=<value>"); return; }
+    if (!targetArg) {
+      u.send("Usage: @desc[/<plane>] <target>=<value>");
+      return;
+    }
 
     // -- resolve target ----------------------------------------------------
     const tArgLower = targetArg.toLowerCase();
     let target;
-    if (tArgLower === "me")        target = u.me;
+    if (tArgLower === "me") target = u.me;
     else if (tArgLower === "here") target = u.here;
-    else                            target = await u.util.target(u.me, targetArg, true);
+    else target = await u.util.target(u.me, targetArg, true);
 
-    if (!target) { u.send(`Target not found: ${targetArg}`); return; }
-    if (!(await u.canEdit(u.me, target))) { u.send("Permission denied."); return; }
+    if (!target) {
+      u.send(`Target not found: ${targetArg}`);
+      return;
+    }
+    if (!(await u.canEdit(u.me, target))) {
+      u.send("Permission denied.");
+      return;
+    }
 
     // -- determine field key ----------------------------------------------
     let fieldKey: string;
@@ -52,7 +61,9 @@ Examples:
       label = "description";
     } else {
       if (!PLANE_RX.test(switchArg)) {
-        u.send(`Invalid plane: %ch${switchArg}%cn. Use lower-case kebab-case (e.g. /penumbra).`);
+        u.send(
+          `Invalid plane: %ch${switchArg}%cn. Use lower-case kebab-case (e.g. /penumbra).`,
+        );
         return;
       }
       fieldKey = `state.${switchArg}Description`;
@@ -72,6 +83,10 @@ Examples:
     }
 
     await u.db.modify(target.id, "$set", { [fieldKey]: value });
-    u.send(`%cg${u.util.displayName(target, u.me)}'s ${label} set (${value.length} chars).%cn`);
+    u.send(
+      `%cg${
+        u.util.displayName(target, u.me)
+      }'s ${label} set (${value.length} chars).%cn`,
+    );
   },
 });

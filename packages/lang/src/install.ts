@@ -13,18 +13,22 @@ function engineScriptsDir(): string {
 
 export async function installScripts(): Promise<void> {
   if (!import.meta.url.startsWith("file:")) return;
-  const srcDir  = pluginScriptsDir();
+  const srcDir = pluginScriptsDir();
   const destDir = engineScriptsDir();
   await Deno.mkdir(destDir, { recursive: true });
 
   for (const file of SCRIPTS) {
-    const src    = dpath.join(srcDir,  file);
-    const dest   = dpath.join(destDir, file);
+    const src = dpath.join(srcDir, file);
+    const dest = dpath.join(destDir, file);
     const backup = dpath.join(destDir, file.replace(".ts", ".original.ts"));
 
     try {
-      try { await Deno.stat(backup); } catch {
-        try { await Deno.copyFile(dest, backup); } catch { /* no original */ }
+      try {
+        await Deno.stat(backup);
+      } catch {
+        try {
+          await Deno.copyFile(dest, backup);
+        } catch { /* no original */ }
       }
       const baked = await bakeScript(src);
       await Deno.writeTextFile(dest, baked);
@@ -38,14 +42,16 @@ export async function installScripts(): Promise<void> {
 export async function restoreScripts(): Promise<void> {
   const destDir = engineScriptsDir();
   for (const file of SCRIPTS) {
-    const dest   = dpath.join(destDir, file);
+    const dest = dpath.join(destDir, file);
     const backup = dpath.join(destDir, file.replace(".ts", ".original.ts"));
     try {
       await Deno.stat(backup);
       await Deno.copyFile(backup, dest);
       await Deno.remove(backup);
     } catch {
-      try { await Deno.remove(dest); } catch { /* gone */ }
+      try {
+        await Deno.remove(dest);
+      } catch { /* gone */ }
     }
   }
 }

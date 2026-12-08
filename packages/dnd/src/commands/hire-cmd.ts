@@ -2,16 +2,11 @@
  * +hire — cheap companion NPCs that count toward delve party size.
  */
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
-import { migrateSheet, defaultSheet } from
-  "../stats/dnd_sheet.ts";
-import { spendCoins, formatPurse } from
-  "../stats/currency.ts";
+import { defaultSheet, migrateSheet } from "../stats/dnd_sheet.ts";
+import { formatPurse, spendCoins } from "../stats/currency.ts";
 import { NPC_TEMPLATES } from "../combat/npc-templates.ts";
 import { readRep } from "../world/reputation.ts";
-import {
-  applyHireDiscount,
-  hireDiscountFromRep,
-} from "../world/unlocks.ts";
+import { applyHireDiscount, hireDiscountFromRep } from "../world/unlocks.ts";
 
 type HireKit = {
   key: string;
@@ -66,8 +61,7 @@ addCmd({
   pattern: /^\+hire(?:\/(\S+))?\s*(.*)/i,
   lock: "connected",
   category: "Dnd",
-  help:
-    `+hire — List hire kits.\n` +
+  help: `+hire — List hire kits.\n` +
     `+hire <kit> — Pay gp, spawn companion here.\n` +
     `+hire/dismiss <name> — Release your hireling.\n` +
     `+hire/list — Your hirelings in this room.\n` +
@@ -141,9 +135,7 @@ addCmd({
       return;
     }
 
-    const key = sw && !["list", "dismiss"].includes(sw)
-      ? sw
-      : arg;
+    const key = sw && !["list", "dismiss"].includes(sw) ? sw : arg;
     const kit = kitByKey(key);
     if (!kit) {
       u.send(`Unknown kit "${key}". +hire for list.`);
@@ -209,8 +201,7 @@ addCmd({
       name: hname,
       state: {
         name: `${kit.label} of ${who}`,
-        description:
-          `A hired ${kit.label.toLowerCase()}. ` +
+        description: `A hired ${kit.label.toLowerCase()}. ` +
           `Follows ${who} into danger.`,
         dnd: hs,
         owner: u.me.id,
@@ -228,12 +219,8 @@ addCmd({
             type: "weapon",
             damage: tmpl.weapon.damage,
             damageType: tmpl.weapon.damageType,
-            properties: tmpl.weapon.finesse
-              ? ["finesse"]
-              : [],
-            weaponType: tmpl.weapon.ranged
-              ? "ranged"
-              : "melee",
+            properties: tmpl.weapon.finesse ? ["finesse"] : [],
+            weaponType: tmpl.weapon.ranged ? "ranged" : "melee",
             equipped: true,
           },
           owner: npc.id,

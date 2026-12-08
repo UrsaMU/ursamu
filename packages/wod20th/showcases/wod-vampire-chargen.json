@@ -47,7 +47,7 @@
       "sub": "Step 2 -- Concept"
     },
     {
-      "cmd": "+chargen/set fullName=Cassidy Rook",
+      "cmd": "+chargen/set full name=Cassidy Rook",
       "label": "full name",
       "as": "player"
     },

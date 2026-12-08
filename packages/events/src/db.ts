@@ -1,15 +1,22 @@
 import { DBO } from "@ursamu/mush";
-import type { IGameEvent, IEventRSVP } from "./types.ts";
+import type { IEventRSVP, IGameEvent } from "./types.ts";
 
-export type { IGameEvent, IEventRSVP };
+export type { IEventRSVP, IGameEvent };
 
-interface ICounters { id: string; seq: number; }
+interface ICounters {
+  id: string;
+  seq: number;
+}
 
 /** Shared counter store — same collection as the engine uses for job IDs etc. */
 export const counters: DBO<ICounters> = new DBO<ICounters>("server.counters");
 
-export const gameEvents: DBO<IGameEvent> = new DBO<IGameEvent>("server.game-events");
-export const eventRsvps: DBO<IEventRSVP> = new DBO<IEventRSVP>("server.event-rsvps");
+export const gameEvents: DBO<IGameEvent> = new DBO<IGameEvent>(
+  "server.game-events",
+);
+export const eventRsvps: DBO<IEventRSVP> = new DBO<IEventRSVP>(
+  "server.event-rsvps",
+);
 
 export function getNextEventNumber(): Promise<number> {
   return counters.atomicIncrement("eventid");
@@ -25,7 +32,10 @@ export function parseDateTime(str: string): number | null {
 /** Format a ms timestamp for in-game display. */
 export function formatDateTime(ms: number): string {
   return new Date(ms).toLocaleString("en-US", {
-    month: "short", day: "numeric", year: "numeric",
-    hour: "numeric", minute: "2-digit",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
   });
 }

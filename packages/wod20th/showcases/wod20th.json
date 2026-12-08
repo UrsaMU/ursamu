@@ -21,16 +21,30 @@
         "demeanor": "Caregiver",
         "attributePriority": ["mental", "social", "physical"],
         "attributes": {
-          "Strength": 2, "Dexterity": 3, "Stamina": 2,
-          "Perception": 4, "Intelligence": 4, "Wits": 3,
-          "Charisma": 3, "Manipulation": 3, "Appearance": 2
+          "Strength": 2,
+          "Dexterity": 3,
+          "Stamina": 2,
+          "Perception": 4,
+          "Intelligence": 4,
+          "Wits": 3,
+          "Charisma": 3,
+          "Manipulation": 3,
+          "Appearance": 2
         },
         "attributeSpecialties": {},
         "abilityPriority": ["knowledges", "talents", "skills"],
         "abilities": {
-          "Alertness": 3, "Investigation": 3, "Subterfuge": 2,
-          "Drive": 2, "Stealth": 2, "Etiquette": 1,
-          "Academics": 3, "Computer": 2, "Linguistics": 2, "Politics": 2, "Law": 1
+          "Alertness": 3,
+          "Investigation": 3,
+          "Subterfuge": 2,
+          "Drive": 2,
+          "Stealth": 2,
+          "Etiquette": 1,
+          "Academics": 3,
+          "Computer": 2,
+          "Linguistics": 2,
+          "Politics": 2,
+          "Law": 1
         },
         "abilitySpecialties": {},
         "backgrounds": { "Contacts": 3, "Resources": 2, "Mentor": 2 },
@@ -63,16 +77,31 @@
           "tribe": "Wendigo",
           "attributePriority": ["physical", "mental", "social"],
           "attributes": {
-            "Strength": 3, "Dexterity": 4, "Stamina": 3,
-            "Perception": 3, "Intelligence": 2, "Wits": 3,
-            "Charisma": 2, "Manipulation": 2, "Appearance": 2
+            "Strength": 3,
+            "Dexterity": 4,
+            "Stamina": 3,
+            "Perception": 3,
+            "Intelligence": 2,
+            "Wits": 3,
+            "Charisma": 2,
+            "Manipulation": 2,
+            "Appearance": 2
           },
           "attributeSpecialties": {},
           "abilityPriority": ["talents", "skills", "knowledges"],
           "abilities": {
-            "Alertness": 3, "Brawl": 3, "Athletics": 2, "Primal-Urge": 3, "Empathy": 2,
-            "Stealth": 3, "Survival": 3, "Melee": 2, "Animal-Ken": 1,
-            "Occult": 2, "Rituals": 2, "Enigmas": 1
+            "Alertness": 3,
+            "Brawl": 3,
+            "Athletics": 2,
+            "Primal-Urge": 3,
+            "Empathy": 2,
+            "Stealth": 3,
+            "Survival": 3,
+            "Melee": 2,
+            "Animal-Ken": 1,
+            "Occult": 2,
+            "Rituals": 2,
+            "Enigmas": 1
           },
           "abilitySpecialties": {},
           "backgrounds": { "Pure Breed": 2, "Totem": 2, "Mentor": 1 },
@@ -107,16 +136,30 @@
           "tribe": "Wendigo",
           "attributePriority": ["social", "physical", "mental"],
           "attributes": {
-            "Strength": 2, "Dexterity": 3, "Stamina": 3,
-            "Perception": 3, "Intelligence": 2, "Wits": 2,
-            "Charisma": 3, "Manipulation": 3, "Appearance": 3
+            "Strength": 2,
+            "Dexterity": 3,
+            "Stamina": 3,
+            "Perception": 3,
+            "Intelligence": 2,
+            "Wits": 2,
+            "Charisma": 3,
+            "Manipulation": 3,
+            "Appearance": 3
           },
           "attributeSpecialties": {},
           "abilityPriority": ["skills", "talents", "knowledges"],
           "abilities": {
-            "Drive": 3, "Firearms": 2, "Survival": 3, "Animal-Ken": 2, "Melee": 2,
-            "Alertness": 2, "Empathy": 3, "Streetwise": 2,
-            "Linguistics": 1, "Occult": 1, "Politics": 1
+            "Drive": 3,
+            "Firearms": 2,
+            "Survival": 3,
+            "Animal-Ken": 2,
+            "Melee": 2,
+            "Alertness": 2,
+            "Empathy": 3,
+            "Streetwise": 2,
+            "Linguistics": 1,
+            "Occult": 1,
+            "Politics": 1
           },
           "abilitySpecialties": {},
           "backgrounds": { "Kinfolk Breed": 3, "Resources": 2, "Contacts": 2 },
@@ -138,11 +181,25 @@
   },
   "steps": [
     { "sub": "Character Sheet & Dice" },
-    { "note": "Smoke test. Actor is an approved mortal; Storms is WtA; Riley is Kinfolk." },
+    {
+      "note": "Smoke test. Actor is an approved mortal; Storms is WtA; Riley is Kinfolk."
+    },
     { "cmd": "+sheet", "label": "View own sheet (mortal)", "as": "player" },
-    { "cmd": "+sheet Storms", "label": "Staff views Storms (Werewolf)", "as": "admin" },
-    { "cmd": "+sheet Riley", "label": "Staff views Riley (Kinfolk)", "as": "admin" },
+    {
+      "cmd": "+sheet Storms",
+      "label": "Staff views Storms (Werewolf)",
+      "as": "admin"
+    },
+    {
+      "cmd": "+sheet Riley",
+      "label": "Staff views Riley (Kinfolk)",
+      "as": "admin"
+    },
     { "cmd": "+roll 5", "label": "Roll 5 dice vs diff 6", "as": "player" },
-    { "cmd": "+roll/spec 7 vs 7", "label": "Specialty roll (10s = 2 successes)", "as": "player" }
+    {
+      "cmd": "+roll/spec 7 vs 7",
+      "label": "Specialty roll (10s = 2 successes)",
+      "as": "player"
+    }
   ]
 }

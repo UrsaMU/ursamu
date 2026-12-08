@@ -2,8 +2,8 @@
 
 > Full docs for publishing / GitHub: see **[README.md](./README.md)**.
 
-Blank **greyscale** theme for layout, type scale, and spacing.
-No brand hue, no decorative art, one system sans-serif stack.
+Blank **greyscale** theme for layout, type scale, and spacing. No brand hue, no
+decorative art, one system sans-serif stack.
 
 Use this to:
 
@@ -20,22 +20,22 @@ deno task preview:open
 # → http://127.0.0.1:4173/site/
 ```
 
-No monorepo needed. Shell CSS/JS downloads to `.preview-shell/`
-on first run. Real `site.js` + fixtures + bottom toolbar
-(routes, Guest/Player/Staff, Reload CSS).
+No monorepo needed. Shell CSS/JS downloads to `.preview-shell/` on first run.
+Real `site.js` + fixtures + bottom toolbar (routes, Guest/Player/Staff, Reload
+CSS).
 
 ## What’s intentional
 
-| Choice | Why |
-|--------|-----|
-| Greys only | No brand distraction |
-| `system-ui` sans | Neutral default face |
-| `plainBg: true` | No background art |
-| No `imgs/` | Structure without chrome art |
-| Dashed column borders | Rails vs main read as boxes |
-| `aside · start` labels | Region map (remove when branding) |
-| Radius `0` | Flat wireframe, not soft UI |
-| Wireframe geometry tokens | Figma 2054:137 sizes kept |
+| Choice                    | Why                               |
+| ------------------------- | --------------------------------- |
+| Greys only                | No brand distraction              |
+| `system-ui` sans          | Neutral default face              |
+| `plainBg: true`           | No background art                 |
+| No `imgs/`                | Structure without chrome art      |
+| Dashed column borders     | Rails vs main read as boxes       |
+| `aside · start` labels    | Region map (remove when branding) |
+| Radius `0`                | Flat wireframe, not soft UI       |
+| Wireframe geometry tokens | Figma 2054:137 sizes kept         |
 
 ## What’s missing on purpose
 
@@ -58,8 +58,8 @@ deno task preview-theme ./my-theme
 deno task pack-theme ./my-theme
 ```
 
-Or start from `examples/themes/starter/` when you already
-want a colored token set.
+Or start from `examples/themes/starter/` when you already want a colored token
+set.
 
 ## Pack / install
 
@@ -82,5 +82,5 @@ Gallery after install:
 
 ## Full docs
 
-`docs/fe-theme-guide.md` · contract: `design.md` ·
-colored template: `examples/themes/starter/`
+`docs/fe-theme-guide.md` · contract: `design.md` · colored template:
+`examples/themes/starter/`

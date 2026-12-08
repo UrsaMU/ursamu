@@ -31,8 +31,12 @@
   var mainEl = null;
 
   var ABILS = [
-    "strength", "dexterity", "constitution",
-    "intelligence", "wisdom", "charisma",
+    "strength",
+    "dexterity",
+    "constitution",
+    "intelligence",
+    "wisdom",
+    "charisma",
   ];
 
   var SKILL_MAP = {
@@ -101,7 +105,14 @@
 
   function pointBuyCost(score) {
     var table = {
-      8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9,
+      8: 0,
+      9: 1,
+      10: 2,
+      11: 3,
+      12: 4,
+      13: 5,
+      14: 7,
+      15: 9,
     };
     return table[score] != null ? table[score] : 99;
   }
@@ -313,10 +324,8 @@
       return parts.join(" · ");
     }
     if (field === "spell" && item.level != null) {
-      return item.level === 0
-        ? "Cantrip"
-        : ("L" + item.level +
-          (item.school ? " · " + item.school : ""));
+      return item.level === 0 ? "Cantrip" : ("L" + item.level +
+        (item.school ? " · " + item.school : ""));
     }
     return item.slug || "";
   }
@@ -360,7 +369,7 @@
       '<p class="cg-merit-detail__name" data-cg-cat-name>' +
       esc(shown) + "</p>" +
       '<p class="cg-merit-detail__meta muted" ' +
-      'data-cg-cat-meta>' +
+      "data-cg-cat-meta>" +
       esc(has ? catalogMetaLine(field, item) : "") +
       "</p>" +
       '<button type="button" class="cg-btn cg-btn--tiny" ' +
@@ -375,8 +384,7 @@
     (chosen || []).forEach(function (c) {
       set[String(c).toLowerCase()] = true;
     });
-    var html =
-      '<p class="cg-stage__hint">Pick ' +
+    var html = '<p class="cg-stage__hint">Pick ' +
       (maxN != null ? maxN : "any") +
       " · selected " +
       (chosen || []).length +
@@ -386,8 +394,7 @@
       var slug = it.slug || it;
       var name = it.name || titleCase(slug);
       var on = !!set[String(slug).toLowerCase()];
-      html +=
-        '<button type="button" class="cg-chip' +
+      html += '<button type="button" class="cg-chip' +
         (on ? " is-on" : "") +
         '" data-cg-toggle="' + esc(trait) +
         '" data-cg-val="' + esc(slug) + '">' +
@@ -401,15 +408,13 @@
   function renderAbilities() {
     var ab = draft().abilities || {};
     var spent = pointsSpent(ab);
-    var html =
-      '<p class="cg-stage__hint">Point buy (27 points). ' +
+    var html = '<p class="cg-stage__hint">Point buy (27 points). ' +
       "Scores 8–15. Spent: <strong>" + spent +
       "</strong> / 27.</p>" +
       '<div class="cg-ability-grid">';
     ABILS.forEach(function (a) {
       var v = Number(ab[a]) || 8;
-      html +=
-        '<div class="cg-field">' +
+      html += '<div class="cg-field">' +
         '<label class="cg-field__label">' +
         esc(titleCase(a)) +
         "</label>" +
@@ -458,19 +463,19 @@
       "Species: " + (d.species || "—"),
       "Background: " + (d.background || "—"),
       "Abilities: " +
-        ABILS.map(function (a) {
-          return a.slice(0, 3).toUpperCase() + " " +
-            (ab[a] || 8);
-        }).join("  "),
+      ABILS.map(function (a) {
+        return a.slice(0, 3).toUpperCase() + " " +
+          (ab[a] || 8);
+      }).join("  "),
       "Skills: " +
-        ((d.chosenSkills || []).map(titleCase).join(", ") ||
-          "—"),
+      ((d.chosenSkills || []).map(titleCase).join(", ") ||
+        "—"),
       "Feats: " +
-        ((d.chosenFeats || []).map(titleCase).join(", ") ||
-          "—"),
+      ((d.chosenFeats || []).map(titleCase).join(", ") ||
+        "—"),
       "Spells: " +
-        ((d.chosenSpells || []).map(titleCase).join(", ") ||
-          "—"),
+      ((d.chosenSpells || []).map(titleCase).join(", ") ||
+        "—"),
       "Gear: " + (d.startingGear || "equipment"),
     ];
     return (
@@ -511,9 +516,7 @@
         "Stage",
         esc(String(state.stage)) + " / " +
           esc(String(state.maxStage)) +
-          (state.stageName
-            ? " · " + esc(state.stageName)
-            : ""),
+          (state.stageName ? " · " + esc(state.stageName) : ""),
       );
     }
 
@@ -571,10 +574,10 @@
       '<section class="site-menu menu cg-rail-links">' +
       '<h2 class="site-menu__title">Quick links</h2>' +
       '<ul class="site-menu__list">' +
-      "<li><a href=\"/help/chargen\">+cg help</a></li>" +
-      "<li><a href=\"/wiki/rules/chargen\">Chargen rules</a></li>" +
-      "<li><a href=\"/play\">Play Online</a></li>" +
-      "<li><a href=\"/help/\">Help index</a></li>" +
+      '<li><a href="/help/chargen">+cg help</a></li>' +
+      '<li><a href="/wiki/rules/chargen">Chargen rules</a></li>' +
+      '<li><a href="/play">Play Online</a></li>' +
+      '<li><a href="/help/">Help index</a></li>' +
       "</ul></section>"
     );
   }
@@ -620,11 +623,7 @@
     var dexM = abilMod(ab.dexterity);
     var wisM = abilMod(ab.wisdom);
     var percP = (sh.skillProficiency || {}).perception || "none";
-    var percMult = percP === "expert"
-      ? 2
-      : percP === "proficient"
-      ? 1
-      : 0;
+    var percMult = percP === "expert" ? 2 : percP === "proficient" ? 1 : 0;
     var passive = 10 + wisM + prof * percMult;
     var saves = sh.savingThrowProficiency || [];
     var hp = sh.hp || { current: 0, max: 0, temp: 0 };
@@ -715,7 +714,7 @@
     ABILS.forEach(function (a) {
       var isP = saves.indexOf(a) >= 0;
       var m = abilMod(ab[a]) + (isP ? prof : 0);
-      html += "<li class=\"" +
+      html += '<li class="' +
         (isP ? "is-prof" : "") + '">' +
         '<span class="dnd-sheet__mark" aria-hidden="true">' +
         (isP ? "●" : "○") + "</span>" +
@@ -734,7 +733,7 @@
       var isP = p !== "none";
       var total = skillTotal(sh, sk, prof);
       var mark = p === "expert" ? "◆" : isP ? "●" : "○";
-      html += "<li class=\"" + (isP ? "is-prof" : "") + '">' +
+      html += '<li class="' + (isP ? "is-prof" : "") + '">' +
         '<span class="dnd-sheet__mark" aria-hidden="true">' +
         mark + "</span>" +
         "<span>" + esc(titleCase(sk)) +
@@ -830,8 +829,7 @@
     if (state.approved || state.isApproved || state.closed) {
       var shR = liveSheetOf(state) || {};
       var hpR = shR.hp || {};
-      right.innerHTML =
-        '<section class="site-menu menu">' +
+      right.innerHTML = '<section class="site-menu menu">' +
         '<h2 class="site-menu__title">At a glance</h2>' +
         '<div class="cg-sheet cg-sheet--rail">' +
         railBlock(
@@ -856,16 +854,14 @@
       return;
     }
     if (!state.started) {
-      right.innerHTML =
-        '<section class="site-menu menu">' +
+      right.innerHTML = '<section class="site-menu menu">' +
         '<h2 class="site-menu__title">Draft</h2>' +
         '<p class="cg-sheet__muted">Begin chargen to track ' +
         "class, scores, and picks here.</p></section>" +
         renderQuickLinks();
       return;
     }
-    right.innerHTML =
-      '<section class="site-menu menu">' +
+    right.innerHTML = '<section class="site-menu menu">' +
       '<h2 class="site-menu__title">Draft</h2>' +
       renderSheetSummary() +
       "</section>" +
@@ -882,8 +878,7 @@
       var cls = "cg-stepper__item";
       if (s.stage < cur) cls += " is-done";
       if (s.stage === cur) cls += " is-current";
-      html +=
-        '<li class="' + cls + '">' +
+      html += '<li class="' + cls + '">' +
         '<span class="cg-stepper__num">' + s.stage +
         "</span>" +
         '<span class="cg-stepper__label">' +
@@ -934,7 +929,7 @@
     }
     if (stage === 5 || name === "feats") {
       var maxF = String(d.species || "").toLowerCase() ===
-        "human"
+          "human"
         ? 2
         : 1;
       return chips(opts.feats, d.chosenFeats, "feat", maxF);
@@ -982,25 +977,22 @@
     if (shell) shell.classList.add("is-mode-chargen");
 
     if (!st) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         '<p class="muted">Loading…</p></section>';
       paintRight();
       return;
     }
 
     if (st.needAuth) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
-        "<p>Please <a href=\"/login?next=/chargen\">log in" +
+      main.innerHTML = '<section class="site-section cg-root">' +
+        '<p>Please <a href="/login?next=/chargen">log in' +
         "</a>.</p></section>";
       paintRight();
       return;
     }
 
     if (st.approved || st.isApproved || st.closed) {
-      main.innerHTML =
-        '<section class="site-section cg-root" data-cg-root>' +
+      main.innerHTML = '<section class="site-section cg-root" data-cg-root>' +
         renderLiveSheet(st) +
         "</section>";
       paintRight();
@@ -1009,8 +1001,7 @@
 
     if (st.isSubmitted || draft().isSubmitted) {
       var job = st.submittedJob || draft().submittedJob;
-      main.innerHTML =
-        '<section class="site-section cg-root" data-cg-root>' +
+      main.innerHTML = '<section class="site-section cg-root" data-cg-root>' +
         '<header class="cg-header">' +
         '<h2 class="cg-header__title">Submitted</h2>' +
         '<p class="cg-header__sub">Awaiting staff' +
@@ -1023,15 +1014,14 @@
     }
 
     if (!st.started) {
-      main.innerHTML =
-        '<section class="site-section cg-root">' +
+      main.innerHTML = '<section class="site-section cg-root">' +
         '<div class="cg-gate">' +
         '<h2 class="cg-header__title">Character Generation</h2>' +
         "<p>Guided D&amp;D 5e creation matching in-game " +
         "+cg — Class, Origin, Abilities, Skills, Feats, " +
         "Spells, Gear, and Review.</p>" +
         '<button type="button" class="cg-btn cg-btn--primary" ' +
-        'data-cg-start>Begin chargen</button>' +
+        "data-cg-start>Begin chargen</button>" +
         "</div></section>";
       paintRight();
       wireStage();
@@ -1039,8 +1029,7 @@
     }
 
     var stages = st.stages || [];
-    var html =
-      '<section class="site-section cg-root" data-cg-root>' +
+    var html = '<section class="site-section cg-root" data-cg-root>' +
       '<header class="cg-header">' +
       '<h2 class="cg-header__title">Character Generation</h2>' +
       '<p class="cg-header__sub">Stage ' + st.stage +
@@ -1063,7 +1052,7 @@
       (st.stage <= 1 ? " disabled" : "") +
       ">Back</button>" +
       '<button type="button" class="cg-btn cg-btn--primary" ' +
-      'data-cg-next' +
+      "data-cg-next" +
       (st.canAdvance === false ? " disabled" : "") +
       ">" +
       (st.stage >= st.maxStage ? "Finish" : "Next stage") +
@@ -1111,9 +1100,7 @@
       } else {
         setMsg(
           qs("[data-cg-error]"),
-          state.canAdvance
-            ? ""
-            : (state.validationError || ""),
+          state.canAdvance ? "" : (state.validationError || ""),
           !state.canAdvance,
         );
         paintRight();
@@ -1203,8 +1190,10 @@
       if (!search || !suggest) return;
 
       var curSlug = draft()[field] || "";
-      if (field === "class" || field === "species" ||
-        field === "background") {
+      if (
+        field === "class" || field === "species" ||
+        field === "background"
+      ) {
         curSlug = draft()[field] || "";
       }
       if (curSlug) {
@@ -1243,8 +1232,7 @@
           items = hits;
         }
         if (!items.length) {
-          suggest.innerHTML =
-            '<li class="cg-merit-suggest__empty">' +
+          suggest.innerHTML = '<li class="cg-merit-suggest__empty">' +
             "No matches</li>";
           suggest.hidden = false;
           return;
@@ -1393,8 +1381,7 @@
             btn.getAttribute("data-cg-delta") || "0",
             10,
           );
-          var cur =
-            Number((draft().abilities || {})[key]) || 8;
+          var cur = Number((draft().abilities || {})[key]) || 8;
           var n = Math.max(8, Math.min(15, cur + delta));
           if (n !== cur) {
             applyTrait(key, String(n), { dots: true });

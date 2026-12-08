@@ -3,7 +3,10 @@
   "label": "D10 rolls, Success Levels, maneuvers, Drama Points",
   "steps": [
     { "cmd": "+roll", "note": "usage hint" },
-    { "cmd": "+roll dexterity kung-fu", "note": "attr + skill (untrained, 0s)" },
+    {
+      "cmd": "+roll dexterity kung-fu",
+      "note": "attr + skill (untrained, 0s)"
+    },
     { "cmd": "+chargen/start" },
     { "cmd": "+chargen/type hero" },
     { "cmd": "+stat dexterity=5" },
@@ -18,7 +21,10 @@
     { "cmd": "+roll dexterity kung-fu", "note": "Dex 5 + KF 4" },
     { "cmd": "+roll intelligence occultism +2", "note": "with modifier" },
     { "cmd": "+roll strength", "note": "attribute only" },
-    { "cmd": "+roll willpower karate", "note": "unknown skill silently adds 0" },
+    {
+      "cmd": "+roll willpower karate",
+      "note": "unknown skill silently adds 0"
+    },
     { "cmd": "+maneuvers", "note": "maneuver reference" },
     { "cmd": "+drama", "note": "points remaining" },
     { "cmd": "+damage 30", "note": "take a beating" },

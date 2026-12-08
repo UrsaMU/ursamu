@@ -3,14 +3,14 @@ import { assert, assertEquals } from "@std/assert";
 import { describe, it } from "jsr:@std/testing@^1.0.0/bdd";
 
 import {
-  rollInitiative,
+  clearInit,
   compareEntries,
+  type IInitEntry,
+  type IInitState,
   insertEntry,
   nextTurn,
   removeEntry,
-  clearInit,
-  type IInitEntry,
-  type IInitState,
+  rollInitiative,
 } from "../core/initiative.ts";
 
 function entry(over: Partial<IInitEntry> = {}): IInitEntry {
@@ -19,19 +19,26 @@ function entry(over: Partial<IInitEntry> = {}): IInitEntry {
   const d10 = over.d10 ?? 5;
   const modifier = over.modifier ?? 0;
   return {
-    charId:   over.charId   ?? "c-" + Math.random().toString(36).slice(2, 6),
+    charId: over.charId ?? "c-" + Math.random().toString(36).slice(2, 6),
     playerId: over.playerId ?? "p-" + Math.random().toString(36).slice(2, 6),
-    name:     over.name     ?? "Test",
-    dex, wits, d10, modifier,
-    total:    over.total ?? (dex + wits + d10 + modifier),
+    name: over.name ?? "Test",
+    dex,
+    wits,
+    d10,
+    modifier,
+    total: over.total ?? (dex + wits + d10 + modifier),
   };
 }
 
 describe("rollInitiative", () => {
   it("total = dex + wits + d10 + modifier", () => {
     const e = rollInitiative({
-      charId: "c1", playerId: "p1", name: "Storms",
-      dex: 3, wits: 4, modifier: 2,
+      charId: "c1",
+      playerId: "p1",
+      name: "Storms",
+      dex: 3,
+      wits: 4,
+      modifier: 2,
       roller: () => 0.6, // -> floor(6) + 1 = 7
     });
     assertEquals(e.d10, 7);
@@ -43,8 +50,12 @@ describe("rollInitiative", () => {
 
   it("default modifier is 0", () => {
     const e = rollInitiative({
-      charId: "c", playerId: "p", name: "X",
-      dex: 2, wits: 2, roller: () => 0,
+      charId: "c",
+      playerId: "p",
+      name: "X",
+      dex: 2,
+      wits: 2,
+      roller: () => 0,
     });
     assertEquals(e.modifier, 0);
     assertEquals(e.d10, 1);
@@ -54,25 +65,47 @@ describe("rollInitiative", () => {
   it("d10 is bounded [1,10] across random outputs", () => {
     for (let i = 0; i < 200; i++) {
       const e = rollInitiative({
-        charId: "c", playerId: "p", name: "X",
-        dex: 1, wits: 1, roller: Math.random,
+        charId: "c",
+        playerId: "p",
+        name: "X",
+        dex: 1,
+        wits: 1,
+        roller: Math.random,
       });
       assert(e.d10 >= 1 && e.d10 <= 10, `d10 out of range: ${e.d10}`);
     }
   });
 
   it("d10 boundary: roller=0 -> 1, roller near 1 -> 10", () => {
-    const lo = rollInitiative({ charId: "c", playerId: "p", name: "X",
-      dex: 1, wits: 1, roller: () => 0 });
-    const hi = rollInitiative({ charId: "c", playerId: "p", name: "X",
-      dex: 1, wits: 1, roller: () => 0.999999 });
+    const lo = rollInitiative({
+      charId: "c",
+      playerId: "p",
+      name: "X",
+      dex: 1,
+      wits: 1,
+      roller: () => 0,
+    });
+    const hi = rollInitiative({
+      charId: "c",
+      playerId: "p",
+      name: "X",
+      dex: 1,
+      wits: 1,
+      roller: () => 0.999999,
+    });
     assertEquals(lo.d10, 1);
     assertEquals(hi.d10, 10);
   });
 
   it("dex/wits floor at 1", () => {
-    const e = rollInitiative({ charId: "c", playerId: "p", name: "X",
-      dex: 0, wits: -2, roller: () => 0 });
+    const e = rollInitiative({
+      charId: "c",
+      playerId: "p",
+      name: "X",
+      dex: 0,
+      wits: -2,
+      roller: () => 0,
+    });
     assertEquals(e.dex, 1);
     assertEquals(e.wits, 1);
   });
@@ -110,7 +143,7 @@ describe("insertEntry", () => {
   });
 
   it("inserts into existing order keeping sort", () => {
-    const a = entry({ charId: "a", total: 8,  dex: 2, wits: 3 });
+    const a = entry({ charId: "a", total: 8, dex: 2, wits: 3 });
     const b = entry({ charId: "b", total: 14, dex: 3, wits: 4 });
     const c = entry({ charId: "c", total: 11, dex: 3, wits: 3 });
     let s = insertEntry(undefined, a);
@@ -132,7 +165,9 @@ describe("insertEntry", () => {
 describe("nextTurn", () => {
   it("advances current", () => {
     const s: IInitState = {
-      round: 1, startedAt: 0, current: 0,
+      round: 1,
+      startedAt: 0,
+      current: 0,
       order: [entry({ charId: "a" }), entry({ charId: "b" })],
     };
     const n = nextTurn(s);
@@ -142,7 +177,9 @@ describe("nextTurn", () => {
 
   it("wraps and bumps round", () => {
     const s: IInitState = {
-      round: 2, startedAt: 0, current: 1,
+      round: 2,
+      startedAt: 0,
+      current: 1,
       order: [entry({ charId: "a" }), entry({ charId: "b" })],
     };
     const n = nextTurn(s);

@@ -3,7 +3,7 @@
  * Call from each package's tests with its store + ports factory.
  */
 import type { Encounter, Participant } from "./types.ts";
-import type { CombatPorts, CombatActorView } from "./ports.ts";
+import type { CombatActorView, CombatPorts } from "./ports.ts";
 import type { EncounterStore } from "./store.ts";
 import {
   beginEncounter,
@@ -17,7 +17,7 @@ import {
   jsonStrategyBrain,
   registerCombatBrain,
 } from "./brains.ts";
-import { passTurn, startOrJoin, endFight } from "./turn-helpers.ts";
+import { endFight, passTurn, startOrJoin } from "./turn-helpers.ts";
 
 export interface AdapterKitActor {
   id: string;
@@ -60,9 +60,7 @@ function defaultPorts(hooks: AdapterKitHooks): CombatPorts {
         kind: a.kind,
         isOut: a.hp <= 0,
         healthFrac: a.maxHp > 0 ? a.hp / a.maxHp : 0,
-        aiKey: a.kind === "npc"
-          ? (a.aiKey ?? "aggressive")
-          : undefined,
+        aiKey: a.kind === "npc" ? (a.aiKey ?? "aggressive") : undefined,
         tags: a.hp < a.maxHp * 0.25 ? ["critical"] : [],
         resources: { ammo: 10 },
       };
@@ -135,9 +133,7 @@ export async function runAdapterSmoke(
   clearCombatBrains();
   registerCombatBrain(jsonStrategyBrain);
 
-  const ports = opts.makePorts
-    ? opts.makePorts(hooks)
-    : defaultPorts(hooks);
+  const ports = opts.makePorts ? opts.makePorts(hooks) : defaultPorts(hooks);
   const store = opts.store;
 
   try {

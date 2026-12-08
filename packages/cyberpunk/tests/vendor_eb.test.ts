@@ -24,8 +24,7 @@ Deno.test("vendor funds check/deduct/add EB", OPTS, async () => {
       contents: [],
     };
     const db = {
-      search: async ({ id }: { id: string }) =>
-        id === "p1" ? [charObj] : [],
+      search: async ({ id }: { id: string }) => id === "p1" ? [charObj] : [],
       modify: async (
         id: string,
         _op: string,

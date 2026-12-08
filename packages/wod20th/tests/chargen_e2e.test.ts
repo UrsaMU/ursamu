@@ -1,19 +1,16 @@
 // tests/chargen_e2e.test.ts -- Full WtA chargen path through submit.
 // Core engine only (no command layer): applySet / spend / done / validate.
-import {
-  assertEquals,
-  assertStringIncludes,
-} from "jsr:@std/assert";
+import { assertEquals, assertStringIncludes } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
 import "../splats/wta/index.ts";
 import {
+  advanceStep,
+  applyFreebiesDone,
+  applyNote,
+  applyPriority,
   applySet,
   applySpend,
-  applyFreebiesDone,
-  applyPriority,
-  applyNote,
-  advanceStep,
 } from "../core/chargen.ts";
 import { validateStep } from "../core/validator.ts";
 import { formatDashboard } from "../core/renderer.ts";

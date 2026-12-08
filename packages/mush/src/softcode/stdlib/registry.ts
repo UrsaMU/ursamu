@@ -10,7 +10,11 @@ import type { EvalContext } from "../context.ts";
  * expression arguments in the appropriate context (e.g. with ## bound).
  * Functions that only need pre-evaluated values can ignore rawArgs.
  */
-export type StdlibFn = (args: string[], ctx: EvalContext, rawArgs: string[]) => Promise<string>;
+export type StdlibFn = (
+  args: string[],
+  ctx: EvalContext,
+  rawArgs: string[],
+) => Promise<string>;
 
 const _registry = new Map<string, StdlibFn>();
 

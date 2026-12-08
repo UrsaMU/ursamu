@@ -3,10 +3,10 @@
  */
 import { assertEquals } from "jsr:@std/assert@^0.224.0";
 import {
-  privRank,
   canEditObject,
   canSeeAttr,
   canSetAttr,
+  privRank,
 } from "../src/world/permissions.ts";
 import { dbojs } from "../src/world/dbobjs.ts";
 

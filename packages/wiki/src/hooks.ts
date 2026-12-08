@@ -4,9 +4,9 @@ import type { WikiMeta } from "./fs.ts";
 
 export interface WikiPageRef {
   /** URL path, e.g. "news/battle-2026" */
-  path:  string;
+  path: string;
   /** Parsed frontmatter fields */
-  meta:  WikiMeta;
+  meta: WikiMeta;
   /** Page body (present on created/edited/renamed hooks, absent on deleted) */
   body?: string;
   /** Previous path (present on renamed hook only) */
@@ -17,7 +17,7 @@ export type WikiHookMap = {
   /** A new page was created. */
   "wiki:created": (page: WikiPageRef) => void | Promise<void>;
   /** A page's body or frontmatter was updated. */
-  "wiki:edited":  (page: WikiPageRef) => void | Promise<void>;
+  "wiki:edited": (page: WikiPageRef) => void | Promise<void>;
   /** A page was deleted. */
   "wiki:deleted": (page: WikiPageRef) => void | Promise<void>;
   /** A page was moved to a new path. `page.path` is the new path; `page.oldPath` is the old. */
@@ -30,7 +30,7 @@ type HandlerList = { [K in keyof WikiHookMap]: WikiHookMap[K][] };
 
 const _handlers: HandlerList = {
   "wiki:created": [],
-  "wiki:edited":  [],
+  "wiki:edited": [],
   "wiki:deleted": [],
   "wiki:renamed": [],
 };
@@ -40,7 +40,10 @@ const _handlers: HandlerList = {
 export interface IWikiHooks {
   on<K extends keyof WikiHookMap>(event: K, handler: WikiHookMap[K]): void;
   off<K extends keyof WikiHookMap>(event: K, handler: WikiHookMap[K]): void;
-  emit<K extends keyof WikiHookMap>(event: K, ...args: Parameters<WikiHookMap[K]>): Promise<void>;
+  emit<K extends keyof WikiHookMap>(
+    event: K,
+    ...args: Parameters<WikiHookMap[K]>
+  ): Promise<void>;
 }
 
 export const wikiHooks: IWikiHooks = {
@@ -60,7 +63,7 @@ export const wikiHooks: IWikiHooks = {
   /** Remove a previously registered handler. */
   off<K extends keyof WikiHookMap>(event: K, handler: WikiHookMap[K]): void {
     const list = _handlers[event] as WikiHookMap[K][];
-    const idx  = list.indexOf(handler);
+    const idx = list.indexOf(handler);
     if (idx !== -1) list.splice(idx, 1);
   },
 
@@ -69,10 +72,16 @@ export const wikiHooks: IWikiHooks = {
     event: K,
     ...args: Parameters<WikiHookMap[K]>
   ): Promise<void> {
-    const handlers = [...(_handlers[event] as ((...a: Parameters<WikiHookMap[K]>) => void | Promise<void>)[])];
+    const handlers = [
+      ...(_handlers[event] as ((
+        ...a: Parameters<WikiHookMap[K]>
+      ) => void | Promise<void>)[]),
+    ];
     for (const handler of handlers) {
       try {
-        await (handler as (...a: Parameters<WikiHookMap[K]>) => void | Promise<void>)(...args);
+        await (handler as (
+          ...a: Parameters<WikiHookMap[K]>
+        ) => void | Promise<void>)(...args);
       } catch (e) {
         console.error(`[wiki] Uncaught error in hook "${event}":`, e);
       }

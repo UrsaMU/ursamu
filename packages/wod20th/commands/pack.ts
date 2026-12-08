@@ -6,7 +6,12 @@
 
 import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
-import { findById, findByPlayer, saveChar, unsetCharFields } from "../db/charDb.ts";
+import {
+  findById,
+  findByPlayer,
+  saveChar,
+  unsetCharFields,
+} from "../db/charDb.ts";
 import { sendMail } from "../db/mailDb.ts";
 import {
   createPack,
@@ -14,22 +19,21 @@ import {
   findAllPacks,
   findPackById,
   findPackByName,
-  savePack,
   type IPack,
+  savePack,
 } from "../db/packDb.ts";
 import { divider, footer, header } from "../core/format.ts";
 import { getSpirit } from "../splats/wta/data/spirits.ts";
 import type { IWoDChar } from "../core/types.ts";
-
-function isStaff(u: IUrsamuSDK): boolean {
-  return u.me.flags.has("admin") || u.me.flags.has("wizard") || u.me.flags.has("superuser");
-}
+import { isStaff } from "../core/isStaff.ts";
 
 function validPackName(name: string): string | null {
   const n = name.trim();
   if (n.length < 2) return "Pack name must be at least 2 characters.";
   if (n.length > 40) return "Pack name must be 40 characters or fewer.";
-  if (!/^[\w\s'\-]+$/.test(n)) return "Pack name may contain letters, numbers, spaces, apostrophes, and hyphens only.";
+  if (!/^[\w\s'\-]+$/.test(n)) {
+    return "Pack name may contain letters, numbers, spaces, apostrophes, and hyphens only.";
+  }
   return null;
 }
 
@@ -46,7 +50,9 @@ async function renderPack(pack: IPack): Promise<string> {
   const lines: string[] = [
     header(`Pack: ${pack.name}`),
     `  Members: ${pack.members.length}`,
-    `  Totem:   ${pack.totem || "(none)"}${pack.totemRating ? ` (rating ${pack.totemRating})` : ""}`,
+    `  Totem:   ${pack.totem || "(none)"}${
+      pack.totemRating ? ` (rating ${pack.totemRating})` : ""
+    }`,
     divider("Roster"),
   ];
   for (const id of pack.members) lines.push(await memberLine(id, pack.alpha));
@@ -64,8 +70,12 @@ async function renderList(packs: IPack[]): Promise<string> {
     lines.push("  (No packs have been formed.)");
   } else {
     for (const p of packs) {
-      lines.push(`  %ch${p.name.padEnd(24)}%cn  ${String(p.members.length).padStart(2)} member(s)` +
-        (p.totem ? `   Totem: ${p.totem}` : ""));
+      lines.push(
+        `  %ch${p.name.padEnd(24)}%cn  ${
+          String(p.members.length).padStart(2)
+        } member(s)` +
+          (p.totem ? `   Totem: ${p.totem}` : ""),
+      );
     }
   }
   lines.push(footer());
@@ -75,8 +85,14 @@ async function renderList(packs: IPack[]): Promise<string> {
 /** Resolve the actor's character; reject mortals/vtm and kinfolk. */
 async function actorGarou(u: IUrsamuSDK): Promise<IWoDChar | null> {
   const char = await findByPlayer(u.me.id);
-  if (!char) { u.send("You have no character on file."); return null; }
-  if (char.splat !== "wta") { u.send("Only Garou (WtA) characters can join packs."); return null; }
+  if (!char) {
+    u.send("You have no character on file.");
+    return null;
+  }
+  if (char.splat !== "wta") {
+    u.send("Only Garou (WtA) characters can join packs.");
+    return null;
+  }
   return char;
 }
 
@@ -99,10 +115,17 @@ SYNTAX
   +pack/disband                    (Alpha) Disband the pack.
   +pack/totem <pack>/<spirit>=<n>  (Staff) Bind a totem and rating.
 
+EXAMPLES
+  +pack
+  +pack/list
+  +pack/create Red Talons
+  +pack/invite Marcus
+  +pack/alpha Marcus
+
 SEE ALSO: +help pack, +help wod20th`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     // -- /list ---------------------------------------------------------------
@@ -117,14 +140,23 @@ SEE ALSO: +help pack, +help wod20th`,
         // Default: show your own.
         const char = await actorGarou(u);
         if (!char) return;
-        if (!char.packId) { u.send("You are not in a pack."); return; }
+        if (!char.packId) {
+          u.send("You are not in a pack.");
+          return;
+        }
         const p = await findPackById(char.packId);
-        if (!p) { u.send("Your pack record is missing -- ask staff."); return; }
+        if (!p) {
+          u.send("Your pack record is missing -- ask staff.");
+          return;
+        }
         u.send(await renderPack(p));
         return;
       }
       const p = await findPackByName(arg);
-      if (!p) { u.send(`No pack named "${arg}".`); return; }
+      if (!p) {
+        u.send(`No pack named "${arg}".`);
+        return;
+      }
       u.send(await renderPack(p));
       return;
     }
@@ -137,7 +169,10 @@ SEE ALSO: +help pack, +help wod20th`,
     // "=" splits off the rating and the rightmost "/" splits off the
     // spirit -- both unambiguous.
     if (sw === "totem") {
-      if (!isStaff(u)) { u.send("%crPermission denied.%cn"); return; }
+      if (!isStaff(u)) {
+        u.send("%crPermission denied.%cn");
+        return;
+      }
       const eqIdx = arg.lastIndexOf("=");
       if (eqIdx < 0) {
         u.send("Usage: +pack/totem <pack>/<spirit>=<rating>");
@@ -151,17 +186,21 @@ SEE ALSO: +help pack, +help wod20th`,
         return;
       }
       const packName = left.slice(0, slashIdx).trim();
-      const spirit   = left.slice(slashIdx + 1).trim();
+      const spirit = left.slice(slashIdx + 1).trim();
       if (!packName || !spirit) {
         u.send("Usage: +pack/totem <pack>/<spirit>=<rating>");
         return;
       }
       const rating = parseInt(ratingStr, 10);
       if (!Number.isInteger(rating) || rating < 0 || rating > 7) {
-        u.send("Rating must be an integer 0-7."); return;
+        u.send("Rating must be an integer 0-7.");
+        return;
       }
       const pack = await findPackByName(packName);
-      if (!pack) { u.send(`No pack named "${packName}".`); return; }
+      if (!pack) {
+        u.send(`No pack named "${packName}".`);
+        return;
+      }
       // Lookup canonical spirit; if found, auto-populate boons. Otherwise
       // accept as free-form (custom totem) and warn the staffer.
       const def = getSpirit(spirit);
@@ -169,7 +208,10 @@ SEE ALSO: +help pack, +help wod20th`,
       // depth -- u.util.stripSubs already strips them from input, but this
       // ensures pack.totem can never carry render-time formatting even if
       // the SDK behavior changes.
-      const cleanSpirit = spirit.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, "");
+      const cleanSpirit = spirit.replace(/%c[a-z]/gi, "").replace(
+        /%[rntb]/gi,
+        "",
+      );
       pack.totem = def ? def.name : cleanSpirit;
       pack.totemRating = rating;
       let extra = "";
@@ -182,21 +224,30 @@ SEE ALSO: +help pack, +help wod20th`,
           } else {
             // Curated boons already present; merge canonical entries not
             // already on the list so they're not silently lost.
-            const present = new Set(pack.totemBoons.map((b) => b.toLowerCase()));
-            const additions = def.totemBoons.filter((b) => !present.has(b.toLowerCase()));
+            const present = new Set(
+              pack.totemBoons.map((b) => b.toLowerCase()),
+            );
+            const additions = def.totemBoons.filter((b) =>
+              !present.has(b.toLowerCase())
+            );
             if (additions.length > 0) {
               pack.totemBoons = [...pack.totemBoons, ...additions];
-              extra = ` (merged ${additions.length} catalog boon(s); existing curated boons preserved)`;
+              extra =
+                ` (merged ${additions.length} catalog boon(s); existing curated boons preserved)`;
             } else {
-              extra = ` (existing curated boons preserved; all catalog boons already present)`;
+              extra =
+                ` (existing curated boons preserved; all catalog boons already present)`;
             }
           }
         }
       } else {
-        extra = ` %cy[warning: "${spirit}" is not in the spirit catalog -- recorded as custom totem]%cn`;
+        extra =
+          ` %cy[warning: "${spirit}" is not in the spirit catalog -- recorded as custom totem]%cn`;
       }
       await savePack(pack);
-      u.send(`%cgPack "${pack.name}" totem set to ${pack.totem} (rating ${rating}).%cn${extra}`);
+      u.send(
+        `%cgPack "${pack.name}" totem set to ${pack.totem} (rating ${rating}).%cn${extra}`,
+      );
       return;
     }
 
@@ -204,11 +255,20 @@ SEE ALSO: +help pack, +help wod20th`,
     if (sw === "create") {
       const char = await actorGarou(u);
       if (!char) return;
-      if (char.packId) { u.send("You are already in a pack. Use /leave first."); return; }
+      if (char.packId) {
+        u.send("You are already in a pack. Use /leave first.");
+        return;
+      }
       const nameErr = validPackName(arg);
-      if (nameErr) { u.send(`%cr${nameErr}%cn`); return; }
+      if (nameErr) {
+        u.send(`%cr${nameErr}%cn`);
+        return;
+      }
       const existing = await findPackByName(arg);
-      if (existing) { u.send(`A pack named "${existing.name}" already exists.`); return; }
+      if (existing) {
+        u.send(`A pack named "${existing.name}" already exists.`);
+        return;
+      }
       const pack = await createPack(arg.trim(), char.id);
       char.packId = pack.id;
       await saveChar(char);
@@ -221,21 +281,49 @@ SEE ALSO: +help pack, +help wod20th`,
     if (sw === "invite") {
       const char = await actorGarou(u);
       if (!char) return;
-      if (!char.packId) { u.send("You are not in a pack."); return; }
+      if (!char.packId) {
+        u.send("You are not in a pack.");
+        return;
+      }
       const pack = await findPackById(char.packId);
-      if (!pack) { u.send("Your pack record is missing -- ask staff."); return; }
-      if (pack.alpha !== char.id) { u.send("Only the alpha may invite."); return; }
-      if (!arg) { u.send("Usage: +pack/invite <player>"); return; }
+      if (!pack) {
+        u.send("Your pack record is missing -- ask staff.");
+        return;
+      }
+      if (pack.alpha !== char.id) {
+        u.send("Only the alpha may invite.");
+        return;
+      }
+      if (!arg) {
+        u.send("Usage: +pack/invite <player>");
+        return;
+      }
 
       const target = await u.util.target(u.me, arg, true);
-      if (!target) { u.send("Target not found."); return; }
+      if (!target) {
+        u.send("Target not found.");
+        return;
+      }
       const targetChar = await findByPlayer(target.id);
-      if (!targetChar) { u.send(`${u.util.displayName(target, u.me)} has no character on file.`); return; }
-      if (targetChar.splat !== "wta") { u.send("Only Garou can be invited to a pack."); return; }
-      if (targetChar.packId) { u.send(`${u.util.displayName(target, u.me)} is already in a pack.`); return; }
+      if (!targetChar) {
+        u.send(`${u.util.displayName(target, u.me)} has no character on file.`);
+        return;
+      }
+      if (targetChar.splat !== "wta") {
+        u.send("Only Garou can be invited to a pack.");
+        return;
+      }
+      if (targetChar.packId) {
+        u.send(`${u.util.displayName(target, u.me)} is already in a pack.`);
+        return;
+      }
       const existing = targetChar.packInvites ?? [];
       if (existing.includes(pack.id)) {
-        u.send(`${u.util.displayName(target, u.me)} already has an invite to "${pack.name}".`);
+        u.send(
+          `${
+            u.util.displayName(target, u.me)
+          } already has an invite to "${pack.name}".`,
+        );
         return;
       }
 
@@ -243,7 +331,8 @@ SEE ALSO: +help pack, +help wod20th`,
       await saveChar(targetChar);
 
       // Mail (in-game @mail to the invitee's character).
-      const alphaName = char.moniker || char.fullName || char.deedName || "Alpha";
+      const alphaName = char.moniker || char.fullName || char.deedName ||
+        "Alpha";
       await sendMail({
         from: `#${char.id}`,
         to: [`#${targetChar.id}`],
@@ -258,11 +347,15 @@ SEE ALSO: +help pack, +help wod20th`,
             : ""),
       });
 
-      u.send(`%cgInvite sent to ${u.util.displayName(target, u.me)} (mail delivered).%cn`);
+      u.send(
+        `%cgInvite sent to ${
+          u.util.displayName(target, u.me)
+        } (mail delivered).%cn`,
+      );
       u.send(
         `%cyYou have been invited to join pack "${pack.name}". ` +
-        `Use +pack/accept ${pack.name} or +pack/decline ${pack.name}. ` +
-        `(See @mail for details.)%cn`,
+          `Use +pack/accept ${pack.name} or +pack/decline ${pack.name}. ` +
+          `(See @mail for details.)%cn`,
         target.id,
       );
       return;
@@ -274,12 +367,17 @@ SEE ALSO: +help pack, +help wod20th`,
       if (!char) return;
       if (char.packId) {
         // Already in a pack -- clear any stale invites.
-        if (char.packInvites?.length) await unsetCharFields(char.id, ["packInvites"]);
+        if (char.packInvites?.length) {
+          await unsetCharFields(char.id, ["packInvites"]);
+        }
         u.send("You are already in a pack.");
         return;
       }
       const invites = char.packInvites ?? [];
-      if (invites.length === 0) { u.send("You have no pending pack invite."); return; }
+      if (invites.length === 0) {
+        u.send("You have no pending pack invite.");
+        return;
+      }
 
       // Resolve which invite to accept.
       let chosen: typeof invites[number] | undefined;
@@ -287,7 +385,10 @@ SEE ALSO: +help pack, +help wod20th`,
         chosen = invites[0];
       } else if (arg) {
         const named = await findPackByName(arg);
-        if (!named) { u.send(`No pack named "${arg}".`); return; }
+        if (!named) {
+          u.send(`No pack named "${arg}".`);
+          return;
+        }
         if (!invites.includes(named.id)) {
           u.send(`You have no pending invite to "${named.name}".`);
           return;
@@ -300,7 +401,11 @@ SEE ALSO: +help pack, +help wod20th`,
           const p = await findPackById(pid);
           if (p) names.push(p.name);
         }
-        u.send(`You have multiple pending invites. Specify one: ${names.join(", ")}.`);
+        u.send(
+          `You have multiple pending invites. Specify one: ${
+            names.join(", ")
+          }.`,
+        );
         u.send("Usage: +pack/accept <pack>");
         return;
       }
@@ -309,8 +414,12 @@ SEE ALSO: +help pack, +help wod20th`,
       if (!pack) {
         // Stale id -- prune it.
         const cleaned = invites.filter((p) => p !== chosen);
-        if (cleaned.length === 0) await unsetCharFields(char.id, ["packInvites"]);
-        else { char.packInvites = cleaned; await saveChar(char); }
+        if (cleaned.length === 0) {
+          await unsetCharFields(char.id, ["packInvites"]);
+        } else {
+          char.packInvites = cleaned;
+          await saveChar(char);
+        }
         u.send("That invite is no longer valid (pack disbanded).");
         return;
       }
@@ -329,7 +438,10 @@ SEE ALSO: +help pack, +help wod20th`,
       const char = await actorGarou(u);
       if (!char) return;
       const invites = char.packInvites ?? [];
-      if (invites.length === 0) { u.send("You have no pending pack invite."); return; }
+      if (invites.length === 0) {
+        u.send("You have no pending pack invite.");
+        return;
+      }
 
       if (!arg) {
         if (invites.length === 1) {
@@ -342,7 +454,11 @@ SEE ALSO: +help pack, +help wod20th`,
           const p = await findPackById(pid);
           if (p) names.push(p.name);
         }
-        u.send(`You have multiple pending invites. Specify one: ${names.join(", ")}.`);
+        u.send(
+          `You have multiple pending invites. Specify one: ${
+            names.join(", ")
+          }.`,
+        );
         u.send("Usage: +pack/decline <pack>  (or +pack/decline all)");
         return;
       }
@@ -373,7 +489,10 @@ SEE ALSO: +help pack, +help wod20th`,
     if (sw === "leave") {
       const char = await actorGarou(u);
       if (!char) return;
-      if (!char.packId) { u.send("You are not in a pack."); return; }
+      if (!char.packId) {
+        u.send("You are not in a pack.");
+        return;
+      }
       const pack = await findPackById(char.packId);
       if (!pack) {
         await unsetCharFields(char.id, ["packId"]);
@@ -390,7 +509,9 @@ SEE ALSO: +help pack, +help wod20th`,
       if (pack.alpha === char.id) {
         pack.alpha = pack.members[0];
         await savePack(pack);
-        u.send(`%cyYou leave pack "${pack.name}". Alpha role passes to a packmate.%cn`);
+        u.send(
+          `%cyYou leave pack "${pack.name}". Alpha role passes to a packmate.%cn`,
+        );
         return;
       }
       await savePack(pack);
@@ -402,9 +523,15 @@ SEE ALSO: +help pack, +help wod20th`,
     if (sw === "disband") {
       const char = await actorGarou(u);
       if (!char) return;
-      if (!char.packId) { u.send("You are not in a pack."); return; }
+      if (!char.packId) {
+        u.send("You are not in a pack.");
+        return;
+      }
       const pack = await findPackById(char.packId);
-      if (!pack) { u.send("Your pack record is missing."); return; }
+      if (!pack) {
+        u.send("Your pack record is missing.");
+        return;
+      }
       if (pack.alpha !== char.id && !isStaff(u)) {
         u.send("Only the alpha (or staff) may disband.");
         return;
@@ -417,7 +544,10 @@ SEE ALSO: +help pack, +help wod20th`,
       return;
     }
 
-    if (sw && sw !== "who") { u.send(`Unknown switch: /${sw}. See +help pack.`); return; }
+    if (sw && sw !== "who") {
+      u.send(`Unknown switch: /${sw}. See +help pack.`);
+      return;
+    }
 
     // No switch -- show own pack.
     const char = await actorGarou(u);
@@ -431,11 +561,15 @@ SEE ALSO: +help pack, +help wod20th`,
           names.push(p?.name ?? "(missing)");
         }
         if (invites.length === 1) {
-          u.send(`%cyPending invite to "${names[0]}". Use +pack/accept or +pack/decline.%cn`);
+          u.send(
+            `%cyPending invite to "${
+              names[0]
+            }". Use +pack/accept or +pack/decline.%cn`,
+          );
         } else {
           u.send(
             `%cyPending invites: ${names.join(", ")}. ` +
-            `Use +pack/accept <pack> or +pack/decline <pack>.%cn`,
+              `Use +pack/accept <pack> or +pack/decline <pack>.%cn`,
           );
         }
         return;
@@ -444,7 +578,10 @@ SEE ALSO: +help pack, +help wod20th`,
       return;
     }
     const pack = await findPackById(char.packId);
-    if (!pack) { u.send("Your pack record is missing -- ask staff."); return; }
+    if (!pack) {
+      u.send("Your pack record is missing -- ask staff.");
+      return;
+    }
     u.send(await renderPack(pack));
   },
 });

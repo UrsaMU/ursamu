@@ -16,17 +16,32 @@ const GIFT_SRC = await Deno.readTextFile(
 
 function mkChar(over: Partial<IWoDChar> = {}): IWoDChar {
   return {
-    id: "c", playerId: "p", splat: "wta", status: "approved", chargenStep: 6,
+    id: "c",
+    playerId: "p",
+    splat: "wta",
+    status: "approved",
+    chargenStep: 6,
     concept: "",
     attributePriority: ["", "", ""] as [string, string, string],
-    attributes: {}, attributeSpecialties: {},
+    attributes: {},
+    attributeSpecialties: {},
     abilityPriority: ["", "", ""] as [string, string, string],
-    abilities: {}, abilitySpecialties: {},
+    abilities: {},
+    abilitySpecialties: {},
     backgrounds: {},
-    willpower: 6, rage: 2, gnosis: 5, gnosisCurrent: 5,
-    freebiesRemaining: 0, freebiesLog: [],
-    xpTotal: 0, xpSpent: 0, notes: [], staffNotes: "",
-    statLog: [], createdAt: 0, updatedAt: 0,
+    willpower: 6,
+    rage: 2,
+    gnosis: 5,
+    gnosisCurrent: 5,
+    freebiesRemaining: 0,
+    freebiesLog: [],
+    xpTotal: 0,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     gifts: ["Mother's Touch"],
     ...over,
   };
@@ -53,9 +68,11 @@ describe("/tdd-audit +gift/use", () => {
     );
     // Order: frenzyBlockMessage call must precede activateGift().
     const frenIdx = GIFT_SRC.indexOf("frenzyBlockMessage(char");
-    const actIdx  = GIFT_SRC.indexOf("activateGift(char");
-    assert(frenIdx > 0 && actIdx > frenIdx,
-      "frenzy gate must run before activateGift()");
+    const actIdx = GIFT_SRC.indexOf("activateGift(char");
+    assert(
+      frenIdx > 0 && actIdx > frenIdx,
+      "frenzy gate must run before activateGift()",
+    );
     // Mechanic-level: returns a string for berserk and fox states, null otherwise.
     const berserk = mkChar({ frenzyState: "berserk" });
     assert(frenzyBlockMessage(berserk, "activate a gift")?.includes("berserk"));
@@ -83,10 +100,12 @@ describe("/tdd-audit +gift/use", () => {
   // G-5: cost spend happens after activation; legacy gifts default to
   // Gnosis = level; action-bearing gifts use action.cost.
   it("G-5: spendPool runs after activateGift returns ok (regression guard)", () => {
-    const okIdx    = GIFT_SRC.indexOf("if (!result.ok)");
+    const okIdx = GIFT_SRC.indexOf("if (!result.ok)");
     const spendIdx = GIFT_SRC.indexOf("spendPool(char");
-    assert(okIdx > 0 && spendIdx > okIdx,
-      "spendPool must come after the activation ok-check");
+    assert(
+      okIdx > 0 && spendIdx > okIdx,
+      "spendPool must come after the activation ok-check",
+    );
     assert(
       /result\.costBreakdown/.test(GIFT_SRC),
       "command must read costBreakdown from activation result",
@@ -98,11 +117,38 @@ describe("/tdd-audit +gift/use", () => {
       const r = activateGift(
         mkChar({
           gifts: [def.name],
-          gnosis: 10, gnosisCurrent: 10,
-          rage: 10, rageCurrent: 10,
-          willpower: 10, willpowerCurrent: 10,
-          attributes: { Strength: 5, Dexterity: 5, Stamina: 5, Charisma: 5, Manipulation: 5, Appearance: 5, Perception: 5, Intelligence: 5, Wits: 5 },
-          abilities: { Empathy: 3, Occult: 3, "Primal-Urge": 3, Medicine: 3, Leadership: 3, Crafts: 3, Survival: 3, Enigmas: 3, Performance: 3, Intimidation: 3, Brawl: 3, Firearms: 3, Technology: 3 },
+          gnosis: 10,
+          gnosisCurrent: 10,
+          rage: 10,
+          rageCurrent: 10,
+          willpower: 10,
+          willpowerCurrent: 10,
+          attributes: {
+            Strength: 5,
+            Dexterity: 5,
+            Stamina: 5,
+            Charisma: 5,
+            Manipulation: 5,
+            Appearance: 5,
+            Perception: 5,
+            Intelligence: 5,
+            Wits: 5,
+          },
+          abilities: {
+            Empathy: 3,
+            Occult: 3,
+            "Primal-Urge": 3,
+            Medicine: 3,
+            Leadership: 3,
+            Crafts: 3,
+            Survival: 3,
+            Enigmas: 3,
+            Performance: 3,
+            Intimidation: 3,
+            Brawl: 3,
+            Firearms: 3,
+            Technology: 3,
+          },
         }),
         slug,
       );
@@ -137,8 +183,10 @@ describe("/tdd-audit +gift/use", () => {
     const saveIdx = GIFT_SRC.indexOf("await saveChar(char)");
     const hookIdx = GIFT_SRC.indexOf('gameHooks.emit("wod20th:gift-used"');
     assert(saveIdx > 0, "saveChar must be present");
-    assert(hookIdx > saveIdx,
-      "wod20th:gift-used hook must fire AFTER saveChar(char)");
+    assert(
+      hookIdx > saveIdx,
+      "wod20th:gift-used hook must fire AFTER saveChar(char)",
+    );
   });
 
   // G-8: no broadcast on failure paths.
@@ -151,17 +199,24 @@ describe("/tdd-audit +gift/use", () => {
     const failActIdx = block.indexOf("if (!result.ok)");
     const failSpdIdx = block.indexOf("if (!spend.ok)");
     assert(poseIdx > 0, "must locate the poseRoom narration call");
-    assert(failActIdx > 0 && failActIdx < poseIdx,
-      "activateGift failure must return before poseRoom");
-    assert(failSpdIdx > 0 && failSpdIdx < poseIdx,
-      "spendPool failure must return before poseRoom");
+    assert(
+      failActIdx > 0 && failActIdx < poseIdx,
+      "activateGift failure must return before poseRoom",
+    );
+    assert(
+      failSpdIdx > 0 && failSpdIdx < poseIdx,
+      "spendPool failure must return before poseRoom",
+    );
     // And each guarded branch must `return;` -- otherwise control falls through.
     assert(
-      /if \(!result\.ok\)\s*\{\s*u\.send\(result\.message\);\s*return;\s*\}/.test(block),
+      /if \(!result\.ok\)\s*\{\s*u\.send\(result\.message\);\s*return;\s*\}/
+        .test(block),
       "activateGift failure must return early",
     );
     assert(
-      /if \(!spend\.ok\)\s*\{\s*u\.send\(spend\.message\);\s*return;\s*\}/.test(block),
+      /if \(!spend\.ok\)\s*\{\s*u\.send\(spend\.message\);\s*return;\s*\}/.test(
+        block,
+      ),
       "spendPool failure must return early",
     );
   });

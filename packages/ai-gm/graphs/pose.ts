@@ -101,8 +101,7 @@ export async function runPoseGraph(
     })
     .join("\n\n");
 
-  const human =
-    (mission ? `${mission}\n\n` : "") +
+  const human = (mission ? `${mission}\n\n` : "") +
     `${sceneBlock}\n\n` +
     `ACTIVE EDGERUNNERS (authoritative — do not claim missing):\n` +
     `${sheets || "(no sheets resolved — narrate from names in round)"}\n\n` +
@@ -110,9 +109,7 @@ export async function runPoseGraph(
     `${input.roundSummary}\n\n` +
     `Adjudicate NOW. Never pose for the players. Narrate world/NPC ` +
     `reaction only, then leave the next choice to them. ` +
-    (mission
-      ? `Drive the MISSION forward with tools when needed. `
-      : "") +
+    (mission ? `Drive the MISSION forward with tools when needed. ` : "") +
     `If a check is needed: [OOC: roll STAT + Skill vs DV N]. ` +
     `Do not re-describe the whole room if the mission/scene block is set.`;
 

@@ -1,14 +1,16 @@
 /** Supplement rules: templates, powers, prereqs, sensing. */
 import { assertEquals, assertStringIncludes } from "@std/assert";
+import { clearTemplate, setTemplate } from "../src/template.ts";
 import {
-  clearTemplate,
-  setTemplate,
-} from "../src/template.ts";
-import { powerSignatures, maskVerdict, resolveSense } from "../src/sensing.ts";
+  maskVerdict,
+  powerSignatures,
+  resolveSense,
+  signatureLabels,
+} from "../src/sensing.ts";
 import { prereqMissing, validateQuality } from "../src/validation.ts";
 import { formatCg, STEPS } from "../src/cg.ts";
 import { qualitySpent } from "../src/rules.ts";
-import { blankChar, readChar, type ICinChar } from "../src/types.ts";
+import { blankChar, type ICinChar, readChar } from "../src/types.ts";
 
 function hero(): ICinChar {
   const c = blankChar();
@@ -95,7 +97,7 @@ Deno.test("signatures derive from purchases", () => {
     { slug: "master-vampire", level: 1, note: "" },
     { slug: "telepathy", level: 1, note: "" },
   ];
-  const sigs = powerSignatures(c);
+  const sigs = signatureLabels(c);
   assertEquals(sigs.includes("Vampire"), true);
   assertEquals(sigs.includes("Master Vampire"), true);
   assertEquals(sigs.includes("Telepathy"), true);
@@ -113,13 +115,18 @@ Deno.test("masked failure never leaks signatures", () => {
   const r = resolveSense(sensor, target, 2, 9);
   assertEquals(r.verdict, "surface");
   assertEquals(r.message.includes("Master Vampire"), false);
-  assertEquals(r.message.includes("Nothing beyond"), true);
+  // Mask 2 permits a mortal or barely supernatural impression.
+  assertEquals(r.message.includes("barely supernatural"), true);
 });
 
 Deno.test("unmasked target reveals signatures", () => {
   const sensor = hero();
+  sensor.attrs.perception = 4;
+  sensor.skills["notice"] = 4;
   const target = hero();
   target.qualities = [{ slug: "vampire", level: 1, note: "" }];
+  // Perception 4 + Notice 4 + 9 = 17 -> five Success Levels, which
+  // resolves the full signature (supplement Ch.8).
   const r = resolveSense(sensor, target, 9, 0);
   assertStringIncludes(r.message, "Vampire");
   assertEquals(r.masked, false);

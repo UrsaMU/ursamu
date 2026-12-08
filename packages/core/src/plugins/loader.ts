@@ -7,7 +7,13 @@
  */
 import { parse as parseSemver, parseRange, satisfies } from "@std/semver";
 import type { IPlugin } from "./types.ts";
-import { registryAdd, registryGet, registryHas, registryList, registryRemove } from "./registry.ts";
+import {
+  registryAdd,
+  registryGet,
+  registryHas,
+  registryList,
+  registryRemove,
+} from "./registry.ts";
 import { log } from "../logging/index.ts";
 
 const _pending: IPlugin[] = [];
@@ -40,7 +46,10 @@ export async function forceLoadPlugins(): Promise<void> {
     }
 
     registryAdd(plugin);
-    log("info", "plugin:loaded", { name: plugin.name, version: plugin.version });
+    log("info", "plugin:loaded", {
+      name: plugin.name,
+      version: plugin.version,
+    });
   }
 }
 
@@ -64,7 +73,9 @@ export async function unloadPlugin(name: string): Promise<void> {
 function checkDeps(plugin: IPlugin): string | null {
   for (const dep of plugin.dependencies ?? []) {
     const installed = registryGet(dep.name);
-    if (!installed) return `missing dependency "${dep.name}". Try running: ursamu plugin install ${dep.name}`;
+    if (!installed) {
+      return `missing dependency "${dep.name}". Try running: ursamu plugin install ${dep.name}`;
+    }
     try {
       if (!satisfies(parseSemver(installed.version), parseRange(dep.version))) {
         return `"${dep.name}" v${installed.version} does not satisfy ${dep.version}. Try running: ursamu plugin update ${dep.name}`;
@@ -80,11 +91,13 @@ function topoSort(plugins: IPlugin[]): IPlugin[] {
   const map = new Map(plugins.map((p) => [p.name, p]));
   const sorted: IPlugin[] = [];
   const visiting = new Set<string>();
-  const visited  = new Set<string>();
+  const visited = new Set<string>();
 
   function visit(name: string): void {
     if (visited.has(name)) return;
-    if (visiting.has(name)) throw new Error(`Circular plugin dependency: ${name}`);
+    if (visiting.has(name)) {
+      throw new Error(`Circular plugin dependency: ${name}`);
+    }
     visiting.add(name);
     const p = map.get(name);
     if (p) {
@@ -103,4 +116,8 @@ function topoSort(plugins: IPlugin[]): IPlugin[] {
   return sorted;
 }
 
-export { registryList as listPlugins, registryGet as getPlugin, registryRemove as _registryRemove };
+export {
+  registryGet as getPlugin,
+  registryList as listPlugins,
+  registryRemove as _registryRemove,
+};

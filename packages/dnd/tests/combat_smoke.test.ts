@@ -1,7 +1,7 @@
 /**
  * Adapter smoke + end-to-end walker path for D&D combat.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
   beginEncounter,
   currentActor,
@@ -49,9 +49,7 @@ function liveWorld() {
       id,
       name,
       flags: new Set(
-        kind === "npc"
-          ? ["npc", "thing"]
-          : ["player", "connected"],
+        kind === "npc" ? ["npc", "thing"] : ["player", "connected"],
       ),
       location: "room-smoke",
       contents: [],
@@ -102,8 +100,7 @@ function liveWorld() {
     broadcast: (m: string) => msgs.push(m),
     util: {
       stripSubs: (s: string) => s,
-      displayName: (o: { name?: string }) =>
-        (o.name ?? "?").split(";")[0],
+      displayName: (o: { name?: string }) => (o.name ?? "?").split(";")[0],
       ljust: (s: string, w: number) => s.padEnd(w),
     },
     cmd: { name: "", original: "", args: [], switches: [] },
@@ -130,9 +127,7 @@ Deno.test("dnd runAdapterSmoke (memory store)", OPTS, async () => {
           kind: a.kind,
           isOut: a.hp <= 0,
           healthFrac: a.maxHp > 0 ? a.hp / a.maxHp : 0,
-          aiKey: a.kind === "npc"
-            ? (a.aiKey ?? "aggressive")
-            : undefined,
+          aiKey: a.kind === "npc" ? (a.aiKey ?? "aggressive") : undefined,
         };
       },
       executeAction(actorId, action) {

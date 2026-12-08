@@ -81,12 +81,8 @@ export async function wipeCharacter(
   });
 
   if (opts.notify) {
-    const who = opts.staffName
-      ? String(opts.staffName)
-      : "Staff";
-    const why = opts.reason?.trim()
-      ? ` Reason: ${opts.reason.trim()}`
-      : "";
+    const who = opts.staffName ? String(opts.staffName) : "Staff";
+    const why = opts.reason?.trim() ? ` Reason: ${opts.reason.trim()}` : "";
     try {
       await opts.notify(
         playerId,

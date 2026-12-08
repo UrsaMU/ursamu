@@ -10,7 +10,8 @@ import { queue } from "@ursamu/core";
 import { sceneHandler } from "@ursamu/mush";
 import { DBO } from "@ursamu/core";
 import { dbojs, scenes } from "@ursamu/mush";
-import { hash } from "../deps.ts";
+import bcrypt from "bcrypt";
+const { hash } = bcrypt;
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };
 

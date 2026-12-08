@@ -1,8 +1,7 @@
 import { addCmd, type IUrsamuSDK } from "@ursamu/mush";
 import { getAbilityMod, migrateSheet } from "../stats/dnd_sheet.ts";
 import { applyDamage, applyHeal } from "../stats/vitality.ts";
-import { maybeProcessPlayerDeath } from
-  "../stats/player-death.ts";
+import { maybeProcessPlayerDeath } from "../stats/player-death.ts";
 import { CLASS_METADATA } from "./cg.ts";
 
 export async function dndHpExec(u: IUrsamuSDK) {
@@ -51,7 +50,11 @@ export async function dndHpExec(u: IUrsamuSDK) {
 
   if (!sw) {
     // Just view HP
-    u.send(`${u.util.displayName(target, u.me)}'s hit points: %ch${s.hp.current}%cn / %ch${s.hp.max}%cn (temp %ch${s.hp.temp}%cn)`);
+    u.send(
+      `${
+        u.util.displayName(target, u.me)
+      }'s hit points: %ch${s.hp.current}%cn / %ch${s.hp.max}%cn (temp %ch${s.hp.temp}%cn)`,
+    );
     return;
   }
 
@@ -109,7 +112,9 @@ export async function dndHpExec(u: IUrsamuSDK) {
     const initialTemp = s.hp.temp;
     s.hp.temp = Math.max(s.hp.temp, amount);
     await u.db.modify(target.id, "$set", { "data.dnd": s });
-    u.send(`%ch${name}%cn gains %ch${amount}%cn temporary HP (temp ${initialTemp} → ${s.hp.temp}).`);
+    u.send(
+      `%ch${name}%cn gains %ch${amount}%cn temporary HP (temp ${initialTemp} → ${s.hp.temp}).`,
+    );
   } else {
     u.send(`Error: Unknown switch '/${sw}'. Valid: /damage, /heal, /temp.`);
   }
@@ -132,7 +137,7 @@ Examples:
   +hp/damage 10
   +health/heal 5 for Marcus
   +hp/temp 8`,
-  exec: dndHpExec
+  exec: dndHpExec,
 });
 
 addCmd({
@@ -171,7 +176,7 @@ Examples:
       if (sheet.hitDice.current < diceToSpend) {
         u.send(
           `You only have ${sheet.hitDice.current} Hit Dice remaining ` +
-            `(attempted to spend ${diceToSpend}).`
+            `(attempted to spend ${diceToSpend}).`,
         );
         return;
       }
@@ -207,7 +212,7 @@ Examples:
           `Hit Dice. Rolls: ${rollsStr} + Con(${conMod * diceToSpend}) = ` +
           `${totalHeal} HP. Healed %ch${actualHealed}%cn HP (now ` +
           `${sheet.hp.current}/${sheet.hp.max}, Hit Dice: ` +
-          `${sheet.hitDice.current}/${sheet.hitDice.max}).`
+          `${sheet.hitDice.current}/${sheet.hitDice.max}).`,
       );
     } else if (sw === "long") {
       const initialHP = sheet.hp.current;
@@ -222,7 +227,7 @@ Examples:
       const initialHD = sheet.hitDice.current;
       sheet.hitDice.current = Math.min(
         sheet.hitDice.max,
-        sheet.hitDice.current + hdToRestore
+        sheet.hitDice.current + hdToRestore,
       );
 
       await u.db.modify(target.id, "$set", { "data.dnd": sheet });
@@ -231,10 +236,10 @@ Examples:
         `You take a %chlong rest%cn. Hit points fully restored ` +
           `(${initialHP} → ${sheet.hp.current}), spell slots restored, ` +
           `and Hit Dice regained (${initialHD} → ${sheet.hitDice.current}/` +
-          `${sheet.hitDice.max}).`
+          `${sheet.hitDice.max}).`,
       );
     } else {
       u.send("Usage: +rest/short [<dice>] or +rest/long");
     }
-  }
+  },
 });

@@ -1,4 +1,4 @@
-import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
+import type { IDBObj, IUrsamuSDK } from "@ursamu/mush";
 
 /**
  * @parent <target>[=<parent>]
@@ -20,17 +20,26 @@ import type { IUrsamuSDK, IDBObj } from "@ursamu/mush";
  *   @parent/clear widget      — same as above (legacy)
  */
 export default async (u: IUrsamuSDK) => {
-  const actor    = u.me;
+  const actor = u.me;
   const fullArgs = (u.cmd.args[0] || "").trim();
-  const swtch    = (u.cmd.switches?.[0] || "").toLowerCase();
+  const swtch = (u.cmd.switches?.[0] || "").toLowerCase();
 
   // ── Legacy /clear switch (backward compat) ────────────────────────────────
   if (swtch === "clear") {
-    if (!fullArgs) { u.send("Usage: @parent/clear <target>"); return; }
+    if (!fullArgs) {
+      u.send("Usage: @parent/clear <target>");
+      return;
+    }
     const results = await u.db.search(fullArgs);
-    const target  = results[0];
-    if (!target) { u.send(`Could not find target: ${fullArgs}`); return; }
-    if (!(await u.canEdit(actor, target))) { u.send("Permission denied."); return; }
+    const target = results[0];
+    if (!target) {
+      u.send(`Could not find target: ${fullArgs}`);
+      return;
+    }
+    if (!(await u.canEdit(actor, target))) {
+      u.send("Permission denied.");
+      return;
+    }
     await u.db.modify(target.id, "$unset", { "data.parent": 1 });
     u.send(`Parent cleared for ${u.util.displayName(target, actor)}.`);
     return;
@@ -54,9 +63,15 @@ export default async (u: IUrsamuSDK) => {
   }
 
   const tResults = await u.db.search(targetName);
-  const target   = tResults[0];
-  if (!target) { u.send(`Could not find target: ${targetName}`); return; }
-  if (!(await u.canEdit(actor, target))) { u.send("Permission denied."); return; }
+  const target = tResults[0];
+  if (!target) {
+    u.send(`Could not find target: ${targetName}`);
+    return;
+  }
+  if (!(await u.canEdit(actor, target))) {
+    u.send("Permission denied.");
+    return;
+  }
 
   // ── Empty parent = clear ──────────────────────────────────────────────────
   if (!parentName) {
@@ -66,14 +81,20 @@ export default async (u: IUrsamuSDK) => {
   }
 
   // ── Set parent ────────────────────────────────────────────────────────────
-  const pResults  = await u.db.search(parentName);
+  const pResults = await u.db.search(parentName);
   const parentObj = pResults[0];
-  if (!parentObj) { u.send(`Could not find parent: ${parentName}`); return; }
+  if (!parentObj) {
+    u.send(`Could not find parent: ${parentName}`);
+    return;
+  }
 
   // TinyMUX: must own parent OR parent has PARENT_OK
-  const canUseParent = (await u.canEdit(actor, parentObj)) || parentObj.flags.has("parent_ok");
+  const canUseParent = (await u.canEdit(actor, parentObj)) ||
+    parentObj.flags.has("parent_ok");
   if (!canUseParent) {
-    u.send("Permission denied: you don't own that parent and it isn't PARENT_OK.");
+    u.send(
+      "Permission denied: you don't own that parent and it isn't PARENT_OK.",
+    );
     return;
   }
 
@@ -81,7 +102,10 @@ export default async (u: IUrsamuSDK) => {
   const visited = new Set<string>();
   let curr: IDBObj | undefined = parentObj;
   while (curr) {
-    if (curr.id === target.id) { u.send("Circular parent reference detected."); return; }
+    if (curr.id === target.id) {
+      u.send("Circular parent reference detected.");
+      return;
+    }
     if (visited.has(curr.id)) break;
     visited.add(curr.id);
     const pId = ((curr.state.parent as string) || "").replace("#", "");
@@ -91,5 +115,9 @@ export default async (u: IUrsamuSDK) => {
   }
 
   await u.db.modify(target.id, "$set", { "data.parent": parentObj.id });
-  u.send(`Parent of ${u.util.displayName(target, actor)} set to ${u.util.displayName(parentObj, actor)}.`);
+  u.send(
+    `Parent of ${u.util.displayName(target, actor)} set to ${
+      u.util.displayName(parentObj, actor)
+    }.`,
+  );
 };

@@ -1,4 +1,4 @@
-import { dbojs, cmds, evaluateLock, hydrate } from "@ursamu/mush";
+import { cmds, dbojs, evaluateLock, hydrate } from "@ursamu/mush";
 import { clean, COLORS } from "../helpers.ts";
 import { markdownToDiscord } from "../help-embed.ts";
 
@@ -31,11 +31,13 @@ export async function handleScenesSlash(
   discordUserId: string,
   options: any[],
   channelId: string,
-  token: string
+  token: string,
 ): Promise<Response> {
   const player = await getLinkedPlayer(discordUserId);
   if (!player) {
-    return errorResponse("❌ Your Discord account is not linked to any character. Use `@discord/register` inside the game first.");
+    return errorResponse(
+      "❌ Your Discord account is not linked to any character. Use `@discord/register` inside the game first.",
+    );
   }
 
   const subcommand = options[0];
@@ -63,7 +65,8 @@ export async function handleScenesSlash(
       send: (text: string) => outputLines.push(text),
       db: dbojs,
       util: {
-        stripSubs: (s: string) => s.replace(/%c[a-zA-Z0-9]/gi, "").replace(/%[rnth]/g, ""),
+        stripSubs: (s: string) =>
+          s.replace(/%c[a-zA-Z0-9]/gi, "").replace(/%[rnth]/g, ""),
         center: (s: string) => s,
         ljust: (s: string, w: number) => s.padEnd(w),
         rjust: (s: string, w: number) => s.padStart(w),
@@ -86,7 +89,9 @@ export async function handleScenesSlash(
   }
 
   if (subcommand.name === "join") {
-    const sceneIdOpt = subcommand.options?.find((o: any) => o.name === "scene_id");
+    const sceneIdOpt = subcommand.options?.find((o: any) =>
+      o.name === "scene_id"
+    );
     const sceneId = sceneIdOpt?.value ? String(sceneIdOpt.value).trim() : "";
     if (!sceneId) return errorResponse("❌ Missing Scene ID.");
 
@@ -95,13 +100,20 @@ export async function handleScenesSlash(
     const scene = await scenes.queryOne({ id: sceneId });
 
     if (!scene || scene.status !== "active") {
-      return errorResponse(`❌ Scene #${sceneId} is not active or does not exist.`);
+      return errorResponse(
+        `❌ Scene #${sceneId} is not active or does not exist.`,
+      );
     }
 
     if (scene.private) {
       // Direct Message (DM) Bridging
-      if (!scene.allowed.includes(player.id) && player.flags?.includes("wizard") === false) {
-        return errorResponse("❌ You are not allowed to join this private scene.");
+      if (
+        !scene.allowed.includes(player.id) &&
+        player.flags?.includes("wizard") === false
+      ) {
+        return errorResponse(
+          "❌ You are not allowed to join this private scene.",
+        );
       }
 
       // 1. Open DM with user
@@ -116,11 +128,13 @@ export async function handleScenesSlash(
         });
 
         if (!dmRes.ok) {
-          return errorResponse("❌ Failed to open Direct Messages with you. Please check your Discord privacy settings.");
+          return errorResponse(
+            "❌ Failed to open Direct Messages with you. Please check your Discord privacy settings.",
+          );
         }
 
         const dmChannel = await dmRes.json();
-        
+
         // Save scene bridge context on player state
         const ps = { ...(player.state || {}) };
         ps.activeSceneBridgeId = scene.id;
@@ -141,7 +155,8 @@ export async function handleScenesSlash(
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            content: `🔒 **Joined Private Scene #${scene.id}: ${scene.name}**\nDescription: *${scene.desc}*\nAny DMs you send to this bot will now be posted to the scene. Type \`leave\` or exit to disconnect the bridge.`,
+            content:
+              `🔒 **Joined Private Scene #${scene.id}: ${scene.name}**\nDescription: *${scene.desc}*\nAny DMs you send to this bot will now be posted to the scene. Type \`leave\` or exit to disconnect the bridge.`,
           }),
         });
 
@@ -150,7 +165,6 @@ export async function handleScenesSlash(
           title: "Private Scene Joined",
           description: "📬 Checked in! Check your Direct Messages to play.",
         }]);
-
       } catch (err) {
         console.error("[discord:scenes] DM join failed:", err);
         return errorResponse("❌ DM Join failed.");
@@ -162,30 +176,39 @@ export async function handleScenesSlash(
       if (!threadId) {
         // Create thread in the current channel
         try {
-          const threadRes = await fetch(`${API}/channels/${channelId}/threads`, {
-            method: "POST",
-            headers: {
-              Authorization: `Bot ${token}`,
-              "Content-Type": "application/json",
+          const threadRes = await fetch(
+            `${API}/channels/${channelId}/threads`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bot ${token}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                name: `scene-${scene.id}-${
+                  scene.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+                }`.slice(0, 99),
+                type: 11, // GUILD_PUBLIC_THREAD
+                auto_archive_duration: 1440,
+              }),
             },
-            body: JSON.stringify({
-              name: `scene-${scene.id}-${scene.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`.slice(0, 99),
-              type: 11, // GUILD_PUBLIC_THREAD
-              auto_archive_duration: 1440,
-            }),
-          });
+          );
 
           if (!threadRes.ok) {
             const errText = await threadRes.text();
             console.error("[discord:scenes] Thread creation failed:", errText);
-            return errorResponse("❌ Failed to create public thread. Bot might lack 'Create Public Threads' permission.");
+            return errorResponse(
+              "❌ Failed to create public thread. Bot might lack 'Create Public Threads' permission.",
+            );
           }
 
           const thread = await threadRes.json();
           threadId = thread.id;
 
           // Save thread ID to scene
-          await scenes.modify({ id: scene.id }, "$set", { discordChannelId: threadId });
+          await scenes.modify({ id: scene.id }, "$set", {
+            discordChannelId: threadId,
+          });
 
           // Send prompt/welcome message to the thread
           await fetch(`${API}/channels/${threadId}/messages`, {
@@ -195,7 +218,8 @@ export async function handleScenesSlash(
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              content: `🎬 **Scene #${scene.id}: ${scene.name}** has started!\nDescription: *${scene.desc}*\nType in this thread to play!`,
+              content:
+                `🎬 **Scene #${scene.id}: ${scene.name}** has started!\nDescription: *${scene.desc}*\nType in this thread to play!`,
             }),
           });
         } catch (err) {

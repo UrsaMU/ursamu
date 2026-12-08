@@ -2,6 +2,7 @@
 import { addCmd } from "@ursamu/mush";
 import type { IDBObj } from "@ursamu/mush";
 import { formatSheet } from "../src/display.ts";
+import { resolveSheetGear } from "../src/gear-object.ts";
 import { readChar } from "../src/types.ts";
 
 export function buildSheetCmd() {
@@ -11,6 +12,9 @@ export function buildSheetCmd() {
     lock: "connected",
     category: "Cinematic",
     help: `+sheet [<player>]  — Show a Cinematic Unisystem sheet.
+
+Equipped weapon/armor prefer inventory objects (&equipped=1);
+falls back to sheet slugs from +wield or +gear/wear.
 
 Examples:
   +sheet
@@ -34,10 +38,20 @@ Examples:
         }
       }
       const c = readChar(target.state);
+      let gear;
+      try {
+        gear = await resolveSheetGear(u, target.id, {
+          weapon: c.weapon,
+          armor: c.armor,
+        });
+      } catch {
+        gear = undefined;
+      }
       u.send(
         formatSheet(
           u.util.displayName(target, u.me),
           c,
+          gear,
         ),
       );
     },

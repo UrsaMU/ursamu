@@ -1,10 +1,10 @@
 import { assertEquals, assertMatch } from "@std/assert";
 import {
-  parseColor,
-  sampleGradient,
   gradientText,
-  splitColors,
+  parseColor,
   type Rgb,
+  sampleGradient,
+  splitColors,
 } from "../src/verbs/gradient-colors.ts";
 
 const OPTS = { sanitizeResources: false, sanitizeOps: false };

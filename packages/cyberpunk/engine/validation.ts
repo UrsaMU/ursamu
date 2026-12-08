@@ -23,7 +23,7 @@ export const MAX_GM_SUMMARY_LENGTH = 300;
  */
 export function stripMush(s: string): string {
   return s
-    .replace(/%c[a-z]/gi, "")   // colour codes: %ch %cr %cg %cb %cy %cw %cc %cn
+    .replace(/%c[a-z]/gi, "") // colour codes: %ch %cr %cg %cb %cy %cw %cc %cn
     .replace(/%[rntb]/gi, " "); // structural: %r (newline) %n (name) %t (tab) %b (space)
 }
 

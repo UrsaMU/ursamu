@@ -5,18 +5,9 @@ import { assert, assertEquals } from "@std/assert";
 import millhaven from "../resources/towns/millhaven.json" with {
   type: "json",
 };
-import {
-  validateWorldGraph,
-  WORLD,
-} from "../src/world/seed.ts";
-import {
-  EXTRA_TOWNS,
-  listCampaignTowns,
-} from "../src/world/campaign.ts";
-import {
-  listRoutes,
-  routeBySlug,
-} from "../src/world/routes.ts";
+import { validateWorldGraph, WORLD } from "../src/world/seed.ts";
+import { EXTRA_TOWNS, listCampaignTowns } from "../src/world/campaign.ts";
+import { listRoutes, routeBySlug } from "../src/world/routes.ts";
 import {
   BOUNTIES,
   bountyBySlug,

@@ -7,11 +7,7 @@
  */
 
 import { resolve } from "@std/path";
-import {
-  readPageFile,
-  walkWiki,
-  WIKI_DIR,
-} from "./fs.ts";
+import { readPageFile, walkWiki, WIKI_DIR } from "./fs.ts";
 import { wikiHooks } from "./hooks.ts";
 
 export const DRAFTS_KEY = "wiki:drafts";

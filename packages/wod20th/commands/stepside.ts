@@ -10,7 +10,7 @@ import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
 import { findByPlayer, saveChar } from "../db/charDb.ts";
 import type { IWoDChar } from "../core/types.ts";
-import { DEFAULT_GAUNTLET, stepSideways, isInUmbra } from "../core/umbra.ts";
+import { DEFAULT_GAUNTLET, isInUmbra, stepSideways } from "../core/umbra.ts";
 import { spendPool } from "../core/pools.ts";
 import { appliedPool } from "../core/wounds.ts";
 import { frenzyBlockMessage } from "../core/frenzyGate.ts";
@@ -48,7 +48,10 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
     const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
 
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
     if (char.splat !== "wta") {
       u.send("Only Garou (WtA) characters can step sideways.");
       return;
@@ -61,7 +64,10 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
     // -- /moonbridge <caern> ------------------------------------------------
     if (sw === "moonbridge") {
       const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
-      if (!arg) { u.send("Usage: +stepside/moonbridge <caern>"); return; }
+      if (!arg) {
+        u.send("Usage: +stepside/moonbridge <caern>");
+        return;
+      }
 
       const fromCaernId = caernIdForRoom(u.here);
       if (!fromCaernId) {
@@ -75,18 +81,32 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
       }
 
       const target = await findCaernByName(arg);
-      if (!target) { u.send(`No caern named "${arg}".`); return; }
-      if (target.id === fromCaern.id) { u.send("You are already at that caern."); return; }
+      if (!target) {
+        u.send(`No caern named "${arg}".`);
+        return;
+      }
+      if (target.id === fromCaern.id) {
+        u.send("You are already at that caern.");
+        return;
+      }
       if (!target.locationRoomId) {
-        u.send(`${target.name} is not bound to a room; no bridge can land there.`);
+        u.send(
+          `${target.name} is not bound to a room; no bridge can land there.`,
+        );
         return;
       }
 
       const block = frenzyBlockMessage(char, "open a moon bridge");
-      if (block) { u.send(block); return; }
+      if (block) {
+        u.send(block);
+        return;
+      }
 
       const spend = spendPool(char, "gnosis", 1);
-      if (!spend.ok) { u.send(spend.message); return; }
+      if (!spend.ok) {
+        u.send(spend.message);
+        return;
+      }
       char.gnosisCurrent = spend.remaining;
       await saveChar(char);
 
@@ -95,7 +115,9 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
 
       const name = u.util.displayName(u.me, u.me);
       const seenAs = shiftedDisplayName(char, name);
-      u.send(`%cmA moon bridge arcs from %ch${fromCaern.name}%cn%cm to %ch${target.name}%cn%cm. (-1 Gnosis)%cn`);
+      u.send(
+        `%cmA moon bridge arcs from %ch${fromCaern.name}%cn%cm to %ch${target.name}%cn%cm. (-1 Gnosis)%cn`,
+      );
       poseRoom(u, `%cm${seenAs} steps onto a moon bridge and is gone.%cn`);
       return;
     }
@@ -103,7 +125,9 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
     // -- /where --------------------------------------------------------------
     if (sw === "where") {
       const raw = Number(u.here?.state?.gauntlet);
-      const localGauntlet = Number.isInteger(raw) && raw >= 2 && raw <= 10 ? raw : DEFAULT_GAUNTLET;
+      const localGauntlet = Number.isInteger(raw) && raw >= 2 && raw <= 10
+        ? raw
+        : DEFAULT_GAUNTLET;
       const loc = isInUmbra(char)
         ? "Location: %ch%cmIn the Umbra.%cn"
         : "Location: %chIn the material plane.%cn";
@@ -113,17 +137,22 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
 
     // Frenzy shatters the concentration required to cross the Gauntlet.
     const block = frenzyBlockMessage(char, "step sideways");
-    if (block) { u.send(block); return; }
+    if (block) {
+      u.send(block);
+      return;
+    }
 
     // Per-room Gauntlet strength: cities ~ 8, wilderness 4-5, caerns 3-4.
     // Falls back to DEFAULT_GAUNTLET (6) when the room doesn't specify one.
     const raw = Number(u.here?.state?.gauntlet);
-    const gauntlet = Number.isInteger(raw) && raw >= 2 && raw <= 10 ? raw : DEFAULT_GAUNTLET;
+    const gauntlet = Number.isInteger(raw) && raw >= 2 && raw <= 10
+      ? raw
+      : DEFAULT_GAUNTLET;
 
     // M20 wound penalties reduce the Gnosis pool used for the shift.
     // Incapacitated characters cannot attempt it at all.
     const gnosisPool = Math.max(1, char.gnosisCurrent ?? char.gnosis ?? 0);
-    const applied    = appliedPool(char, gnosisPool);
+    const applied = appliedPool(char, gnosisPool);
     if (applied.incap) {
       u.send("%crYou are incapacitated and cannot step sideways.%cn");
       return;
@@ -140,8 +169,8 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
     );
     const name = u.util.displayName(u.me, u.me);
 
-    const pubLabel  = "Gnosis";
-    const penTag    = applied.penalty > 0 ? ` (wound -${applied.penalty})` : "";
+    const pubLabel = "Gnosis";
+    const penTag = applied.penalty > 0 ? ` (wound -${applied.penalty})` : "";
     const privLabel = `Gnosis(${char.gnosisCurrent ?? char.gnosis})${penTag}`;
     const { priv } = formatRoll(result.roll, { pubLabel, privLabel }, name);
 
@@ -150,10 +179,18 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
       u.send(priv);
       let preview: string;
       switch (result.outcome) {
-        case "entered": preview = "Would enter the Umbra."; break;
-        case "exited":  preview = "Would return to the material plane."; break;
-        case "failed":  preview = "Shift would fail (lose 1 temporary Gnosis)."; break;
-        case "botched": preview = "Shift would botch (trapped, lose 1 temporary Gnosis)."; break;
+        case "entered":
+          preview = "Would enter the Umbra.";
+          break;
+        case "exited":
+          preview = "Would return to the material plane.";
+          break;
+        case "failed":
+          preview = "Shift would fail (lose 1 temporary Gnosis).";
+          break;
+        case "botched":
+          preview = "Shift would botch (trapped, lose 1 temporary Gnosis).";
+          break;
       }
       u.send(`(preview) ${preview}`);
       return;
@@ -170,13 +207,18 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
       await u.db.modify(u.me.id, "$set", {
         "state.reality": result.outcome === "entered" ? "penumbra" : "material",
       });
-      u.send(result.outcome === "entered"
-        ? "%cmYou slip across the Gauntlet into the Umbra.%cn"
-        : "%cgYou step back across the Gauntlet into the material plane.%cn");
+      u.send(
+        result.outcome === "entered"
+          ? "%cmYou slip across the Gauntlet into the Umbra.%cn"
+          : "%cgYou step back across the Gauntlet into the material plane.%cn",
+      );
       const seenAs = shiftedDisplayName(char, name);
-      poseRoom(u, result.outcome === "entered"
-        ? `%cm${seenAs} grows indistinct and fades into the Umbra.%cn`
-        : `%cg${seenAs} shimmers into view from the Umbra.%cn`);
+      poseRoom(
+        u,
+        result.outcome === "entered"
+          ? `%cm${seenAs} grows indistinct and fades into the Umbra.%cn`
+          : `%cg${seenAs} shimmers into view from the Umbra.%cn`,
+      );
     } else {
       // Failed or botched -- spend 1 temporary Gnosis.
       const spend = spendPool(char, "gnosis", 1);
@@ -184,16 +226,18 @@ SEE ALSO: +help stepside, +help caern, +help realm, +help gnosis`,
         char.gnosisCurrent = spend.remaining;
         await saveChar(char);
       }
-      u.send(result.outcome === "botched"
-        ? "%cr%chBotch!%cn You are trapped at the Gauntlet, dazed. (-1 Gnosis)"
-        : "%cyThe reflection ripples and stills. The shift fails. (-1 Gnosis)%cn");
+      u.send(
+        result.outcome === "botched"
+          ? "%cr%chBotch!%cn You are trapped at the Gauntlet, dazed. (-1 Gnosis)"
+          : "%cyThe reflection ripples and stills. The shift fails. (-1 Gnosis)%cn",
+      );
     }
 
     emitSteppedSideways({
       playerId: u.me.id,
-      charId:   char.id,
-      outcome:  result.outcome,
-      roll:     result.roll,
+      charId: char.id,
+      outcome: result.outcome,
+      roll: result.roll,
     });
   },
 });

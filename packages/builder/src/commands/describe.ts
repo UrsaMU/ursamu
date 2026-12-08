@@ -3,11 +3,7 @@
  * Player @name enforces unique login names via isPlayerNameTaken.
  */
 
-import {
-  addCmd,
-  isPlayerNameTaken,
-  primaryName,
-} from "@ursamu/mush";
+import { addCmd, isPlayerNameTaken, primaryName } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 
 // ── shared helper ─────────────────────────────────────────────────────────────
@@ -60,8 +56,7 @@ addCmd({
 EXAMPLES
   @desc me=A tall figure in dark robes.
   @desc here=A cozy room lit by firelight.`,
-  exec: (u) =>
-    setAttr(u, "description", "@desc <target>=<description>"),
+  exec: (u) => setAttr(u, "description", "@desc <target>=<description>"),
 });
 
 // ── @name ─────────────────────────────────────────────────────────────────────
@@ -123,7 +118,8 @@ addCmd({
   pattern: /^@?parent\s+(.*)/i,
   lock: "connected",
   category: "Building",
-  help: `@parent <target>=<parent>  — Set parent object for attribute inheritance.
+  help:
+    `@parent <target>=<parent>  — Set parent object for attribute inheritance.
 
 EXAMPLES
   @parent #5=#10
@@ -232,8 +228,7 @@ function addFormatCmd(cmdName: string, attrName: string): void {
     ),
     lock: "connected",
     category: "Building",
-    help:
-      `${cmdName} <target>[=<format>]  — Set or clear ${attrName} ` +
+    help: `${cmdName} <target>[=<format>]  — Set or clear ${attrName} ` +
       `on an object.
 
 EXAMPLES

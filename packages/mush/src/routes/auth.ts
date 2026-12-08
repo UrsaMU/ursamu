@@ -8,9 +8,9 @@
  * for reset flows, and input length guards.
  */
 
-import { dbojs, Obj, counters } from "../world/dbobjs.ts";
+import { counters, dbojs, Obj } from "../world/dbobjs.ts";
 import { createToken, getConfig, log } from "@ursamu/core";
-import bcrypt                 from "bcrypt";
+import bcrypt from "bcrypt";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -35,9 +35,9 @@ function evictExpiredLoginAttempts(now: number): void {
 }
 
 function isLoginRateLimited(ip: string): boolean {
-  const now    = Date.now();
+  const now = Date.now();
   const window = getLoginWindowMs();
-  const entry  = loginAttempts.get(ip);
+  const entry = loginAttempts.get(ip);
   if (!entry || now >= entry.resetAt) {
     if (!entry) {
       evictExpiredLoginAttempts(now);
@@ -51,9 +51,9 @@ function isLoginRateLimited(ip: string): boolean {
 }
 
 function recordLoginFailure(ip: string): void {
-  const now    = Date.now();
+  const now = Date.now();
   const window = getLoginWindowMs();
-  const entry  = loginAttempts.get(ip);
+  const entry = loginAttempts.get(ip);
   if (!entry || now >= entry.resetAt) {
     if (!entry) {
       evictExpiredLoginAttempts(now);
@@ -77,7 +77,7 @@ setInterval(() => {
 const MIN_PASSWORD = 8;
 const MAX_USERNAME = 64;
 const MAX_PASSWORD = 512;
-const MAX_EMAIL    = 254;
+const MAX_EMAIL = 254;
 
 /** bcrypt modular crypt format ($2a$ / $2b$ / $2y$). */
 function isBcryptHash(stored: string): boolean {
@@ -130,24 +130,34 @@ function rateLimitResp(message: string): Response {
   const retryAfter = Math.ceil(getLoginWindowMs() / 1_000).toString();
   return new Response(
     JSON.stringify({ error: message }),
-    { status: 429, headers: { "Content-Type": "application/json", "Retry-After": retryAfter } },
+    {
+      status: 429,
+      headers: {
+        "Content-Type": "application/json",
+        "Retry-After": retryAfter,
+      },
+    },
   );
 }
 
 // ── main handler ──────────────────────────────────────────────────────────────
 
-export async function authHandler(req: Request, remoteAddr = "unknown"): Promise<Response> {
+export async function authHandler(
+  req: Request,
+  remoteAddr = "unknown",
+): Promise<Response> {
   if (req.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
   }
 
-  const url        = new URL(req.url);
+  const url = new URL(req.url);
   const isRegister = url.pathname.endsWith("/register");
-  const isReset    = url.pathname.endsWith("/reset-password");
+  const isReset = url.pathname.endsWith("/reset-password");
 
   const trustedProxy = getConfig<boolean>("server.trustedProxy") ?? false;
   const clientIp = trustedProxy
-    ? (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown"
+    ? (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() ||
+      "unknown"
     : remoteAddr;
 
   // ── password reset ────────────────────────────────────────────────────────
@@ -162,24 +172,30 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
       if (!token || !newPassword) {
         return jsonResp({ error: "token and newPassword are required." }, 400);
       }
-      if (typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD || newPassword.length > MAX_PASSWORD) {
-        return jsonResp({ error: `Password must be between ${MIN_PASSWORD} and ${MAX_PASSWORD} characters.` }, 400);
+      if (
+        typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD ||
+        newPassword.length > MAX_PASSWORD
+      ) {
+        return jsonResp({
+          error:
+            `Password must be between ${MIN_PASSWORD} and ${MAX_PASSWORD} characters.`,
+        }, 400);
       }
 
       const user = await dbojs.queryOne({ "data.resetToken": token });
 
       // Constant-time comparison to avoid timing oracle on token length.
       const storedToken = (user?.data?.resetToken as string | undefined) ?? "";
-      const enc         = new TextEncoder();
-      const maxLen      = Math.max(storedToken.length, token.length);
+      const enc = new TextEncoder();
+      const maxLen = Math.max(storedToken.length, token.length);
       const storedBytes = enc.encode(storedToken.padEnd(maxLen, "\0"));
-      const tokenBytes  = enc.encode(token.padEnd(maxLen, "\0"));
+      const tokenBytes = enc.encode(token.padEnd(maxLen, "\0"));
       let _diff = 0;
       for (let i = 0; i < maxLen; i++) _diff |= storedBytes[i] ^ tokenBytes[i];
       _diff |= storedToken.length ^ token.length;
       const tokensMatch = _diff === 0;
 
-      const expiry  = user?.data?.resetTokenExpiry as number | undefined;
+      const expiry = user?.data?.resetTokenExpiry as number | undefined;
       const expired = !expiry || Date.now() > expiry;
 
       if (!user || !tokensMatch || expired) {
@@ -216,9 +232,7 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
     const password = typeof body.password === "string"
       ? body.password
       : undefined;
-    const email = typeof body.email === "string"
-      ? body.email
-      : undefined;
+    const email = typeof body.email === "string" ? body.email : undefined;
 
     if (isRegister) {
       if (isLoginRateLimited(clientIp)) {
@@ -226,23 +240,35 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
         return rateLimitResp("Too many requests. Try again later.");
       }
       if (!username || !password || !email) {
-        return jsonResp({ error: "Username, email, and password are required." }, 400);
+        return jsonResp({
+          error: "Username, email, and password are required.",
+        }, 400);
       }
       if (username.length > MAX_USERNAME) {
-        return jsonResp({ error: `Username must be ${MAX_USERNAME} characters or fewer.` }, 400);
+        return jsonResp({
+          error: `Username must be ${MAX_USERNAME} characters or fewer.`,
+        }, 400);
       }
-      if (typeof password !== "string" || password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) {
-        return jsonResp({ error: `Password must be between ${MIN_PASSWORD} and ${MAX_PASSWORD} characters.` }, 400);
+      if (
+        typeof password !== "string" || password.length < MIN_PASSWORD ||
+        password.length > MAX_PASSWORD
+      ) {
+        return jsonResp({
+          error:
+            `Password must be between ${MIN_PASSWORD} and ${MAX_PASSWORD} characters.`,
+        }, 400);
       }
       if (typeof email !== "string" || email.length > MAX_EMAIL) {
-        return jsonResp({ error: `Email must be ${MAX_EMAIL} characters or fewer.` }, 400);
+        return jsonResp({
+          error: `Email must be ${MAX_EMAIL} characters or fewer.`,
+        }, 400);
       }
 
       const existing = await dbojs.findOne({
         $or: [
           { "data.alias": new RegExp(`^${escRx(username)}$`, "i") },
-          { "data.name":  new RegExp(`^${escRx(username)}$`, "i") },
-          { "data.email": new RegExp(`^${escRx(email)}$`,    "i") },
+          { "data.name": new RegExp(`^${escRx(username)}$`, "i") },
+          { "data.email": new RegExp(`^${escRx(email)}$`, "i") },
         ],
       });
 
@@ -251,9 +277,12 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
         return jsonResp({ error: "Username or email already taken." }, 409);
       }
 
-      const counter  = await counters.queryOne({ id: "objid" });
-      const id       = String((counter?.value ?? 0) + 1);
-      await counters.modify({ id: "objid" }, "$set", { id: "objid", value: parseInt(id, 10) });
+      const counter = await counters.queryOne({ id: "objid" });
+      const id = String((counter?.value ?? 0) + 1);
+      await counters.modify({ id: "objid" }, "$set", {
+        id: "objid",
+        value: parseInt(id, 10),
+      });
 
       const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -271,28 +300,32 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
         /* keep player-only */
       }
 
-      await dbojs.create({
-        id,
-        // "connected" is session state — set on login, not at register.
-        flags,
-        data: {
-          name: username,
-          alias: username,
-          email,
-          password: hashedPassword,
-          home: "1",
-        },
-        location: "1",
-      } as Parameters<typeof dbojs.create>[0]);
+      await dbojs.create(
+        {
+          id,
+          // "connected" is session state — set on login, not at register.
+          flags,
+          data: {
+            name: username,
+            alias: username,
+            email,
+            password: hashedPassword,
+            home: "1",
+          },
+          location: "1",
+        } as Parameters<typeof dbojs.create>[0],
+      );
 
       const token = await createToken({ id });
       return jsonResp({ token, id, name: username }, 201);
-
     } else {
       // LOGIN
       if (isLoginRateLimited(clientIp)) {
         await log("warn", "LOGIN_RATE_LIMITED", { ip: clientIp, username });
-        return jsonResp({ error: "Too many login attempts. Try again later." }, 429);
+        return jsonResp(
+          { error: "Too many login attempts. Try again later." },
+          429,
+        );
       }
       if (!username || !password) {
         return jsonResp(
@@ -303,8 +336,7 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
       if (username.length > MAX_USERNAME) {
         return jsonResp(
           {
-            error:
-              `Username must be ${MAX_USERNAME} characters or fewer.`,
+            error: `Username must be ${MAX_USERNAME} characters or fewer.`,
           },
           400,
         );
@@ -319,7 +351,7 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
       const ob = await dbojs.findOne({
         $or: [
           { "data.alias": new RegExp(`^${escRx(username)}$`, "i") },
-          { "data.name":  new RegExp(`^${escRx(username)}$`, "i") },
+          { "data.name": new RegExp(`^${escRx(username)}$`, "i") },
         ],
       });
 
@@ -331,8 +363,7 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
 
       const obj = new Obj().load(ob);
       obj.dbobj.data ||= {};
-      const storedHash =
-        (obj.dbobj.data.password as string | undefined) || "";
+      const storedHash = (obj.dbobj.data.password as string | undefined) || "";
 
       const match = await verifyStoredPassword(password, storedHash);
       if (match === "fail") {
@@ -351,9 +382,13 @@ export async function authHandler(req: Request, remoteAddr = "unknown"): Promise
       if (match === "legacy") {
         try {
           const hashed = await bcrypt.hash(password, 10);
-          await dbojs.modify({ id }, "$set", {
-            "data.password": hashed,
-          } as Parameters<typeof dbojs.modify>[2]);
+          await dbojs.modify(
+            { id },
+            "$set",
+            {
+              "data.password": hashed,
+            } as Parameters<typeof dbojs.modify>[2],
+          );
           obj.dbobj.data.password = hashed;
           await log("info", "PASSWORD_UPGRADED", {
             id,

@@ -170,8 +170,7 @@ export const CYBERWARE_EXTRA: readonly ICyberwareDef[] = [
     hlRoll: "1d6",
     installType: "mall",
     priceCategory: "expensive",
-    description:
-      "Ignore darkness/smoke/fog. Paired; 2 slots per eye.",
+    description: "Ignore darkness/smoke/fog. Paired; 2 slots per eye.",
     requiresFoundation: "cybereye",
     slotCost: 2,
     paired: true,

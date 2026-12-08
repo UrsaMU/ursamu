@@ -1,7 +1,7 @@
 /**
  * Auto-approve when a CGEN job is closed from jobs UI / +job/close.
  */
-import { jobHooks, type IJob } from "@ursamu/jobs";
+import { type IJob, jobHooks } from "@ursamu/jobs";
 import { approvePlayer } from "./approve_core.ts";
 
 async function onJobClosed(job: IJob): Promise<void> {

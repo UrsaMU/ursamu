@@ -26,8 +26,7 @@ function emptyCfg(): IDiscordConfig {
 
 /** Env fallback when DBO publicUrl is empty (court, docker, etc.). */
 function envPublicUrl(): string {
-  const raw =
-    Deno.env.get("DISCORD_PUBLIC_URL")?.trim() ||
+  const raw = Deno.env.get("DISCORD_PUBLIC_URL")?.trim() ||
     Deno.env.get("PUBLIC_URL")?.trim() ||
     Deno.env.get("URSAMU_PUBLIC_URL")?.trim() ||
     "";

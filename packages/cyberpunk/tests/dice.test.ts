@@ -1,9 +1,22 @@
 /**
  * Tests — Dice Rolling Utilities
  */
-import { assertEquals, assertGreaterOrEqual, assertLessOrEqual, assertExists } from "@std/assert";
+import {
+  assertEquals,
+  assertExists,
+  assertGreaterOrEqual,
+  assertLessOrEqual,
+} from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { d10, d6, rollND6, rollD10Critical, skillCheck, rollDamage, applyArmor } from "../engine/dice.ts";
+import {
+  applyArmor,
+  d10,
+  d6,
+  rollD10Critical,
+  rollDamage,
+  rollND6,
+  skillCheck,
+} from "../engine/dice.ts";
 
 describe("d10()", () => {
   it("returns 1–10", () => {
@@ -68,7 +81,10 @@ describe("skillCheck()", () => {
 
   it("total = stat + skill + roll", () => {
     const result = skillCheck(5, 3);
-    assertEquals(result.total, result.stat + result.skill + result.roll + result.extra);
+    assertEquals(
+      result.total,
+      result.stat + result.skill + result.roll + result.extra,
+    );
   });
 
   it("critSuccess when roll is 10", () => {

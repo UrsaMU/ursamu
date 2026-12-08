@@ -50,16 +50,29 @@ function mockU(opts: MockOpts) {
   const sent: Array<{ msg: string; to?: string }> = [];
   return Object.assign({
     me: opts.me,
-    here: { id: "room-1", name: "Room", flags: new Set(["room"]), state: {}, location: "", contents: [] },
+    here: {
+      id: "room-1",
+      name: "Room",
+      flags: new Set(["room"]),
+      state: {},
+      location: "",
+      contents: [],
+    },
     cmd: { name: "+sept", original: "", args: opts.args ?? [], switches: [] },
     send: (m: string, to?: string) => sent.push({ msg: m, to }),
     broadcast: () => {},
     canEdit: async () => true,
-    db: { modify: async () => {}, search: async () => [], create: async () => ({}), destroy: async () => {} },
+    db: {
+      modify: async () => {},
+      search: async () => [],
+      create: async () => ({}),
+      destroy: async () => {},
+    },
     util: {
       target: async () => opts.targetResult ?? null,
       displayName: (o: IDBObj) => o.name ?? "Unknown",
-      stripSubs: (s: string) => s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
+      stripSubs: (s: string) =>
+        s.replace(/%c[a-z]/gi, "").replace(/%[rntb]/gi, ""),
       center: (s: string) => s,
       ljust: (s: string, w: number) => s.padEnd(w),
       rjust: (s: string, w: number) => s.padStart(w),
@@ -98,23 +111,27 @@ Deno.test("septDb -- create / findByName / findById", OPTS, async () => {
   await deleteSept(s.id);
 });
 
-Deno.test("septDb -- saveSept persists caernId, packIds, leader, positions", OPTS, async () => {
-  await cleanupSept("Persist-Sept");
-  const s = await createSept("Persist-Sept");
-  s.caernId = "fake-caern";
-  s.packIds.push("fake-pack");
-  s.leader = "fake-leader";
-  s.positions["c-1"] = "Master of the Rite";
-  s.notes.push("Founded 2026.");
-  await saveSept(s);
-  const re = await findSeptById(s.id);
-  assertEquals(re?.caernId, "fake-caern");
-  assertEquals(re?.packIds, ["fake-pack"]);
-  assertEquals(re?.leader, "fake-leader");
-  assertEquals(re?.positions["c-1"], "Master of the Rite");
-  assertEquals(re?.notes, ["Founded 2026."]);
-  await deleteSept(s.id);
-});
+Deno.test(
+  "septDb -- saveSept persists caernId, packIds, leader, positions",
+  OPTS,
+  async () => {
+    await cleanupSept("Persist-Sept");
+    const s = await createSept("Persist-Sept");
+    s.caernId = "fake-caern";
+    s.packIds.push("fake-pack");
+    s.leader = "fake-leader";
+    s.positions["c-1"] = "Master of the Rite";
+    s.notes.push("Founded 2026.");
+    await saveSept(s);
+    const re = await findSeptById(s.id);
+    assertEquals(re?.caernId, "fake-caern");
+    assertEquals(re?.packIds, ["fake-pack"]);
+    assertEquals(re?.leader, "fake-leader");
+    assertEquals(re?.positions["c-1"], "Master of the Rite");
+    assertEquals(re?.notes, ["Founded 2026."]);
+    await deleteSept(s.id);
+  },
+);
 
 Deno.test("septDb -- findSeptByPack / findSeptByCaern", OPTS, async () => {
   await cleanupSept("Lookup-Sept");
@@ -135,7 +152,10 @@ Deno.test("+sept/create -- staff", OPTS, async () => {
   await cleanupSept("New-Sept");
   const exec = getExec("+sept");
   await exec(mockU({
-    me: mockPlayer({ id: "staff-sept-1", flags: new Set(["player", "connected", "admin"]) }),
+    me: mockPlayer({
+      id: "staff-sept-1",
+      flags: new Set(["player", "connected", "admin"]),
+    }),
     args: ["create", "New-Sept"],
   }));
   const s = await findSeptByName("New-Sept");
@@ -149,7 +169,10 @@ Deno.test("+sept/bind -- staff binds caern", OPTS, async () => {
   const sept = await createSept("Bind-Sept");
   const caern = await createCaern("Bind-Caern-x", 3, "Wisdom");
   await exec(mockU({
-    me: mockPlayer({ id: "staff-sept-2", flags: new Set(["player", "connected", "wizard"]) }),
+    me: mockPlayer({
+      id: "staff-sept-2",
+      flags: new Set(["player", "connected", "wizard"]),
+    }),
     args: ["bind", "Bind-Sept/Bind-Caern-x"],
   }));
   const re = await findSeptById(sept.id);
@@ -163,7 +186,8 @@ Deno.test("+sept/join -- alpha brings pack into sept", OPTS, async () => {
   const exec = getExec("+sept");
   const alpha = await makeChar("sept-join-alpha", "wta");
   const pack = await createPack("JoinPack", alpha.id);
-  alpha.packId = pack.id; await saveChar(alpha);
+  alpha.packId = pack.id;
+  await saveChar(alpha);
   const sept = await createSept("Join-Sept");
 
   await exec(mockU({
@@ -193,7 +217,10 @@ Deno.test("+sept/leader -- staff sets sept leader", OPTS, async () => {
   const sept = await createSept("Leader-Sept");
 
   await exec(mockU({
-    me: mockPlayer({ id: "staff-l", flags: new Set(["player", "connected", "wizard"]) }),
+    me: mockPlayer({
+      id: "staff-l",
+      flags: new Set(["player", "connected", "wizard"]),
+    }),
     args: ["alpha", "Leader-Sept=Leader"],
     targetResult: leaderDB,
   }));
@@ -202,107 +229,132 @@ Deno.test("+sept/leader -- staff sets sept leader", OPTS, async () => {
   await deleteSept(sept.id);
 });
 
-Deno.test("+sept/position -- leader assigns; /unposition clears", OPTS, async () => {
-  await cleanupSept("Pos-Sept");
-  const exec = getExec("+sept");
-  const leader = await makeChar("sept-pos-leader", "wta");
-  const beta = await makeChar("sept-pos-beta", "wta");
-  const betaDB = mockPlayer({ id: beta.playerId, name: "Beta" });
-  const sept = await createSept("Pos-Sept");
-  sept.leader = leader.id;
-  await saveSept(sept);
+Deno.test(
+  "+sept/position -- leader assigns; /unposition clears",
+  OPTS,
+  async () => {
+    await cleanupSept("Pos-Sept");
+    const exec = getExec("+sept");
+    const leader = await makeChar("sept-pos-leader", "wta");
+    const beta = await makeChar("sept-pos-beta", "wta");
+    const betaDB = mockPlayer({ id: beta.playerId, name: "Beta" });
+    const sept = await createSept("Pos-Sept");
+    sept.leader = leader.id;
+    await saveSept(sept);
 
-  await exec(mockU({
-    me: mockPlayer({ id: leader.playerId }),
-    args: ["position", "Pos-Sept/Beta=Master of the Rite"],
-    targetResult: betaDB,
-  }));
-  const re = await findSeptById(sept.id);
-  assertEquals(re?.positions[beta.id], "Master of the Rite");
+    await exec(mockU({
+      me: mockPlayer({ id: leader.playerId }),
+      args: ["position", "Pos-Sept/Beta=Master of the Rite"],
+      targetResult: betaDB,
+    }));
+    const re = await findSeptById(sept.id);
+    assertEquals(re?.positions[beta.id], "Master of the Rite");
 
-  await exec(mockU({
-    me: mockPlayer({ id: leader.playerId }),
-    args: ["unposition", "Pos-Sept/Beta"],
-    targetResult: betaDB,
-  }));
-  const after = await findSeptById(sept.id);
-  assertEquals(after?.positions[beta.id], undefined);
+    await exec(mockU({
+      me: mockPlayer({ id: leader.playerId }),
+      args: ["unposition", "Pos-Sept/Beta"],
+      targetResult: betaDB,
+    }));
+    const after = await findSeptById(sept.id);
+    assertEquals(after?.positions[beta.id], undefined);
 
-  await deleteSept(sept.id);
-});
+    await deleteSept(sept.id);
+  },
+);
 
-Deno.test("+sept/roster -- full render with caern + leader + packs", OPTS, async () => {
-  await cleanupSept("Roster-Sept");
-  const exec = getExec("+sept");
-  const alpha = await makeChar("sept-rost-alpha", "wta");
-  const beta = await makeChar("sept-rost-beta", "wta");
-  alpha.fullName = "Storm-of-Voices";
-  alpha.rank = 3; alpha.auspice = "galliard"; alpha.breed = "homid";
-  beta.fullName = "Cassidy Cloudwalker";
-  beta.rank = 2; beta.auspice = "philodox"; beta.breed = "homid";
-  await saveChar(alpha); await saveChar(beta);
+Deno.test(
+  "+sept/roster -- full render with caern + leader + packs",
+  OPTS,
+  async () => {
+    await cleanupSept("Roster-Sept");
+    const exec = getExec("+sept");
+    const alpha = await makeChar("sept-rost-alpha", "wta");
+    const beta = await makeChar("sept-rost-beta", "wta");
+    alpha.fullName = "Storm-of-Voices";
+    alpha.rank = 3;
+    alpha.auspice = "galliard";
+    alpha.breed = "homid";
+    beta.fullName = "Cassidy Cloudwalker";
+    beta.rank = 2;
+    beta.auspice = "philodox";
+    beta.breed = "homid";
+    await saveChar(alpha);
+    await saveChar(beta);
 
-  const pack = await createPack("RosterPack-S", alpha.id);
-  pack.members.push(beta.id);
-  pack.totem = "Wolf";
-  await savePack(pack);
-  alpha.packId = pack.id; await saveChar(alpha);
-  beta.packId = pack.id; await saveChar(beta);
+    const pack = await createPack("RosterPack-S", alpha.id);
+    pack.members.push(beta.id);
+    pack.totem = "Wolf";
+    await savePack(pack);
+    alpha.packId = pack.id;
+    await saveChar(alpha);
+    beta.packId = pack.id;
+    await saveChar(beta);
 
-  const caern = await createCaern("Roster-Caern", 4, "Honor");
-  const sept = await createSept("Roster-Sept");
-  sept.caernId = caern.id;
-  sept.packIds = [pack.id];
-  sept.leader = alpha.id;
-  sept.positions = { [beta.id]: "Master of the Rite" };
-  await saveSept(sept);
+    const caern = await createCaern("Roster-Caern", 4, "Honor");
+    const sept = await createSept("Roster-Sept");
+    sept.caernId = caern.id;
+    sept.packIds = [pack.id];
+    sept.leader = alpha.id;
+    sept.positions = { [beta.id]: "Master of the Rite" };
+    await saveSept(sept);
 
-  const u = mockU({
-    me: mockPlayer({ id: alpha.playerId }),
-    args: ["roster", "Roster-Sept"],
-  });
-  await exec(u);
-  const out = (u as unknown as { _sent: { msg: string }[] })._sent
-    .map((s) => s.msg).join("\n");
-  assert(/Roster-Sept/.test(out));
-  assert(/Roster-Caern/.test(out), "caern name should appear in header");
-  assert(/Storm-of-Voices/.test(out));
-  assert(/Cassidy Cloudwalker/.test(out));
-  assert(/Galliard/.test(out));
-  assert(/Philodox/.test(out));
-  assert(/3 Adren/.test(out));
-  assert(/2 Fostern/.test(out));
-  assert(/Master of the Rite/.test(out));
-  assert(/Sept Alpha/.test(out), "Sept Alpha header should be present");
+    const u = mockU({
+      me: mockPlayer({ id: alpha.playerId }),
+      args: ["roster", "Roster-Sept"],
+    });
+    await exec(u);
+    const out = (u as unknown as { _sent: { msg: string }[] })._sent
+      .map((s) => s.msg).join("\n");
+    assert(/Roster-Sept/.test(out));
+    assert(/Roster-Caern/.test(out), "caern name should appear in header");
+    assert(/Storm-of-Voices/.test(out));
+    assert(/Cassidy Cloudwalker/.test(out));
+    assert(/Galliard/.test(out));
+    assert(/Philodox/.test(out));
+    assert(/3 Adren/.test(out));
+    assert(/2 Fostern/.test(out));
+    assert(/Master of the Rite/.test(out));
+    assert(/Sept Alpha/.test(out), "Sept Alpha header should be present");
 
-  await deletePack(pack.id);
-  await deleteCaern(caern.id);
-  await deleteSept(sept.id);
-});
+    await deletePack(pack.id);
+    await deleteCaern(caern.id);
+    await deleteSept(sept.id);
+  },
+);
 
-Deno.test("+sept/disband -- blocks when packs remain; clears when empty", OPTS, async () => {
-  await cleanupSept("Disband-Sept");
-  const exec = getExec("+sept");
-  const sept = await createSept("Disband-Sept");
-  sept.packIds = ["p-stuck"];
-  await saveSept(sept);
+Deno.test(
+  "+sept/disband -- blocks when packs remain; clears when empty",
+  OPTS,
+  async () => {
+    await cleanupSept("Disband-Sept");
+    const exec = getExec("+sept");
+    const sept = await createSept("Disband-Sept");
+    sept.packIds = ["p-stuck"];
+    await saveSept(sept);
 
-  await exec(mockU({
-    me: mockPlayer({ id: "staff-d", flags: new Set(["player", "connected", "wizard"]) }),
-    args: ["disband", "Disband-Sept"],
-  }));
-  const still = await findSeptById(sept.id);
-  assert(still, "disband should be blocked while packs remain");
+    await exec(mockU({
+      me: mockPlayer({
+        id: "staff-d",
+        flags: new Set(["player", "connected", "wizard"]),
+      }),
+      args: ["disband", "Disband-Sept"],
+    }));
+    const still = await findSeptById(sept.id);
+    assert(still, "disband should be blocked while packs remain");
 
-  // Clear packs + retry.
-  still!.packIds = [];
-  await saveSept(still!);
-  await exec(mockU({
-    me: mockPlayer({ id: "staff-d", flags: new Set(["player", "connected", "wizard"]) }),
-    args: ["disband", "Disband-Sept"],
-  }));
-  assertEquals(await findSeptById(sept.id), null);
-});
+    // Clear packs + retry.
+    still!.packIds = [];
+    await saveSept(still!);
+    await exec(mockU({
+      me: mockPlayer({
+        id: "staff-d",
+        flags: new Set(["player", "connected", "wizard"]),
+      }),
+      args: ["disband", "Disband-Sept"],
+    }));
+    assertEquals(await findSeptById(sept.id), null);
+  },
+);
 
 Deno.test("findAllSepts sorts by createdAt", OPTS, async () => {
   const a = await createSept("Sort-A-Sept");

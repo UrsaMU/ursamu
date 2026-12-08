@@ -17,8 +17,17 @@ function makeChar(current: number, max: number): ICPRCharacter {
   const swThreshold = Math.ceil(max / 2);
   return {
     stats: {
-      int: 5, ref: 5, dex: 5, tech: 5, cool: 5,
-      will: 5, luck: 5, move: 5, body: 5, emp: 5, empBase: 5,
+      int: 5,
+      ref: 5,
+      dex: 5,
+      tech: 5,
+      cool: 5,
+      will: 5,
+      luck: 5,
+      move: 5,
+      body: 5,
+      emp: 5,
+      empBase: 5,
     },
     hp: { max, current },
     swThreshold,

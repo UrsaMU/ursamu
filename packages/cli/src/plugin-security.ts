@@ -7,24 +7,24 @@
 // ── Shared manifest types ─────────────────────────────────────────────────────
 
 export interface ManifestEntry {
-  name:         string;
-  url:          string;
+  name: string;
+  url: string;
   /** Optional git tag, branch, or commit SHA to pin the install to. */
-  ref?:         string;
+  ref?: string;
   description?: string;
-  ursamu?:      string;
+  ursamu?: string;
   /**
    * Local development override. When set, ensurePlugins skips fetching this
    * plugin entirely — the directory at this path is used as-is.
    * Path is relative to the game project root (where deno.json lives).
    */
-  local?:       string;
+  local?: string;
 }
 
 /** A dependency declared inside a plugin's own ursamu.plugin.json. */
 export interface PluginDep {
   name: string;
-  url:  string;
+  url: string;
   ref?: string;
   /** Optional semver range, e.g. "^1.2.0". When set, installed dep version must satisfy. */
   version?: string;
@@ -32,7 +32,7 @@ export interface PluginDep {
 
 export interface PluginManifest {
   version?: string;
-  deps?:    PluginDep[];
+  deps?: PluginDep[];
 }
 
 export interface PluginsManifest {
@@ -72,9 +72,22 @@ export function isShaRef(ref: string): boolean {
  * Builds git clone argument list for a tag/branch ref (or unpinned).
  * For commit SHA pinning use buildCloneSteps instead.
  */
-export function buildCloneArgs(url: string, dest: string, ref: string | undefined): string[] {
+export function buildCloneArgs(
+  url: string,
+  dest: string,
+  ref: string | undefined,
+): string[] {
   if (ref) {
-    return ["clone", "--depth", "1", "--branch", ref, "--single-branch", url, dest];
+    return [
+      "clone",
+      "--depth",
+      "1",
+      "--branch",
+      ref,
+      "--single-branch",
+      url,
+      dest,
+    ];
   }
   return ["clone", "--depth", "1", url, dest];
 }
@@ -86,8 +99,12 @@ export function buildCloneArgs(url: string, dest: string, ref: string | undefine
  * - Tag/branch:  single `git clone --depth 1 --branch <ref> --single-branch`
  * - Commit SHA:  four-step init → remote add → fetch <sha> --depth 1 → checkout FETCH_HEAD
  */
-export function buildCloneSteps(url: string, dest: string, ref: string | undefined): string[][] {
-  if (!ref)       return [["clone", "--depth", "1", url, dest]];
+export function buildCloneSteps(
+  url: string,
+  dest: string,
+  ref: string | undefined,
+): string[][] {
+  if (!ref) return [["clone", "--depth", "1", url, dest]];
   if (isShaRef(ref)) {
     return [
       ["init", dest],
@@ -96,7 +113,16 @@ export function buildCloneSteps(url: string, dest: string, ref: string | undefin
       ["-C", dest, "checkout", "FETCH_HEAD"],
     ];
   }
-  return [["clone", "--depth", "1", "--branch", ref, "--single-branch", url, dest]];
+  return [[
+    "clone",
+    "--depth",
+    "1",
+    "--branch",
+    ref,
+    "--single-branch",
+    url,
+    dest,
+  ]];
 }
 
 // ── Git runner ─────────────────────────────────────────────────────────────────
@@ -109,23 +135,34 @@ const GIT_STEP_TIMEOUT_MS = 30_000;
  */
 export async function runGitStep(
   args: string[],
-  env:  Record<string, string>,
-  { timeoutMs = GIT_STEP_TIMEOUT_MS, cmd = "git" }: { timeoutMs?: number; cmd?: string } = {},
+  env: Record<string, string>,
+  { timeoutMs = GIT_STEP_TIMEOUT_MS, cmd = "git" }: {
+    timeoutMs?: number;
+    cmd?: string;
+  } = {},
 ): Promise<{ success: boolean; stderr: string }> {
   const proc = new Deno.Command(cmd, {
-    args, stdout: "null", stderr: "piped", env,
+    args,
+    stdout: "null",
+    stderr: "piped",
+    env,
   }).spawn();
 
   const stderrText = new Response(proc.stderr).text();
   const result = await Promise.race([
     proc.status,
-    new Promise<null>(resolve => setTimeout(() => resolve(null), timeoutMs)),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
   ]);
 
   if (result === null) {
-    try { proc.kill("SIGKILL"); } catch { /* already dead */ }
+    try {
+      proc.kill("SIGKILL");
+    } catch { /* already dead */ }
     stderrText.catch(() => {});
-    return { success: false, stderr: `Git timed out after ${timeoutMs / 1_000}s` };
+    return {
+      success: false,
+      stderr: `Git timed out after ${timeoutMs / 1_000}s`,
+    };
   }
   return { success: result.success, stderr: await stderrText.catch(() => "") };
 }

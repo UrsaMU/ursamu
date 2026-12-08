@@ -14,13 +14,9 @@ import { addCmd } from "@ursamu/mush";
 import type { IUrsamuSDK } from "@ursamu/mush";
 import { emitHelp } from "./hooks.ts";
 import { helpRegistry, slugify } from "./registry.ts";
-import { upsertEntry, deleteEntry } from "./providers/database.ts";
+import { deleteEntry, upsertEntry } from "./providers/database.ts";
 import { bustCache } from "./providers/file.ts";
-import {
-  renderEntry,
-  renderIndex,
-  renderSection,
-} from "./renderer.ts";
+import { renderEntry, renderIndex, renderSection } from "./renderer.ts";
 import {
   sendHelpIndexUi,
   sendHelpSectionUi,
@@ -59,8 +55,8 @@ Examples:
   help mail/send    Show help for the sub-topic "mail/send".
   help/section mail List all topics in the "mail" section.`,
   exec: async (u: IUrsamuSDK) => {
-    const sw    = (u.cmd.args[0] ?? "").toLowerCase().trim();
-    const raw   = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const raw = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
     const topic = slugify(raw);
 
     if (sw === "section") {
@@ -154,27 +150,33 @@ Examples:
   +help/set combat/dodge=Dodge reduces incoming damage by 50%.`,
   exec: async (u: IUrsamuSDK) => {
     const rawTopic = u.util.stripSubs(u.cmd.args[0]).trim();
-    const content  = u.util.stripSubs(u.cmd.args[1]).trim();
+    const content = u.util.stripSubs(u.cmd.args[1]).trim();
 
     if (!rawTopic) {
       u.send("Usage: +help/set <topic>=<text>");
       return;
     }
 
-    const topic   = slugify(rawTopic);
+    const topic = slugify(rawTopic);
     const section = topic.includes("/") ? topic.split("/")[0] : "general";
 
     const entry = await upsertEntry({
-      name:      topic,
+      name: topic,
       section,
       content,
-      tags:      [],
-      source:    "database",
+      tags: [],
+      source: "database",
       createdBy: u.me.id,
     });
 
     emitHelp("help:register", {
-      entry: { name: entry.name, section: entry.section, content: entry.content, source: "database", tags: entry.tags },
+      entry: {
+        name: entry.name,
+        section: entry.section,
+        content: entry.content,
+        source: "database",
+        tags: entry.tags,
+      },
     });
 
     u.send(`%chHelp entry '%cn${topic}%ch' saved.%cn`);
@@ -188,7 +190,8 @@ addCmd({
   pattern: /^\+help\/del\s+(.*)/i,
   lock: "connected admin+",
   category: "Admin",
-  help: `+help/del <topic>  — Delete a runtime help entry (database entries only).
+  help:
+    `+help/del <topic>  — Delete a runtime help entry (database entries only).
 
 Examples:
   +help/del house-rules     Remove the "house-rules" DB entry.
@@ -218,7 +221,8 @@ addCmd({
   pattern: /^\+help\/reload$/i,
   lock: "connected admin+",
   category: "Admin",
-  help: `+help/reload  — Clear the file provider cache and rescan all help directories.
+  help:
+    `+help/reload  — Clear the file provider cache and rescan all help directories.
 
 Use this after adding or editing .md files in ./help/ or any registered
 plugin help directory without restarting the server.
@@ -227,6 +231,8 @@ Examples:
   +help/reload    Rescan all help directories.`,
   exec: (u: IUrsamuSDK) => {
     bustCache();
-    u.send("%chHelp file cache cleared. Topics will be rescanned on next lookup.%cn");
+    u.send(
+      "%chHelp file cache cleared. Topics will be rescanned on next lookup.%cn",
+    );
   },
 });

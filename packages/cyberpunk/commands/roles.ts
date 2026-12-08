@@ -7,7 +7,20 @@ import type { ICPRCharacter } from "../db/schemas.ts";
 import { getRole, ROLES } from "../data/roles.ts";
 import { rollD10Critical, skillCheck } from "../engine/dice.ts";
 import { emitRoleAbility } from "../engine/emitters.ts";
-import { bar, div, hdr, lbl, val, acc, dim, ARR, ERR, OK, row, wrap } from "./chargen.ts";
+import {
+  acc,
+  ARR,
+  bar,
+  dim,
+  div,
+  ERR,
+  hdr,
+  lbl,
+  OK,
+  row,
+  val,
+  wrap,
+} from "./chargen.ts";
 
 addCmd({
   name: "+role",
@@ -32,18 +45,22 @@ Examples:
     const sw = (u.cmd.args[0] ?? "info").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
     const cpr = u.me.state.cpr as ICPRCharacter | undefined;
-    if (!cpr?.chargenComplete) { u.send(`${ERR}No character found.`); return; }
+    if (!cpr?.chargenComplete) {
+      u.send(`${ERR}No character found.`);
+      return;
+    }
 
     const roleDef = getRole(cpr.role);
 
     if (!sw || sw === "info") {
-      const rankDesc = roleDef.rankDescriptions[cpr.roleRank] ?? "No description.";
+      const rankDesc = roleDef.rankDescriptions[cpr.roleRank] ??
+        "No description.";
       u.send([
         bar(),
         hdr(`ROLE: ${roleDef.displayName}`),
         bar(),
-        row("ABILITY",    val(roleDef.abilityName)),
-        row("RANK",       val(`${cpr.roleRank}`)),
+        row("ABILITY", val(roleDef.abilityName)),
+        row("RANK", val(`${cpr.roleRank}`)),
         div(),
         ...wrap(roleDef.description),
         div(),
@@ -61,7 +78,11 @@ Examples:
       ];
       for (let r = 1; r <= 10; r++) {
         const marker = r === cpr.roleRank ? acc(">>") : "  ";
-        lines.push(`  ${marker} ${lbl(`Rank ${r}:`)} ${roleDef.rankDescriptions[r] ?? dim("--")}`);
+        lines.push(
+          `  ${marker} ${lbl(`Rank ${r}:`)} ${
+            roleDef.rankDescriptions[r] ?? dim("--")
+          }`,
+        );
       }
       lines.push(bar());
       u.send(lines.join("\r\n"));
@@ -75,16 +96,26 @@ Examples:
 
     if (sw === "level") {
       const isAdmin = u.me.flags.has("admin") || u.me.flags.has("wizard");
-      if (!isAdmin) { u.send(`${ERR}Only admins can set role rank.`); return; }
+      if (!isAdmin) {
+        u.send(`${ERR}Only admins can set role rank.`);
+        return;
+      }
       const level = parseInt(arg, 10);
-      if (isNaN(level) || level < 1 || level > 10) { u.send(`${ERR}Rank must be 1-10.`); return; }
+      if (isNaN(level) || level < 1 || level > 10) {
+        u.send(`${ERR}Rank must be 1-10.`);
+        return;
+      }
       await u.db.modify(u.me.id, "$set", { "state.cpr.roleRank": level });
       u.send(`${OK}${lbl(roleDef.displayName)} rank set to ${val(level)}.`);
     }
   },
 });
 
-async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): Promise<void> {
+async function useRoleAbility(
+  u: IUrsamuSDK,
+  cpr: ICPRCharacter,
+  arg: string,
+): Promise<void> {
   const roleDef = getRole(cpr.role);
   const name = u.util.displayName(u.me, u.me);
 
@@ -97,11 +128,14 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
       let crowdLabel: string;
       let dv: number;
       if (sizeArg === "single") {
-        crowdLabel = "single target"; dv = 8;
+        crowdLabel = "single target";
+        dv = 8;
       } else if (sizeArg === "large") {
-        crowdLabel = "large group (7+)"; dv = 12;
+        crowdLabel = "large group (7+)";
+        dv = 12;
       } else {
-        crowdLabel = "small group (2-6)"; dv = 10; // default
+        crowdLabel = "small group (2-6)";
+        dv = 10; // default
       }
       const { total: roll, base } = rollD10Critical();
       const total = cpr.stats.cool + cpr.roleRank + roll;
@@ -109,8 +143,13 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
       u.send([
         div(),
         `  ${lbl("CHARISMATIC IMPACT")} -- ${val(name)} vs ${acc(crowdLabel)}`,
-        row("ROLL", `${dim(`COOL(${cpr.stats.cool})`)} + ${dim(`Rank(${cpr.roleRank})`)} + ${dim(`d10(${base})`)} = ${val(total)}`),
-        row("DV",   `${val(dv)} -- ${success ? `${OK}SUCCESS` : `${ERR}FAILED`}`),
+        row(
+          "ROLL",
+          `${dim(`COOL(${cpr.stats.cool})`)} + ${
+            dim(`Rank(${cpr.roleRank})`)
+          } + ${dim(`d10(${base})`)} = ${val(total)}`,
+        ),
+        row("DV", `${val(dv)} -- ${success ? `${OK}SUCCESS` : `${ERR}FAILED`}`),
         div(),
       ].join("\r\n"));
       break;
@@ -119,9 +158,13 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
       // Combat Awareness: redistribute points (display current allocation)
       u.send([
         div(),
-        `  ${lbl("COMBAT AWARENESS")}  ${dim(`Rank ${cpr.roleRank}`)} -- ${val(cpr.roleRank)} pts/round`,
+        `  ${lbl("COMBAT AWARENESS")}  ${dim(`Rank ${cpr.roleRank}`)} -- ${
+          val(cpr.roleRank)
+        } pts/round`,
         div(),
-        `  ${dim("Options:")} Damage Deflection, Initiative Reaction, Spot Weakness,`,
+        `  ${
+          dim("Options:")
+        } Damage Deflection, Initiative Reaction, Spot Weakness,`,
         `           Threat Detection, Precision Attack`,
         `  ${dim("(Distribute via RP. Bonuses apply until next round.)")}`,
         div(),
@@ -131,14 +174,17 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
     case "netrunner": {
       u.send([
         div(),
-        `  ${lbl("INTERFACE")}  ${dim(`Rank ${cpr.roleRank}`)} -- NET Actions/turn: ${val(netActionsDisplay(cpr.roleRank))}`,
+        `  ${lbl("INTERFACE")}  ${
+          dim(`Rank ${cpr.roleRank}`)
+        } -- NET Actions/turn: ${val(netActionsDisplay(cpr.roleRank))}`,
         `  ${ARR}Use ${val("+netrun")} to access NET architectures.`,
         div(),
       ].join("\r\n"));
       break;
     }
     case "medtech": {
-      const specs = (cpr.roleData as Record<string, unknown>)?.medicineSpecialties as Record<string, number> | undefined;
+      const specs = (cpr.roleData as Record<string, unknown>)
+        ?.medicineSpecialties as Record<string, number> | undefined;
       const lines: string[] = [
         div(),
         `  ${lbl("MEDICINE SPECIALTY")}  ${dim(`Rank ${cpr.roleRank}`)}`,
@@ -157,7 +203,9 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
       const makerPts = cpr.roleRank * 2;
       u.send([
         div(),
-        `  ${lbl("MAKER")}  ${dim(`Rank ${cpr.roleRank}`)} -- ${val(makerPts)} specialty points`,
+        `  ${lbl("MAKER")}  ${dim(`Rank ${cpr.roleRank}`)} -- ${
+          val(makerPts)
+        } specialty points`,
         `  ${dim("Specialties:")} Field, Upgrade, Fabrication, Invention`,
         `  ${ARR}Use ${val("+craft")} to begin a project.`,
         div(),
@@ -168,7 +216,9 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
       const believability = Math.min(7, Math.floor(cpr.roleRank / 2) + 1);
       u.send([
         div(),
-        `  ${lbl("CREDIBILITY")}  ${dim(`Rank ${cpr.roleRank}`)} -- Believability: ${val(`${believability}/10`)}`,
+        `  ${lbl("CREDIBILITY")}  ${
+          dim(`Rank ${cpr.roleRank}`)
+        } -- Believability: ${val(`${believability}/10`)}`,
         div(),
       ].join("\r\n"));
       break;
@@ -179,8 +229,15 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
       const success = total >= 8;
       u.send([
         div(),
-        `  ${lbl("TEAMWORK")}  ${dim(`Rank ${cpr.roleRank}`)} -- Team members: ${val(cpr.roleRank)}`,
-        row("ACTIVATION", `${dim(`d10(${base})`)} -> ${val(total)} vs DV8 -- ${success ? `${OK}ACTIVATED!` : `${ERR}Failed`}`),
+        `  ${lbl("TEAMWORK")}  ${
+          dim(`Rank ${cpr.roleRank}`)
+        } -- Team members: ${val(cpr.roleRank)}`,
+        row(
+          "ACTIVATION",
+          `${dim(`d10(${base})`)} -> ${val(total)} vs DV8 -- ${
+            success ? `${OK}ACTIVATED!` : `${ERR}Failed`
+          }`,
+        ),
         div(),
       ].join("\r\n"));
       break;
@@ -192,16 +249,24 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
       if (!backupArrives) {
         u.send([
           div(),
-          `  ${lbl("BACKUP")}  ${dim(`Rank ${cpr.roleRank}`)} -- ${dim(`Roll: ${backupRoll}`)}`,
+          `  ${lbl("BACKUP")}  ${dim(`Rank ${cpr.roleRank}`)} -- ${
+            dim(`Roll: ${backupRoll}`)
+          }`,
           `  ${ERR}Backup called -- no response.`,
           div(),
         ].join("\r\n"));
         break;
       }
-      const supportLevel = cpr.roleRank <= 3 ? "1 patrol officer" : cpr.roleRank <= 6 ? "2 officers + vehicle" : "full squad + AV";
+      const supportLevel = cpr.roleRank <= 3
+        ? "1 patrol officer"
+        : cpr.roleRank <= 6
+        ? "2 officers + vehicle"
+        : "full squad + AV";
       u.send([
         div(),
-        `  ${lbl("BACKUP")}  ${dim(`Rank ${cpr.roleRank}`)} -- ${dim(`Roll: ${backupRoll}`)} ${OK}Backup en route!`,
+        `  ${lbl("BACKUP")}  ${dim(`Rank ${cpr.roleRank}`)} -- ${
+          dim(`Roll: ${backupRoll}`)
+        } ${OK}Backup en route!`,
         row("SUPPORT", val(supportLevel)),
         `  ${dim("(Backup arrives in 1d10 x 10 minutes in Night City.)")}`,
         div(),
@@ -212,25 +277,41 @@ async function useRoleAbility(u: IUrsamuSDK, cpr: ICPRCharacter, arg: string): P
       u.send([
         div(),
         `  ${lbl("OPERATOR")}  ${dim(`Rank ${cpr.roleRank}`)}`,
-        row("NIGHT MARKET",    cpr.roleRank >= 5 ? `${OK}Available` : `${dim("[Rank 5+]")}`),
-        row("MIDNIGHT MARKET", cpr.roleRank >= 9 ? `${OK}Available` : `${dim("[Rank 9+]")}`),
+        row(
+          "NIGHT MARKET",
+          cpr.roleRank >= 5 ? `${OK}Available` : `${dim("[Rank 5+]")}`,
+        ),
+        row(
+          "MIDNIGHT MARKET",
+          cpr.roleRank >= 9 ? `${OK}Available` : `${dim("[Rank 9+]")}`,
+        ),
         `  ${ARR}Use ${val("+market/open")} to open a market.`,
         div(),
       ].join("\r\n"));
       break;
     }
     case "nomad": {
-      const familySize = cpr.roleRank <= 3 ? "small family (4-6)" : cpr.roleRank <= 6 ? "medium clan (12-20)" : "large pack (30+)";
+      const familySize = cpr.roleRank <= 3
+        ? "small family (4-6)"
+        : cpr.roleRank <= 6
+        ? "medium clan (12-20)"
+        : "large pack (30+)";
       u.send([
         div(),
-        `  ${lbl("MOTO")}  ${dim(`Rank ${cpr.roleRank}`)} -- Family: ${val(familySize)}`,
+        `  ${lbl("MOTO")}  ${dim(`Rank ${cpr.roleRank}`)} -- Family: ${
+          val(familySize)
+        }`,
         `  ${dim("Family provides backup, supplies, and vehicle repairs.")}`,
         div(),
       ].join("\r\n"));
       break;
     }
     default:
-      u.send(`${ERR}Role ability display not configured for ${val(`"${cpr.role}"`)}.`);
+      u.send(
+        `${ERR}Role ability display not configured for ${
+          val(`"${cpr.role}"`)
+        }.`,
+      );
   }
 
   await emitRoleAbility(u.me, cpr.role, cpr.roleRank);

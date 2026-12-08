@@ -1,12 +1,12 @@
 /**
  * Chargen → CGEN job → approve / deny.
  */
-import { assertEquals, assert } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import { initCgState } from "../src/chargen/state.ts";
 import { buildSheetFromCg } from "../src/chargen/build_sheet.ts";
 import {
-  parseTargetAndNotes,
   normId,
+  parseTargetAndNotes,
   samePlayer,
 } from "../src/chargen/job_helpers.ts";
 

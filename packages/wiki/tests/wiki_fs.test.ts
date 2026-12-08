@@ -2,22 +2,23 @@
  * Tests for fs.ts — parseFrontmatter, serializePage, walkWiki, safePath, normalisePath
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";
-import { describe, it, beforeEach, afterEach } from "@std/testing/bdd";
+import { afterEach, beforeEach, describe, it } from "@std/testing/bdd";
 import { join } from "@std/path";
 import {
+  mergeWikiEditMeta,
+  normalisePath,
   parseFrontmatter,
+  safePath,
   serializePage,
   walkWiki,
-  safePath,
-  normalisePath,
-  mergeWikiEditMeta,
 } from "../src/fs.ts";
 
 // ─── parseFrontmatter ─────────────────────────────────────────────────────────
 
 describe("parseFrontmatter", () => {
   it("parses full frontmatter block", () => {
-    const raw = `---\ntitle: Test Page\nauthor: Alice\ntags: [ic, lore]\ndraft: false\n---\n\nBody here.`;
+    const raw =
+      `---\ntitle: Test Page\nauthor: Alice\ntags: [ic, lore]\ndraft: false\n---\n\nBody here.`;
     const { meta, body } = parseFrontmatter(raw);
     assertEquals(meta.title, "Test Page");
     assertEquals(meta.author, "Alice");
@@ -62,7 +63,11 @@ describe("serializePage", () => {
   });
 
   it("skips null/undefined values", () => {
-    const result = serializePage({ title: "X", empty: null, missing: undefined }, "body");
+    const result = serializePage({
+      title: "X",
+      empty: null,
+      missing: undefined,
+    }, "body");
     assertEquals(result.includes("empty"), false);
     assertEquals(result.includes("missing"), false);
   });
@@ -162,9 +167,15 @@ describe("walkWiki", () => {
   beforeEach(async () => {
     tmpDir = await Deno.makeTempDir();
     await Deno.mkdir(join(tmpDir, "sub"), { recursive: true });
-    await Deno.writeTextFile(join(tmpDir, "page.md"), "---\ntitle: Page\n---\n\nbody");
+    await Deno.writeTextFile(
+      join(tmpDir, "page.md"),
+      "---\ntitle: Page\n---\n\nbody",
+    );
     await Deno.writeTextFile(join(tmpDir, "README.md"), "# readme");
-    await Deno.writeTextFile(join(tmpDir, "sub", "child.md"), "---\ntitle: Child\n---\n\nbody");
+    await Deno.writeTextFile(
+      join(tmpDir, "sub", "child.md"),
+      "---\ntitle: Child\n---\n\nbody",
+    );
     await Deno.writeTextFile(join(tmpDir, ".hidden.md"), "hidden");
   });
 
@@ -183,7 +194,9 @@ describe("walkWiki", () => {
 
   it("returns empty for non-existent directory", async () => {
     const found: string[] = [];
-    for await (const { urlPath } of walkWiki("/nonexistent/path")) found.push(urlPath);
+    for await (const { urlPath } of walkWiki("/nonexistent/path")) {
+      found.push(urlPath);
+    }
     assertEquals(found.length, 0);
   });
 });

@@ -1,96 +1,114 @@
 ---
 layout: layout.vto
-description: Contribute to UrsaMU — pre-commit gauntlet, repo layout, and the contributor workflow for v2.6.0.
+description: Contribute to UrsaMU — checks, monorepo layout, workflow.
 ---
 
 # UrsaMU Development
 
-This section covers how to contribute to UrsaMU — fixing bugs, adding commands,
-shipping plugins, or improving the docs. UrsaMU is v2.6.0; the test suite is
-1464 passing across 480 lint-clean files.
+This section covers contributing to UrsaMU: bugs, commands, plugins,
+and docs.
 
-## Pre-Commit Gauntlet
+**Orientation first:** the monorepo is not a playable game. Read the
+[Repo map](./repo-map.md) before you hunt for `src/` at the root
+(there is none).
 
-Every commit must pass these four steps in order — they mirror the CI workflow
-in `.github/workflows/ci.yml`:
+Published pins (see [official plugins](../plugins/official-plugins.md)):
+`@ursamu/mush@1.0.40`, `@ursamu/core@1.0.6`, `@ursamu/cli@0.1.6`.
 
-```bash
-deno check --unstable-kv mod.ts                                       # type check
-deno lint                                                              # lint
-deno test tests/ --allow-all --unstable-kv --no-check                  # unit tests
-deno test tests/security_*.test.ts --allow-all --unstable-kv --no-check # security
-```
+## Pre-commit gauntlet
 
-If any step fails, the commit is not ready. CI will reject it.
-
-## Day-to-Day Commands
+Every commit must pass these four steps in order — they mirror
+`.github/workflows/ci.yml`:
 
 ```bash
-deno task test          # full suite — must stay green
-deno task test:coverage # LCOV at coverage/lcov.info
-deno task start         # run the hub + telnet sidecar
-deno task dev           # dev mode with auto-restart
-deno lint               # must be clean across all 480 files
+deno check --unstable-kv packages/mush/mod.ts packages/core/mod.ts
+deno lint
+deno test tests/ --allow-all --unstable-kv --no-check
+deno test tests/security_*.test.ts --allow-all --unstable-kv --no-check
 ```
 
-## Repo Layout
+If any step fails, the commit is not ready.
+
+## Day-to-day commands
+
+```bash
+deno task test            # engine suite under tests/
+deno task packages:test   # packages/*/tests/
+deno task test:coverage   # LCOV at coverage/lcov.info
+deno task packages:check  # typecheck core + mush
+deno lint
+deno task docs            # docs site → http://localhost:3001/
+deno task boundaries      # core must not import mush
+```
+
+To run a full stack against this checkout, scaffold a **local** game
+(see root README → Work on the engine).
+
+## Monorepo layout (short)
 
 ```
 packages/
-  core/              @ursamu/core — transport, DB, plugin loader, event bus
-  mush/              @ursamu/mush — MUSH world layer (IDBObj, flags, locks, softcode, addCmd)
-src/
-  @types/            TypeScript interfaces (IDBObj, IUrsamuSDK, ICmd, IPlugin, …)
-  commands/          Native addCmd registrations (Deno context, full APIs)
-  plugins/<name>/    Bundled plugins — index.ts + commands.ts + help/ + README.md
-  routes/            Express REST routers (auth, dbObj, scenes, players, config)
-  services/          Core engine (Database, Sandbox, GameClock, Hooks, JWT, …)
-  utils/             Shared helpers (flags, target, locks, formatHandlers, …)
-system/
-  scripts/           Sandbox scripts — one file per command (no Deno APIs)
-  help/              In-game help text
-tests/               Deno test files — always place new tests here
-docs/                Lume static site
-config/              Runtime configuration (config.json, text/)
+  core/          @ursamu/core — transport, DB, plugin loader
+  mush/          @ursamu/mush — world, softcode, addCmd, verbs
+  cli/           create / plugin / update
+  site/          public portal + /play
+  web/           staff console at /admin/
+  <plugin>/      first-party services and game systems
+docs/            Lume markdown source
+tests/           engine-level Deno tests
+system/scripts/  sandbox scripts (no Deno APIs)
+unfinished/      incubator packages and games
+games/           local test games (not templates)
+tools/           check-boundaries.ts and friends
 ```
+
+Full tour with "how do I find X": [Repo map](./repo-map.md).
+Game-project layout (scaffolded games):
+[project layout](../guides/project-layout.md).
 
 ## Packages
 
-The engine is organized as a monorepo with two published packages:
+- **`@ursamu/core`** (`packages/core/`) — transport, database
+  (TypeGraph/PGlite and Deno KV), plugin lifecycle, event bus.
+  No MUSH-specific concepts.
+- **`@ursamu/mush`** (`packages/mush/`) — `IDBObj`, flags, locks,
+  TinyMUX softcode, `addCmd`, full `IUrsamuSDK`. What plugins and
+  game scripts import.
 
-- **`@ursamu/core`** (`packages/core/`) — generic server infrastructure: transport
-  abstraction, database layer (TypeGraph/PGlite and Deno KV adapters), plugin lifecycle, and the event bus. Has no
-  MUSH-specific concepts and can be reused for other game types.
-- **`@ursamu/mush`** (`packages/mush/`) — the MUSH world layer built on top of core:
-  `IDBObj`, flag system, lock evaluation, TinyMUX softcode engine, `addCmd`, and the
-  full `IUrsamuSDK`. This is what plugins and game scripts import.
-
-Package tests live alongside their source:
+Package tests live next to source:
 
 ```
-packages/core/tests/      core infrastructure tests (including security/)
-packages/mush/tests/      MUSH engine tests
+packages/core/tests/
+packages/mush/tests/
+packages/<plugin>/tests/
 ```
 
-## Where Changes Go
+## Where changes go
 
 | Adding | Location |
 |--------|----------|
-| A new core command | `src/commands/<name>.ts`, registered via `addCmd` |
-| A plugin command | `src/plugins/<plugin>/commands.ts`, imported by `index.ts` |
-| A REST endpoint | `src/routes/` (core) or `registerPluginRoute` (plugin) |
-| A sandbox script | `system/scripts/<name>.ts`, ESM `export default` |
-| A new hook event | Extend `GameHookMap` via declaration merging |
-| A custom lockfunc | `registerLockFunc(name, fn)` in plugin `init()` |
-| A format slot | `registerFormatHandler` (TS) or `registerFormatTemplate` (softcode) |
+| Engine verb | `packages/mush/src/verbs/` |
 
-## Sub-Pages
+| Plugin command | `packages/<plugin>/` via `addCmd` at module load |
+| Local game plugin | Game checkout `src/plugins/<name>/` |
+| Core REST endpoint | `packages/mush/src/routes/` |
+| Plugin REST endpoint | `registerPluginRoute` in plugin `init()` |
+| Sandbox script | `system/scripts/<name>.ts` |
+| New hook event | Extend `GameHookMap` (declaration merging) |
+| Custom lockfunc | `registerLockFunc` in plugin `init()` |
+| Format slot | `registerFormatHandler` / softcode template |
+| Docs page | `docs/` (never edit `docs/_site/` by hand) |
 
-- [Testing](./testing.md) — mock SDK, sandbox stubs, DB cleanup, CI integration
-- [Contributing](./contributing.md) — branching, PRs, commit conventions
+## Sub-pages
+
+- [Repo map](./repo-map.md) — directory tour and find-anything
+- [Testing](./testing.md) — mock SDK, package tests, boundaries
+- [Contributing](./contributing.md) — branching, PRs, commits
 
 ## Reference
 
-- Authoritative API surface: `src/@types/UrsamuSDK.ts` and
-  [`docs/llms.md`](../llms.md)
-- Project conventions: `CLAUDE.md` at the repo root
+- API surface: [`docs/llms.md`](../llms.md), [`docs/api/`](../api/)
+- Project conventions for agents: root `CLAUDE.md`
+- Root clone entry:
+  [MAP.md](https://github.com/ursamu/ursamu/blob/main/MAP.md),
+  [CONTRIBUTING.md](https://github.com/ursamu/ursamu/blob/main/CONTRIBUTING.md)

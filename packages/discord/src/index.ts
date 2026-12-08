@@ -1,13 +1,11 @@
 import type { IPlugin } from "@ursamu/mush";
 import { registerPluginRoute } from "@ursamu/mush";
-import { registerHelpDir } from "@ursamu/help/register";import { channelEvents } from "@ursamu/channels";
+import { registerHelpDir } from "@ursamu/help/register";
+import { channelEvents } from "@ursamu/channels";
 import { getBotCredentials } from "./config.ts";
 import { onGameChannelMessage } from "./channel-bridge.ts";
 import { subscribeJobHooks, unsubscribeJobHooks } from "./job-hooks.ts";
-import {
-  subscribeEventHooks,
-  unsubscribeEventHooks,
-} from "./event-hooks.ts";
+import { subscribeEventHooks, unsubscribeEventHooks } from "./event-hooks.ts";
 import {
   subscribePresenceHooks,
   unsubscribePresenceHooks,
@@ -17,7 +15,10 @@ import { handleInteraction } from "./interactions/handler.ts";
 import { registerSlashCommands } from "./register-commands.ts";
 import { startGateway, stopGateway } from "./gateway.ts";
 import setupCommands from "./commands.ts";
-import { subscribeSceneDiscordHooks, unsubscribeSceneDiscordHooks } from "./scene-bridge.ts";
+import {
+  subscribeSceneDiscordHooks,
+  unsubscribeSceneDiscordHooks,
+} from "./scene-bridge.ts";
 
 // ─── channel event handler (game → Discord webhooks) ─────────────────────────
 

@@ -20,10 +20,12 @@ Examples:
   @dolist [lcon(here)]=@pemit ##=You are number #@.
   @dolist/delim | red|green|blue=say Color: ##`,
   exec: async (u: IUrsamuSDK) => {
-    const sw       = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const listExpr = (u.cmd.args[1] ?? "").trim();
-    const action   = (u.cmd.args[2] ?? "").trim();
-    if (!listExpr || !action) return u.send("Usage: @dolist[/delim X] <list>=<action>");
+    const action = (u.cmd.args[2] ?? "").trim();
+    if (!listExpr || !action) {
+      return u.send("Usage: @dolist[/delim X] <list>=<action>");
+    }
 
     let delim = " ";
     if (sw.startsWith("delim")) {
@@ -32,9 +34,9 @@ Examples:
       else return u.send("@dolist: /delim requires exactly one character.");
     }
 
-    const ctx     = { actorId: u.me.id, executorId: u.me.id, socketId: u.socketId };
+    const ctx = { actorId: u.me.id, executorId: u.me.id, socketId: u.socketId };
     const listVal = await runSoftcodeSimple(listExpr, ctx);
-    const items   = delim === " "
+    const items = delim === " "
       ? listVal.trim().split(/\s+/).filter(Boolean)
       : listVal.split(delim);
 

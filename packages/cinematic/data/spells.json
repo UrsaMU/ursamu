@@ -1,0 +1,190 @@
+[
+  {
+    "slug": "bolt-of-apollo",
+    "name": "Bolt of Apollo",
+    "pl": 3,
+    "quick": false,
+    "nature": "harmful",
+    "effect": "Hurls sunlight; Severe harm (2xWill per SL, counts as fire vs vampires). Worked example"
+  },
+  {
+    "slug": "aesculus-divine-favor",
+    "name": "Aesculus's Divine Favor",
+    "pl": 4,
+    "quick": false,
+    "nature": "altruistic",
+    "effect": "Poultice/potion heals injuries 10x faster; speeds brief illness but worsens cancer, infections, chronic ills."
+  },
+  {
+    "slug": "air-become-fist",
+    "name": "Air Become Fist",
+    "pl": 6,
+    "quick": true,
+    "nature": "harmful",
+    "effect": "Invisible punch deals Willpower damage, hurls foes back, shoves cars, shatters mirrors and windows."
+  },
+  {
+    "slug": "bloodstone-vengeance-spell",
+    "name": "Bloodstone Vengeance Spell",
+    "pl": 6,
+    "quick": false,
+    "nature": "harmful",
+    "effect": "Drains victim 1 Constitution per hour until death; reversal cures instantly."
+  },
+  {
+    "slug": "calling-spirit-guides",
+    "name": "Calling Spirit Guides",
+    "pl": 4,
+    "quick": false,
+    "nature": "summoning",
+    "effect": "Summons ghostly Spirit Guides in a graveyard to answer questions; cryptic, immune to coercion."
+  },
+  {
+    "slug": "demonic-transformation",
+    "name": "Demonic Transformation",
+    "pl": 4,
+    "quick": false,
+    "nature": "harmful",
+    "effect": "Enchanted powder transforms the drinker into a real demon; mind turns violent within hours."
+  },
+  {
+    "slug": "energy-barrier",
+    "name": "Energy Barrier",
+    "pl": 7,
+    "quick": true,
+    "nature": "altruistic",
+    "effect": "Invisible barrier blocks foes, weapons, and gas; caster can open gates or dissolve it; lasts hours."
+  },
+  {
+    "slug": "fog-of-protection",
+    "name": "Fog of Protection",
+    "pl": 4,
+    "quick": true,
+    "nature": "altruistic",
+    "effect": "White fog renders 1-2 people touched senseless for a minute, letting the caster slip away."
+  },
+  {
+    "slug": "glamour",
+    "name": "Glamour",
+    "pl": 4,
+    "quick": false,
+    "nature": "altruistic",
+    "effect": "Disguises face, hair, eyes, skin; shifts Attractiveness up to 4. Canceled by water on the face."
+  },
+  {
+    "slug": "hold-person",
+    "name": "Hold Person",
+    "pl": 3,
+    "quick": true,
+    "nature": "harmful",
+    "effect": "Solidifies air around the target, immobilizing them and blocking gestures and most magic."
+  },
+  {
+    "slug": "ignite-fire",
+    "name": "Ignite Fire",
+    "pl": 4,
+    "quick": true,
+    "nature": "harmful",
+    "effect": "Ignites a flammable object within two yards; burning clothes deal 3x Success Levels damage."
+  },
+  {
+    "slug": "lightning-bolt",
+    "name": "Lightning Bolt",
+    "pl": 6,
+    "quick": true,
+    "nature": "harmful",
+    "effect": "Strikes a visible victim with lightning for 5x Willpower damage per Success Level."
+  },
+  {
+    "slug": "magical-ward",
+    "name": "Magical Ward",
+    "pl": 7,
+    "quick": false,
+    "nature": "altruistic",
+    "effect": "Barrier around a yard-wide item that only co-casters can pierce; protects from all harm."
+  },
+  {
+    "slug": "paralysis",
+    "name": "Paralysis",
+    "pl": 2,
+    "quick": false,
+    "nature": "harmful",
+    "effect": "Fully immobilizes a touched target for Turns equal to Success Levels; needs 5 Turns chanting."
+  },
+  {
+    "slug": "the-raising",
+    "name": "The Raising",
+    "pl": 6,
+    "quick": false,
+    "nature": "summoning",
+    "effect": "Restores a dusted vampire to life as human via five sacrificed vampires' ashes on the wind."
+  },
+  {
+    "slug": "ritual-destruction-of-the-living-flame",
+    "name": "Ritual Destruction of the Living Flame",
+    "pl": 3,
+    "quick": false,
+    "nature": "harmful",
+    "effect": "Destroys powerful magical items or demons in a burning cauldron, leaving not even ashes."
+  },
+  {
+    "slug": "scapula-of-protection",
+    "name": "Scapula of Protection",
+    "pl": 3,
+    "quick": false,
+    "nature": "altruistic",
+    "effect": "Worn charm repels most ghosts within one yard for a single night; not thrown objects."
+  },
+  {
+    "slug": "spell-of-blindness",
+    "name": "Spell of Blindness",
+    "pl": 5,
+    "quick": false,
+    "nature": "harmful",
+    "effect": "Blinds the victim via doll ritual until reversed or dispelled."
+  },
+  {
+    "slug": "summon-serpents",
+    "name": "Summon Serpents",
+    "pl": 5,
+    "quick": true,
+    "nature": "summoning",
+    "effect": "Summons enraged poisonous snakes attacking everyone but the caster; damage lingers."
+  },
+  {
+    "slug": "tyrs-warding-hand",
+    "name": "Tyr's Warding Hand",
+    "pl": 4,
+    "quick": true,
+    "nature": "altruistic",
+    "effect": "Raised hand wards off bullets, magic, and melee from the front; none from behind or sides."
+  },
+  {
+    "slug": "vampiric-revivification",
+    "name": "Vampiric Revivification",
+    "pl": 7,
+    "quick": false,
+    "nature": "summoning",
+    "effect": "Soaks a slain vampire's remains in witnesses' blood to form a new body and resurrect it."
+  },
+  {
+    "slug": "weaken",
+    "name": "Weaken",
+    "pl": 4,
+    "quick": true,
+    "nature": "harmful",
+    "effect": "Light bolt weakens a small non-magical object so it falls apart harmlessly on next use."
+  },
+  {
+    "slug": "veil-aura",
+    "name": "Veil Aura",
+    "pl": 3,
+    "quick": false,
+    "nature": "altruistic",
+    "attr": "willpower",
+    "grantsMask": true,
+    "durationPerSl": 1,
+    "effect": "Temporary Mask equal to the casting Success Levels (normally capped at Mask 3) for one hour per Success Level, on the caster or a touched subject. Leaves magical residue; The Sight may detect the concealment without penetrating it.",
+    "source": "supplement Ch.8"
+  }
+]

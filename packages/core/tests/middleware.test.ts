@@ -3,13 +3,13 @@
  */
 import { assertEquals } from "@std/assert";
 import {
+  addHandler,
   addMiddleware,
-  removeMiddleware,
   clearMiddleware,
   getMiddleware,
-  runPipeline,
-  addHandler,
   removeHandler,
+  removeMiddleware,
+  runPipeline,
 } from "../mod.ts";
 import type { ICoreContext } from "../mod.ts";
 

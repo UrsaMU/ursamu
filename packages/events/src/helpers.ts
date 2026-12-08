@@ -30,7 +30,9 @@ export function flagSetFromRaw(raw: unknown): Set<string> {
 }
 
 /** True when the flag set includes any staff role used by this package. */
-export function isStaffFlags(flags: { has(f: string): boolean } | unknown): boolean {
+export function isStaffFlags(
+  flags: { has(f: string): boolean } | unknown,
+): boolean {
   const set = flags && typeof (flags as { has?: unknown }).has === "function"
     ? flags as { has(f: string): boolean }
     : flagSetFromRaw(flags);

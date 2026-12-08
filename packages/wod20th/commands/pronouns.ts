@@ -23,11 +23,14 @@ Examples:
   +help pronouns`,
 
   exec: async (u: IUrsamuSDK) => {
-    const sw  = (u.cmd.args[0] ?? "").toLowerCase().trim();
+    const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
     const arg = u.util.stripSubs(u.cmd.args[1] ?? "").trim();
 
     const char = await findByPlayer(u.me.id);
-    if (!char) { u.send("You have no character on file."); return; }
+    if (!char) {
+      u.send("You have no character on file.");
+      return;
+    }
 
     if (!sw) {
       const p = pronounsFor(char);
@@ -51,20 +54,27 @@ Examples:
     }
 
     if (sw === "set") {
-      if (!arg) { u.send("Usage: +pronouns/set <preset> | <s>/<o>/<p>/<a>"); return; }
+      if (!arg) {
+        u.send("Usage: +pronouns/set <preset> | <s>/<o>/<p>/<a>");
+        return;
+      }
       // Preset path.
       const presetKey = arg.toLowerCase();
       if (PRONOUN_PRESETS[presetKey]) {
         char.pronouns = { ...PRONOUN_PRESETS[presetKey] };
         await saveChar(char);
         const p = char.pronouns;
-        u.send(`%cgPronouns set to ${p.subject}/${p.object}/${p.possessive}/${p.absolute}.%cn`);
+        u.send(
+          `%cgPronouns set to ${p.subject}/${p.object}/${p.possessive}/${p.absolute}.%cn`,
+        );
         return;
       }
       // Custom four-part path.
       const parts = arg.split("/").map((s) => s.trim()).filter(Boolean);
       if (parts.length !== 4) {
-        u.send("Custom pronouns must be exactly 4 parts: <subject>/<object>/<possessive>/<absolute>.");
+        u.send(
+          "Custom pronouns must be exactly 4 parts: <subject>/<object>/<possessive>/<absolute>.",
+        );
         return;
       }
       for (const p of parts) {
@@ -74,10 +84,10 @@ Examples:
         }
       }
       char.pronouns = {
-        subject:    parts[0].toLowerCase(),
-        object:     parts[1].toLowerCase(),
+        subject: parts[0].toLowerCase(),
+        object: parts[1].toLowerCase(),
         possessive: parts[2].toLowerCase(),
-        absolute:   parts[3].toLowerCase(),
+        absolute: parts[3].toLowerCase(),
       };
       await saveChar(char);
       u.send(`%cgPronouns set to ${parts.join("/").toLowerCase()}.%cn`);

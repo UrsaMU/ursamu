@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "werewolf",
+    "name": "Werewolf",
+    "skills": ["notice"],
+    "skillBonus": 1,
+    "note": "+1 to scent tracking.",
+    "source": "supplement Ch.4"
+  },
+  {
+    "slug": "wereleopard",
+    "name": "Wereleopard",
+    "skills": ["acrobatics"],
+    "skillBonus": 1,
+    "note": "+1 to Acrobatics while shifted.",
+    "source": "supplement Ch.4"
+  },
+  {
+    "slug": "wererat",
+    "name": "Wererat",
+    "skills": ["crime", "notice"],
+    "skillBonus": 1,
+    "note": "+1 to urban Crime or Notice.",
+    "source": "supplement Ch.4"
+  },
+  {
+    "slug": "werehyena",
+    "name": "Werehyena",
+    "biteBonus": 2,
+    "note": "+2 bite damage.",
+    "source": "supplement Ch.4"
+  },
+  {
+    "slug": "werelion",
+    "name": "Werelion",
+    "skills": ["influence"],
+    "skillBonus": 1,
+    "note": "+1 to threatening Influence.",
+    "source": "supplement Ch.4"
+  }
+]

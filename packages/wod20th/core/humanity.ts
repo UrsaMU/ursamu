@@ -1,16 +1,16 @@
 // core/humanity.ts -- Path checks & degeneration (V20 simplified).
 
 import type { IWoDChar } from "./types.ts";
-import { rollDice, type IDiceRoll } from "./dice.ts";
+import { type IDiceRoll, rollDice } from "./dice.ts";
 import { isKindred } from "./kindred.ts";
 import {
-  HUMANITY_SINS,
   ALL_PATHS,
   getPath,
+  HUMANITY_SINS,
   pathForChar,
 } from "../splats/vtm/data/paths.ts";
 
-export { HUMANITY_SINS, ALL_PATHS, getPath, pathForChar };
+export { ALL_PATHS, getPath, HUMANITY_SINS, pathForChar };
 
 export function parseSinLevel(raw: string): number | null {
   if (!/^\d+$/.test(raw.trim())) return null;
@@ -74,8 +74,7 @@ export function humanityCheck(
   if (sinLevel >= hum) {
     return {
       ok: true,
-      message:
-        `Sin L${sinLevel} (${sin.label}) is at/above ${path.name} ` +
+      message: `Sin L${sinLevel} (${sin.label}) is at/above ${path.name} ` +
         `${hum} -- no degeneration roll.`,
       humanity: hum,
       sinLevel,
@@ -91,8 +90,7 @@ export function humanityCheck(
     char.humanity = Math.max(0, hum - 1);
     return {
       ok: true,
-      message:
-        `${path.checkVirtue} fails vs L${sinLevel} (${sin.label}). ` +
+      message: `${path.checkVirtue} fails vs L${sinLevel} (${sin.label}). ` +
         `${path.name} ${hum} -> ${char.humanity}.`,
       roll,
       lost: true,
@@ -103,8 +101,7 @@ export function humanityCheck(
   }
   return {
     ok: true,
-    message:
-      `${path.checkVirtue} holds vs L${sinLevel} (${sin.label}). ` +
+    message: `${path.checkVirtue} holds vs L${sinLevel} (${sin.label}). ` +
       `${path.name} remains ${hum}.`,
     roll,
     lost: false,
@@ -147,8 +144,7 @@ export function setPath(
   if (!path) {
     return {
       ok: false,
-      message:
-        `Unknown path "${pathName}". ` +
+      message: `Unknown path "${pathName}". ` +
         `Try: ${ALL_PATHS.map((p) => p.name).join(", ")}.`,
     };
   }

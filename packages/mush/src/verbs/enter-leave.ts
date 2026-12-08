@@ -3,12 +3,9 @@
 // Players default locked (no enter_ok) so bodies are not free-entry rooms.
 
 import { addCmd } from "../commands/addCmd.ts";
-import type { IUrsamuSDK, IDBObj } from "../commands/types.ts";
+import type { IDBObj, IUrsamuSDK } from "../commands/types.ts";
 import { evaluateLock } from "../world/locks.ts";
-import {
-  canEnterObject,
-  isNearbyContainer,
-} from "./container-access.ts";
+import { canEnterObject, isNearbyContainer } from "./container-access.ts";
 
 function display(u: IUrsamuSDK, obj: IDBObj): string {
   return u.util.displayName(obj, u.me);
@@ -101,9 +98,7 @@ export async function enterObject(
       if (!p.flags.has("player") || !p.flags.has("connected")) continue;
       if (p.id === actor.id) continue;
       u.send(
-        oenter
-          ? `${actorName} ${oenter}`
-          : `${actorName} enters ${tName}.`,
+        oenter ? `${actorName} ${oenter}` : `${actorName} enters ${tName}.`,
         p.id,
       );
     }
@@ -186,9 +181,7 @@ export async function leaveObject(u: IUrsamuSDK): Promise<boolean> {
     if (!p.flags.has("player") || !p.flags.has("connected")) continue;
     if (p.id === actor.id) continue;
     u.send(
-      oleave
-        ? `${actorName} ${oleave}`
-        : `${actorName} arrives from ${cName}.`,
+      oleave ? `${actorName} ${oleave}` : `${actorName} arrives from ${cName}.`,
       p.id,
     );
   }

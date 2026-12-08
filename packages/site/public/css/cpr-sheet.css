@@ -1328,11 +1328,7 @@
 }
 
 /* Left menu current — quiet accent bar */
-.site-shell.is-mode-chargen
-  [data-site-left-panels]
-  .site-menu__list
-  li.is-current
-  > a {
+.site-shell.is-mode-chargen [data-site-left-panels] .site-menu__list li.is-current > a {
   color: var(--site-text);
   border-left: 2px solid var(--cpr-accent);
   padding-left: 0.5rem;

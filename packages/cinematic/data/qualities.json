@@ -3,19 +3,69 @@
     "slug": "acute-impaired-sense",
     "name": "Acute/Impaired Sense",
     "kind": "either",
-    "cost": 2
+    "cost": 2,
+    "max": 1
+  },
+  {
+    "slug": "addiction",
+    "name": "Addiction",
+    "kind": "drawback",
+    "cost": 1,
+    "perLevel": true,
+    "desc": "The worse the addiction, the higher its value. The level is the point value.",
+    "source": "base rules"
+  },
+  {
+    "slug": "adversary",
+    "name": "Adversary",
+    "kind": "drawback",
+    "cost": 1,
+    "perLevel": true,
+    "desc": "Someone or something that wants the character destroyed. The more powerful the adversary, the higher its value.",
+    "source": "base rules"
+  },
+  {
+    "slug": "age",
+    "name": "Age",
+    "kind": "quality",
+    "cost": 2,
+    "perLevel": true,
+    "prereq": {
+      "any": [
+        {
+          "q": "adversary"
+        },
+        {
+          "q": "secret"
+        }
+      ]
+    },
+    "desc": "Each level of Age requires a level of either Adversary or Secret, and grants no character points for them.",
+    "source": "base rules"
+  },
+  {
+    "slug": "antisocial-impulses",
+    "name": "Antisocial Impulses",
+    "kind": "drawback",
+    "cost": 1,
+    "perLevel": true,
+    "max": 3,
+    "desc": "Primal urges that get away from you. Like Covetous, the level is the point value.",
+    "source": "base rules"
   },
   {
     "slug": "artist",
     "name": "Artist",
     "kind": "quality",
-    "cost": 2
+    "cost": 2,
+    "max": 1
   },
   {
     "slug": "athlete",
     "name": "Athlete",
     "kind": "quality",
-    "cost": 4
+    "cost": 4,
+    "max": 1
   },
   {
     "slug": "attractiveness",
@@ -25,263 +75,169 @@
     "perLevel": true
   },
   {
+    "slug": "blindsight",
+    "name": "Blindsight",
+    "kind": "quality",
+    "cost": 8,
+    "max": 1
+  },
+  {
     "slug": "brainiac",
     "name": "Brainiac",
     "kind": "quality",
-    "cost": 4
+    "cost": 4,
+    "max": 1
+  },
+  {
+    "slug": "chosen-one",
+    "name": "Chosen One",
+    "kind": "quality",
+    "cost": 16,
+    "prereq": {
+      "any": [
+        {
+          "skill": [
+            "getting-medieval",
+            3
+          ]
+        },
+        {
+          "skill": [
+            "gun-fu",
+            3
+          ]
+        },
+        {
+          "skill": [
+            "kung-fu",
+            3
+          ]
+        }
+      ]
+    },
+    "desc": "The base calls this the Promised One. A combat school of 3 or more is required.",
+    "source": "base rules",
+    "max": 1
   },
   {
     "slug": "clown",
     "name": "Clown",
     "kind": "drawback",
-    "cost": 1
-  },
-  {
-    "slug": "covetous",
-    "name": "Covetous",
-    "kind": "drawback",
     "cost": 1,
-    "max": 3
+    "max": 1
   },
   {
-    "slug": "eidetic-memory",
-    "name": "Eidetic Memory",
+    "slug": "commando",
+    "name": "Commando",
     "kind": "quality",
-    "cost": 1,
-    "max": 2
-  },
-  {
-    "slug": "emotional-problems",
-    "name": "Emotional Problems",
-    "kind": "drawback",
-    "cost": 1,
-    "max": 2
-  },
-  {
-    "slug": "fast-reaction-time",
-    "name": "Fast Reaction Time",
-    "kind": "quality",
-    "cost": 2
-  },
-  {
-    "slug": "good-bad-luck",
-    "name": "Good/Bad Luck",
-    "kind": "either",
-    "cost": 1,
-    "perLevel": true
-  },
-  {
-    "slug": "hard-to-kill",
-    "name": "Hard to Kill",
-    "kind": "quality",
-    "cost": 1,
-    "max": 5,
-    "perLevel": true
-  },
-  {
-    "slug": "hero",
-    "name": "Hero/Big Damn Hero",
-    "kind": "quality",
-    "cost": 1,
-    "max": 3
-  },
-  {
-    "slug": "honorable",
-    "name": "Honorable",
-    "kind": "drawback",
-    "cost": 1,
-    "max": 3
-  },
-  {
-    "slug": "humorless",
-    "name": "Humorless",
-    "kind": "drawback",
-    "cost": 1
-  },
-  {
-    "slug": "love-tragic-love",
-    "name": "Love/Tragic Love",
-    "kind": "drawback",
-    "cost": 2,
-    "max": 4
-  },
-  {
-    "slug": "mental-problems",
-    "name": "Mental Problems",
-    "kind": "drawback",
-    "cost": 1,
-    "max": 3
-  },
-  {
-    "slug": "minority",
-    "name": "Minority",
-    "kind": "drawback",
-    "cost": 1
-  },
-  {
-    "slug": "misfit",
-    "name": "Misfit",
-    "kind": "drawback",
-    "cost": 2
-  },
-  {
-    "slug": "natural-toughness",
-    "name": "Natural Toughness",
-    "kind": "quality",
-    "cost": 2
-  },
-  {
-    "slug": "nerves-of-steel",
-    "name": "Nerves of Steel",
-    "kind": "quality",
-    "cost": 3
-  },
-  {
-    "slug": "outcast",
-    "name": "Outcast",
-    "kind": "drawback",
-    "cost": 2,
-    "max": 5
-  },
-  {
-    "slug": "rank",
-    "name": "Rank",
-    "kind": "either",
-    "cost": 1,
-    "perLevel": true
-  },
-  {
-    "slug": "recurring-nightmares",
-    "name": "Recurring Nightmares",
-    "kind": "drawback",
-    "cost": 1
-  },
-  {
-    "slug": "resistance",
-    "name": "Resistance",
-    "kind": "quality",
-    "cost": 1,
-    "perLevel": true
-  },
-  {
-    "slug": "resources",
-    "name": "Resources",
-    "kind": "either",
-    "cost": 2,
-    "perLevel": true
-  },
-  {
-    "slug": "schmuck",
-    "name": "Schmuck",
-    "kind": "drawback",
-    "cost": 2
-  },
-  {
-    "slug": "situational-awareness",
-    "name": "Situational Awareness",
-    "kind": "quality",
-    "cost": 2
-  },
-  {
-    "slug": "status",
-    "name": "Status",
-    "kind": "either",
-    "cost": 1,
-    "perLevel": true
+    "cost": 4,
+    "max": 1
   },
   {
     "slug": "contacts",
     "name": "Contacts",
     "kind": "quality",
     "cost": 1,
-    "perLevel": true
-  },
-  {
-    "slug": "talentless",
-    "name": "Talentless",
-    "kind": "drawback",
-    "cost": 2
-  },
-  {
-    "slug": "teenager",
-    "name": "Teenager/Youth",
-    "kind": "drawback",
-    "cost": 2
-  },
-  {
-    "slug": "tool-man",
-    "name": "Tool Man",
-    "kind": "quality",
-    "cost": 3
-  },
-  {
-    "slug": "commando",
-    "name": "Commando",
-    "kind": "quality",
-    "cost": 4
+    "perLevel": true,
+    "source": "supplement Ch.1"
   },
   {
     "slug": "cop-detective",
     "name": "Cop/Detective",
     "kind": "quality",
     "cost": 5,
-    "max": 8
+    "levelCosts": [
+      5,
+      8
+    ],
+    "max": 2,
+    "source": "base rules"
+  },
+  {
+    "slug": "covetous",
+    "name": "Covetous",
+    "kind": "drawback",
+    "cost": 1,
+    "max": 3,
+    "perLevel": true
   },
   {
     "slug": "criminal-wise-guy",
     "name": "Criminal/Wise Guy",
     "kind": "quality",
     "cost": 2,
-    "max": 3
+    "levelCosts": [
+      2,
+      3
+    ],
+    "max": 2,
+    "source": "base rules"
+  },
+  {
+    "slug": "demon-half-demon",
+    "name": "Demon/Half Demon",
+    "kind": "quality",
+    "cost": 0,
+    "desc": "A race package with no fixed cost: the point value is the sum of its bonuses and penalties, set by staff.",
+    "source": "base rules",
+    "max": 1
   },
   {
     "slug": "demon-hunter",
     "name": "Demon Hunter",
     "kind": "quality",
-    "cost": 4
-  },
-  {
-    "slug": "nosy-reporter",
-    "name": "Nosy Reporter",
-    "kind": "quality",
-    "cost": 5
-  },
-  {
-    "slug": "chosen-one",
-    "name": "Chosen One",
-    "kind": "quality",
-    "cost": 16
-  },
-  {
-    "slug": "robot",
-    "name": "Robot",
-    "kind": "quality",
-    "cost": 5
-  },
-  {
-    "slug": "totem-warrior",
-    "name": "Totem Warrior",
-    "kind": "quality",
-    "cost": 12
-  },
-  {
-    "slug": "age",
-    "name": "Age",
-    "kind": "quality",
-    "cost": 2,
-    "perLevel": true
-  },
-  {
-    "slug": "blindsight",
-    "name": "Blindsight",
-    "kind": "quality",
-    "cost": 8
+    "cost": 4,
+    "max": 1
   },
   {
     "slug": "demonic-tutor",
     "name": "Demonic Tutor",
     "kind": "drawback",
-    "cost": 2
+    "cost": 2,
+    "max": 1
+  },
+  {
+    "slug": "dependent",
+    "name": "Dependent",
+    "kind": "drawback",
+    "cost": 1,
+    "levelCosts": [
+      2,
+      3
+    ],
+    "max": 2,
+    "desc": "A relative or close one the villains can use against you. One dependent is worth two points, more than one is worth three.",
+    "source": "base rules"
+  },
+  {
+    "slug": "eidetic-memory",
+    "name": "Eidetic Memory",
+    "kind": "quality",
+    "cost": 1,
+    "max": 2,
+    "levelCosts": [
+      1,
+      2
+    ]
+  },
+  {
+    "slug": "emotional-influence",
+    "name": "Emotional Influence",
+    "kind": "quality",
+    "cost": 1,
+    "levelCosts": [
+      2
+    ],
+    "desc": "Affect those around you emotionally; the target resists with a Willpower (doubled) roll. Two points for the basic power, then an extra point per level of penalty.",
+    "source": "base rules"
+  },
+  {
+    "slug": "emotional-problems",
+    "name": "Emotional Problems",
+    "kind": "drawback",
+    "cost": 1,
+    "max": 2,
+    "perLevel": true
   },
   {
     "slug": "enchanted-item",
@@ -298,17 +254,79 @@
     "perLevel": true
   },
   {
+    "slug": "enhanced-reduced",
+    "name": "Enhanced/Reduced Attributes",
+    "kind": "either",
+    "cost": 1,
+    "perLevel": true,
+    "desc": "Each level adds a point of Attribute bonus, or takes one away.",
+    "source": "base rules"
+  },
+  {
+    "slug": "fast-reaction-time",
+    "name": "Fast Reaction Time",
+    "kind": "quality",
+    "cost": 2,
+    "max": 1
+  },
+  {
+    "slug": "good-bad-luck",
+    "name": "Good/Bad Luck",
+    "kind": "either",
+    "cost": 1,
+    "perLevel": true
+  },
+  {
+    "slug": "hard-to-kill",
+    "name": "Hard to Kill",
+    "kind": "quality",
+    "cost": 1,
+    "perLevel": true,
+    "max": 5,
+    "source": "supplement Ch.3"
+  },
+  {
+    "slug": "hero",
+    "name": "Hero/Big Damn Hero",
+    "kind": "quality",
+    "cost": 1,
+    "perLevel": true,
+    "max": 3
+  },
+  {
+    "slug": "honorable",
+    "name": "Honorable",
+    "kind": "drawback",
+    "cost": 1,
+    "max": 3,
+    "perLevel": true
+  },
+  {
+    "slug": "humorless",
+    "name": "Humorless",
+    "kind": "drawback",
+    "cost": 1,
+    "max": 1
+  },
+  {
     "slug": "hypnosis",
     "name": "Hypnosis",
     "kind": "quality",
     "cost": 5,
-    "max": 20
+    "levelCosts": [
+      5,
+      10,
+      20
+    ],
+    "max": 3,
+    "source": "base rules"
   },
   {
     "slug": "immortal",
     "name": "Immortal",
     "kind": "quality",
-    "cost": 0
+    "cost": 0,
+    "max": 1
   },
   {
     "slug": "increased-life-points",
@@ -321,33 +339,79 @@
     "slug": "invisible",
     "name": "Invisible",
     "kind": "quality",
-    "cost": 20
+    "cost": 20,
+    "max": 1
   },
   {
     "slug": "iron-mind",
     "name": "Iron Mind",
     "kind": "quality",
-    "cost": 3
+    "cost": 3,
+    "source": "supplement Ch.8",
+    "max": 1
   },
   {
     "slug": "limited-use",
     "name": "Limited Use",
     "kind": "drawback",
     "cost": 1,
-    "max": 2
+    "max": 2,
+    "levelCosts": [
+      1,
+      2
+    ]
+  },
+  {
+    "slug": "love-tragic-love",
+    "name": "Love/Tragic Love",
+    "kind": "drawback",
+    "cost": 2,
+    "max": 2,
+    "levelCosts": [
+      2,
+      4
+    ]
   },
   {
     "slug": "magic-magnet",
     "name": "Magic Magnet",
     "kind": "drawback",
-    "cost": 2
+    "cost": 2,
+    "max": 1
   },
   {
     "slug": "magical-family",
     "name": "Magical Family",
     "kind": "either",
     "cost": 0,
-    "max": 2
+    "levelCosts": [
+      0,
+      2
+    ],
+    "max": 2,
+    "source": "base rules"
+  },
+  {
+    "slug": "mental-problems",
+    "name": "Mental Problems",
+    "kind": "drawback",
+    "cost": 1,
+    "max": 3,
+    "perLevel": true
+  },
+  {
+    "slug": "minority",
+    "name": "Minority",
+    "kind": "drawback",
+    "cost": 1,
+    "max": 1
+  },
+  {
+    "slug": "misfit",
+    "name": "Misfit",
+    "kind": "drawback",
+    "cost": 2,
+    "max": 1
   },
   {
     "slug": "natural-armor",
@@ -357,23 +421,88 @@
     "perLevel": true
   },
   {
+    "slug": "natural-toughness",
+    "name": "Natural Toughness",
+    "kind": "quality",
+    "cost": 2,
+    "max": 1
+  },
+  {
     "slug": "natural-weapon",
     "name": "Natural Weapon",
     "kind": "quality",
     "cost": 1,
-    "max": 8
+    "max": 8,
+    "perLevel": true
+  },
+  {
+    "slug": "nerves-of-steel",
+    "name": "Nerves of Steel",
+    "kind": "quality",
+    "cost": 3,
+    "max": 1
+  },
+  {
+    "slug": "nosy-reporter",
+    "name": "Nosy Reporter",
+    "kind": "quality",
+    "cost": 5,
+    "max": 1
+  },
+  {
+    "slug": "obligation",
+    "name": "Obligation",
+    "kind": "drawback",
+    "cost": 1,
+    "perLevel": true,
+    "desc": "A duty that must be followed. The stricter the duty, the higher its value.",
+    "source": "base rules"
+  },
+  {
+    "slug": "occult-investigator",
+    "name": "Occult Investigator",
+    "kind": "quality",
+    "cost": 4,
+    "desc": "Studies the things people were not meant to know. The base summary table lists 5 points; its own entry says 4.",
+    "source": "base rules",
+    "max": 1
+  },
+  {
+    "slug": "occult-library",
+    "name": "Occult Library",
+    "kind": "quality",
+    "cost": 1,
+    "perLevel": true,
+    "desc": "Access to the tomes the mystic arts need. The larger the library, the more it costs.",
+    "source": "base rules"
+  },
+  {
+    "slug": "outcast",
+    "name": "Outcast",
+    "kind": "drawback",
+    "cost": 2,
+    "levelCosts": [
+      2,
+      5
+    ],
+    "max": 2,
+    "source": "base rules"
+  },
+  {
+    "slug": "physical-disability",
+    "name": "Physical Disability",
+    "kind": "drawback",
+    "cost": 1,
+    "perLevel": true,
+    "desc": "A lasting impairment of the body. The more limiting, the higher its value.",
+    "source": "base rules"
   },
   {
     "slug": "psychic-visions",
     "name": "Psychic Visions",
     "kind": "either",
-    "cost": 0
-  },
-  {
-    "slug": "psychometry",
-    "name": "Psychometry",
-    "kind": "quality",
-    "cost": 4
+    "cost": 0,
+    "max": 1
   },
   {
     "slug": "pyrokinesis",
@@ -383,73 +512,215 @@
     "perLevel": true
   },
   {
+    "slug": "rank",
+    "name": "Rank",
+    "kind": "either",
+    "cost": 1,
+    "perLevel": true
+  },
+  {
+    "slug": "recurring-nightmares",
+    "name": "Recurring Nightmares",
+    "kind": "drawback",
+    "cost": 1,
+    "max": 1
+  },
+  {
+    "slug": "reduced-damage",
+    "name": "Reduced Damage",
+    "kind": "quality",
+    "cost": 1,
+    "levelCosts": [
+      1,
+      5,
+      10
+    ],
+    "max": 3,
+    "desc": "Resist a damage type: half, divided by five, or divided by ten. Put the damage type in the note. Costs shown are for one type; a specific attack costs 3/10/20 and everything costs 5/25/50.",
+    "source": "base rules"
+  },
+  {
     "slug": "regeneration",
     "name": "Regeneration",
     "kind": "quality",
     "cost": 1,
-    "max": 6
+    "levelCosts": [
+      1,
+      3,
+      6
+    ],
+    "max": 3,
+    "desc": "Heals your Constitution in Life Points: per hour (1), per minute (3), per Turn (6).",
+    "source": "supplement Ch.3"
   },
   {
-    "slug": "sorcery",
-    "name": "Sorcery",
+    "slug": "resistance",
+    "name": "Resistance",
     "kind": "quality",
-    "cost": 5,
+    "cost": 1,
+    "perLevel": true,
+    "source": "supplement Ch.2"
+  },
+  {
+    "slug": "resources",
+    "name": "Resources",
+    "kind": "either",
+    "cost": 2,
     "perLevel": true
   },
   {
-    "slug": "spirit-medium",
-    "name": "Spirit Medium",
+    "slug": "revenant",
+    "name": "Revenant",
     "kind": "quality",
-    "cost": 2
+    "cost": 17,
+    "max": 1
+  },
+  {
+    "slug": "robot",
+    "name": "Robot",
+    "kind": "quality",
+    "cost": 5,
+    "max": 1
+  },
+  {
+    "slug": "schmuck",
+    "name": "Schmuck",
+    "kind": "drawback",
+    "cost": 2,
+    "max": 1
+  },
+  {
+    "slug": "secret",
+    "name": "Secret",
+    "kind": "drawback",
+    "cost": 1,
+    "perLevel": true,
+    "desc": "A dangerous hidden fact. The more damaging it would be if known, the higher its value.",
+    "source": "base rules"
+  },
+  {
+    "slug": "situational-awareness",
+    "name": "Situational Awareness",
+    "kind": "quality",
+    "cost": 2,
+    "max": 1
+  },
+  {
+    "slug": "status",
+    "name": "Status",
+    "kind": "either",
+    "cost": 1,
+    "perLevel": true,
+    "source": "supplement Ch.1"
+  },
+  {
+    "slug": "supernatural-attack",
+    "name": "Supernatural Attack",
+    "kind": "quality",
+    "cost": 1,
+    "perLevel": true,
+    "desc": "An attack that does not depend on Strength, such as fire or acid. The more damage it does and the further it reaches, the more it costs.",
+    "source": "base rules"
   },
   {
     "slug": "supernatural-form",
     "name": "Supernatural Form",
     "kind": "drawback",
     "cost": 1,
-    "max": 2
+    "max": 2,
+    "levelCosts": [
+      1,
+      2
+    ]
   },
   {
-    "slug": "telekinesis",
-    "name": "Telekinesis",
+    "slug": "talentless",
+    "name": "Talentless",
+    "kind": "drawback",
+    "cost": 2,
+    "max": 1
+  },
+  {
+    "slug": "teenager",
+    "name": "Teenager/Youth",
+    "kind": "drawback",
+    "cost": 2,
+    "max": 1
+  },
+  {
+    "slug": "tool-man",
+    "name": "Tool Man",
     "kind": "quality",
     "cost": 3,
-    "perLevel": true
+    "max": 1
   },
   {
-    "slug": "telepathy",
-    "name": "Telepathy",
+    "slug": "totem-warrior",
+    "name": "Totem Warrior",
     "kind": "quality",
-    "cost": 5
+    "cost": 12,
+    "max": 1
   },
   {
     "slug": "uncontrollable-power",
     "name": "Uncontrollable Power",
     "kind": "drawback",
-    "cost": 5
+    "cost": 5,
+    "max": 1
   },
   {
     "slug": "unique-kill",
     "name": "Unique Kill",
     "kind": "quality",
-    "cost": 5
-  },
-  {
-    "slug": "revenant",
-    "name": "Revenant",
-    "kind": "quality",
-    "cost": 17
+    "cost": 5,
+    "max": 1
   },
   {
     "slug": "vampire",
     "name": "Vampire",
     "kind": "quality",
-    "cost": 12
+    "cost": 12,
+    "associated": [
+      "blood-sense",
+      "gaze",
+      "voice",
+      "deep-mesmerism",
+      "animal-to-call",
+      "dream-walker",
+      "psychic-feeding"
+    ],
+    "source": "supplement Ch.3",
+    "max": 1
+  },
+  {
+    "slug": "vulnerability",
+    "name": "Vulnerability",
+    "kind": "drawback",
+    "cost": 1,
+    "perLevel": true,
+    "max": 5,
+    "desc": "An Achilles heel. Put the weakness in the note. Level 2 doubles the damage it does, level 3 multiplies it by five; all vulnerabilities together are worth at most five points.",
+    "source": "base rules"
   },
   {
     "slug": "werewolf",
     "name": "Werewolf",
     "kind": "quality",
-    "cost": 10
+    "cost": 10,
+    "associated": [
+      "pack-bond",
+      "quiet-beast"
+    ],
+    "source": "supplement Ch.4",
+    "max": 1
+  },
+  {
+    "slug": "zombie",
+    "name": "Zombie",
+    "kind": "quality",
+    "cost": 0,
+    "desc": "A race package with no fixed cost. Attributes vary with the spell that raised it; the value is set by staff.",
+    "source": "base rules",
+    "max": 1
   }
 ]

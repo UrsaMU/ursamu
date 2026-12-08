@@ -13,8 +13,10 @@ export interface UnlockTier {
   hireDiscount?: number;
 }
 
-export const UNLOCKS: Record<string, UnlockTier[]> =
-  unlocksJson as Record<string, UnlockTier[]>;
+export const UNLOCKS: Record<string, UnlockTier[]> = unlocksJson as Record<
+  string,
+  UnlockTier[]
+>;
 
 export function tiersFor(faction: string): UnlockTier[] {
   return UNLOCKS[faction.toLowerCase()] ?? [];

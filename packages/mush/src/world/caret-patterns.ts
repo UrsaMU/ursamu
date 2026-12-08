@@ -21,17 +21,17 @@ import type { IDBOBJ } from "./types.ts";
 import { matchGlob } from "./dollar-patterns.ts";
 
 export interface CaretMatch {
-  obj:       IDBOBJ;
-  attrName:  string;
+  obj: IDBOBJ;
+  attrName: string;
   attrValue: string;
-  captures:  string[];
+  captures: string[];
 }
 
 type CaretExecutorFn = (
   attrValue: string,
-  actorId:   string,
-  socketId:  string,
-  captures:  string[],
+  actorId: string,
+  socketId: string,
+  captures: string[],
 ) => Promise<void>;
 
 let _caretExecutor: CaretExecutorFn | null = null;
@@ -76,10 +76,9 @@ export async function findCaretMatches(
     cur: IDBOBJ,
     visited: Set<string>,
   ) => {
-    const attrs =
-      (cur.data?.attributes as
-        | Array<{ name: string; value: string }>
-        | undefined) ?? [];
+    const attrs = (cur.data?.attributes as
+      | Array<{ name: string; value: string }>
+      | undefined) ?? [];
     for (const attr of attrs) {
       if (!attr.name.startsWith("^")) continue;
       const slashIdx = attr.name.indexOf("/", 1);
@@ -143,7 +142,13 @@ export async function fireCaretPatterns(
   dbojs: CaretDb,
   masterRoomId?: string,
 ): Promise<void> {
-  const matches = await findCaretMatches(roomId, text, speakerId, dbojs, masterRoomId);
+  const matches = await findCaretMatches(
+    roomId,
+    text,
+    speakerId,
+    dbojs,
+    masterRoomId,
+  );
   if (matches.length === 0) return;
 
   if (!_caretExecutor) {

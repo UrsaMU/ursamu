@@ -2,7 +2,11 @@
  * Tests: resolveFacedown — CPR Core p.131 reputation facedown.
  */
 import { assertEquals } from "jsr:@std/assert@1";
-import { resolveFacedown, facedownTotal, isImpressedBy } from "../engine/combat.ts";
+import {
+  facedownTotal,
+  isImpressedBy,
+  resolveFacedown,
+} from "../engine/combat.ts";
 
 Deno.test("facedown: higher total wins", () => {
   const rolls = [5, 3]; // attacker rolls 5, defender rolls 3
@@ -64,13 +68,28 @@ Deno.test("facedown: negative reputation hurts attacker", () => {
 
 Deno.test("isImpressedBy: matches active condition by actor id", () => {
   const future = Date.now() + 60_000;
-  assertEquals(isImpressedBy({ impressedBy: { actorId: "abc", expiresAt: future } }, "abc"), true);
-  assertEquals(isImpressedBy({ impressedBy: { actorId: "abc", expiresAt: future } }, "xyz"), false);
+  assertEquals(
+    isImpressedBy(
+      { impressedBy: { actorId: "abc", expiresAt: future } },
+      "abc",
+    ),
+    true,
+  );
+  assertEquals(
+    isImpressedBy(
+      { impressedBy: { actorId: "abc", expiresAt: future } },
+      "xyz",
+    ),
+    false,
+  );
 });
 
 Deno.test("isImpressedBy: expired conditions don't apply", () => {
   const past = Date.now() - 1000;
-  assertEquals(isImpressedBy({ impressedBy: { actorId: "abc", expiresAt: past } }, "abc"), false);
+  assertEquals(
+    isImpressedBy({ impressedBy: { actorId: "abc", expiresAt: past } }, "abc"),
+    false,
+  );
 });
 
 Deno.test("isImpressedBy: null/undefined impressedBy returns false", () => {

@@ -11,14 +11,14 @@
 
 import type { IWoDChar } from "./types.ts";
 import {
+  type AdvanceableRank,
+  type Auspice,
   highestEligibleRank,
   meetsRank,
   normaliseAuspice,
   RENOWN_THRESHOLDS,
-  thresholdFor,
-  type AdvanceableRank,
-  type Auspice,
   type RenownReq,
+  thresholdFor,
 } from "./renownThresholds.ts";
 
 export const RANK_NAMES = ["", "Cliath", "Fostern", "Adren", "Athro", "Elder"];
@@ -60,7 +60,11 @@ function isPositiveInt(n: number): boolean {
 function combinedPerm(char: IWoDChar): RenownReq {
   const p = ensureRenown(char);
   const t = ensureRenownTemp(char);
-  return { glory: p.glory + t.glory, honor: p.honor + t.honor, wisdom: p.wisdom + t.wisdom };
+  return {
+    glory: p.glory + t.glory,
+    honor: p.honor + t.honor,
+    wisdom: p.wisdom + t.wisdom,
+  };
 }
 
 // -- Public API ------------------------------------------------------------
@@ -120,7 +124,11 @@ export function nextRankRequirement(char: IWoDChar): RankRequirement {
   if (!aus) {
     return { rank: rank + 1, needed: { glory: 0, honor: 0, wisdom: 0 }, have };
   }
-  return { rank: rank + 1, needed: thresholdFor(aus, (rank + 1) as AdvanceableRank), have };
+  return {
+    rank: rank + 1,
+    needed: thresholdFor(aus, (rank + 1) as AdvanceableRank),
+    have,
+  };
 }
 
 /**
@@ -151,8 +159,8 @@ export function maybeAdvanceRank(
   // Fold all temp into permanent (single-rank step).
   const perm = ensureRenown(char);
   const temp = ensureRenownTemp(char);
-  perm.glory  += temp.glory;
-  perm.honor  += temp.honor;
+  perm.glory += temp.glory;
+  perm.honor += temp.honor;
   perm.wisdom += temp.wisdom;
   temp.glory = 0;
   temp.honor = 0;
@@ -163,10 +171,10 @@ export function maybeAdvanceRank(
 
 // Re-exports so callers (commands/renown.ts, tests) can reach the chart.
 export {
-  RENOWN_THRESHOLDS,
   highestEligibleRank,
   meetsRank,
   normaliseAuspice,
+  RENOWN_THRESHOLDS,
   thresholdFor,
 };
 export type { AdvanceableRank, Auspice, RenownReq };

@@ -16,8 +16,6 @@ const PKG = fromFileUrl(new URL("..", import.meta.url));
 // hold ellipsis; gate what this plugin actively ships for +help).
 const ROOTS = [
   "help",
-  "core/helpIndex.ts",
-  "commands/help.ts",
   "core/kindred.ts",
   "core/disciplineUse.ts",
   "core/humanity.ts",

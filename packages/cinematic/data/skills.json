@@ -5,7 +5,11 @@
   { "slug": "crime", "name": "Crime", "attr": "dexterity" },
   { "slug": "doctor", "name": "Doctor", "attr": "intelligence" },
   { "slug": "driving", "name": "Driving", "attr": "dexterity" },
-  { "slug": "getting-medieval", "name": "Getting Medieval", "attr": "dexterity" },
+  {
+    "slug": "getting-medieval",
+    "name": "Getting Medieval",
+    "attr": "dexterity"
+  },
   { "slug": "gun-fu", "name": "Gun Fu", "attr": "dexterity" },
   { "slug": "influence", "name": "Influence", "attr": "intelligence" },
   { "slug": "knowledge", "name": "Knowledge", "attr": "intelligence" },

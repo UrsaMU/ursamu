@@ -10,15 +10,9 @@
 
 import { ensureDir } from "@std/fs";
 import { join } from "@std/path";
-import {
-  fetchAndValidate,
-  MIME_TO_EXT,
-} from "../verbs/avatar-fetch.ts";
+import { fetchAndValidate, MIME_TO_EXT } from "../verbs/avatar-fetch.ts";
 import type { IUrsamuSDK } from "../commands/types.ts";
-import {
-  downsampleIfNeeded,
-  TARGET_SAVE_BYTES,
-} from "./downsample.ts";
+import { downsampleIfNeeded, TARGET_SAVE_BYTES } from "./downsample.ts";
 
 export { TARGET_SAVE_BYTES } from "./downsample.ts";
 
@@ -119,8 +113,7 @@ export function validateImageBytes(
   if (bytes.length > MAX_IMAGE_BYTES) {
     return {
       ok: false,
-      error:
-        "Image must be 8 MB or smaller " +
+      error: "Image must be 8 MB or smaller " +
         "(over 2 MB is downsampled on save).",
     };
   }
@@ -216,9 +209,7 @@ export async function resolveObjectImageUrl(
   const bare = bareObjId(id);
   if (!bare) return null;
 
-  const rev = data?.imageRev != null
-    ? String(data.imageRev)
-    : "";
+  const rev = data?.imageRev != null ? String(data.imageRev) : "";
   const bust = rev ? `?v=${encodeURIComponent(rev)}` : "";
 
   // Prefer stored URL when remote or file still exists

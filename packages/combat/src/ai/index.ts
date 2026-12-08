@@ -3,8 +3,8 @@
 import type { Encounter, Participant } from "../types.ts";
 import type { CombatActorView } from "../ports.ts";
 import {
-  AI_STRATEGY_ERRORS,
   AI_STRATEGIES,
+  AI_STRATEGY_ERRORS,
   aiStrategyKeys,
   getAiStrategy,
   listAiStrategies,
@@ -38,8 +38,8 @@ export interface AiDecision {
 export type ArchetypeFn = (ctx: EvalCtx) => AiDecision;
 
 export {
-  AI_STRATEGY_ERRORS,
   AI_STRATEGIES,
+  AI_STRATEGY_ERRORS,
   aiStrategyKeys,
   evaluateStrategy,
   getAiStrategy,

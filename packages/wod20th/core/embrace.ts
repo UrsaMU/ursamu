@@ -73,8 +73,7 @@ export function embraceMortal(
 
   return {
     ok: true,
-    message:
-      `Embraced as ${childe.clan} neonate, generation ${gen}. ` +
+    message: `Embraced as ${childe.clan} neonate, generation ${gen}. ` +
       `Blood ${pools.bloodMax}/${pools.bloodPerTurn} per turn.`,
   };
 }
@@ -109,8 +108,7 @@ export function makeGhoul(
   };
   return {
     ok: true,
-    message:
-      `Ghouled under ${domitor.id}. Blood pool 2; bond 1+ to domitor. ` +
+    message: `Ghouled under ${domitor.id}. Blood pool 2; bond 1+ to domitor. ` +
       `Feed vitae monthly (+embrace/vitae) or face withdrawal.`,
   };
 }

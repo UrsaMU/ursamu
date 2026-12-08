@@ -36,9 +36,15 @@ function wrapText(text: string, width: number): string[] {
   const lines: string[] = [];
   let cur = "";
   for (const w of words) {
-    if (!cur.length) { cur = w; continue; }
+    if (!cur.length) {
+      cur = w;
+      continue;
+    }
     if (visibleLen(cur) + 1 + visibleLen(w) <= width) cur += " " + w;
-    else { lines.push(cur); cur = w; }
+    else {
+      lines.push(cur);
+      cur = w;
+    }
   }
   if (cur.length) lines.push(cur);
   return lines;
@@ -66,7 +72,10 @@ function composeTopography(nb: NeighborhoodSample): string {
   const c = nb.centre.biome;
   const self = pickPhrase(c.phrases.self, 0) || `${c.name} dominates the area.`;
   const dirs: Array<["N" | "S" | "E" | "W", string]> = [
-    ["N", "north"], ["E", "east"], ["S", "south"], ["W", "west"],
+    ["N", "north"],
+    ["E", "east"],
+    ["S", "south"],
+    ["W", "west"],
   ];
   const seen = new Set<string>([c.id]);
   const frags: string[] = [];
@@ -75,7 +84,11 @@ function composeTopography(nb: NeighborhoodSample): string {
     if (seen.has(b.id)) continue;
     seen.add(b.id);
     const ph = pickPhrase(b.phrases.adjacent ?? b.phrases.self, frags.length);
-    if (ph) frags.push(`To the ${label}, ${ph.charAt(0).toLowerCase()}${ph.slice(1)}`);
+    if (ph) {
+      frags.push(
+        `To the ${label}, ${ph.charAt(0).toLowerCase()}${ph.slice(1)}`,
+      );
+    }
     if (frags.length >= 2) break;
   }
   return [self, ...frags].join(" ");
@@ -103,9 +116,8 @@ function buildMinimapLines(
   visibility: VisibilityMask | undefined,
 ): string[] {
   return tiles.map((row) => {
-    const cells = row.map((t) =>
-      `${renderTileGlyph(t, centre, visibility)} `
-    ).join("");
+    const cells = row.map((t) => `${renderTileGlyph(t, centre, visibility)} `)
+      .join("");
     return " " + cells.replace(/ $/, "");
   });
 }
@@ -156,7 +168,9 @@ function buildContacts(entities: EntityMarker[]): string[] {
     const fac = e.faction ? ` (${safeText(e.faction)})` : "";
     const status = e.status ? ` ${safeText(e.status)}` : " are present.";
     const name = safeText(e.name);
-    rows.push(n > 1 ? `  ${n}x ${name}${fac}${status}` : `  ${name}${fac}${status}`);
+    rows.push(
+      n > 1 ? `  ${n}x ${name}${fac}${status}` : `  ${name}${fac}${status}`,
+    );
   }
   return rows.length ? rows : ["  No contacts on sensors."];
 }
@@ -167,9 +181,7 @@ function buildAdjacent(adj: RenderInput["adjacency"]): string {
 }
 
 function truncate(line: string): string {
-  return visibleLen(line) > VIEWPORT_COLS
-    ? line.slice(0, VIEWPORT_COLS)
-    : line;
+  return visibleLen(line) > VIEWPORT_COLS ? line.slice(0, VIEWPORT_COLS) : line;
 }
 
 export function renderMap(input: RenderInput): string {

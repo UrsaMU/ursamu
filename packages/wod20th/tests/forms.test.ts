@@ -1,13 +1,13 @@
 // tests/forms.test.ts -- Unit tests for WtA form-shifting mechanics.
-import { assertEquals, assert } from "jsr:@std/assert";
+import { assert, assertEquals } from "jsr:@std/assert";
 import { describe, it } from "jsr:@std/testing/bdd";
 
 import {
+  applyFormModifiers,
+  defaultFormForBreed,
+  FORM_ATTRS,
   FORM_LIST,
   FORM_MODIFIERS,
-  FORM_ATTRS,
-  defaultFormForBreed,
-  applyFormModifiers,
   shiftTo,
 } from "../core/forms.ts";
 import type { IWoDChar } from "../core/types.ts";
@@ -67,11 +67,16 @@ describe("FORM_MODIFIERS table", () => {
 });
 
 describe("defaultFormForBreed", () => {
-  it("homid -> homid", () => assertEquals(defaultFormForBreed("homid"), "homid"));
-  it("lupus -> lupus", () => assertEquals(defaultFormForBreed("lupus"), "lupus"));
-  it("metis -> crinos", () => assertEquals(defaultFormForBreed("metis"), "crinos"));
-  it("unknown -> homid fallback", () => assertEquals(defaultFormForBreed("blorp"), "homid"));
-  it("undefined -> homid fallback", () => assertEquals(defaultFormForBreed(undefined), "homid"));
+  it("homid -> homid", () =>
+    assertEquals(defaultFormForBreed("homid"), "homid"));
+  it("lupus -> lupus", () =>
+    assertEquals(defaultFormForBreed("lupus"), "lupus"));
+  it("metis -> crinos", () =>
+    assertEquals(defaultFormForBreed("metis"), "crinos"));
+  it("unknown -> homid fallback", () =>
+    assertEquals(defaultFormForBreed("blorp"), "homid"));
+  it("undefined -> homid fallback", () =>
+    assertEquals(defaultFormForBreed(undefined), "homid"));
 });
 
 describe("applyFormModifiers", () => {
@@ -79,11 +84,17 @@ describe("applyFormModifiers", () => {
     const c = baseChar({
       breed: "homid",
       currentForm: "homid",
-      attributes: { Strength: 2, Dexterity: 2, Stamina: 2, Manipulation: 2, Appearance: 2 },
+      attributes: {
+        Strength: 2,
+        Dexterity: 2,
+        Stamina: 2,
+        Manipulation: 2,
+        Appearance: 2,
+      },
     });
     const out = applyFormModifiers(c);
     // Permanent storage = extras above base 1; attributes-with-base = 1+stored.
-    assertEquals(out.Strength,  3);
+    assertEquals(out.Strength, 3);
     assertEquals(out.Dexterity, 3);
     assertEquals(out.Appearance, 3);
   });
@@ -95,9 +106,9 @@ describe("applyFormModifiers", () => {
       attributes: { Strength: 2, Manipulation: 2, Appearance: 3 },
     });
     const out = applyFormModifiers(c);
-    assertEquals(out.Strength, 7);       // 1+2 +4
-    assertEquals(out.Manipulation, 1);   // 1+2 -3 = 0 -> clamp 1
-    assertEquals(out.Appearance, 0);     // forced zero in war/wolf
+    assertEquals(out.Strength, 7); // 1+2 +4
+    assertEquals(out.Manipulation, 1); // 1+2 -3 = 0 -> clamp 1
+    assertEquals(out.Appearance, 0); // forced zero in war/wolf
   });
 
   it("clamps high values at 10", () => {
@@ -122,7 +133,11 @@ describe("applyFormModifiers", () => {
 
   it("does not mutate the source", () => {
     const attrs = { Strength: 2 };
-    const c = baseChar({ breed: "homid", currentForm: "crinos", attributes: attrs });
+    const c = baseChar({
+      breed: "homid",
+      currentForm: "crinos",
+      attributes: attrs,
+    });
     applyFormModifiers(c);
     assertEquals(attrs.Strength, 2);
   });

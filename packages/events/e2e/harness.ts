@@ -19,10 +19,12 @@ let startedByUs = false;
 
 export function hasPlaywright(): boolean {
   const home = Deno.env.get("HOME") || "";
-  for (const p of [
-    home + "/Library/Caches/ms-playwright",
-    home + "/.cache/ms-playwright",
-  ]) {
+  for (
+    const p of [
+      home + "/Library/Caches/ms-playwright",
+      home + "/.cache/ms-playwright",
+    ]
+  ) {
     try {
       Deno.statSync(p);
       return true;
@@ -61,7 +63,10 @@ export async function ensureGame(): Promise<void> {
   console.log("[e2e] starting games/events-local …");
   // Reset DB for clean first-user superuser
   const reset = new Deno.Command("bash", {
-    args: ["-lc", "rm -rf data/typegraph.db data/ursamu.db && mkdir -p data logs run"],
+    args: [
+      "-lc",
+      "rm -rf data/typegraph.db data/ursamu.db && mkdir -p data logs run",
+    ],
     cwd: GAME_ROOT,
     stdout: "piped",
     stderr: "piped",

@@ -3,8 +3,8 @@
  */
 import { assertEquals, assertStringIncludes } from "@std/assert";
 import { describe, it } from "@std/testing/bdd";
-import { mockU, mockPlayer } from "./helpers/mockU.ts";
-import { handleRoll, handleReroll } from "../commands/chargen-steps.ts";
+import { mockPlayer, mockU } from "./helpers/mockU.ts";
+import { handleReroll, handleRoll } from "../commands/chargen-steps.ts";
 import type { ICPRCharacter } from "../db/schemas.ts";
 
 function makeCpr(overrides: Partial<ICPRCharacter> = {}): ICPRCharacter {
@@ -14,7 +14,19 @@ function makeCpr(overrides: Partial<ICPRCharacter> = {}): ICPRCharacter {
     chargenMethod: "complete",
     role: "solo",
     lifepath: {},
-    stats: { int: 5, ref: 5, dex: 5, tech: 5, cool: 5, will: 5, luck: 5, move: 5, body: 5, emp: 6, empBase: 6 },
+    stats: {
+      int: 5,
+      ref: 5,
+      dex: 5,
+      tech: 5,
+      cool: 5,
+      will: 5,
+      luck: 5,
+      move: 5,
+      body: 5,
+      emp: 6,
+      empBase: 6,
+    },
     hp: { max: 15, current: 15 },
     swThreshold: 8,
     deathSave: 5,
@@ -34,13 +46,19 @@ describe("handleRoll — lifepath_friends bundle", () => {
     const cpr = makeCpr({ chargenStage: "lifepath_friends" });
     const u = mockU({ args: ["", ""] });
     await handleRoll(u, cpr, "");
-    const dbCall = u._dbCalls.find((c) => (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.friends"] !== undefined);
+    const dbCall = u._dbCalls.find((c) =>
+      (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.friends"] !==
+        undefined
+    );
     assertEquals(dbCall?.[1], "$set", "must use $set");
     const patch = dbCall?.[2] as Record<string, unknown>;
     assertEquals(typeof patch["state.cpr.lifepath._friendCount"], "number");
     const friends = patch["state.cpr.lifepath.friends"] as unknown[];
     assertEquals(Array.isArray(friends), true);
-    assertEquals(friends.length, patch["state.cpr.lifepath._friendCount"] as number);
+    assertEquals(
+      friends.length,
+      patch["state.cpr.lifepath._friendCount"] as number,
+    );
   });
 
   it("sends a message showing FRIENDS count and footer", async () => {
@@ -54,7 +72,10 @@ describe("handleRoll — lifepath_friends bundle", () => {
   it("always replaces — second /roll gives a fresh set, not an append", async () => {
     const cpr = makeCpr({
       chargenStage: "lifepath_friends",
-      lifepath: { friends: ["A former lover.", "Like a parent to you."], _friendCount: 2 },
+      lifepath: {
+        friends: ["A former lover.", "Like a parent to you."],
+        _friendCount: 2,
+      },
     });
     const u = mockU({ args: ["", ""] });
     await handleRoll(u, cpr, "");
@@ -88,10 +109,17 @@ describe("handleRoll — lifepath_enemies bundle", () => {
     const cpr = makeCpr({ chargenStage: "lifepath_enemies" });
     const u = mockU({ args: ["", ""] });
     await handleRoll(u, cpr, "");
-    const dbCall = u._dbCalls.find((c) => (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.enemies"] !== undefined);
+    const dbCall = u._dbCalls.find((c) =>
+      (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.enemies"] !==
+        undefined
+    );
     assertEquals(dbCall?.[1], "$set");
     const patch = dbCall?.[2] as Record<string, unknown>;
-    assertEquals(typeof patch["state.cpr.lifepath._enemyCount"], "number", "_enemyCount is a number");
+    assertEquals(
+      typeof patch["state.cpr.lifepath._enemyCount"],
+      "number",
+      "_enemyCount is a number",
+    );
     assertEquals(Array.isArray(patch["state.cpr.lifepath.enemies"]), true);
   });
 
@@ -103,7 +131,12 @@ describe("handleRoll — lifepath_enemies bundle", () => {
   });
 
   it("always replaces — re-rolling wipes prior enemies, not appends", async () => {
-    const priorEnemies = [{ description: "Ex-friend", causeOfEnmity: "old", whatTheyHave: "knife", numPeople: 1 }];
+    const priorEnemies = [{
+      description: "Ex-friend",
+      causeOfEnmity: "old",
+      whatTheyHave: "knife",
+      numPeople: 1,
+    }];
     const cpr = makeCpr({
       chargenStage: "lifepath_enemies",
       lifepath: { enemies: priorEnemies, _enemyCount: 0 },
@@ -130,7 +163,10 @@ describe("handleRoll — lifepath_enemies bundle", () => {
       const u = mockU({ args: ["", ""] });
       await handleRoll(u, cpr, "");
       const patch = u._dbCalls[0]?.[2] as Record<string, unknown>;
-      const enemies = patch["state.cpr.lifepath.enemies"] as Record<string, unknown>[];
+      const enemies = patch["state.cpr.lifepath.enemies"] as Record<
+        string,
+        unknown
+      >[];
       if (enemies.length > 0) {
         const e = enemies[0];
         assertEquals(typeof e.description, "string");
@@ -153,7 +189,10 @@ describe("handleReroll", () => {
     });
     const u = mockU({ args: ["", ""] });
     await handleReroll(u, cpr, "friends");
-    const dbCall = u._dbCalls.find((c) => (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.friends"] !== undefined);
+    const dbCall = u._dbCalls.find((c) =>
+      (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.friends"] !==
+        undefined
+    );
     assertEquals(dbCall?.[1], "$set");
   });
 
@@ -164,7 +203,10 @@ describe("handleReroll", () => {
     });
     const u = mockU({ args: ["", ""] });
     await handleReroll(u, cpr, "enemies");
-    const dbCall = u._dbCalls.find((c) => (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.enemies"] !== undefined);
+    const dbCall = u._dbCalls.find((c) =>
+      (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.enemies"] !==
+        undefined
+    );
     assertEquals(dbCall?.[1], "$set");
   });
 
@@ -177,10 +219,15 @@ describe("handleReroll", () => {
   });
 
   it("rejects outside chargen", async () => {
-    const cpr = makeCpr({ chargenStage: "complete" as ICPRCharacter["chargenStage"] });
+    const cpr = makeCpr({
+      chargenStage: "complete" as ICPRCharacter["chargenStage"],
+    });
     const u = mockU({ args: ["", ""] });
     await handleReroll(u, cpr, "friends");
-    assertStringIncludes(u._sent.join("\n"), "only available during character generation");
+    assertStringIncludes(
+      u._sent.join("\n"),
+      "only available during character generation",
+    );
     assertEquals(u._dbCalls.length, 0);
   });
 
@@ -189,7 +236,10 @@ describe("handleReroll", () => {
     const u = mockU({ args: ["", ""] });
     // Pass color codes as arg — should strip and still resolve to enemies stage
     await handleReroll(u, cpr, "%chenemies%cn");
-    const dbCall = u._dbCalls.find((c) => (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.enemies"] !== undefined);
+    const dbCall = u._dbCalls.find((c) =>
+      (c[2] as Record<string, unknown>)?.["state.cpr.lifepath.enemies"] !==
+        undefined
+    );
     assertEquals(dbCall?.[1], "$set");
   });
 });
@@ -205,7 +255,11 @@ describe("friends/enemies bundle invariants", () => {
       const patch = u._dbCalls[0]?.[2] as Record<string, unknown>;
       const friends = patch["state.cpr.lifepath.friends"] as unknown[];
       const count = patch["state.cpr.lifepath._friendCount"] as number;
-      assertEquals(friends.length, count, `trial ${trial}: length must equal count`);
+      assertEquals(
+        friends.length,
+        count,
+        `trial ${trial}: length must equal count`,
+      );
     }
   });
 
@@ -217,7 +271,11 @@ describe("friends/enemies bundle invariants", () => {
       const patch = u._dbCalls[0]?.[2] as Record<string, unknown>;
       const enemies = patch["state.cpr.lifepath.enemies"] as unknown[];
       assertEquals(Array.isArray(enemies), true);
-      assertEquals(enemies.length >= 0 && enemies.length <= 3, true, `trial ${trial}: count 0-3`);
+      assertEquals(
+        enemies.length >= 0 && enemies.length <= 3,
+        true,
+        `trial ${trial}: count 0-3`,
+      );
     }
   });
 
@@ -228,8 +286,12 @@ describe("friends/enemies bundle invariants", () => {
       await handleRoll(u, cpr, "");
       const patch = u._dbCalls[0]?.[2] as Record<string, unknown>;
       const enemies = patch["state.cpr.lifepath.enemies"] as unknown[];
-      const count   = patch["state.cpr.lifepath._enemyCount"] as number;
-      assertEquals(enemies.length, count, `trial ${trial}: length must equal stored count`);
+      const count = patch["state.cpr.lifepath._enemyCount"] as number;
+      assertEquals(
+        enemies.length,
+        count,
+        `trial ${trial}: length must equal stored count`,
+      );
     }
   });
 });

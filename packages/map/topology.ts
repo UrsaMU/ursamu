@@ -78,7 +78,9 @@ function resolveBiome(
   biomes: BiomeDefinition[],
 ): BiomeDefinition {
   for (const cell of matrix) {
-    if (inRange(elevation, cell.elevation) && inRange(moisture, cell.moisture)) {
+    if (
+      inRange(elevation, cell.elevation) && inRange(moisture, cell.moisture)
+    ) {
       const found = biomes.find((b) => b.id === cell.biome);
       if (found) return found;
     }
@@ -96,9 +98,18 @@ export function createTopologyEngine(config: MapConfig): TopologyEngine {
   const moistureNoise = makeNoise(config.noise.moisture.seed);
 
   const sample = (coord: Coord): TopologySample => {
-    const elevation = sampleField(elevationNoise, config.noise.elevation, coord);
+    const elevation = sampleField(
+      elevationNoise,
+      config.noise.elevation,
+      coord,
+    );
     const moisture = sampleField(moistureNoise, config.noise.moisture, coord);
-    const biome = resolveBiome(elevation, moisture, config.matrix, config.biomes);
+    const biome = resolveBiome(
+      elevation,
+      moisture,
+      config.matrix,
+      config.biomes,
+    );
     return { coord, elevation, moisture, biome };
   };
 

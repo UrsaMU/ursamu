@@ -5,7 +5,7 @@
 
 import { addCmd } from "@ursamu/ursamu";
 import type { IUrsamuSDK } from "@ursamu/ursamu";
-import { isArmor, getEqMeta } from "../core/eq.ts";
+import { getEqMeta, isArmor } from "../core/eq.ts";
 import { poseRoom } from "../core/poseRoom.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -28,7 +28,10 @@ function findInContents(holder: any, q: string): any | undefined {
 }
 
 // deno-lint-ignore no-explicit-any
-async function resolveCarriedItem(u: IUrsamuSDK, arg: string): Promise<any | undefined> {
+async function resolveCarriedItem(
+  u: IUrsamuSDK,
+  arg: string,
+): Promise<any | undefined> {
   const found = findInContents(u.me, arg);
   if (found) return found;
   // Fall back to ambient resolution (will be rejected if not in contents).
@@ -53,24 +56,39 @@ SEE ALSO: +help remove, +help wield, +help eq`,
 
   exec: async (u: IUrsamuSDK) => {
     const arg = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-    if (!arg) { u.send("Usage: +wear <item>"); return; }
+    if (!arg) {
+      u.send("Usage: +wear <item>");
+      return;
+    }
 
     const item = await resolveCarriedItem(u, arg);
-    if (!item) { u.send(`You aren't carrying anything called "${arg}".`); return; }
+    if (!item) {
+      u.send(`You aren't carrying anything called "${arg}".`);
+      return;
+    }
 
     const carried = Array.isArray(u.me.contents) && u.me.contents.some(
       // deno-lint-ignore no-explicit-any
       (c: any) => c?.id === item.id,
     );
-    if (!carried) { u.send("You can only wear what you are carrying."); return; }
+    if (!carried) {
+      u.send("You can only wear what you are carrying.");
+      return;
+    }
 
-    if (!isArmor(item)) { u.send("That isn't armor or a shield."); return; }
-    if (getEqMeta(item).worn) { u.send("You are already wearing that."); return; }
+    if (!isArmor(item)) {
+      u.send("That isn't armor or a shield.");
+      return;
+    }
+    if (getEqMeta(item).worn) {
+      u.send("You are already wearing that.");
+      return;
+    }
 
     await u.db.modify(item.id, "$set", { "state.worn": true });
 
     const itemName = u.util.displayName(item, u.me);
-    const meName   = u.util.displayName(u.me, u.me);
+    const meName = u.util.displayName(u.me, u.me);
     u.send(`You don the ${itemName}.`);
     poseRoom(u, `${meName} dons ${itemName}.`);
   },
@@ -93,18 +111,30 @@ SEE ALSO: +help wear, +help sheathe, +help eq`,
 
   exec: async (u: IUrsamuSDK) => {
     const arg = u.util.stripSubs(u.cmd.args[0] ?? "").trim();
-    if (!arg) { u.send("Usage: +remove <item>"); return; }
+    if (!arg) {
+      u.send("Usage: +remove <item>");
+      return;
+    }
 
     const item = await resolveCarriedItem(u, arg);
-    if (!item) { u.send(`You aren't carrying anything called "${arg}".`); return; }
+    if (!item) {
+      u.send(`You aren't carrying anything called "${arg}".`);
+      return;
+    }
 
-    if (!isArmor(item)) { u.send("That isn't armor or a shield."); return; }
-    if (!getEqMeta(item).worn) { u.send("You aren't wearing that."); return; }
+    if (!isArmor(item)) {
+      u.send("That isn't armor or a shield.");
+      return;
+    }
+    if (!getEqMeta(item).worn) {
+      u.send("You aren't wearing that.");
+      return;
+    }
 
     await u.db.modify(item.id, "$unset", { "state.worn": "" });
 
     const itemName = u.util.displayName(item, u.me);
-    const meName   = u.util.displayName(u.me, u.me);
+    const meName = u.util.displayName(u.me, u.me);
     u.send(`You take off the ${itemName}.`);
     poseRoom(u, `${meName} takes off ${itemName}.`);
   },

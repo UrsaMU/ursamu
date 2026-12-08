@@ -10,14 +10,20 @@ import {
   splitPenalty,
 } from "../core/actions.ts";
 import { resolveAttack } from "../core/combat.ts";
-import { evaluateRoll, type IDiceRoll, DEFAULT_DIFFICULTY } from "../core/dice.ts";
+import {
+  DEFAULT_DIFFICULTY,
+  evaluateRoll,
+  type IDiceRoll,
+} from "../core/dice.ts";
 import type { IWoDChar } from "../core/types.ts";
 
 function makeChar(over: Partial<IWoDChar> = {}): IWoDChar {
   return {
     id: "c-" + Math.random().toString(36).slice(2, 8),
     playerId: "p1",
-    splat: "wta", status: "approved", chargenStep: 6,
+    splat: "wta",
+    status: "approved",
+    chargenStep: 6,
     concept: "Test",
     attributePriority: ["physical", "social", "mental"],
     attributes: { Strength: 2, Dexterity: 2, Stamina: 2 },
@@ -27,17 +33,25 @@ function makeChar(over: Partial<IWoDChar> = {}): IWoDChar {
     abilitySpecialties: {},
     backgrounds: {},
     willpower: 4,
-    freebiesRemaining: 0, freebiesLog: [],
-    xpTotal: 0, xpSpent: 0,
-    notes: [], staffNotes: "", statLog: [],
-    createdAt: 0, updatedAt: 0,
+    freebiesRemaining: 0,
+    freebiesLog: [],
+    xpTotal: 0,
+    xpSpent: 0,
+    notes: [],
+    staffNotes: "",
+    statLog: [],
+    createdAt: 0,
+    updatedAt: 0,
     ...over,
   };
 }
 
-function scriptedRoller(scripts: number[][]): (pool: number, diff?: number) => IDiceRoll {
+function scriptedRoller(
+  scripts: number[][],
+): (pool: number, diff?: number) => IDiceRoll {
   let i = 0;
-  return (_p: number, diff = DEFAULT_DIFFICULTY) => evaluateRoll(scripts[i++] ?? [], diff, false);
+  return (_p: number, diff = DEFAULT_DIFFICULTY) =>
+    evaluateRoll(scripts[i++] ?? [], diff, false);
 }
 
 describe("splitPenalty", () => {

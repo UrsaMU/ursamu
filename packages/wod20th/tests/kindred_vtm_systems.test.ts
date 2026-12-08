@@ -1,15 +1,15 @@
 // tests/kindred_vtm_systems.test.ts -- buff, stake, humanity, feed, bond, embrace.
 import { assert, assertEquals } from "@std/assert";
 import { bloodBuffAttr, clearBloodBuff } from "../core/bloodBuff.ts";
-import { applyStake, pullStake, isStaked } from "../core/stake.ts";
+import { applyStake, isStaked, pullStake } from "../core/stake.ts";
 import { humanityCheck, setHumanity } from "../core/humanity.ts";
 import { feedFromHerd, feedFromVessel } from "../core/feed.ts";
-import { deepenBond, bondLevel, weakenBond } from "../core/bond.ts";
+import { bondLevel, deepenBond, weakenBond } from "../core/bond.ts";
 import { embraceMortal, makeGhoul } from "../core/embrace.ts";
 import {
+  applyBeastOutcome,
   hungerFrenzyCheck,
   kindredBlockMessage,
-  applyBeastOutcome,
 } from "../core/kindred.ts";
 import { effectiveAttr } from "../core/attributes.ts";
 import { initTrack } from "../core/health.ts";

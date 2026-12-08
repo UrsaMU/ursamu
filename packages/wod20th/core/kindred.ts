@@ -1,22 +1,19 @@
 // core/kindred.ts -- VtM Kindred loop helpers (pure).
 // Blood heal, feeding, torpor, Beast frenzy / Rötschreck resists.
 
-import type { IWoDChar, DamageMark } from "./types.ts";
-import { healDamage, getTrack } from "./health.ts";
+import type { DamageMark, IWoDChar } from "./types.ts";
+import { getTrack, healDamage } from "./health.ts";
 import { isIncapacitated } from "./wounds.ts";
-import { rollDice, type IDiceRoll } from "./dice.ts";
+import { type IDiceRoll, rollDice } from "./dice.ts";
 import {
-  enterFrenzy,
   clearFrenzy,
-  isFrenzied,
+  enterFrenzy,
   type FrenzyState,
+  isFrenzied,
 } from "./frenzy.ts";
-import { spendPool, regainPool, bloodPerTurnLimit } from "./pools.ts";
+import { bloodPerTurnLimit, regainPool, spendPool } from "./pools.ts";
 import { isStaked } from "./stake.ts";
-import {
-  frenzyDiffBonus,
-  applyGangrelFrenzyScar,
-} from "./clanWeakness.ts";
+import { applyGangrelFrenzyScar, frenzyDiffBonus } from "./clanWeakness.ts";
 
 export interface IBeastTrigger {
   difficulty: number;
@@ -83,9 +80,7 @@ export function kindredBlockMessage(
     return `%crYou cannot ${actionLabel} while in torpor.%cn`;
   }
   if (isFrenzied(char)) {
-    const w = char.frenzyState === "fox"
-      ? "Rötschreck"
-      : "frenzy";
+    const w = char.frenzyState === "fox" ? "Rötschreck" : "frenzy";
     return `%crYou cannot ${actionLabel} while in ${w}.%cn`;
   }
   return null;
@@ -162,8 +157,7 @@ export function bloodHeal(
   if (need < 1) {
     return {
       ok: false,
-      message:
-        "No bashing or lethal to heal. Agg: +blood/heal/agg",
+      message: "No bashing or lethal to heal. Agg: +blood/heal/agg",
     };
   }
 
@@ -192,17 +186,15 @@ export function bloodHeal(
     char.bloodPool = spend.remaining;
   }
 
-  const typeHealed: "B" | "L" | "mixed" =
-    healedB > 0 && healedL > 0
-      ? "mixed"
-      : healedL > 0
-      ? "L"
-      : "B";
+  const typeHealed: "B" | "L" | "mixed" = healedB > 0 && healedL > 0
+    ? "mixed"
+    : healedL > 0
+    ? "L"
+    : "B";
 
   return {
     ok: true,
-    message:
-      `Healed ${healed} box${healed === 1 ? "" : "es"} ` +
+    message: `Healed ${healed} box${healed === 1 ? "" : "es"} ` +
       `(${typeHealed}) for ${used} Blood. ` +
       `(${char.bloodPool}/${char.bloodMax})`,
     healed,
@@ -245,8 +237,7 @@ export function bloodHealAgg(
   if (cur < cost) {
     return {
       ok: false,
-      message:
-        `Need ${cost} Blood to heal aggravated ` +
+      message: `Need ${cost} Blood to heal aggravated ` +
         `(have ${cur}/${max}).`,
     };
   }
@@ -254,8 +245,7 @@ export function bloodHealAgg(
   const healed = healDamage(char, "A", want);
   return {
     ok: true,
-    message:
-      `Healed ${healed} aggravated for ${cost} Blood. ` +
+    message: `Healed ${healed} aggravated for ${cost} Blood. ` +
       `(${char.bloodPool}/${max})`,
     healed,
     bloodLeft: char.bloodPool,
@@ -321,9 +311,7 @@ export function resistBeast(
   const trigger: IBeastTrigger = {
     difficulty: Math.min(10, diff),
     label: base.label +
-      (diff > base.difficulty
-        ? ` (+${diff - base.difficulty} clan)`
-        : ""),
+      (diff > base.difficulty ? ` (+${diff - base.difficulty} clan)` : ""),
   };
   // Paths with Instinct may use it for frenzy resists.
   let poolName = kind === "frenzy" ? "Self-Control" : "Courage";
@@ -374,4 +362,4 @@ export function applyBeastOutcome(
   return next;
 }
 
-export { clearFrenzy, isFrenzied, enterFrenzy };
+export { clearFrenzy, enterFrenzy, isFrenzied };
