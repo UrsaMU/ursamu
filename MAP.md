@@ -65,7 +65,7 @@ There is **no** root `src/` or root `mod.ts`. Engine code lives under
 
 ### Game systems
 
-`wod20th`, `dnd`, `cyberpunk`, `cinematic`.
+`wod20th`, `dnd`, `cyberpunk`.
 `sw5e` is data/WIP (no full package manifest yet).
 
 ### Package shape

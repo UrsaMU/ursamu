@@ -97,7 +97,11 @@ export function registerMushRoutes(authenticate: Authenticator): void {
   );
 
   // Channels (public list; history is auth-gated inside the handler)
-  registerRoute("GET", "/api/v1/channels", (req) => channelsHandler(req));
+  registerRoute(
+    "GET",
+    "/api/v1/channels",
+    async (req) => channelsHandler(req, await authenticate(req)),
+  );
 
   // The remaining routes all require authentication; use registerFallback to
   // catch any path not matched by the static routes above, authenticate, and
@@ -119,7 +123,7 @@ export function registerMushRoutes(authenticate: Authenticator): void {
     if (chanHistMatch) {
       const userId = await authenticate(req);
       if (!userId) return new Response("Unauthorized", { status: 401 });
-      return channelHistoryHandler(req, chanHistMatch[1]);
+      return channelHistoryHandler(req, chanHistMatch[1], userId);
     }
 
     // /api/v1/me
@@ -302,7 +306,7 @@ export async function handleRequest(
   }
 
   if (path === "/api/v1/channels" && method === "GET") {
-    return channelsHandler(req);
+    return channelsHandler(req, await _authenticate(req));
   }
 
   const chanHistMatch = path.match(/^\/api\/v1\/channels\/([^/]+)\/history$/);
@@ -314,7 +318,7 @@ export async function handleRequest(
         headers: { "Content-Type": "application/json" },
       });
     }
-    return channelHistoryHandler(req, chanHistMatch[1]);
+    return channelHistoryHandler(req, chanHistMatch[1], userId);
   }
 
   if (path === "/api/v1/flags" && method === "GET") return flagsHandler(req);

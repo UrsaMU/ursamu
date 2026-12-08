@@ -84,7 +84,6 @@ TTRPG systems and genre plugins.
 | Package | Version | Description |
 |---------|---------|-------------|
 | [`@ursamu/wod20th`](https://jsr.io/@ursamu/wod20th) | 1.1.1 | World of Darkness 20th — VtM, WtA, Mortal, Kinfolk templates. |
-| [`@ursamu/cinematic-plugin`](https://jsr.io/@ursamu/cinematic-plugin) | 1.0.0 | Cinematic Unisystem — chargen, D10 rolls, Drama Points, gear. |
 | [`@ursamu/dnd-plugin`](https://jsr.io/@ursamu/dnd-plugin) | 1.0.0 | D&D 5e system (checkout / monorepo). |
 | [`@ursamu/cyberpunk-plugin`](https://jsr.io/@ursamu/cyberpunk-plugin) | 1.0.0 | Cyberpunk RED system (checkout / monorepo). |
 | [`@ursamu/ai-gm`](https://jsr.io/@ursamu/ai-gm) | 0.2.3 | Agentic GM (monorepo-only). |

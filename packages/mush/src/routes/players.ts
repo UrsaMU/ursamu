@@ -8,7 +8,8 @@
  *   GET /api/v1/channels/:id/history        — channel message history (auth required)
  */
 
-import { chanHistory, chans, dbojs, Obj } from "../world/dbobjs.ts";
+import { chanHistory, chans, dbojs, hydrate, Obj } from "../world/dbobjs.ts";
+import { evaluateLock } from "../world/locks.ts";
 import { stripAnsi } from "../softcode/stdlib/helpers.ts";
 import { monikerToHtml } from "../render/moniker-html.ts";
 import { resolveAvatarUrl } from "./avatar-url.ts";
@@ -130,16 +131,56 @@ export async function onlinePlayersHandler(_req: Request): Promise<Response> {
 
 // ── GET /api/v1/channels ──────────────────────────────────────────────────────
 
-export async function channelsHandler(_req: Request): Promise<Response> {
+type CallerObj = NonNullable<Awaited<ReturnType<typeof Obj.get>>>;
+
+function isStaffCaller(caller: CallerObj | null): boolean {
+  if (!caller) return false;
+  return hasFlag(caller.dbobj.flags, "wizard", "admin", "superuser") ||
+    caller.dbref === "#1";
+}
+
+async function canAccessChannel(
+  chanLock: string,
+  caller: CallerObj | null,
+  isStaff: boolean,
+): Promise<boolean> {
+  if (!chanLock) return true;
+  if (isStaff) return true;
+  if (!caller) return false;
+  try {
+    const actor = hydrate({
+      ...caller.dbobj,
+      flags: `${caller.dbobj.flags} connected`,
+    });
+    return await evaluateLock(chanLock, actor, actor);
+  } catch {
+    return false;
+  }
+}
+
+export async function channelsHandler(
+  _req: Request,
+  userId: string | null = null,
+): Promise<Response> {
+  const caller = userId ? await Obj.get(userId) : null;
+  const isStaff = isStaffCaller(caller);
   const channels = await chans.all();
-  const list = channels.map((c) => ({
-    id: c.id,
-    name: c.name,
-    alias: (c as Record<string, unknown>).alias || null,
-    header: (c as Record<string, unknown>).header || null,
-    lock: (c as Record<string, unknown>).lock || null,
-    logHistory: (c as Record<string, unknown>).logHistory ?? false,
-  }));
+  const list: Array<Record<string, unknown>> = [];
+
+  for (const c of channels) {
+    const rec = c as Record<string, unknown>;
+    const chanLock = String(rec.lock ?? "").trim();
+    if (!(await canAccessChannel(chanLock, caller, isStaff))) continue;
+    const item: Record<string, unknown> = {
+      id: c.id,
+      name: c.name,
+      alias: rec.alias || null,
+      header: rec.header || null,
+      logHistory: rec.logHistory ?? false,
+    };
+    if (isStaff) item.lock = rec.lock || null;
+    list.push(item);
+  }
 
   return new Response(JSON.stringify(list), {
     status: 200,
@@ -152,13 +193,35 @@ export async function channelsHandler(_req: Request): Promise<Response> {
 export async function channelHistoryHandler(
   req: Request,
   channelId: string,
+  userId?: string,
 ): Promise<Response> {
+  if (!userId) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
   const chan = await chans.queryOne({ id: channelId });
   if (!chan) {
     return new Response(JSON.stringify({ error: "Channel not found." }), {
       status: 404,
       headers: { "Content-Type": "application/json" },
     });
+  }
+  const chanLock = String((chan as Record<string, unknown>).lock ?? "").trim();
+  if (chanLock) {
+    const caller = await Obj.get(userId);
+    const allowed = await canAccessChannel(
+      chanLock,
+      caller ?? null,
+      isStaffCaller(caller ?? null),
+    );
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
   }
   if (!(chan as Record<string, unknown>).logHistory) {
     return new Response(
