@@ -168,7 +168,7 @@ Deno.test("softcode: priority — plugin handler runs when no attr set", { ...OP
 Deno.test("softcode: priority — built-in default when no attr, no handler", { ...OPTS, ...SLOW }, async () => {
   await seed();
   const out = await runLook();
-  assertStringIncludes(out, "%cyLFI Room(#" + ROOM + "r)%cn");
+  assertStringIncludes(out, "%chLFI Room(#" + ROOM + "r)%cn");
   await cleanup();
   await DBO.close();
 });
