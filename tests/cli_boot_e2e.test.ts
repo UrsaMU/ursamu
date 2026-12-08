@@ -91,30 +91,6 @@ async function waitForTcp(
   }
 }
 
-/** Drain whatever the server has already sent (banner). */
-async function drain(conn: Deno.Conn, budgetMs: number): Promise<string> {
-  const dec = new TextDecoder();
-  let buf = "";
-  const start = Date.now();
-  const tmp = new Uint8Array(4096);
-  while (Date.now() - start < budgetMs) {
-    const remaining = budgetMs - (Date.now() - start);
-    const n = await Promise.race([
-      conn.read(tmp),
-      new Promise<null>((r) =>
-        setTimeout(() => r(null), Math.min(remaining, 500))
-      ),
-    ]);
-    if (n === null) {
-      if (buf.length > 0) break; // idle gap: banner fully drained
-      continue;
-    }
-    if (n === 0) break; // EOF
-    buf += dec.decode(tmp.subarray(0, n));
-  }
-  return buf;
-}
-
 /** Read from telnet until every marker appears or the timeout hits. */
 async function readUntil(
   conn: Deno.Conn,
@@ -130,17 +106,21 @@ async function readUntil(
     const remaining = timeoutMs - (Date.now() - start);
     if (remaining <= 0) {
       throw new Error(
-        `telnet: never saw ${JSON.stringify(missing())}`,
+        `telnet: never saw ${JSON.stringify(missing())} (got: ${JSON.stringify(buf)})`,
       );
     }
+    let timer: number | undefined;
     const n = await Promise.race([
       conn.read(tmp),
-      new Promise<null>((r) => setTimeout(() => r(null), remaining)),
+      new Promise<null>((r) => {
+        timer = setTimeout(() => r(null), remaining);
+      }),
     ]);
+    if (timer !== undefined) clearTimeout(timer);
     if (n === null) {
       if (Date.now() - start >= timeoutMs) {
         throw new Error(
-          `telnet: timed out waiting for ${JSON.stringify(missing())}`,
+          `telnet: timed out waiting for ${JSON.stringify(missing())} (got: ${JSON.stringify(buf)})`,
         );
       }
       break; // EOF before timeout
@@ -151,7 +131,7 @@ async function readUntil(
   const stillMissing = missing();
   if (stillMissing.length > 0) {
     throw new Error(
-      `telnet: connection closed, missing ${JSON.stringify(stillMissing)}`,
+      `telnet: connection closed, missing ${JSON.stringify(stillMissing)} (got: ${JSON.stringify(buf)})`,
     );
   }
   return buf;
@@ -210,7 +190,8 @@ Deno.test(
           port: telnetPort,
         });
         try {
-          await drain(conn, 5_000);
+          // Wait for the welcome banner so the WS bridge is ready before writing.
+          await readUntil(conn, ["create"], TELNET_TIMEOUT_MS);
           const enc = new TextEncoder();
           await conn.write(enc.encode("create e2eboot e2epass1\n"));
           const resp = await readUntil(
