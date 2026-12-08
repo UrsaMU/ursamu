@@ -780,17 +780,17 @@ export function markdownToAnsi(md: string, width = 78): string {
 const _defaultHeader: LayoutFn = (string = "", filler = "=", width = 78) => {
   const rule = filler.repeat(width);
   if (!string) return rule;
-  return `${rule}\n${center(`%cy${string}%cn`, width)}\n${rule}`;
+  return `${rule}\n${center(`%ch${string}%cn`, width)}\n${rule}`;
 };
 const _defaultDivider: LayoutFn = (string = "", filler = "-", width = 78) => {
   const rule = filler.repeat(width);
   if (!string) return rule;
-  return `\n%cy${string}%cn\n${rule}`;
+  return `\n%ch${string}%cn\n${rule}`;
 };
 const _defaultFooter: LayoutFn = (string = "", filler = "=", width = 78) => {
   const rule = filler.repeat(width);
   if (!string) return rule;
-  return `${rule}\n${center(`%cy${string}%cn`, width)}\n${rule}`;
+  return `${rule}\n${center(`%ch${string}%cn`, width)}\n${rule}`;
 };
 
 const _headerStack: LayoutFn[] = [_defaultHeader];
