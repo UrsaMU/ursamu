@@ -63,12 +63,20 @@ async function withTempDir(
   }
 }
 
-/** Ask the OS for a free port, then release it for the server. */
-function freePort(): number {
-  const l = Deno.listen({ port: 0 });
-  const port = (l.addr as Deno.NetAddr).port;
-  l.close();
-  return port;
+/** Ask the OS for N distinct free ports, then release them. */
+function freePorts(count: number): number[] {
+  const listeners: Deno.TcpListener[] = [];
+  try {
+    const ports: number[] = [];
+    for (let i = 0; i < count; i++) {
+      const l = Deno.listen({ port: 0 });
+      listeners.push(l);
+      ports.push((l.addr as Deno.NetAddr).port);
+    }
+    return ports;
+  } finally {
+    for (const l of listeners) l.close();
+  }
 }
 
 async function waitForTcp(
@@ -151,10 +159,7 @@ Deno.test(
       const root = join(dir, "bootgame");
 
       // -- Ephemeral ports (never touch 4201-4203) ----------------------
-      const base = freePort();
-      const telnetPort = base;
-      const wsPort = base + 1;
-      const apiPort = base + 2;
+      const [telnetPort, wsPort, apiPort] = freePorts(3);
       const cfgPath = join(root, "config", "config.json");
       const cfg = JSON.parse(await Deno.readTextFile(cfgPath));
       cfg.server.telnet = telnetPort;
@@ -180,9 +185,21 @@ Deno.test(
         stdout: "piped",
         stderr: "piped",
       }).spawn();
+      const outChunks: string[] = [];
+      const errChunks: string[] = [];
+      const dec = new TextDecoder();
+      const pump = async (
+        stream: ReadableStream<Uint8Array>,
+        sink: string[],
+      ) => {
+        for await (const chunk of stream) sink.push(dec.decode(chunk));
+      };
+      const pOut = pump(child.stdout, outChunks);
+      const pErr = pump(child.stderr, errChunks);
       try {
         await waitForTcp(telnetPort, BOOT_TIMEOUT_MS);
         await waitForTcp(wsPort, BOOT_TIMEOUT_MS);
+        await waitForTcp(apiPort, BOOT_TIMEOUT_MS);
 
         // -- Create the first player over telnet ------------------------
         const conn = await Deno.connect({
@@ -201,6 +218,12 @@ Deno.test(
           );
           assertStringIncludes(resp, "superuser access granted");
           assertStringIncludes(resp, "Welcome, e2eboot!");
+        } catch (err) {
+          throw new Error(
+            `${err instanceof Error ? err.message : String(err)}\n` +
+              `--- server stdout ---\n${outChunks.join("")}\n` +
+              `--- server stderr ---\n${errChunks.join("")}`,
+          );
         } finally {
           conn.close();
         }
@@ -211,6 +234,7 @@ Deno.test(
           // Already exited.
         }
         await child.status;
+        await Promise.allSettled([pOut, pErr]);
       }
 
       // -- Scaffold hygiene: boot must not rewrite the config -----------
