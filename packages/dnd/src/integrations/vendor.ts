@@ -28,9 +28,11 @@ async function onCheckFunds(data: Any): Promise<void> {
     !(before.cp || before.sp || before.ep || before.gp ||
       before.pp);
   if (seeded && (sheet.gold || 0) > 0) {
-    await data.db.modify(data.actorId, "$set", {
-      "data.dnd": sheet,
-    });
+    if (typeof data.db?.modify === "function") {
+      await data.db.modify(data.actorId, "$set", {
+        "data.dnd": sheet,
+      });
+    }
     if (charObj.state) charObj.state.dnd = sheet;
   }
   data.balance = sheet.gold || 0;

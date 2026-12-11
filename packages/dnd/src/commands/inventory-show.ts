@@ -101,64 +101,22 @@ function prefersWeb(u: IUrsamuSDK): boolean {
     typeof (u as Any).ui?.layout === "function";
 }
 
-/** Stack identical gear (same name + kind + stats) for display. */
-type GearStack = {
-  name: string;
-  count: number;
-  ids: string[];
-  equippedIds: string[];
-  rep: IDBObj;
-  desc: string;
-};
-
-function stackKey(item: IDBObj, kind: string, desc: string): string {
-  return [
-    kind,
-    String(item.name || "").toLowerCase(),
-    desc.toLowerCase(),
-  ].join("|");
+function itemDbref(it: IDBObj): string {
+  return String(it.id).replace(/^#/, "");
 }
 
-function stackItems(
-  items: IDBObj[],
+function itemLabel(it: IDBObj): string {
+  return `${String(it.name || "Item")}(#${itemDbref(it)})`;
+}
+
+function itemDesc(
+  it: IDBObj,
   kind: "weapon" | "armor" | "general",
-): GearStack[] {
-  const map = new Map<string, GearStack>();
-  for (const it of items) {
-    const d = dndOf(it);
-    const desc = kind === "weapon"
-      ? weaponDesc(d)
-      : kind === "armor"
-      ? armorDesc(d)
-      : String(d.subtype || "gear");
-    const k = stackKey(it, kind, desc);
-    let s = map.get(k);
-    if (!s) {
-      s = {
-        name: String(it.name || "Item"),
-        count: 0,
-        ids: [],
-        equippedIds: [],
-        rep: it,
-        desc,
-      };
-      map.set(k, s);
-    }
-    s.count++;
-    s.ids.push(String(it.id));
-    if (d.equipped) s.equippedIds.push(String(it.id));
-  }
-  return [...map.values()];
-}
-
-function stackLabel(s: GearStack): string {
-  return s.count > 1 ? `${s.name} ×${s.count}` : s.name;
-}
-
-/** Primary id for toggle: unwield equipped, else equip first. */
-function stackToggleId(s: GearStack): string {
-  if (s.equippedIds.length) return s.equippedIds[0];
-  return s.ids[0];
+): string {
+  const d = dndOf(it);
+  if (kind === "weapon") return weaponDesc(d);
+  if (kind === "armor") return armorDesc(d);
+  return String(d.subtype || "gear");
 }
 
 function sendWebInventory(
@@ -172,25 +130,22 @@ function sendWebInventory(
     { type: "header", title: `${name}'s Inventory` },
     {
       type: "text",
-      content: "Tap a row to wield/wear or unequip. " +
-        "Identical items stack (×N).",
+      content: "Tap a row to wield/wear or unequip.",
     },
   ];
 
-  const wStacks = stackItems(weapons, "weapon");
-  if (wStacks.length) {
+  if (weapons.length) {
     components.push({
       type: "entity-list",
       title: "Weapons",
-      items: wStacks.map((s) => {
-        const on = s.equippedIds.length > 0;
-        const id = stackToggleId(s);
-        const eqN = s.equippedIds.length;
+      items: weapons.map((it) => {
+        const on = Boolean(dndOf(it).equipped);
+        const id = itemDbref(it);
         return {
           id,
-          label: stackLabel(s),
-          meta: on ? (eqN > 1 ? `${eqN} wielded` : "wielded") : "tap · wield",
-          sublabel: s.desc,
+          label: itemLabel(it),
+          meta: on ? "wielded" : "tap · wield",
+          sublabel: itemDesc(it, "weapon"),
           usable: on ? true : undefined,
           action: {
             cmd: on ? `+unwield #${id}` : `+wield #${id}`,
@@ -205,19 +160,18 @@ function sendWebInventory(
     });
   }
 
-  const aStacks = stackItems(armors, "armor");
-  if (aStacks.length) {
+  if (armors.length) {
     components.push({
       type: "entity-list",
       title: "Armor & shields",
-      items: aStacks.map((s) => {
-        const on = s.equippedIds.length > 0;
-        const id = stackToggleId(s);
+      items: armors.map((it) => {
+        const on = Boolean(dndOf(it).equipped);
+        const id = itemDbref(it);
         return {
           id,
-          label: stackLabel(s),
+          label: itemLabel(it),
           meta: on ? "worn" : "tap · wear",
-          sublabel: s.desc,
+          sublabel: itemDesc(it, "armor"),
           usable: on ? true : undefined,
           action: {
             cmd: on ? `+remove #${id}` : `+wear #${id}`,
@@ -232,27 +186,26 @@ function sendWebInventory(
     });
   }
 
-  const gStacks = stackItems(general, "general");
-  if (gStacks.length) {
+  if (general.length) {
     components.push({
       type: "entity-list",
       title: "Other items",
-      items: gStacks.map((s) => ({
-        id: s.ids[0],
-        label: stackLabel(s),
-        sublabel: s.desc,
-        action: { cmd: `look #${s.ids[0]}` },
-      })),
+      items: general.map((it) => {
+        const id = itemDbref(it);
+        return {
+          id,
+          label: itemLabel(it),
+          sublabel: itemDesc(it, "general"),
+          action: { cmd: `look #${id}` },
+        };
+      }),
     });
   }
 
   const n = weapons.length + armors.length + general.length;
-  const lines = wStacks.length + aStacks.length + gStacks.length;
   components.push({
     type: "text",
-    content: lines === n
-      ? `${n} item${n === 1 ? "" : "s"}.`
-      : `${n} items · ${lines} stack${lines === 1 ? "" : "s"}.`,
+    content: `${n} item${n === 1 ? "" : "s"}.`,
   });
 
   (u as Any).ui.layout({
@@ -272,16 +225,15 @@ function sendTelnetInventory(
     header(`${name.toUpperCase()}'S INVENTORY`),
   ];
   lines.push(divider("W E A P O N S"));
-  const wStacks = stackItems(weapons, "weapon");
-  if (!wStacks.length) lines.push("  (none)");
+  if (!weapons.length) lines.push("  (none)");
   else {
-    for (const s of wStacks) {
-      const on = s.equippedIds.length > 0;
-      const id = stackToggleId(s);
+    for (const it of weapons) {
+      const on = Boolean(dndOf(it).equipped);
+      const id = itemDbref(it);
       const eq = on ? " %cg[Wielded]%cn" : "";
       lines.push(
-        `  ${u.util.ljust(stackLabel(s), 22)}` +
-          `${u.util.ljust(s.desc, 28)}${eq}`,
+        `  ${u.util.ljust(itemLabel(it), 26)} ` +
+          `${u.util.ljust(itemDesc(it, "weapon"), 26)}${eq}`,
       );
       lines.push(
         on ? `      %cx+unwield #${id}%cn` : `      %cx+wield #${id}%cn`,
@@ -289,16 +241,15 @@ function sendTelnetInventory(
     }
   }
   lines.push(divider("A R M O R   &   S H I E L D S"));
-  const aStacks = stackItems(armors, "armor");
-  if (!aStacks.length) lines.push("  (none)");
+  if (!armors.length) lines.push("  (none)");
   else {
-    for (const s of aStacks) {
-      const on = s.equippedIds.length > 0;
-      const id = stackToggleId(s);
+    for (const it of armors) {
+      const on = Boolean(dndOf(it).equipped);
+      const id = itemDbref(it);
       const eq = on ? " %cg[Equipped]%cn" : "";
       lines.push(
-        `  ${u.util.ljust(stackLabel(s), 22)}` +
-          `${u.util.ljust(s.desc, 28)}${eq}`,
+        `  ${u.util.ljust(itemLabel(it), 26)} ` +
+          `${u.util.ljust(itemDesc(it, "armor"), 26)}${eq}`,
       );
       lines.push(
         on ? `      %cx+remove #${id}%cn` : `      %cx+wear #${id}%cn`,
@@ -306,11 +257,10 @@ function sendTelnetInventory(
     }
   }
   lines.push(divider("O T H E R   I T E M S"));
-  const gStacks = stackItems(general, "general");
-  if (!gStacks.length) lines.push("  (none)");
+  if (!general.length) lines.push("  (none)");
   else {
-    for (const s of gStacks) {
-      lines.push(`  * ${stackLabel(s)}`);
+    for (const it of general) {
+      lines.push(`  * ${itemLabel(it)}`);
     }
   }
   lines.push(footer());

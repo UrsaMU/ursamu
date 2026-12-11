@@ -3,6 +3,7 @@ import { getAbilityMod, migrateSheet } from "../stats/dnd_sheet.ts";
 import { applyDamage, applyHeal } from "../stats/vitality.ts";
 import { maybeProcessPlayerDeath } from "../stats/player-death.ts";
 import { CLASS_METADATA } from "./cg.ts";
+import { isStaff } from "./rules-helpers.ts";
 
 export async function dndHpExec(u: IUrsamuSDK) {
   const sw = (u.cmd.args[0] ?? "").toLowerCase().trim();
@@ -59,8 +60,8 @@ export async function dndHpExec(u: IUrsamuSDK) {
   }
 
   // Authorization check for modifiers
-  if (!(await u.canEdit(u.me, target))) {
-    u.send("Permission denied. You cannot modify that player's hit points.");
+  if (!isStaff(u)) {
+    u.send("Permission denied. Only staff can modify hit points directly.");
     return;
   }
 

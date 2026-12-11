@@ -478,7 +478,7 @@ export async function startChargen(
   }
 
   const cg = initCgState();
-  await saveCg(userId, cg);
+  await saveCg(actor.id, cg);
   return json({ ok: true, ...publicState(cg) });
 }
 
@@ -528,6 +528,9 @@ export async function setChargenTrait(
     };
   } else if (trait === "skill") {
     const sk = value.toLowerCase().replace(/\s+/g, "_");
+    if (!DND_SKILLS.includes(sk as never)) {
+      return json({ error: `Unknown skill: ${value}` }, 400);
+    }
     const set = new Set(cg.chosenSkills);
     if (set.has(sk as never)) set.delete(sk as never);
     else set.add(sk as never);
@@ -535,12 +538,18 @@ export async function setChargenTrait(
   } else if (trait === "feat") {
     const f = value.toLowerCase().replace(/\s+/g, "_")
       .replace(/[()]/g, "");
+    if (!ORIGIN_FEATS.includes(f)) {
+      return json({ error: `Unknown feat: ${value}` }, 400);
+    }
     const set = new Set(cg.chosenFeats);
     if (set.has(f)) set.delete(f);
     else set.add(f);
     cg = { ...cg, chosenFeats: [...set] };
   } else if (trait === "spell") {
     const sp = value.toLowerCase().replace(/\s+/g, "_");
+    if (!spellBySlug(sp)) {
+      return json({ error: `Unknown spell: ${value}` }, 400);
+    }
     const set = new Set(cg.chosenSpells);
     if (set.has(sp)) set.delete(sp);
     else set.add(sp);
@@ -552,7 +561,7 @@ export async function setChargenTrait(
     return json({ error: `Unknown trait: ${trait}` }, 400);
   }
 
-  await saveCg(userId, cg);
+  await saveCg(actor.id, cg);
   return json({ ok: true, ...publicState(cg) });
 }
 
@@ -586,7 +595,7 @@ export async function stepChargen(
     }
   }
 
-  await saveCg(userId, cg);
+  await saveCg(actor.id, cg);
   return json({ ok: true, ...publicState(cg) });
 }
 
@@ -621,7 +630,7 @@ export async function submitChargen(
     }, result.alreadyPending ? 409 : 400);
   }
 
-  await saveCg(userId, result.cg);
+  await saveCg(actor.id, result.cg);
   return json({
     ok: true,
     jobNumber: result.jobNumber,

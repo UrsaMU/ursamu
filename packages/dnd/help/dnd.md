@@ -1,12 +1,11 @@
-## Character Sheet & Rules Plugin
++DND
 
-This plugin implements support for character stats, rolling, and health tracking
-within UrsaMU.
+Character Sheet & Rules Plugin for UrsaMU (D&D 5e/2024).
 
-COMMANDS +cg - Guided character generation wizard. +sheet - View or edit your
-character sheet. +roll - Roll ability/skill checks, saving throws, or custom
-dice formulas. +hp - Track and modify hit points (current, max, and temporary).
-(Alias: +health)
+COMMANDS +cg - Guided character generation wizard. +sheet - View or edit
+your character sheet. +roll - Roll ability/skill checks, saving throws, or
+custom dice formulas. +hp - Track and modify hit points (current, max, and
+temporary). (Alias: +health)
 
 GETTING STARTED
 

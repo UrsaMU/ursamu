@@ -41,12 +41,12 @@
     { "sub": "Bare Ability Check" },
     { "note": "Rolls a d20 + the ability score modifier." },
     { "cmd": "+roll Strength", "label": "Str check: d20 + 0" },
-    { "expect": "ROLL>>" },
+    { "expect": "rolls Strength Check" },
 
     { "sub": "Skill Check with Proficiency" },
     { "note": "Rolls d20 + Int modifier (+3) + Proficiency bonus (+2) = +5." },
     { "cmd": "+roll Arcana", "label": "Arcana check with +5 modifier" },
-    { "expect": "ROLL>>" },
+    { "expect": "rolls Arcana" },
 
     { "sub": "Skill Check with Expertise" },
     {

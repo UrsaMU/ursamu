@@ -67,7 +67,14 @@ Deno.test("annotate hides junk and marks proficiency", OPTS, async () => {
       { name: "Longsword", price: 15, spec: "slug:longsword", desc: "" },
       { name: "Dagger", price: 2, spec: "slug:dagger", desc: "" },
       { name: "Fake Laser", price: 99, spec: "weapon:9d9:laser", desc: "" },
-    ],
+    ] as Array<{
+      name: string;
+      price: number;
+      spec: string;
+      desc: string;
+      hide?: boolean;
+      usable?: boolean;
+    }>,
     db: {
       search: async () => [{
         id: "p1",

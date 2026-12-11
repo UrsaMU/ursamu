@@ -149,7 +149,7 @@ addCmd({
     const provider = resolveProvider(cfg);
     const keyOk = hasApiKey(provider);
     const keyEnv = provider === "google"
-      ? "GOOGLE_API_KEY"
+      ? "GEMINI_API_KEY (or GOOGLE_API_KEY)"
       : "ANTHROPIC_API_KEY";
     const lines = [
       `${H}--- AI GM Status ---${N}`,
@@ -196,7 +196,7 @@ addCmd({
     const cfg = await loadConfig();
     const provider = resolveProvider(cfg);
     const keyEnv = provider === "google"
-      ? "GOOGLE_API_KEY"
+      ? "GEMINI_API_KEY (or GOOGLE_API_KEY)"
       : "ANTHROPIC_API_KEY";
     const apiKeyStatus = hasApiKey(provider)
       ? "***set***"
@@ -233,7 +233,8 @@ addCmd({
       ? (Deno.env.get("ANTHROPIC_MODEL")?.trim() ||
         "claude-haiku-4-5-20251001")
       : (Deno.env.get("GOOGLE_MODEL")?.trim() ||
-        "gemini-2.0-flash-latest");
+        Deno.env.get("GEMINI_MODEL")?.trim() ||
+        "gemini-2.5-flash");
     await saveConfig({ provider, model });
     u.send(
       `${H}+gm/config/provider:${N}  Provider set to ` +

@@ -13,7 +13,15 @@ import type { GMProvider, IGMConfig } from "./schema.ts";
 //   google    → GOOGLE_API_KEY
 
 const DEFAULT_ANTHROPIC_MODEL = "claude-haiku-4-5-20251001";
-const DEFAULT_GOOGLE_MODEL = "gemini-2.0-flash-latest";
+const DEFAULT_GOOGLE_MODEL = "gemini-2.5-flash";
+
+function googleApiKey(): string {
+  return (
+    Deno.env.get("GEMINI_API_KEY")?.trim() ||
+    Deno.env.get("GOOGLE_API_KEY")?.trim() ||
+    ""
+  );
+}
 
 /** Resolved provider: config → GM_PROVIDER env → anthropic. */
 export function resolveProvider(
@@ -27,14 +35,14 @@ export function resolveProvider(
   if (env === "google" || env === "gemini") return "google";
   if (env === "anthropic" || env === "claude") return "anthropic";
   if (Deno.env.get("ANTHROPIC_API_KEY")?.trim()) return "anthropic";
-  if (Deno.env.get("GOOGLE_API_KEY")?.trim()) return "google";
+  if (googleApiKey()) return "google";
   return "anthropic";
 }
 
 export function hasApiKey(provider?: GMProvider): boolean {
   const p = provider ?? resolveProvider();
   if (p === "google") {
-    return Boolean(Deno.env.get("GOOGLE_API_KEY")?.trim());
+    return Boolean(googleApiKey());
   }
   return Boolean(Deno.env.get("ANTHROPIC_API_KEY")?.trim());
 }
@@ -88,7 +96,7 @@ export function createModel(config: IGMConfig): BaseChatModel | null {
   const temperature = config.temperature;
 
   if (provider === "google") {
-    const apiKey = Deno.env.get("GOOGLE_API_KEY")!.trim();
+    const apiKey = googleApiKey();
     return new ChatGoogleGenerativeAI({
       model,
       apiKey,
@@ -112,7 +120,7 @@ export function requireModel(config: IGMConfig): BaseChatModel {
   const model = createModel(config);
   if (!model) {
     const envKey = provider === "google"
-      ? "GOOGLE_API_KEY"
+      ? "GEMINI_API_KEY (or GOOGLE_API_KEY)"
       : "ANTHROPIC_API_KEY";
     throw new Error(
       `GM: No ${provider} API key found. Set ${envKey} ` +

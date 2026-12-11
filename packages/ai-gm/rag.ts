@@ -4,7 +4,11 @@ let _embeddings: GoogleGenerativeAIEmbeddings | null = null;
 
 export function getEmbeddings(): GoogleGenerativeAIEmbeddings | null {
   if (_embeddings) return _embeddings;
-  const apiKey = Deno.env.get("GOOGLE_API_KEY") ?? "";
+  const apiKey = (
+    Deno.env.get("GEMINI_API_KEY") ??
+    Deno.env.get("GOOGLE_API_KEY") ??
+    ""
+  ).trim();
   if (!apiKey) return null;
   _embeddings = new GoogleGenerativeAIEmbeddings({
     modelName: "text-embedding-004",

@@ -45,3 +45,5 @@ types/@std/
 docs/_site/
 .senior-craft/
 .opencode/
+.ursamu-graph.json
+.ursamu-stage

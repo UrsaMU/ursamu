@@ -109,7 +109,7 @@ export interface DndSheet {
    * Actual purse coins. Shops spend this via spendCoins.
    * If missing but gold > 0, migrate seeds money.gp from gold.
    */
-  money?: {
+  money: {
     cp: number;
     sp: number;
     ep: number;
@@ -117,6 +117,10 @@ export interface DndSheet {
     pp: number;
   };
   xp: number;
+  conditions: string[];
+  concentration: { spell: string; targetId?: string } | null;
+  exhaustion: number;
+  inspiration: boolean;
   /** Death saves + spirit/corpse travel (player death). */
   death?: {
     successes: number;
@@ -195,6 +199,10 @@ export function defaultSheet(): DndSheet {
     gold: 100,
     money: { cp: 0, sp: 0, ep: 0, gp: 100, pp: 0 },
     xp: 0,
+    conditions: [],
+    concentration: null,
+    exhaustion: 0,
+    inspiration: false,
   };
 }
 
@@ -253,5 +261,23 @@ export function migrateSheet(sheet: any): DndSheet {
     gold,
     money,
     xp: typeof sheet?.xp === "number" ? sheet.xp : defaults.xp,
+    conditions: Array.isArray(sheet?.conditions)
+      ? sheet.conditions
+      : defaults.conditions,
+    concentration: sheet?.concentration &&
+        typeof sheet.concentration.spell === "string"
+      ? {
+        spell: sheet.concentration.spell,
+        ...(sheet.concentration.targetId
+          ? { targetId: sheet.concentration.targetId }
+          : {}),
+      }
+      : null,
+    exhaustion: typeof sheet?.exhaustion === "number"
+      ? Math.max(0, Math.min(6, Math.floor(sheet.exhaustion)))
+      : 0,
+    inspiration: typeof sheet?.inspiration === "boolean"
+      ? sheet.inspiration
+      : false,
   };
 }

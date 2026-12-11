@@ -135,9 +135,10 @@ describe("formatCharactersFull — SR4 chars", () => {
     assertStringIncludes(out, "Stun: 1/10");
   });
 
-  it("excludes player not in room", () => {
+  it("falls back to provided chars on room-id mismatch and returns None. for empty", () => {
     const out = formatCharactersFull([sr4Char()], ["other-player"]);
-    assertEquals(out, "None.");
+    assertStringIncludes(out, "Ghost");
+    assertEquals(formatCharactersFull([], ["other-player"]), "None.");
   });
 });
 

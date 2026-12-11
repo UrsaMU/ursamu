@@ -1,0 +1,154 @@
+{
+  "key": "dnd-ai-combat",
+  "label": "+combat (AI) -- AI-GM & Strategy-Driven NPC Combat",
+  "description": "Demonstrates @ursamu/ai-gm claiming combat:decide for aiKey=llm NPCs alongside @ursamu/combat JSON strategy NPCs.",
+  "vars": { "player": "Almaric" },
+  "setup": {
+    "character": {
+      "flags": ["connected", "player"],
+      "state": {
+        "dnd": {
+          "class": "Fighter",
+          "level": 2,
+          "species": "Human",
+          "ac": 16,
+          "abilities": {
+            "strength": 16,
+            "dexterity": 14,
+            "constitution": 14,
+            "intelligence": 10,
+            "wisdom": 12,
+            "charisma": 8
+          },
+          "hp": { "max": 35, "current": 35, "temp": 0 },
+          "xp": 0,
+          "skillProficiency": {},
+          "savingThrowProficiency": []
+        }
+      }
+    },
+    "targets": {
+      "Boran": {
+        "flags": ["connected", "player"],
+        "state": {
+          "dnd": {
+            "class": "Cleric",
+            "level": 2,
+            "species": "Dwarf",
+            "ac": 15,
+            "abilities": {
+              "strength": 14,
+              "dexterity": 10,
+              "constitution": 16,
+              "intelligence": 10,
+              "wisdom": 16,
+              "charisma": 8
+            },
+            "hp": { "max": 30, "current": 30, "temp": 0 },
+            "xp": 0,
+            "spells": ["Cure Wounds"],
+            "spellSlotsMax": { "1": 2 },
+            "spellSlotsCurrent": { "1": 2 },
+            "skillProficiency": {},
+            "savingThrowProficiency": []
+          }
+        }
+      },
+      "Goblin Shaman": {
+        "flags": ["npc", "thing"],
+        "state": {
+          "name": "Goblin Shaman",
+          "dnd": {
+            "class": "Monster",
+            "level": 1,
+            "aiKey": "llm",
+            "ac": 13,
+            "hp": { "max": 12, "current": 12, "temp": 0 },
+            "abilities": {
+              "strength": 8,
+              "dexterity": 16,
+              "constitution": 10,
+              "intelligence": 14,
+              "wisdom": 12,
+              "charisma": 10
+            },
+            "attacks": [
+              {
+                "id": "hex_bolt",
+                "name": "Hex Bolt",
+                "bonus": 4,
+                "damage": "1d6+2",
+                "damageType": "necrotic",
+                "ranged": true
+              }
+            ],
+            "xpReward": 75
+          }
+        }
+      },
+      "Goblin Brute": {
+        "flags": ["npc", "thing"],
+        "state": {
+          "name": "Goblin Brute",
+          "dnd": {
+            "class": "Monster",
+            "level": 1,
+            "aiKey": "aggressive",
+            "ac": 12,
+            "hp": { "max": 12, "current": 12, "temp": 0 },
+            "abilities": {
+              "strength": 14,
+              "dexterity": 12,
+              "constitution": 12,
+              "intelligence": 8,
+              "wisdom": 8,
+              "charisma": 8
+            },
+            "attacks": [
+              {
+                "id": "greatclub",
+                "name": "Greatclub",
+                "bonus": 4,
+                "damage": "1d8+2",
+                "damageType": "bludgeoning"
+              }
+            ],
+            "xpReward": 50
+          }
+        }
+      }
+    }
+  },
+  "steps": [
+    { "sub": "Stage 1: Starting AI-Powered Encounter" },
+    { "note": "Goblin Shaman uses aiKey='llm' (AI-GM combat:decide); Goblin Brute uses aiKey='aggressive' (JSON brain)." },
+    { "cmd": "+combat/start", "label": "Start combat" },
+    { "expect": "COMBAT STARTED" },
+    { "expect": "[AI-GM]" },
+
+    { "sub": "Stage 2: Inspecting Encounter & Trading Blows" },
+    { "cmd": "+combat/status", "label": "Check combat status" },
+    { "expect": "Goblin Shaman" },
+    { "expect": "Goblin Brute" },
+    { "cmd": "+attack Goblin Shaman", "label": "Almaric attacks Goblin Shaman" },
+    { "expect": "Goblin Shaman" },
+    {
+      "as": "Boran",
+      "cmd": "+cast Cure Wounds on Almaric",
+      "label": "Boran heals Almaric"
+    },
+    { "expect": "Cure Wounds" },
+
+    { "sub": "Stage 3: Finishing the Encounter" },
+    { "cmd": "+attack Goblin Shaman", "label": "Almaric attacks Goblin Shaman" },
+    { "expect": "Goblin Shaman" },
+    {
+      "as": "Boran",
+      "cmd": "+attack Goblin Brute",
+      "label": "Boran attacks Goblin Brute"
+    },
+    { "expect": "Goblin Brute" },
+    { "cmd": "+attack Goblin Brute", "label": "Almaric attacks Goblin Brute" },
+    { "expect": "Goblin Brute" }
+  ]
+}

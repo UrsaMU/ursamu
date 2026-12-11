@@ -39,6 +39,7 @@
   "publish": {
     "include": [
       "api",
+      "combat",
       "commands.ts",
       "context",
       "db.ts",

@@ -343,8 +343,9 @@ Deno.test("plugin smoke: full surface", OPTS, async () => {
     assertEquals(sheetOf(hero).inspiration, false);
   }
 
-  // hp damage + heal + concentration check path
+  // hp damage + heal + concentration check path (staff)
   {
+    (hero.flags as Set<string>).add("wizard");
     hero.state.dnd = startConcentration(sheetOf(hero), "bless");
     const u = mockU(w, "pc1", ["damage", "5"]);
     await dndHpExec(u);
@@ -355,6 +356,7 @@ Deno.test("plugin smoke: full surface", OPTS, async () => {
     const u2 = mockU(w, "pc1", ["heal", "3"]);
     await dndHpExec(u2);
     assert(u2._msgs.some((m) => m.includes("heal")));
+    (hero.flags as Set<string>).delete("wizard");
   }
 
   // rest short
@@ -437,6 +439,8 @@ Deno.test("plugin smoke: full surface", OPTS, async () => {
       kind: "npc" as const,
       isOut: false,
       initiative: 10,
+      appliedDefense: 0,
+      isDodging: false,
     };
     const atk = await executeDndAttack(u, hero, foe, slot);
     assert(typeof atk.hit === "boolean");

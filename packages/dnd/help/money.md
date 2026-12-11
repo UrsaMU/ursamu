@@ -1,6 +1,7 @@
 +MONEY
 
-Multi-coin purse (cp, sp, ep, gp, pp). `gold` stays in sync as gp-equivalent for
+Multi-coin purse (cp, sp, ep, gp, pp). `gold` stays in sync as gp-equivalent
+for
 vendor hooks.
 
 SYNTAX +money [<player>] +money/add <n>[cp|sp|ep|gp|pp] [=player] +money/spend

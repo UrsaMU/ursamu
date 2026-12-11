@@ -196,7 +196,7 @@ export async function resolveCombatTarget(
   // Prefer live object by id in room
   // deno-lint-ignore no-explicit-any
   const byId = await u.db.search({ id: focus.focusId } as any);
-  let t = byId[0] ?? null;
+  let t: IDBObj | null = byId[0] ?? null;
   if (t && t.location !== roomId) t = null;
   if (!t && focus.focusName) {
     const r = await matchRoomTargets(u, roomId, focus.focusName);
