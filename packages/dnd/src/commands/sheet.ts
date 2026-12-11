@@ -12,6 +12,7 @@ import {
   SKILL_ABILITY_MAP,
 } from "../stats/dnd_sheet.ts";
 import { buildSheetWebLayoutHtml } from "../sheet/sheet-html.ts";
+import { isStaff } from "./rules-helpers.ts";
 
 export async function formatSheet(
   u: IUrsamuSDK,
@@ -306,10 +307,10 @@ export async function dndSheetSetExec(u: IUrsamuSDK) {
     return;
   }
 
-  // Authorization check
-  if (!(await u.canEdit(u.me, target))) {
+  // Authorization check: only staff can directly edit sheet traits
+  if (!isStaff(u)) {
     u.send(
-      "Permission denied. You cannot modify that player's character sheet.",
+      "Permission denied. Only staff can modify character sheets directly.",
     );
     return;
   }

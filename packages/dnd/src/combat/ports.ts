@@ -6,13 +6,23 @@ import {
   type CombatPorts,
   type Encounter,
   type EncounterStore,
+  isCombatDecideHookWired,
   jsonStrategyBrain,
   type Participant,
   registerCombatBrain,
+  registerCombatPorts,
   registerEncounterStore,
+  unregisterCombatPorts,
   unregisterEncounterStore,
+  wireCombatDecideHook,
 } from "@ursamu/combat";
-import { DBO, type IDBObj, type IUrsamuSDK } from "@ursamu/mush";
+import {
+  DBO,
+  dbojs,
+  gameHooks,
+  type IDBObj,
+  type IUrsamuSDK,
+} from "@ursamu/mush";
 import {
   executeDndAttack,
   healthFrac,
@@ -279,7 +289,7 @@ export function makeDndPorts(u: IUrsamuSDK): CombatPorts {
       );
       if (!slot) return { ok: false };
 
-      const abilityId = action.abilityId ||
+      const abilityId = (action as { abilityId?: string }).abilityId ||
         (typeof action.weaponId === "string" ? action.weaponId : undefined);
       const result = await executeDndAttack(u, atk, def, slot, {
         abilityId,
@@ -388,11 +398,33 @@ export function makeDndPorts(u: IUrsamuSDK): CombatPorts {
   };
 }
 
+/** Headless host ports backed by `dbojs` for engine-level registration. */
+export function makeDndHostPorts(): CombatPorts {
+  const hostU = {
+    db: {
+      search: (q: Q) => dbojs.query(q),
+      modify: (q: Q, _op: string, patch: Q) => dbojs.update(q, patch),
+    },
+    send: () => {},
+    broadcast: () => {},
+    util: {
+      displayName: (o: { name?: string }) => o.name ?? "?",
+      stripSubs: (s: string) => s,
+    },
+  } as unknown as IUrsamuSDK;
+  return makeDndPorts(hostU);
+}
+
 export function initDndCombat(): void {
+  if (!isCombatDecideHookWired()) {
+    wireCombatDecideHook(gameHooks);
+  }
   registerEncounterStore(dndEncounterStore);
   registerCombatBrain(jsonStrategyBrain);
+  registerCombatPorts(makeDndHostPorts());
 }
 
 export function removeDndCombat(): void {
   unregisterEncounterStore();
+  unregisterCombatPorts();
 }

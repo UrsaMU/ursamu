@@ -40,12 +40,12 @@ Deno.test("town map footprint resolves tiles", OPTS, () => {
   assertEquals(tiles.length, WORLD.map!.tiles.length);
   const sq = tiles.find((t) => t.key === "square");
   assert(sq);
-  assertEquals(sq.x, WORLD.map!.origin.x);
-  assertEquals(sq.y, WORLD.map!.origin.y);
-  assertEquals(sq.roomId, "10");
+  assertEquals(sq!.x, WORLD.map!.origin.x);
+  assertEquals(sq!.y, WORLD.map!.origin.y);
+  assertEquals(sq!.roomId, "10");
   const camp = tiles.find((t) => t.key === "camp");
   assert(camp);
-  assertEquals(camp.y, WORLD.map!.origin.y - 3);
+  assertEquals(camp!.y, WORLD.map!.origin.y - 3);
   assert(formatMapSummary(WORLD, tiles).includes("Havenbrook"));
 });
 
@@ -63,7 +63,7 @@ Deno.test("seedStarterWorld is idempotent", OPTS, async () => {
   assert(!first.skipped, first.message);
   assert(first.record);
   assert(
-    Object.keys(first.record.rooms).length === WORLD.rooms.length,
+    Object.keys(first.record!.rooms).length === WORLD.rooms.length,
   );
 
   const second = await seedStarterWorld();
@@ -72,8 +72,8 @@ Deno.test("seedStarterWorld is idempotent", OPTS, async () => {
 
   const rec = await getSeedRecord();
   assert(rec);
-  assertEquals(rec.worldId, WORLD.id);
-  assertEquals(rec.rooms.square, first.record!.rooms.square);
+  assertEquals(rec!.worldId, WORLD.id);
+  assertEquals(rec!.rooms.square, first.record!.rooms.square);
 
   await DBO.close();
 });

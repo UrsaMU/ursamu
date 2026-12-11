@@ -1,6 +1,6 @@
 import { DynamicStructuredTool } from "@langchain/core/tools";
 import { z } from "zod";
-import { DBO } from "@ursamu/mush";
+import { createToken, DBO } from "@ursamu/mush";
 import { jobs } from "@ursamu/jobs";
 import { gmExchanges, gmMemory } from "./db.ts";
 import type { ICharSheet, INPC, IOrg } from "./context/loader.ts";
@@ -509,9 +509,17 @@ export const store_lore = new DynamicStructuredTool({
     const path = `lore/${category}/${slug}`;
     const content = `---\ntitle: ${title}\n---\n\n${body}`;
     try {
+      // Wiki create requires staff userId via Authorization Bearer JWT.
+      const envTok = Deno.env.get("WIKI_AUTH_TOKEN")?.trim();
+      const token = envTok || await createToken({
+        id: Deno.env.get("WIKI_STAFF_ID")?.trim() || "ai-gm",
+      });
       const res = await fetch(`${WIKI_BASE}/api/v1/wiki`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ path, content }),
       });
       if (!res.ok) {

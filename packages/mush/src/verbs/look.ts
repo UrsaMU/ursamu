@@ -15,6 +15,16 @@ import {
   prefersUiLayout,
 } from "./look-ui.ts";
 import { gameHooks } from "@ursamu/core";
+import {
+  formatItemLine,
+  resolveGear,
+  stackItemNames,
+} from "./look-gear.ts";
+import {
+  formatParagraphs,
+  hasViews,
+  viewsAvailableLine,
+} from "./views-format.ts";
 
 const WIDTH = 78;
 const NO_DESCRIPTION = "You see nothing special.";
@@ -443,8 +453,77 @@ async function renderRoom(
     }
   }
 
+  if (hasViews(u, target)) {
+    lines.push("", viewsAvailableLine(WIDTH));
+  }
+
   lines.push(footer("", "=", WIDTH));
   return lines.join("\n");
+}
+
+async function visibleDirectThings(
+  u: IUrsamuSDK,
+  actor: IDBObj,
+  target: IDBObj,
+): Promise<IDBObj[]> {
+  const staff = canSeeDark(actor);
+  const out: IDBObj[] = [];
+  for (const o of target.contents || []) {
+    if (o.flags.has("player") || isExitObj(o) || o.flags.has("room")) {
+      continue;
+    }
+    if (!o.flags.has("dark") || staff || (await u.canEdit(actor, o))) {
+      out.push(o);
+    }
+  }
+  return out;
+}
+
+export async function renderSingleItemLines(
+  u: IUrsamuSDK,
+  actor: IDBObj,
+  target: IDBObj,
+  showContents: boolean,
+  colored = true,
+): Promise<string[]> {
+  if (isExitObj(target)) return [];
+  const items = await visibleDirectThings(u, actor, target);
+  if (items.length === 0) return [];
+
+  if (target.flags.has("player")) {
+    const { worn, wielded, carrying } = await resolveGear(
+      u,
+      actor,
+      target,
+      items,
+    );
+    const out: string[] = [];
+    if (worn.length > 0) {
+      out.push(
+        formatItemLine("Worn", stackItemNames(u, actor, worn), colored),
+      );
+    }
+    if (wielded.length > 0) {
+      out.push(
+        formatItemLine("Wielded", stackItemNames(u, actor, wielded), colored),
+      );
+    }
+    if (carrying.length > 0) {
+      out.push(
+        formatItemLine(
+          "Carrying",
+          stackItemNames(u, actor, carrying),
+          colored,
+        ),
+      );
+    }
+    return out;
+  }
+
+  if (!showContents) return [];
+  return [
+    formatItemLine("Contents", stackItemNames(u, actor, items), colored),
+  ];
 }
 
 async function renderSingle(
@@ -452,89 +531,54 @@ async function renderSingle(
   actor: IDBObj,
   target: IDBObj,
   showContents: boolean,
-  canEdit: boolean,
+  _canEdit: boolean,
 ): Promise<string> {
-  const lines: string[] = [];
-
-  const displayName = headerName(target, actor, canEdit);
+  const displayName = u.util.displayName
+    ? String(u.util.displayName(target, actor) || "").trim() ||
+      primaryName(target)
+    : primaryName(target);
   const nameOverride = await resolveFormat(
     u,
     target,
     "NAMEFORMAT",
     displayName,
   );
-  lines.push(nameOverride ?? header(displayName, "=", WIDTH));
-  lines.push("");
+  const headerPart = nameOverride ?? header(displayName, "=", WIDTH);
 
   const idescRaw = actor.location === target.id
     ? await u.attr.get(target.id, "IDESC")
     : null;
-  const rawDesc = idescRaw || (target.state.description as string) ||
-    NO_DESCRIPTION;
-  const parsedDesc = u.util.parseDesc
-    ? await u.util.parseDesc(rawDesc, actor, target)
-    : rawDesc;
-  const descOverride = await resolveFormat(u, target, "DESCFORMAT", parsedDesc);
-  if (descOverride != null) {
-    lines.push(descOverride);
-  } else {
-    const wrapped = wordWrap(parsedDesc, WIDTH - 1);
-    const indented = wrapped.split("\n").map((line) =>
-      line.trim() ? " " + line : ""
-    ).join("\n");
-    lines.push(indented);
-  }
+  const rawDesc = (idescRaw || (target.state.description as string) || "")
+    .trim();
+  const parsedDesc = rawDesc
+    ? (u.util.parseDesc
+      ? await u.util.parseDesc(rawDesc, actor, target)
+      : rawDesc)
+    : "";
+  const descOverride = await resolveFormat(
+    u,
+    target,
+    "DESCFORMAT",
+    parsedDesc || "No description set.",
+  );
+  const descPart = descOverride != null
+    ? descOverride
+    : parsedDesc
+    ? formatParagraphs(parsedDesc).join("\n\n")
+    : "  %ch%cxNo description set.%cn";
 
-  if (showContents && target.contents && target.contents.length > 0) {
-    const players = target.contents.filter((c) => c.flags.has("player"));
-    const things = target.contents.filter((c) =>
-      !c.flags.has("player") && !c.flags.has("exit")
-    );
-    const visible = [...players, ...things];
-    if (visible.length > 0) {
-      const idList = visible.map((o) => `#${o.id}`).join(" ");
-      const conOverride = await resolveFormat(u, target, "CONFORMAT", idList);
-      if (conOverride != null) {
-        lines.push(conOverride);
-      } else {
-        if (players.length > 0) {
-          lines.push(divider("Players", "-", WIDTH));
-          for (const c of players) {
-            const disp = u.util.displayName(c, actor);
-            const canEditChar = await u.canEdit(actor, c);
-            lines.push(
-              ` ${
-                nameWithDbref(
-                  disp,
-                  c,
-                  showStaffDbref(actor, canEditChar),
-                )
-              }`,
-            );
-          }
-        }
-        if (things.length > 0) {
-          lines.push(divider("Carrying", "-", WIDTH));
-          for (const s of stackThingsByName(u, actor, things)) {
-            const canEditObj = await u.canEdit(actor, s.rep);
-            const base = s.count > 1 ? `${s.label} ×${s.count}` : s.label;
-            lines.push(
-              ` ${
-                nameWithDbref(
-                  base,
-                  s.rep,
-                  showStaffDbref(actor, canEditObj),
-                )
-              }`,
-            );
-          }
-        }
-      }
-    }
-  }
+  const itemLines = await renderSingleItemLines(
+    u,
+    actor,
+    target,
+    showContents,
+    true,
+  );
+  const parts = [headerPart, descPart];
+  if (itemLines.length > 0) parts.push(itemLines.join("\n"));
+  if (hasViews(u, target)) parts.push(viewsAvailableLine(WIDTH));
 
-  lines.push(footer("", "=", WIDTH));
-  return lines.join("\n");
+  return `${parts.join("\n\n")}\n${footer("", "=", WIDTH)}`;
 }
 
 async function lookDescription(
@@ -587,6 +631,11 @@ export async function execLook(u: IUrsamuSDK): Promise<void> {
   if (arg) {
     const target = await u.util.target(actor, arg);
     if (!target) {
+      u.send("I can't find that here.");
+      return;
+    }
+    const canEditTarget = await u.canEdit(actor, target);
+    if (target.flags.has("dark") && !canEditTarget && !canSeeDark(actor)) {
       u.send("I can't find that here.");
       return;
     }

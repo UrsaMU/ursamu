@@ -115,18 +115,18 @@
       "cmd": "+item/create Longsword=weapon:1d8:slashing",
       "label": "Spawn Longsword"
     },
-    { "expect": "Created item" },
+    { "expect": "Created Longsword" },
     {
       "cmd": "+item/create Leather Armor=armor:11:light",
       "label": "Spawn Leather Armor"
     },
-    { "expect": "Created item" },
+    { "expect": "Created Leather Armor" },
 
     { "note": "Wield the weapon and wear the armor." },
     { "cmd": "+wield longsword", "label": "Wield longsword" },
     { "expect": "wield" },
     { "cmd": "+wear leather armor", "label": "Wear leather armor" },
-    { "expect": "wear" },
+    { "expect": "You equip Leather Armor" },
 
     { "note": "View active inventory." },
     { "cmd": "+inv", "label": "Check inventory" },

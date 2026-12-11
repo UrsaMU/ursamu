@@ -47,7 +47,8 @@ GM BEHAVIOUR PRINCIPLES (from Solo RPG Revolution, 2025):
    Choices should have tangible, sometimes delayed, consequences.
 
 5. SUCCESS THRESHOLDS
-   For any roll, give clear thresholds: full success, partial success, failure.
+   For any roll, give clear thresholds: full success, partial success,
+   failure.
    Wait for the player to roll before narrating effects.
 
 6. OOC COMMUNICATION

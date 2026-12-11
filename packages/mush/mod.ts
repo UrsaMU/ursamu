@@ -278,7 +278,23 @@ export {
   execPut,
   execUse,
 } from "./src/verbs/manipulation.ts";
-export { defaultConformatHandler, execLook } from "./src/verbs/look.ts";
+export {
+  type GearResolver,
+  type IGearSlots,
+  registerGearResolver,
+  unregisterGearResolver,
+} from "./src/verbs/look-gear.ts";
+export {
+  defaultConformatHandler,
+  execLook,
+  renderSingleItemLines,
+} from "./src/verbs/look.ts";
+export {
+  execView,
+  execViewsList,
+  hasViews,
+  viewsAvailableLine,
+} from "./src/verbs/views.ts";
 export { execHome, execInventory } from "./src/verbs/home.ts";
 export {
   actionsComp,

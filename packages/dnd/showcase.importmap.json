@@ -40,6 +40,7 @@
     "@std/testing/bdd": "jsr:@std/testing@^1.0.17/bdd",
     "@std/testing/mock": "jsr:@std/testing@^1.0.17/mock",
     "@langchain/google-genai": "npm:@langchain/google-genai@^0.2.0",
+    "@langchain/anthropic": "npm:@langchain/anthropic@^0.3.0",
     "@langchain/langgraph": "npm:@langchain/langgraph@^0.2.0",
     "@langchain/langgraph/prebuilt": "npm:@langchain/langgraph@^0.2.0/prebuilt",
     "@langchain/core": "npm:@langchain/core@^0.3.0",

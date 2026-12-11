@@ -66,7 +66,7 @@ function defaultPorts(hooks: AdapterKitHooks): CombatPorts {
       };
       return Promise.resolve(view);
     },
-    executeAction(actorId, action) {
+    async executeAction(actorId, action) {
       if (action.type !== "attack" || !action.targetId) {
         return { ok: true, endedTurn: true };
       }

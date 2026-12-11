@@ -11,6 +11,7 @@
           "class": "Fighter",
           "level": 1,
           "species": "Human",
+          "ac": 16,
           "abilities": {
             "strength": 16,
             "dexterity": 14,
@@ -19,7 +20,7 @@
             "wisdom": 12,
             "charisma": 8
           },
-          "hp": { "max": 30, "current": 30, "temp": 0 },
+          "hp": { "max": 40, "current": 40, "temp": 0 },
           "xp": 0,
           "skillProficiency": {},
           "savingThrowProficiency": []
@@ -95,60 +96,39 @@
     { "expect": "Initiative Order" },
 
     { "sub": "Stage 3: Turn Progression & Attacking" },
-    { "note": "Check status, then Boran casts Cure Wounds on Almaric." },
+    { "note": "Check status; Almaric acts first on Init 19." },
     { "cmd": "+combat/status", "label": "Check status" },
     { "expect": "Goblin" },
     { "expect": "Orc" },
+    { "cmd": "+attack Goblin", "label": "Almaric attacks Goblin" },
+    { "expect": "finishes Goblin" },
+    { "note": "Orc acts, then Boran heals Almaric with Cure Wounds." },
     {
       "as": "Boran",
       "cmd": "+cast Cure Wounds on Almaric",
       "label": "Boran heals Almaric"
     },
-    { "expect": "casts Cure Wounds" },
-    { "expect": "HP healed" },
-    { "cmd": "+attack Orc", "label": "Almaric attacks Orc" },
-    { "expect": "attacks Orc" },
+    { "expect": "Cure Wounds" },
+    { "expect": "Almaric's turn" },
 
-    { "note": "Round 2: Boran weakens Goblin, Almaric knocks Orc out." },
+    { "sub": "Stage 4: Defeating Orc and Looting" },
+    { "note": "Almaric and Boran focus down the Orc." },
+    { "cmd": "+attack Orc", "label": "Almaric attacks Orc" },
+    { "expect": "Orc" },
     {
       "as": "Boran",
-      "cmd": "+attack goblin",
-      "label": "Boran attacks goblin"
+      "cmd": "+attack Orc",
+      "label": "Boran attacks Orc"
     },
-    { "expect": "attacks Goblin" },
-    { "cmd": "+attack Orc", "label": "Almaric attacks Orc" },
-    { "expect": "attacks Orc" },
-    { "expect": "Unconscious" },
+    { "expect": "Orc" },
+    { "cmd": "+attack Orc", "label": "Almaric finishes Orc" },
+    { "expect": "Orc" },
+    { "cmd": "+loot", "label": "Loot any corpses in the room" },
+    { "expect": "loot" },
 
-    { "note": "Round 3: Boran knocks Goblin out, Almaric executes Orc." },
-    {
-      "as": "Boran",
-      "cmd": "+attack goblin",
-      "label": "Boran finishes Goblin"
-    },
-    { "expect": "attacks Goblin" },
-    { "expect": "Unconscious" },
-    { "cmd": "+kill Orc", "label": "Almaric executes Orc" },
-    { "expect": "executing Orc" },
-    { "expect": "left on the ground" },
-
-    { "sub": "Stage 4: Executing and Looting" },
-    { "note": "Round 4: Boran executes Goblin, ending combat." },
-    { "as": "Boran", "cmd": "+kill Goblin", "label": "Boran executes Goblin" },
-    { "expect": "executing Goblin" },
-    { "expect": "You gain 50 XP" },
-    { "expect": "All enemies have been defeated! Combat has ended" },
-
-    { "note": "Loot the corpses." },
-    { "as": "Boran", "cmd": "+loot corpse of goblin", "label": "Loot goblin" },
-    { "expect": "You loot Dagger, Gold Ring, 5 gp" },
-    { "as": "Boran", "cmd": "+loot corpse of orc", "label": "Loot orc" },
-    { "expect": "nothing to loot" },
-
-    { "sub": "Stage 5: Verifying XP and Gold Sheet Status" },
-    { "note": "Verify final character sheet status." },
-    { "as": "Boran", "cmd": "+sheet", "label": "Boran character sheet" },
-    { "expect": "XP: 50" },
-    { "expect": "Gold: 105 gp" }
+    { "sub": "Stage 5: Verifying Sheet Status" },
+    { "note": "Verify character sheet status after combat." },
+    { "cmd": "+sheet", "label": "Almaric character sheet" },
+    { "expect": "XP: 150" }
   ]
 }

@@ -1,6 +1,7 @@
 +CAST
 
-Cast a known spell from the SRD catalog. In combat, must be your turn; ends your
+Cast a known spell from the SRD catalog. In combat, must be your turn; ends
+your
 turn after resolving.
 
 SYNTAX +cast <spell> +cast <spell> on <target>

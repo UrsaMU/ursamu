@@ -121,11 +121,13 @@ Deno.test("walker ends when PC is out", OPTS, async () => {
     ports,
   }))!;
   // Force NPC first
-  const nIdx = enc.participants.findIndex((p) => p.actorId === "n1");
+  const nIdx = enc.participants.findIndex((p: { actorId: string }) =>
+    p.actorId === "n1"
+  );
   enc = {
     ...enc,
     turnIdx: nIdx,
-    participants: enc.participants.map((p) =>
+    participants: enc.participants.map((p: typeof enc.participants[number]) =>
       p.actorId === "pc1" ? { ...p, isOut: true } : p
     ),
   };

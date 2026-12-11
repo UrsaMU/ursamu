@@ -1,4 +1,6 @@
-+sheet -- View or modify character sheets.
++SHEET
+
+View or modify character sheets.
 
 SYNTAX +sheet [<player>] +sheet/set [<player>/]<trait>=<value>
 

@@ -16,6 +16,8 @@ import {
   resolveObjectImageUrl,
 } from "../media/object-image.ts";
 import { resolveAvatarUrl } from "../routes/avatar-url.ts";
+import { renderSingleItemLines } from "./look.ts";
+import { hasViews } from "./views-format.ts";
 
 export type UIAction = {
   /** Exact player input to send when activated. */
@@ -460,15 +462,18 @@ export async function buildLookLayout(
     });
   }
 
+  if (hasViews(u, target)) {
+    components.push({ type: "text", content: "<< +views available >>" });
+  }
+
   return components;
 }
 
-/** Non-room look: header + media + desc + carrying list. */
+/** Non-room look: header + media + desc + item lines + views hint. */
 export async function buildSingleLookLayout(
   ctx: LookUiContext,
 ): Promise<UIComponent[]> {
   const { u, actor, target, showContents } = ctx;
-  const theme = getLookTheme();
   const components: UIComponent[] = [
     { type: "header", title: ctx.headerTitle },
   ];
@@ -476,54 +481,30 @@ export async function buildSingleLookLayout(
   const media = await resolveLookMedia(u, target, ctx.headerTitle);
   if (media) components.push(media);
 
+  const desc = ctx.description === NO_DESCRIPTION
+    ? "No description set."
+    : ctx.description || "No description set.";
   components.push({
     type: "text",
-    content: webDesc(ctx.description || NO_DESCRIPTION),
+    content: webDesc(desc),
   });
 
-  if (showContents && target.contents && target.contents.length > 0) {
-    const players = target.contents.filter((c) => c.flags.has("player"));
-    const things = target.contents.filter(
-      (c) => !c.flags.has("player") && !c.flags.has("exit"),
-    );
-    if (players.length > 0) {
-      const items: UIEntityItem[] = [];
-      for (const c of players) {
-        items.push(await entityItem(u, actor, c, theme));
-      }
-      components.push({
-        type: "entity-list",
-        title: "Players",
-        items,
-      });
-    }
-    if (things.length > 0) {
-      // Stack identical names (Dagger ×2) — one row per stack
-      const stacks = new Map<
-        string,
-        { rep: typeof things[0]; n: number; label: string }
-      >();
-      for (const o of things) {
-        const label = lookLabel(o, u, actor);
-        const key = label.toLowerCase();
-        const hit = stacks.get(key);
-        if (hit) hit.n++;
-        else stacks.set(key, { rep: o, n: 1, label });
-      }
-      const items: UIEntityItem[] = [];
-      for (const s of stacks.values()) {
-        const row = await entityItem(u, actor, s.rep, theme);
-        if (s.n > 1) {
-          row.label = `${s.label} ×${s.n}`;
-        }
-        items.push(row);
-      }
-      components.push({
-        type: "entity-list",
-        title: "Carrying",
-        items,
-      });
-    }
+  const itemLines = await renderSingleItemLines(
+    u,
+    actor,
+    target,
+    showContents,
+    false,
+  );
+  if (itemLines.length > 0) {
+    components.push({
+      type: "text",
+      content: itemLines.join("\n"),
+    });
+  }
+
+  if (hasViews(u, target)) {
+    components.push({ type: "text", content: "<< +views available >>" });
   }
 
   return components;

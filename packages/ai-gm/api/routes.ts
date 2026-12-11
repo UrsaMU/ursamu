@@ -11,7 +11,7 @@
 //   GET  /api/gm/sessions          — list sessions
 //   GET  /api/gm/sessions/:id      — single session + exchanges
 //   GET  /api/gm/journal           — list journal entries
-//   GET  /api/gm/journal/:id       — single journal entry
+//   GET  /api/gm/journal/:id      — single journal entry
 //   GET  /api/gm/spotlights        — list spotlights (query: ?playerId=)
 //   GET  /api/gm/wallets/:playerId — player wallet + balance
 //   GET  /api/gm/plans             — list subscription plans
@@ -25,6 +25,7 @@ import { getJournalEntries, getJournalEntry } from "../social/journal.ts";
 import { getSpotlights } from "../social/spotlight.ts";
 import { getWallet } from "../monetization/credits.ts";
 import { getPlans } from "../monetization/plans.ts";
+import { timingSafeEqual } from "node:crypto";
 
 // ─── Auth middleware ──────────────────────────────────────────────────────────
 
@@ -36,17 +37,6 @@ function isExplicitOpen(): boolean {
   return Deno.env.get("GM_API_OPEN") === "1";
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
-  let diff = a.length ^ b.length;
-  const maxLength = Math.max(a.length, b.length);
-  for (let i = 0; i < maxLength; i++) {
-    const charCodeA = i < a.length ? a.charCodeAt(i) : 0;
-    const charCodeB = i < b.length ? b.charCodeAt(i) : 0;
-    diff |= charCodeA ^ charCodeB;
-  }
-  return diff === 0;
-}
-
 function authorized(req: Request): boolean {
   const secret = getApiSecret();
   if (!secret) {
@@ -55,7 +45,8 @@ function authorized(req: Request): boolean {
   }
   const auth = req.headers.get("authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-  return timingSafeEqual(token, secret);
+  if (token.length !== secret.length) return false;
+  return timingSafeEqual(Buffer.from(token), Buffer.from(secret));
 }
 
 function forbidden(): Response {

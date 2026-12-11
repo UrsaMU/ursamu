@@ -52,7 +52,7 @@ Deno.test("rollTravel: nothing when chance fails", OPTS, () => {
   // first roll > chance → nothing
   const r = rollTravel(t, 1, () => 0.99);
   assertEquals(r.kind, "nothing");
-  assert(r.text.length > 0);
+  if (r.kind === "nothing") assert(r.text.length > 0);
 });
 
 Deno.test("rollTravel: fight scales with party", OPTS, () => {

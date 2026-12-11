@@ -64,3 +64,11 @@ export {
 export { discordEnabled, sendToDiscord } from "./social/discord.ts";
 // REST API
 export { handleGmRequest } from "./api/routes.ts";
+// Combat
+export {
+  decideCombatAction,
+  fallbackCombatDecision,
+  isLlmCombatKey,
+  parseCombatDecision,
+} from "./combat/decide.ts";
+export { initAiGmCombat, removeAiGmCombat } from "./combat/wire.ts";

@@ -90,6 +90,10 @@ addCmd({
     }
 
     if (sw === "add" || sw === "give") {
+      if (!isStaff(u)) {
+        u.send("Permission denied. Only staff can add currency.");
+        return;
+      }
       s = addCoins(s, parsed.amount, parsed.coin);
       await saveSheet(u, target, s);
       u.send(

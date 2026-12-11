@@ -32,6 +32,7 @@ loadEnvFile(
 loadEnvFile(join(Deno.cwd(), "..", "beltway-events", ".env.local"));
 
 import { dbojs, send, sessions } from "@ursamu/mush";
+import { initAiGmCombat } from "./combat/wire.ts";
 
 // Minimal plugin descriptor — ursamu does not export IPlugin from its public API
 interface IPlugin {
@@ -257,6 +258,9 @@ const gmPlugin: IPlugin = {
         console.error("[GM] broadcast error:", err);
       }
     }
+
+    // Wire combat:decide hook for aiKey="llm"/"ai-gm" NPCs (works with or without API key).
+    initAiGmCombat();
 
     // Config / watch / session commands register at import time and do not
     // need a model. Soft-fail LLM wiring so a missing API key cannot

@@ -206,9 +206,11 @@ function buildMockSDK(
         s.replace(/\x1b\[[^m]*m/g, "").replace(/%c[a-z]/gi, ""),
       target: (_a: IDBObj, q: string) => {
         const searchList = [...allObjs, ...exits, ...objects];
+        const bare = q.replace(/^#/, "");
         return Promise.resolve(
           searchList.find((o) =>
-            o.id === q || o.name?.toLowerCase() === q.toLowerCase() ||
+            o.id === q || o.id === bare ||
+            o.name?.toLowerCase() === q.toLowerCase() ||
             o.name?.toLowerCase().split(";").includes(q.toLowerCase())
           ),
         );
@@ -436,6 +438,17 @@ async function ensureLoaded(objs: IDBObj[]) {
     if (pluginMod.plugin?.init) {
       await pluginMod.plugin.init();
     }
+    try {
+      const vendorMod = await import("@ursamu/vendor-plugin");
+      if (vendorMod.plugin?.init) {
+        await vendorMod.plugin.init();
+      }
+    } catch { /* optional */ }
+    try {
+      const aiGmCombat = await import("../../ai-gm/combat/wire.ts");
+      const live = Deno.env.get("SHOWCASE_LIVE_LLM") === "1";
+      aiGmCombat.initAiGmCombat(live ? {} : { model: null });
+    } catch { /* optional */ }
   }
   _allObjs = objs;
   shim.__shimSeed(_allObjs);
@@ -738,7 +751,12 @@ async function runShowcase(chosen: ShowcaseFile): Promise<void> {
   __resetRng();
   if (!_loaded) {
     for (
-      const f of ["data/ursamu.db", "data/ursamu.db-shm", "data/ursamu.db-wal"]
+      const f of [
+        "data/ursamu.db",
+        "data/ursamu.db-shm",
+        "data/ursamu.db-wal",
+        "data/typegraph.db",
+      ]
     ) {
       try {
         await Deno.remove(join(Deno.cwd(), f));
@@ -805,4 +823,13 @@ async function runShowcase(chosen: ShowcaseFile): Promise<void> {
 }
 
 await main();
+if (failures.length > 0) {
+  console.error(
+    `\n\x1b[31mSHOWCASE FAILURES (${failures.length}):\x1b[0m`,
+  );
+  for (const f of failures) {
+    console.error(`  [${f.key}] expect "${f.expect}" — got: ${f.actual}`);
+  }
+  Deno.exit(1);
+}
 Deno.exit(0);

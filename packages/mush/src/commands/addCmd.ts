@@ -229,6 +229,7 @@ export async function loadDefaultCommands(): Promise<void> {
   ensureHandlersRegistered();
 
   await import("../verbs/look.ts");
+  await import("../verbs/views.ts");
   await import("../verbs/say.ts");
   await import("../verbs/ooc.ts");
   await import("../verbs/home.ts");

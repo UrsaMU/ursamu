@@ -461,6 +461,31 @@ type FormatSlot = "NAMEFORMAT" | "DESCFORMAT" | "CONFORMAT" | "EXITFORMAT"
   | (string & {});
 ```
 
+### `registerGearResolver(fn)` / `unregisterGearResolver(fn)`
+
+Register a system-specific gear resolver for character `look`. Return
+`{ worn, wielded }` from `items`, or `null` to fall through. The last
+registered resolver returning non-null wins; `Carrying` is computed from the
+remaining visible items.
+
+```typescript
+import {
+  registerGearResolver,
+  unregisterGearResolver,
+} from "jsr:@ursamu/mush";
+
+const resolver = (_u, _actor, _target, items) => ({
+  worn: items.filter((i) => i.state?.worn === true),
+  wielded: items.filter((i) => i.state?.wielded === true),
+});
+registerGearResolver(resolver);
+```
+
+### `hasViews(u, obj)`
+
+Returns `true` if `obj` has any `VIEW_*` attribute set (used by `look` to
+render the centered `<< +views available >>` hint).
+
 ---
 
 ## Softcode extension

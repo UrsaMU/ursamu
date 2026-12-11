@@ -36,6 +36,10 @@ import {
   initLookUiHook,
   removeLookUiHook,
 } from "./src/integrations/look-ui.ts";
+import {
+  initLookGearResolver,
+  removeLookGearResolver,
+} from "./src/integrations/look-gear.ts";
 import { seedCampaign } from "./src/world/campaign.ts";
 import { listSkins } from "./src/adventure/skins.ts";
 import { ensureUnderworld } from "./src/world/underworld.ts";
@@ -89,6 +93,7 @@ export const plugin: IPlugin = {
     initInventoryHook();
     initApproveHooks();
     initLookUiHook();
+    initLookGearResolver();
     gameHooks.on("engine:ready", onEngineReady);
     // Public site: Character tab when signed in (soft API).
     void import("@ursamu/site").then((mod) => {
@@ -109,6 +114,7 @@ export const plugin: IPlugin = {
     gameHooks.off("engine:ready", onEngineReady);
     removeApproveHooks();
     removeLookUiHook();
+    removeLookGearResolver();
     removeInventoryHook();
     removeEquippedGuards();
     removeVendorHooks();
